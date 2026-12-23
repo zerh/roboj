@@ -1,0 +1,197 @@
+package roboj.rt;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Métodos de Java 11 a 25 que faltan en el runtime de los teléfonos. Al compilar para Android e
+ * iOS, las llamadas a los originales se cambian por estas; en el escritorio no se usan. En los
+ * métodos de instancia, el primer parámetro es el objeto.
+ */
+public final class Backports {
+    private Backports() {}
+
+    /** Clases cuyo método, del mismo nombre, se reemplaza. */
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.METHOD)
+    public @interface Replaces {
+        Class<?>[] value();
+        boolean isStatic() default false;
+    }
+
+    // ---- String ----
+
+    private static int start(String s) {
+        int i = 0;
+        while (i < s.length() && Character.isWhitespace(s.charAt(i))) i++;
+        return i;
+    }
+
+    private static int end(String s) {
+        int i = s.length();
+        while (i > 0 && Character.isWhitespace(s.charAt(i - 1))) i--;
+        return i;
+    }
+
+    @Replaces(String.class)
+    public static boolean isBlank(String s) {
+        return start(s) == s.length();
+    }
+
+    @Replaces(String.class)
+    public static String strip(String s) {
+        int from = start(s);
+        return from == s.length() ? "" : s.substring(from, end(s));
+    }
+
+    @Replaces(String.class)
+    public static String stripLeading(String s) {
+        return s.substring(start(s));
+    }
+
+    @Replaces(String.class)
+    public static String stripTrailing(String s) {
+        return s.substring(0, end(s));
+    }
+
+    @Replaces(String.class)
+    public static String repeat(String s, int count) {
+        if (count < 0) throw new IllegalArgumentException("count is negative: " + count);
+        StringBuilder b = new StringBuilder(s.length() * count);
+        for (int i = 0; i < count; i++) b.append(s);
+        return b.toString();
+    }
+
+    @Replaces(String.class)
+    public static Stream<String> lines(String s) {
+        List<String> out = new ArrayList<>();
+        int from = 0;
+        while (from < s.length()) {
+            int i = from;
+            while (i < s.length() && s.charAt(i) != '\n' && s.charAt(i) != '\r') i++;
+            out.add(s.substring(from, i));
+            if (i + 1 < s.length() && s.charAt(i) == '\r' && s.charAt(i + 1) == '\n') i++;
+            from = i + 1;
+        }
+        return out.stream();
+    }
+
+    @Replaces(String.class)
+    public static String formatted(String s, Object[] args) {
+        return String.format(s, args);
+    }
+
+    @Replaces({StringBuilder.class, CharSequence.class})
+    public static boolean isEmpty(CharSequence s) {
+        return s.length() == 0;
+    }
+
+    // ---- colecciones ----
+
+    @Replaces(Stream.class)
+    public static <T> List<T> toList(Stream<T> s) {
+        List<T> out = s.collect(Collectors.toCollection(ArrayList::new));
+        return Collections.unmodifiableList(out);
+    }
+
+    private static void requireSome(List<?> list) {
+        if (list.isEmpty()) throw new NoSuchElementException();
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static Object getFirst(List<?> list) {
+        requireSome(list);
+        return list.get(0);
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static Object getLast(List<?> list) {
+        requireSome(list);
+        return list.get(list.size() - 1);
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static Object removeFirst(List<?> list) {
+        requireSome(list);
+        return list.remove(0);
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static Object removeLast(List<?> list) {
+        requireSome(list);
+        return list.remove(list.size() - 1);
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static void addFirst(List<Object> list, Object item) {
+        list.add(0, item);
+    }
+
+    @Replaces({List.class, ArrayList.class})
+    public static void addLast(List<Object> list, Object item) {
+        list.add(item);
+    }
+
+    // ---- otros ----
+
+    @Replaces(Optional.class)
+    public static Object orElseThrow(Optional<?> o) {
+        if (!o.isPresent()) throw new NoSuchElementException("No value present");
+        return o.get();
+    }
+
+    @Replaces(Optional.class)
+    public static boolean isEmpty(Optional<?> o) {
+        return !o.isPresent();
+    }
+
+    @Replaces(value = Predicate.class, isStatic = true)
+    public static <T> Predicate<T> not(Predicate<? super T> p) {
+        return x -> !p.test(x);
+    }
+
+    @Replaces(InputStream.class)
+    public static byte[] readAllBytes(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+        return out.toByteArray();
+    }
+
+    @Replaces(value = Math.class, isStatic = true)
+    public static int clamp(long value, int min, int max) {
+        if (min > max) throw new IllegalArgumentException(min + " > " + max);
+        return (int) Math.min(max, Math.max(value, min));
+    }
+
+    @Replaces(value = Math.class, isStatic = true)
+    public static long clamp(long value, long min, long max) {
+        if (min > max) throw new IllegalArgumentException(min + " > " + max);
+        return Math.min(max, Math.max(value, min));
+    }
+
+    @Replaces(value = Math.class, isStatic = true)
+    public static double clamp(double value, double min, double max) {
+        if (!(min <= max)) throw new IllegalArgumentException(min + " > " + max);
+        return Math.min(max, Math.max(value, min));
+    }
+
+    @Replaces(value = Math.class, isStatic = true)
+    public static float clamp(float value, float min, float max) {
+        if (!(min <= max)) throw new IllegalArgumentException(min + " > " + max);
+        return Math.min(max, Math.max(value, min));
+    }
+}

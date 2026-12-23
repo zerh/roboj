@@ -1,0 +1,36 @@
+/* Guarda este archivo con el simulador abierto: los cambios se ven al instante. */
+:root { --primary: #0f766e; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --primary: #2dd4bf; --on-primary: #042f2e; }
+}
+
+.top    { padding: 0 16 12; gap: 12; }
+.page   { padding: 8 16 24; gap: 12; }
+.list   { padding: 4 16 16; gap: 8; }
+.bottom { padding: 10 16 8; gap: 10; }
+.empty  { padding: 48 16; align-items: center; gap: 2; }
+
+.title  { font-size: 17; font-weight: 600; }
+.muted  { color: var(--muted); font-size: 15; }
+.number { font-size: 30; font-weight: 700; width: 64; text-align: center; }
+.done   { color: var(--muted); text-decoration: line-through; }
+.note   { padding: 12; background: var(--background); border-radius: 10; font-size: 15; }
+
+.card, .card-column {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14;
+  transition: transform 140ms ease-out, background 140ms;
+}
+.card        { padding: 12 14; gap: 12; }
+.card-column { padding: 14; gap: 8; }
+.card:active { transform: scale(0.98); }
+
+.chip {
+  height: 34; padding: 0 14; border-radius: 17; font-size: 14;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  transition: background 180ms, color 180ms, transform 120ms;
+}
+.selected { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.round    { width: 46; padding: 0; border-radius: 23; font-size: 22; }

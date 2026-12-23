@@ -1,0 +1,22 @@
+buildscript {
+    ext.robovmVersion = '3.0.2'
+    repositories { mavenCentral() }
+    dependencies { classpath "com.mobidevelop.robovm:robovm-gradle-plugin:$robovmVersion" }
+}
+
+apply plugin: 'java'
+apply plugin: 'robovm'
+
+repositories { mavenCentral() }
+
+dependencies {
+    // Tu app y RoboJ, ya convertidos desde Java 25 por "roboj ios".
+    implementation files('libs/app.jar')
+    implementation "com.mobidevelop.robovm:robovm-rt:$robovmVersion"
+    implementation "com.mobidevelop.robovm:robovm-cocoatouch:$robovmVersion"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}

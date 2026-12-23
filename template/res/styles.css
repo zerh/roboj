@@ -1,0 +1,5 @@
+:root { --primary: #2563eb; }
+
+.page   { padding: 40 24; gap: 12; }
+.number { font-size: 72; font-weight: 700; text-align: center; line-height: 1.1; }
+.muted  { color: var(--muted); text-align: center; margin: 0 0 16 0; }

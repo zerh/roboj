@@ -1,0 +1,6 @@
+build/
+.gradle/
+roboj.jar
+examples/*/build/
+examples/*/android/
+examples/*/ios/

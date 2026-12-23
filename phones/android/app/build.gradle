@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = '@ID@'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = '@ID@'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '@VERSION@'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled = true
+    }
+}
+
+dependencies {
+    // Tu app y RoboJ, ya convertidos desde Java 25 por "roboj android".
+    implementation files('libs/app.jar')
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+}

@@ -1,0 +1,39 @@
+name: RoboJ
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: java tools/Build.java test
+      - uses: actions/upload-artifact@v4
+        with: { name: roboj, path: roboj.jar }
+
+  android:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: java tools/Build.java
+      - run: ./roboj prepare android examples/tareas
+      - run: ./gradlew assembleDebug
+        working-directory: examples/tareas/android
+      - uses: actions/upload-artifact@v4
+        with: { name: tareas-android, path: examples/tareas/android/app/build/outputs/apk/debug/*.apk }
+
+  ios:
+    needs: pruebas
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: java tools/Build.java
+      - run: ./roboj prepare ios examples/tareas
+      # Compila para el simulador, sin firma: comprueba que la app pasa por MobiVM y Xcode.
+      - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true
+        working-directory: examples/tareas/ios

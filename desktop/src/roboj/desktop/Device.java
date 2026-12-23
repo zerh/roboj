@@ -1,0 +1,27 @@
+package roboj.desktop;
+
+/** Tamaños aproximados de teléfonos comunes, en puntos. */
+enum Device {
+    IPHONE("iPhone", 393, 852, 54, 30, true),
+    IPHONE_SMALL("iPhone pequeño", 375, 667, 20, 0, true),
+    ANDROID("Android", 412, 892, 30, 22, false),
+    ANDROID_SMALL("Android pequeño", 360, 640, 24, 14, false);
+
+    final String label;
+    final int width, height, top, bottom;
+    final boolean cupertino;
+
+    Device(String label, int width, int height, int top, int bottom, boolean cupertino) {
+        this.label = label;
+        this.width = width;
+        this.height = height;
+        this.top = top;
+        this.bottom = bottom;
+        this.cupertino = cupertino;
+    }
+
+    @Override
+    public String toString() {
+        return label;
+    }
+}

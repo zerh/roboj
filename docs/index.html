@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboJ: apps para iOS y Android en Java 25</title>
+<meta name="description" content="Una sola base de código en Java 25, una sola interfaz y un simulador de escritorio que se actualiza al guardar.">
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --ink: #14211f; --soft: #56635f; --line: #dde3e1; --accent: #0f766e; --code: #10201d; --code-ink: #dcebe7; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1413; --ink: #eef4f2; --soft: #9fb0ab; --line: #26312e; --accent: #2dd4bf; --code: #080d0c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
+  .hero { display: grid; grid-template-columns: 1.15fr 300px; gap: 56px; align-items: center; }
+  .hero > *, .two > * { min-width: 0; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
+  h2 { font-size: 1.5rem; letter-spacing: -.01em; margin: 72px 0 12px; }
+  p { margin: 0 0 16px; max-width: 62ch; }
+  .lead { font-size: 1.15rem; color: var(--soft); }
+  .name { font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+  video { width: 100%; border-radius: 38px; display: block; }
+  pre { background: var(--code); color: var(--code-ink); padding: 20px; border-radius: 12px; overflow-x: auto; font: 14px/1.65 ui-monospace, Menlo, Consolas, monospace; margin: 0 0 16px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+  a { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+  @media (max-width: 780px) { .hero, .two { grid-template-columns: 1fr; gap: 24px; } .hero video { max-width: 280px; margin: 0 auto; } main { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <p class="name">RoboJ 0.1, experimental</p>
+      <h1>Apps para iOS y Android en Java 25</h1>
+      <p class="lead">Una sola base de código, una sola interfaz y un simulador de escritorio que se actualiza al guardar.</p>
+      <pre>./roboj create mi-app
+cd mi-app
+./roboj dev</pre>
+      <p>Para empezar solo necesitas el <a href="https://adoptium.net">JDK 25</a>.</p>
+    </div>
+    <video src="demo.mp4" poster="demo.png" autoplay muted loop playsinline controls aria-label="Demostración de RoboJ: se agrega una tarea, se filtra la lista, se recorren mil filas y se activa el modo oscuro"></video>
+  </section>
+
+  <h2>La pantalla es código Java</h2>
+  <p>Lo que va dentro de <code>() -&gt;</code> se actualiza solo cuando cambia un signal. El diseño se escribe con un subconjunto de CSS que revisa cada propiedad.</p>
+  <div class="two">
+<pre>public class HomeScreen extends Screen {
+  private final Signal&lt;Integer&gt; count = signal(0);
+
+  public HomeScreen() {
+    title("Contador");
+    add(
+      new Text(() -&gt; "Total: " + count.get())
+          .addClass("total"),
+      new Button("Sumar",
+          () -&gt; count.update(n -&gt; n + 1))
+    );
+  }
+}</pre>
+<pre>:root { --primary: #0f766e; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --primary: #2dd4bf; }
+}
+
+.total {
+  font-size: 28;
+  font-weight: 700;
+}
+
+Button:active {
+  transform: scale(0.97);
+}</pre>
+  </div>
+
+  <h2>Java 25, también en el teléfono</h2>
+  <p>RoboJ convierte records, tipos sellados y switch con patrones antes de compilar para cada plataforma. Si usas algo que no existe en el teléfono, te dice en qué línea:</p>
+  <pre>HomeScreen.java:18  Thread.ofVirtual() no está disponible en los teléfonos. Usa Tasks.run(...).</pre>
+
+  <h2>Estado</h2>
+  <table>
+    <tr><th>Simulador de escritorio</th><td>Funciona; probado en Linux.</td></tr>
+    <tr><th>Conversión de Java 25</th><td>Funciona y tiene pruebas automáticas.</td></tr>
+    <tr><th>Android</th><td>El código compila. Falta probarlo en un teléfono.</td></tr>
+    <tr><th>iOS</th><td>El código compila contra MobiVM 3.0.2. Falta probarlo en un iPhone.</td></tr>
+  </table>
+
+  <footer>Licencia MIT. El scroll adapta código de Flutter y la fuente incluida es Inter. RoboJ no está afiliado a RoboVM, MobiVM, Flutter, Google ni Apple.</footer>
+</main>
+</body>
+</html>

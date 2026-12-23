@@ -1,0 +1,179 @@
+package roboj.cli;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Stream;
+import roboj.desktop.Project;
+import roboj.desktop.Simulator;
+import roboj.lower.PhoneBuild;
+
+/** El comando {@code roboj}. */
+public final class Main {
+    private Main() {}
+
+    private static final class Stop extends RuntimeException {
+        private static final long serialVersionUID = 1;
+
+        Stop(String message) {
+            super(message);
+        }
+    }
+
+    private static final String HELP = """
+            RoboJ: apps para iOS y Android en Java 25
+
+              roboj create <carpeta>          crea una app nueva
+              roboj dev [carpeta]             abre el simulador y recarga al guardar
+              roboj check [carpeta]           busca errores y API que no existen en los teléfonos
+              roboj run android [carpeta]     instala la app en un teléfono o emulador
+              roboj run ios [carpeta]         abre la app en el simulador de iPhone (solo Mac)
+              roboj prepare android|ios       solo genera el proyecto, sin compilarlo
+            """;
+
+    public static void main(String[] args) {
+        try {
+            run(args);
+        } catch (Stop | Project.CompileError | IOException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        } catch (InterruptedException e) {
+            System.exit(130);
+        }
+    }
+
+    private static void run(String[] args) throws IOException, Project.CompileError, InterruptedException {
+        String command = args.length == 0 ? "help" : args[0];
+        switch (command) {
+            case "dev" -> Simulator.open(project(args, 1));
+            case "create" -> create(args);
+            case "check" -> check(project(args, 1));
+            case "prepare", "run" -> {
+                String platform = args.length > 1 ? args[1] : "";
+                if (!platform.equals("android") && !platform.equals("ios")) throw new Stop("Indica la plataforma: roboj " + command + " android, o roboj " + command + " ios");
+                Path dir = prepare(project(args, 2), platform);
+                if (command.equals("run")) launch(project(args, 2), platform, dir);
+                else System.out.println("Proyecto listo en " + dir);
+            }
+            case "help", "--help", "-h" -> System.out.print(HELP);
+            default -> throw new Stop("No conozco \"" + command + "\".\n\n" + HELP);
+        }
+    }
+
+    private static Project project(String[] args, int index) throws IOException {
+        return new Project(Path.of(args.length > index ? args[index] : "."));
+    }
+
+    // ---- check ----
+
+    private static Path check(Project project) throws IOException, Project.CompileError {
+        Path classes = project.compile();
+        Set<String> warnings = PhoneBuild.warnings(classes);
+        warnings.forEach(System.out::println);
+        if (!warnings.isEmpty()) throw new Stop("\n" + warnings.size() + " problema(s) para los teléfonos.");
+        System.out.println("Todo bien: la app solo usa lo que existe en Android e iOS.");
+        return classes;
+    }
+
+    // ---- teléfonos ----
+
+    private static Path prepare(Project p, String platform) throws IOException, Project.CompileError {
+        Path classes = check(p), dir = p.dir.resolve(platform);
+        boolean android = platform.equals("android");
+        String id = p.settings.getProperty("id", "com.ejemplo.app");
+        if (!id.matches("[a-zA-Z]\\w*(\\.[a-zA-Z]\\w*)+")) throw new Stop("El \"id\" de roboj.properties debe parecerse a com.miempresa.miapp");
+        String slug = p.name().replaceAll("[^A-Za-z0-9]+", "");
+        PhoneBuild.copyResources("roboj/templates/" + platform, dir, (name, bytes) -> {
+            // Lo que ya existe es tuyo: puedes cambiar permisos, íconos y versiones sin perderlo.
+            if (Files.exists(dir.resolve(name))) return null;
+            if (name.endsWith(".jar")) return bytes;
+            String text = new String(bytes, StandardCharsets.UTF_8);
+            boolean properties = name.endsWith(".properties"), xml = name.endsWith(".xml");
+            String shown = xml ? p.name().replace("&", "&amp;").replace("<", "&lt;") : properties ? escape(p.name()) : p.name();
+            return text.replace("@NAME@", shown).replace("@ID@", id).replace("@SLUG@", slug.isEmpty() ? "App" : slug).replace("@EXEC@", slug.isEmpty() ? "App" : slug)
+                    .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass()).getBytes(StandardCharsets.UTF_8);
+        });
+        dir.resolve("gradlew").toFile().setExecutable(true);
+        PhoneBuild.jar(classes, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
+        Path assets = dir.resolve(android ? "app/src/main/assets" : "resources");
+        Project.delete(assets);
+        Files.createDirectories(assets);
+        PhoneBuild.copyResources("roboj/fonts", android ? assets.resolve("roboj") : assets, (name, bytes) -> bytes);
+        if (Files.exists(p.resources())) {
+            try (Stream<Path> s = Files.walk(p.resources())) {
+                for (Path f : s.filter(Files::isRegularFile).toList()) {
+                    Path to = assets.resolve(p.resources().relativize(f).toString());
+                    Files.createDirectories(to.getParent());
+                    Files.copy(f, to, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        }
+        return dir;
+    }
+
+    private static String escape(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char c : s.toCharArray()) b.append(c < 127 ? String.valueOf(c) : String.format("\\u%04x", (int) c));
+        return b.toString();
+    }
+
+    private static boolean windows() {
+        return System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+    }
+
+    private static void launch(Project p, String platform, Path dir) throws IOException, InterruptedException {
+        if (platform.equals("ios")) {
+            if (!System.getProperty("os.name").startsWith("Mac")) throw new Stop("Compilar para iOS necesita una Mac con Xcode. El proyecto quedó listo en " + dir + "; también puedes compilarlo en GitHub Actions.");
+            gradle(dir, "launchIPhoneSimulator");
+            return;
+        }
+        Path sdk = androidSdk();
+        if (sdk == null) throw new Stop("No encuentro el SDK de Android. Instala Android Studio o define ANDROID_HOME. El proyecto quedó listo en " + dir);
+        if (!Files.exists(dir.resolve("local.properties"))) Files.writeString(dir.resolve("local.properties"), "sdk.dir=" + sdk.toString().replace("\\", "\\\\").replace(":", "\\:") + "\n");
+        gradle(dir, "installDebug");
+        String adb = sdk.resolve("platform-tools").resolve(windows() ? "adb.exe" : "adb").toString();
+        execute(dir, List.of(adb, "shell", "am", "start", "-n", p.settings.getProperty("id") + "/roboj.android.MainActivity"));
+    }
+
+    private static Path androidSdk() {
+        String home = System.getProperty("user.home");
+        List<String> options = new ArrayList<>(Arrays.asList(System.getenv("ANDROID_HOME"), System.getenv("ANDROID_SDK_ROOT"),
+                home + "/Library/Android/sdk", home + "/Android/Sdk", home + "/AppData/Local/Android/Sdk"));
+        for (String o : options) if (o != null && Files.isDirectory(Path.of(o))) return Path.of(o);
+        return null;
+    }
+
+    private static void gradle(Path dir, String task) throws IOException, InterruptedException {
+        execute(dir, windows() ? List.of("cmd", "/c", "gradlew.bat", task) : List.of("./gradlew", task));
+    }
+
+    private static void execute(Path dir, List<String> command) throws IOException, InterruptedException {
+        ProcessBuilder b = new ProcessBuilder(command).directory(dir.toFile()).inheritIO();
+        b.environment().put("JAVA_HOME", System.getProperty("java.home"));
+        if (b.start().waitFor() != 0) throw new Stop("Falló: " + String.join(" ", command));
+    }
+
+    // ---- create ----
+
+    private static void create(String[] args) throws IOException {
+        if (args.length < 2) throw new Stop("Falta el nombre: roboj create mi-app");
+        Path dir = Path.of(args[1]).toAbsolutePath().normalize();
+        if (Files.exists(dir)) throw new Stop("Ya existe " + dir);
+        if (!Files.isRegularFile(PhoneBuild.home())) throw new Stop("\"create\" necesita correr desde roboj.jar");
+        String name = dir.getFileName().toString();
+        PhoneBuild.copyResources("roboj/templates/app", dir, (file, bytes) -> file.endsWith(".jar") ? bytes
+                : new String(bytes, StandardCharsets.UTF_8).replace("@NAME@", name).replace("@SLUG@", name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "")).getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(dir.resolve("lib"));
+        Files.copy(PhoneBuild.home(), dir.resolve("lib/roboj.jar"));
+        Files.move(dir.resolve("gitignore"), dir.resolve(".gitignore"));
+        dir.resolve("roboj").toFile().setExecutable(true);
+        System.out.println("App creada en " + dir + "\n\n  cd " + args[1] + "\n  " + (windows() ? "roboj dev" : "./roboj dev"));
+    }
+}

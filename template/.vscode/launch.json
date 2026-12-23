@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "RoboJ: simulador",
+      "request": "launch",
+      "mainClass": "roboj.cli.Main",
+      "args": ["dev", "${workspaceFolder}"],
+      "classPaths": ["${workspaceFolder}/lib/roboj.jar"]
+    }
+  ]
+}

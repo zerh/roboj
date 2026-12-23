@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "RoboJ: verificar para teléfonos", "type": "shell", "command": "./roboj check", "windows": { "command": ".\\roboj check" }, "problemMatcher": [] },
+    { "label": "RoboJ: Android", "type": "shell", "command": "./roboj run android", "windows": { "command": ".\\roboj run android" }, "problemMatcher": [] },
+    { "label": "RoboJ: iOS", "type": "shell", "command": "./roboj run ios", "problemMatcher": [] }
+  ]
+}
