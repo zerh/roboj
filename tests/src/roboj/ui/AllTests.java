@@ -306,6 +306,20 @@ public final class AllTests {
             eq(s.offset > atLift + 200, true);
             eq(s.moving(), false);
         });
+        test("salir a mitad del rebote no deja la lista corrida", () -> {
+            ScrollView s = new ScrollView(new Divider().style("height: 300"));
+            Screen first = new TestScreen(s);
+            Rig r = new Rig("", first);
+            r.drag(200, 500, 200, 300, 10);
+            r.lift(200, 300);
+            r.run(30);
+            eq(s.offset > 0, true);
+            first.removeChild(s);
+            r.run(500);
+            first.addChild(0, s);
+            r.run(20);
+            eq(s.offset, 0f);
+        });
         test("scroll de Android: no se pasa del borde", () -> {
             ScrollView s = new ScrollView(new Divider().style("height: 1500"));
             Rig r = new Rig("", new TestScreen(s));

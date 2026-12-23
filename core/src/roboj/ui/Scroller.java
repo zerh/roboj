@@ -76,6 +76,12 @@ abstract class Scroller extends Component {
         repaint();
     }
 
+    @Override
+    void unmount() {
+        stop(); // Al volver, arrange() la deja en una posición válida.
+        super.unmount();
+    }
+
     /** Rueda del ratón: movimiento directo, sin rebote. */
     final void wheel(float dy) {
         stop();
