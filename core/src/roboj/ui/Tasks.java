@@ -4,6 +4,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import roboj.platform.Window;
 
 /** Trabajo en segundo plano. El resultado vuelve al hilo de la interfaz. */
 public final class Tasks {
@@ -15,14 +16,18 @@ public final class Tasks {
         return t;
     });
 
+    static void background(Runnable work) {
+        POOL.execute(work);
+    }
+
     public static <T> void run(Callable<T> work, Consumer<T> done, Consumer<Exception> failed) {
-        UI ui = UI.current();
+        Window window = Device.platform().window();
         POOL.execute(() -> {
             try {
                 T result = work.call();
-                ui.host.runOnUi(() -> done.accept(result));
+                window.run(() -> done.accept(result));
             } catch (Exception e) {
-                ui.host.runOnUi(() -> failed.accept(e));
+                window.run(() -> failed.accept(e));
             }
         });
     }

@@ -6,7 +6,7 @@
       "name": "RoboJ: ejemplo Tareas",
       "request": "launch",
       "mainClass": "roboj.cli.Main",
-      "args": ["dev", "${workspaceFolder}/examples/tareas"],
+      "args": ["dev", "${workspaceFolder}/examples/tienda"],
       "classPaths": ["${workspaceFolder}/roboj.jar"]
     }
   ]

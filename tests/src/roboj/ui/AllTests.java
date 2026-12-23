@@ -19,6 +19,7 @@ import roboj.anim.Physics;
 import roboj.lower.PhoneBuild;
 import roboj.signal.Effect;
 import roboj.signal.Reactive;
+import roboj.testing.FakePlatform;
 
 /** Pruebas de RoboJ, sin librerías externas. */
 public final class AllTests {
@@ -56,26 +57,17 @@ public final class AllTests {
         throw new AssertionError("debió fallar: " + css);
     }
 
-    /** Teléfono falso: cada letra mide la mitad del tamaño de la fuente. */
-    private static final class FakeHost implements Host {
-        boolean ios = true;
-        String clip;
-
-        @Override public Platform platform() { return Platform.DESKTOP; }
-        @Override public boolean cupertino() { return ios; }
-        @Override public float textWidth(String t, Font f) { return t.length() * f.size() / 2; }
-        @Override public void requestFrame() {}
-        @Override public void runOnUi(Runnable r) { r.run(); }
-        @Override public String clipboard() { return clip; }
-        @Override public void clipboard(String t) { clip = t; }
-    }
-
     private static final class Rig {
-        final FakeHost host = new FakeHost();
+        final FakePlatform host;
         final UI ui;
         double t;
 
         Rig(String css, Screen screen) {
+            this(css, screen, new FakePlatform());
+        }
+
+        Rig(String css, Screen screen, FakePlatform platform) {
+            host = platform;
             ui = new UI(host, css, false);
             ui.resize(400, 800, 0, 0);
             ui.start(new App() {
@@ -239,7 +231,7 @@ public final class AllTests {
             eq(t.h, 80f);
         });
         test("maxLines corta con puntos suspensivos", () -> {
-            List<String> l = Text.breakLines(new FakeHost(), "uno dos tres cuatro", new Font(10, 400), 40, 2);
+            List<String> l = Text.breakLines(new FakePlatform().texts(), "uno dos tres cuatro", new Font(10, 400), 40, 2);
             eq(l.size(), 2);
             eq(l.get(1).endsWith("…"), true);
         });
@@ -269,7 +261,7 @@ public final class AllTests {
             r.ui.key(TextField.Key.RIGHT, true);
             r.ui.key(TextField.Key.CUT, false);
             eq(value.get(), "ola");
-            eq(r.host.clip, "h");
+            eq(r.host.clipboard, "h");
             r.ui.key(TextField.Key.END, false);
             r.ui.key(TextField.Key.PASTE, false);
             r.ui.type("😀");
@@ -396,6 +388,174 @@ public final class AllTests {
             eq(r.ui.accessibleElements().stream().map(e -> e.role + ":" + e.text).toList(), List.of("button:Guardar", "checkbox:Acepto, activado", "text:hola"));
             r.ui.accessibleElements().get(1).activate();
             eq(on.get(), false);
+        });
+
+        test("área de texto: líneas, flechas y salto", () -> {
+            var value = signal("");
+            TextArea a = new TextArea("Notas").bind(value);
+            Rig r = new Rig("TextArea { font-size: 10; line-height: 1; padding: 0; border: none; min-height: 0; width: 50 }", new TestScreen(new Row(a)));
+            r.tap(a);
+            r.ui.type("uno dos tres cuatro");
+            r.run(20);
+            eq(a.h, 30f);
+            r.ui.key(Field.Key.UP, false);
+            r.ui.key(Field.Key.HOME, false);
+            r.ui.type("X");
+            eq(value.get(), "uno dos Xtres cuatro");
+            r.ui.key(Field.Key.ENTER, false);
+            eq(value.get(), "uno dos X\ntres cuatro");
+            r.ui.key(Field.Key.DOWN, false);
+            r.ui.key(Field.Key.END, false);
+            r.ui.type("!");
+            eq(value.get().endsWith("cuatro!"), true);
+        });
+        test("el campo nativo recibe el foco y devuelve los cambios", () -> {
+            var phone = new FakePlatform();
+            phone.nativeText = true;
+            var value = signal("a");
+            TextField f = new TextField("x").bind(value);
+            Rig r = new Rig("", new TestScreen(f), phone);
+            r.tap(f);
+            eq(phone.editing == f, true);
+            phone.editing.nativeChange("abc");
+            eq(value.get(), "abc");
+            r.ui.blur();
+            eq(phone.editing == null, true);
+        });
+        test("el teclado no tapa el campo activo", () -> {
+            TextField f = new TextField("x");
+            ScrollView s = new ScrollView(new Column(new Divider().style("height: 700"), f, new Divider().style("height: 300")));
+            Rig r = new Rig("", new TestScreen(s));
+            r.tap(f);
+            r.ui.resize(400, 800, 0, 300);
+            r.run(30);
+            eq(f.windowPosition()[1] + f.h <= 500, true);
+        });
+        test("diálogo: aceptar, tocar fuera y botón atrás", () -> {
+            int[] yes = {0};
+            Rig r = new Rig("", new TestScreen(new Button("fondo", () -> yes[0] += 100)));
+            Dialog.confirm("¿Seguro?", () -> yes[0]++);
+            r.run(300);
+            eq(r.ui.accessibleElements().stream().map(e -> e.text).toList().contains("fondo"), false);
+            r.ui.accessibleElements().getLast().activate();
+            r.run(300);
+            eq(yes[0], 1);
+            eq(r.ui.accessibleElements().size(), 1);
+            Dialog.alert("hola");
+            r.run(300);
+            r.tap(5, 5);
+            r.run(300);
+            eq(r.ui.accessibleElements().size(), 1);
+            Dialog.alert("hola");
+            r.run(300);
+            eq(r.ui.back(), true);
+            r.run(300);
+            eq(r.ui.back(), false);
+            eq(yes[0], 1);
+        });
+        test("Select y DatePicker cambian su signal", () -> {
+            var size = signal((String) null);
+            var date = signal(java.time.LocalDate.of(2026, 2, 10));
+            Component s = new Select<>("Talla", List.of("S", "M")).bind(size), d = new DatePicker("Fecha").bind(date);
+            Rig r = new Rig("", new TestScreen(s, d));
+            r.tap(s);
+            r.run(400);
+            r.ui.accessibleElements().stream().filter(e -> e.text.equals("M")).findFirst().orElseThrow().activate();
+            r.run(400);
+            eq(size.get(), "M");
+            r.tap(d);
+            r.run(400);
+            r.ui.accessibleElements().stream().filter(e -> e.text.equals("28")).findFirst().orElseThrow().activate();
+            eq(date.get(), java.time.LocalDate.of(2026, 2, 28));
+        });
+        test("imagen: proporción y foto que cambia", () -> {
+            var phone = new FakePlatform();
+            var photo = signal((roboj.device.Photo) null);
+            Component i = new Image(photo::get, "Foto").style("width: 100");
+            Rig r = new Rig("", new TestScreen(new Row(i)), phone);
+            photo.set(new roboj.device.Photo(new byte[] {40, 20}));
+            for (int n = 0; n < 100 && i.h == 0; n++) {
+                Thread.sleep(5);
+                r.run(10);
+            }
+            eq(i.w, 100f);
+            eq(i.h, 50f);
+        });
+        test("servicios: foto, permiso negado, avisos y datos guardados", () -> {
+            var phone = new FakePlatform();
+            Rig r = new Rig("", new TestScreen(new Text("x")), phone);
+            var got = new ArrayList<Integer>();
+            roboj.device.Camera.takePhoto(p -> got.add(p.size()));
+            eq(got, List.of(1));
+            phone.denied.add("camera");
+            roboj.device.Camera.takePhoto(p -> got.add(p.size()));
+            r.run(300);
+            eq(got.size(), 1);
+            r.ui.accessibleElements().getLast().activate();
+            eq(phone.settingsOpened, 1);
+            roboj.device.Notifications.after(java.time.Duration.ofMinutes(1), "a", "b");
+            roboj.device.Notifications.show("c", "d");
+            roboj.device.Notifications.cancelAll();
+            eq(phone.notifications, List.of("c: d"));
+            var name = roboj.device.Storage.signal("nombre", "");
+            name.set("Ana");
+            eq(roboj.device.Storage.signal("nombre", "").get(), "Ana");
+            eq(roboj.device.Storage.signal("n", 3).get(), 3);
+            var list = roboj.device.Storage.list("lista", (String x) -> x, x -> x);
+            list.set(List.of("uno\ndos", "", "a\\n"));
+            eq(roboj.device.Storage.list("lista", (String x) -> x, x -> x).get(), List.of("uno\ndos", "", "a\\n"));
+        });
+        test("AppLayout: pestañas, menú fijo y estado conservado", () -> {
+            var text = signal("");
+            class Main extends AppLayout {
+                Main() {
+                    title("App");
+                    item("Uno", Icon.HOME, () -> new TestScreen(new TextField("campo").bind(text)));
+                    item("Dos", Icon.USER, () -> new TestScreen(new Text("segunda")), () -> 4);
+                }
+            }
+            Main m = new Main();
+            Rig r = new Rig("", m);
+            var tabs = r.ui.accessibleElements().stream().filter(e -> e.role.equals("tab")).toList();
+            eq(tabs.stream().map(e -> e.text.split(",")[0]).toList(), List.of("Uno", "Dos"));
+            eq(m.pages().get(1) == null, true);
+            Screen first = m.page(0);
+            r.tap(300, 785);
+            eq(m.selected(), 1);
+            eq(r.ui.accessibleElements().stream().anyMatch(e -> e.text.equals("segunda")), true);
+            r.tap(100, 785);
+            eq(m.page(0) == first, true);
+            r.ui.resize(900, 700, 0, 0);
+            r.run(20);
+            eq(r.ui.accessibleElements().stream().noneMatch(e -> e.role.equals("tab")), true);
+            eq(first.x, 250f);
+            eq(first.w, 650f);
+            r.tap(100, 130);
+            eq(m.selected(), 1);
+        });
+        test("iconos de SVG", () -> {
+            for (Icon i : Icon.values()) {
+                float[] box = {99, 99, -99, -99};
+                i.path().replay(new roboj.ui.Path.Sink() {
+                    void see(float x, float y) {
+                        box[0] = Math.min(box[0], x);
+                        box[1] = Math.min(box[1], y);
+                        box[2] = Math.max(box[2], x);
+                        box[3] = Math.max(box[3], y);
+                    }
+                    @Override public void move(float x, float y) { see(x, y); }
+                    @Override public void line(float x, float y) { see(x, y); }
+                    @Override public void cubic(float a, float b, float c, float d, float x, float y) { see(x, y); }
+                    @Override public void close() {}
+                });
+                if (box[0] < 0 || box[1] < 0 || box[2] > 24 || box[3] > 24 || box[2] < 10) throw new AssertionError(i + " " + java.util.Arrays.toString(box));
+            }
+        });
+        test("permisos deducidos del código", () -> {
+            Path dir = Files.createTempDirectory("roboj"), src = dir.resolve("P.java");
+            Files.writeString(src, "class P { void f() { roboj.device.Camera.takePhoto(p -> {}); roboj.device.Share.text(\"x\"); } }");
+            ToolProvider.getSystemJavaCompiler().run(null, null, null, "-cp", "build/classes", "-d", dir.resolve("out").toString(), src.toString());
+            eq(roboj.lower.Permission.usedBy(dir.resolve("out")).toString(), "[CAMERA]");
         });
 
         test("Java 25 convertido se comporta igual", AllTests::java25);

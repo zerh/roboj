@@ -7,13 +7,15 @@ import java.util.Set;
 import java.util.function.DoubleConsumer;
 import roboj.anim.Curve;
 import roboj.anim.Physics;
+import roboj.platform.Editable;
+import roboj.platform.Platform;
 import roboj.signal.Reactive;
 
 /** Une la app con una plataforma: pantallas, animaciones, toques y dibujo. */
 public final class UI {
     private static UI current;
 
-    final Host host;
+    final Platform platform;
     Theme theme;
     Component focused;
     boolean nativeInput;
@@ -27,8 +29,9 @@ public final class UI {
     private double now;
     private boolean styleDirty = true, layoutDirty = true;
 
-    public UI(Host host, String css, boolean dark) {
-        this.host = host;
+    public UI(Platform platform, String css, boolean dark) {
+        this.platform = platform;
+        Device.install(platform);
         this.css = css;
         this.dark = dark;
         theme = new Theme(css, dark);
@@ -39,6 +42,22 @@ public final class UI {
         return current;
     }
 
+    void requestFrame() {
+        platform.window().requestFrame();
+    }
+
+    float textWidth(String text, Font font) {
+        return platform.texts().width(text, font);
+    }
+
+    float insetTop() {
+        return insetTop;
+    }
+
+    float insetBottom() {
+        return insetBottom;
+    }
+
     public void start(App app) {
         push(app.start(), false);
     }
@@ -46,6 +65,8 @@ public final class UI {
     /** Desmonta todo. */
     public void dispose() {
         focus(null);
+        for (Overlay o : overlays) if (o.panel.ui != null) o.panel.unmount();
+        overlays.clear();
         for (Screen s : stack) if (s.ui != null) s.unmount();
         stack.clear();
         animations.clear();
@@ -60,6 +81,7 @@ public final class UI {
         height = h;
         insetTop = top;
         insetBottom = bottom;
+        reveal = true;
         invalidateLayout();
     }
 
@@ -75,6 +97,7 @@ public final class UI {
     public void css(String source) {
         theme = new Theme(source, dark);
         css = source;
+        Image.clearCache();
         forceStyle = true;
         invalidateStyle();
     }
@@ -84,12 +107,12 @@ public final class UI {
     void invalidateStyle() {
         styleDirty = true;
         layoutDirty = true;
-        host.requestFrame();
+        requestFrame();
     }
 
     void invalidateLayout() {
         layoutDirty = true;
-        host.requestFrame();
+        requestFrame();
     }
 
     double now() {
@@ -138,8 +161,12 @@ public final class UI {
         invalidateLayout();
     }
 
-    /** Vuelve a la pantalla anterior. Devuelve falso si no hay ninguna. */
+    /** Cierra lo que esté encima o vuelve a la pantalla anterior. Devuelve falso si no hay nada que cerrar. */
     public boolean back() {
+        if (topOverlay() != null) {
+            close(topOverlay().panel);
+            return true;
+        }
         finishChange();
         if (stack.size() < 2) return false;
         focus(null);
@@ -151,7 +178,7 @@ public final class UI {
 
     private void runChange(float to, boolean commit) {
         float from = changeProgress;
-        double millis = (host.cupertino() ? 420 : 260) * Math.max(0.35, Math.abs(to - from));
+        double millis = (platform.cupertino() ? 420 : 260) * Math.max(0.35, Math.abs(to - from));
         changeAnim = animate(millis, 0, Curve.EMPHASIZED, v -> changeProgress = Transform.lerp(from, to, v), () -> endChange(commit));
     }
 
@@ -176,6 +203,94 @@ public final class UI {
         return stack.isEmpty() ? null : stack.get(stack.size() - 1);
     }
 
+    // ---- diálogos y menús ----
+
+    private final List<Overlay> overlays = new ArrayList<>();
+
+    void open(Overlay o) {
+        focus(null);
+        overlays.add(o);
+        Reactive.untracked(() -> {
+            o.panel.mount(this);
+            return null;
+        });
+        slide(o, 1, null);
+    }
+
+    void close(Component panel) {
+        for (Overlay o : overlays) {
+            if (o.panel != panel || o.closing) continue;
+            o.closing = true;
+            focus(null);
+            slide(o, 0, () -> {
+                overlays.remove(o);
+                o.panel.unmount();
+                invalidateLayout();
+            });
+            if (o.onClose != null) o.onClose.run();
+            return;
+        }
+    }
+
+    private void slide(Overlay o, float to, Runnable end) {
+        if (o.anim != null) o.anim.cancel();
+        float from = o.progress;
+        double millis = o.kind == Overlay.Kind.DIALOG ? 180 : 300;
+        o.anim = animate(to == 1 ? millis : millis * 0.75, 0, Curve.EMPHASIZED, v -> o.progress = Transform.lerp(from, to, v), end);
+        invalidateLayout();
+    }
+
+    private Overlay topOverlay() {
+        for (int i = overlays.size() - 1; i >= 0; i--) if (!overlays.get(i).closing) return overlays.get(i);
+        return null;
+    }
+
+    private void layoutOverlay(Overlay o, boolean force) {
+        Component p = o.panel;
+        p.applyStyle(force);
+        float free = height - insetTop - insetBottom;
+        switch (o.kind) {
+            case DIALOG -> {
+                p.layout(Math.min(width - 40, 380), true, free - 24, false);
+                p.x = (width - p.w) / 2;
+                p.y = insetTop + (free - p.h) / 2;
+            }
+            case SHEET -> {
+                p.layout(Math.min(width, 560), true, free * 0.9f, false);
+                p.x = (width - p.w) / 2;
+                p.y = height - insetBottom - p.h;
+            }
+            case DRAWER -> {
+                p.layout(Math.min(width * 0.82f, 300), true, free, true);
+                p.x = 0;
+                p.y = insetTop;
+            }
+        }
+    }
+
+    private void paintOverlay(Canvas c, Overlay o) {
+        Component p = o.panel;
+        c.fillRect(0, 0, width, height, Math.round(110 * o.progress) << 24);
+        c.save();
+        switch (o.kind) {
+            case DIALOG -> {
+                c.alpha(o.progress);
+                float s = 0.94f + 0.06f * o.progress;
+                c.translate(width / 2, p.y + p.h / 2);
+                c.scale(s);
+                c.translate(-width / 2, -p.y - p.h / 2);
+            }
+            case SHEET -> {
+                c.translate(0, (p.h + insetBottom) * (1 - o.progress));
+                // El fondo redondeado baja hasta el borde de la ventana.
+                c.fillRoundRect(p.x, p.y - 8, p.w, p.h + insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
+            }
+            case DRAWER -> c.translate(-p.w * (1 - o.progress), 0);
+        }
+        p.paint(c);
+        c.restore();
+    }
+
     // ---- avisos ----
 
     private String toast;
@@ -191,9 +306,9 @@ public final class UI {
     private void paintToast(Canvas c) {
         if (toast == null) return;
         Font f = new Font(15, 400);
-        List<String> lines = Text.breakLines(host, toast, f, width - 80, 3);
+        List<String> lines = Text.breakLines(platform.texts(), toast, f, width - 80, 3);
         float tw = 0;
-        for (String l : lines) tw = Math.max(tw, host.textWidth(l, f));
+        for (String l : lines) tw = Math.max(tw, textWidth(l, f));
         float bw = tw + 32, bh = lines.size() * 21 + 20, bx = (width - bw) / 2, by = height - insetBottom - bh - 20 + (1 - toastAlpha) * 12;
         c.save();
         c.alpha(toastAlpha);
@@ -228,7 +343,7 @@ public final class UI {
     Animation animate(double millis, double delay, Curve curve, DoubleConsumer step, Runnable end) {
         Animation a = new Animation(now + delay, Math.max(1, millis), curve, step, end);
         animations.add(a);
-        host.requestFrame();
+        requestFrame();
         return a;
     }
 
@@ -264,9 +379,10 @@ public final class UI {
         } else {
             paintChange(c);
         }
+        for (Overlay o : new ArrayList<>(overlays)) paintOverlay(c, o);
         paintToast(c);
         c.restore();
-        if (!animations.isEmpty() || !activeScrollers.isEmpty()) host.requestFrame();
+        if (!animations.isEmpty() || !activeScrollers.isEmpty()) requestFrame();
     }
 
     /** Avanza animaciones y recalcula lo necesario, sin dibujar. */
@@ -286,9 +402,28 @@ public final class UI {
                 s.y = insetTop;
                 s.layout(width, true, height - insetTop - insetBottom, true);
             }
+            for (Overlay o : new ArrayList<>(overlays)) layoutOverlay(o, force);
             if (force) forceHidden();
+            if (reveal) {
+                reveal = false;
+                revealFocused();
+            }
         }
-        if (focused instanceof TextField f && nativeInput) host.moveTextInput(f);
+        if (focused instanceof Editable f && nativeInput) platform.textInput().update(f);
+    }
+
+    private boolean reveal;
+
+    /** Sube el contenido si el teclado tapó el campo activo. */
+    private void revealFocused() {
+        if (focused == null) return;
+        for (Component c = focused.parent; c != null; c = c.parent) {
+            if (!(c instanceof Scroller s)) continue;
+            float top = focused.windowPosition()[1], from = s.windowPosition()[1] + 12, to = from + s.h - 24;
+            float by = top + focused.h > to ? top + focused.h - to : top < from ? top - from : 0;
+            if (by != 0) s.wheel(by);
+            return;
+        }
     }
 
     private void forceHidden() {
@@ -312,7 +447,7 @@ public final class UI {
         // "over" es la pantalla que se mueve por encima; p va de 0 (tapa todo) a 1 (fuera).
         Screen over = change.forward ? change.to : change.from, under = change.forward ? change.from : change.to;
         float p = change.forward ? 1 - changeProgress : changeProgress;
-        if (host.cupertino()) {
+        if (platform.cupertino()) {
             paintScreen(c, under, -width * 0.3f * (1 - p));
             c.fillRect(0, 0, width, height, (int) (40 * (1 - p)) << 24);
             c.shadow(width * p, 0, width, height, 0, 24, 0x30000000);
@@ -333,15 +468,17 @@ public final class UI {
         if (next == focused) return;
         if (focused != null) {
             focused.state("focus", false);
-            if (nativeInput) host.endTextInput();
+            if (nativeInput) platform.textInput().end();
         }
         focused = next;
         nativeInput = false;
         if (next != null) {
             next.state("focus", true);
-            if (next instanceof TextField f) nativeInput = host.beginTextInput(f);
+            reveal = true;
+            layoutDirty = true;
+            if (next instanceof Editable f) nativeInput = platform.textInput().begin(f);
         }
-        host.requestFrame();
+        requestFrame();
     }
 
     /** El teclado nativo se cerró. */
@@ -350,15 +487,15 @@ public final class UI {
     }
 
     public boolean editing() {
-        return focused instanceof TextField;
+        return focused instanceof Field;
     }
 
     public void type(String text) {
-        if (focused instanceof TextField f) Reactive.batch(() -> f.type(text));
+        if (focused instanceof Field<?> f) Reactive.batch(() -> f.type(text));
     }
 
-    public void key(TextField.Key key, boolean select) {
-        if (focused instanceof TextField f) Reactive.batch(() -> f.key(key, select));
+    public void key(Field.Key key, boolean select) {
+        if (focused instanceof Field<?> f) Reactive.batch(() -> f.key(key, select));
     }
 
     // ---- toques ----
@@ -374,6 +511,7 @@ public final class UI {
     private Scroller candidate, dragged;
     private boolean down, edge, swiping, moved, precise;
     private Component pressTimer;
+    private Overlay outside;
     private double pressAt;
 
     boolean dragging(Scroller s) {
@@ -397,6 +535,8 @@ public final class UI {
     }
 
     private Component hit(float px, float py) {
+        Overlay o = topOverlay();
+        if (o != null) return o.panel.hit(px, py);
         Screen s = top();
         return s == null ? null : s.hit(px, py);
     }
@@ -409,11 +549,12 @@ public final class UI {
         sample(px, py, t);
         downX = lastX = px;
         downY = lastY = py;
-        edge = host.cupertino() && px < 24 && stack.size() > 1;
+        edge = platform.cupertino() && px < 24 && stack.size() > 1 && topOverlay() == null;
         candidate = null;
         dragged = null;
         pressed = null;
         Component target = hit(px, py);
+        outside = target == null ? topOverlay() : null;
         boolean wasMoving = false;
         for (Component c = target; c != null; c = c.parent) {
             if (c instanceof Scroller s && candidate == null) {
@@ -429,12 +570,12 @@ public final class UI {
             if (candidate != null) {
                 pressTimer = pressed;
                 pressAt = t + 100;
-                host.requestFrame();
+                requestFrame();
             } else {
                 pressed.state("active", true);
             }
         }
-        if (precise && pressed instanceof TextField f && f == focused) f.placeCaret(px - f.windowPosition()[0]);
+        if (precise && pressed instanceof Field<?> f && f == focused) f.placeCaret(px - f.windowPosition()[0], py - f.windowPosition()[1]);
         if (candidate != null && (candidate.offset < 0 || candidate.offset > candidate.maxOffset())) dragged = candidate;
     }
 
@@ -456,7 +597,7 @@ public final class UI {
         float dx = px - downX, dy = py - downY;
         if (!moved && dragged == null && Math.max(Math.abs(dx), Math.abs(dy)) > slop) {
             moved = true;
-            if (precise && pressed instanceof TextField f && f == focused) {
+            if (precise && pressed instanceof Field<?> f && f == focused) {
                 lastX = px;
             } else if (edge && dx > Math.abs(dy)) {
                 release();
@@ -473,11 +614,11 @@ public final class UI {
         }
         if (swiping) {
             changeProgress = Math.max(0, Math.min(1, dx / width));
-            host.requestFrame();
+            requestFrame();
         } else if (dragged != null) {
             if (py != lastY) dragged.drag(py - lastY);
-        } else if (precise && moved && pressed instanceof TextField f && f == focused) {
-            f.selectTo(px - f.windowPosition()[0]);
+        } else if (precise && moved && pressed instanceof Field<?> f && f == focused) {
+            f.selectTo(px - f.windowPosition()[0], py - f.windowPosition()[1]);
         } else if (pressed != null) {
             float[] p = pressed.windowPosition();
             boolean inside = px >= p[0] - 20 && py >= p[1] - 20 && px <= p[0] + pressed.w + 20 && py <= p[1] + pressed.h + 20;
@@ -512,8 +653,9 @@ public final class UI {
             return;
         }
         Component target = pressed;
-        boolean selecting = precise && moved && target instanceof TextField;
+        boolean selecting = precise && moved && target instanceof Field;
         if (target == null) {
+            if (outside != null && !moved && focused == null) close(outside.panel);
             if (!moved && focused != null) focus(null);
             return;
         }
@@ -527,7 +669,7 @@ public final class UI {
             animate(90, 0, Curve.LINEAR, v -> {}, () -> target.state("active", false));
         }
         if (inside && !selecting && target.ui != null) {
-            if (!(target instanceof TextField) && focused != null && candidate != null) focus(null);
+            if (!(target instanceof Field) && focused != null && candidate != null) focus(null);
             target.tapped(px - p[0], py - p[1]);
         }
     }
@@ -593,7 +735,9 @@ public final class UI {
 
     public List<Accessible> accessibleElements() {
         List<Accessible> out = new ArrayList<>();
-        if (top() != null) collect(top(), out);
+        Overlay o = topOverlay();
+        if (o != null) collect(o.panel, out);
+        else if (top() != null) collect(top(), out);
         return out;
     }
 

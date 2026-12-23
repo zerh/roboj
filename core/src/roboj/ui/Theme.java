@@ -53,13 +53,13 @@ final class Theme {
 
     private static final String DEFAULTS = """
             :root {
-              --primary: #2563eb; --on-primary: #ffffff; --background: #f6f7f9; --surface: #ffffff;
-              --text: #111827; --muted: #6b7280; --border: #e2e5ea; --field: #ffffff; --danger: #dc2626;
+              --primary: #006af5; --on-primary: #ffffff; --background: #f5f7fa; --surface: #ffffff;
+              --text: #18273a; --muted: #64748b; --border: #e0e6ed; --field: #ffffff; --danger: #e02424;
             }
             @media (prefers-color-scheme: dark) {
               :root {
-                --primary: #5b8df6; --on-primary: #ffffff; --background: #0e1116; --surface: #181c23;
-                --text: #f3f4f6; --muted: #9aa2af; --border: #2b313b; --field: #181c23; --danger: #f87171;
+                --primary: #3d8bff; --on-primary: #ffffff; --background: #101721; --surface: #1a2330;
+                --text: #eef3f9; --muted: #94a3b8; --border: #2a3646; --field: #1a2330; --danger: #ff6b6b;
               }
             }
             Screen { background: var(--background); }
@@ -68,7 +68,7 @@ final class Theme {
             Column { gap: 8; }
             Button {
               background: var(--primary); color: var(--on-primary); font-size: 16; font-weight: 600;
-              padding: 0 18; height: 46; border-radius: 12; text-align: center;
+              padding: 0 18; height: 44; border-radius: 10; text-align: center;
               transition: transform 120ms ease-out, opacity 150ms, background 150ms;
             }
             Button:active { transform: scale(0.97); opacity: 0.85; }
@@ -76,11 +76,24 @@ final class Theme {
             .secondary { background: transparent; color: var(--primary); border: 1px solid var(--border); }
             .danger { background: var(--danger); }
             TextField {
-              background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 12;
-              height: 46; padding: 0 14; font-size: 16; transition: border-color 150ms;
+              background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 10;
+              height: 44; padding: 0 14; font-size: 16; transition: border-color 150ms;
             }
             TextField:focus { border-color: var(--primary); }
             TextField:disabled { opacity: 0.5; }
+            TextArea {
+              background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 10;
+              min-height: 96; padding: 11 14; font-size: 16; transition: border-color 150ms;
+            }
+            TextArea:focus { border-color: var(--primary); }
+            TextArea:disabled { opacity: 0.5; }
+            Select, DatePicker {
+              background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 10;
+              height: 44; padding: 0 14; font-size: 16;
+            }
+            Select:disabled, DatePicker:disabled { opacity: 0.5; }
+            IconView { color: var(--text); width: 24; height: 24; }
+            ProgressBar { height: 8; border-radius: 4; background: var(--border); color: var(--primary); }
             Checkbox { color: var(--text); font-size: 16; min-height: 32; }
             Switch { color: var(--text); font-size: 16; min-height: 34; }
             Checkbox:disabled { opacity: 0.4; }
@@ -88,6 +101,31 @@ final class Theme {
             Divider { height: 1; background: var(--border); }
             Spinner { width: 28; height: 28; color: var(--primary); align-self: center; }
             Header { height: 52; gap: 4; align-items: center; padding: 0 8; }
+            .header-menu { width: 44; height: 44; padding: 0; background: transparent; color: var(--text); }
+            .menu-title { font-size: 20; font-weight: 700; margin: 8 12 14 12; }
+            .side-menu { background: var(--surface); padding: 12; gap: 4; }
+            .menu-item { padding: 11 12; border-radius: 10; gap: 12; transition: background 150ms; }
+            .menu-item:active { background: var(--background); }
+            .menu-item-on { background: var(--background); }
+            .menu-icon { width: 22; height: 22; color: var(--muted); }
+            .menu-text { font-weight: 600; font-size: 15; }
+            .menu-on { color: var(--primary); }
+            .menu-badge { color: var(--muted); font-size: 14; font-weight: 600; }
+            .tab-bar { background: var(--surface); padding: 6 0 2 0; }
+            Tab { color: var(--muted); font-size: 11; font-weight: 600; transition: color 150ms; }
+            .tab-on { color: var(--primary); }
+            Dialog { background: var(--surface); border-radius: 20; padding: 22; gap: 10; box-shadow: 0 10 30 rgba(0, 0, 0, 0.25); }
+            Sheet { background: var(--surface); padding: 20 16 12 16; gap: 8; }
+            .dialog-title { font-size: 18; font-weight: 700; }
+            .dialog-buttons { margin: 10 0 0 0; }
+            .option { padding: 13 6; border-radius: 10; }
+            .option:active { background: var(--background); }
+            .calendar-month { text-align: center; font-weight: 600; }
+            .calendar-arrow { width: 40; height: 40; padding: 0; background: transparent; color: var(--text); }
+            .calendar-name { text-align: center; color: var(--muted); font-size: 13; }
+            .calendar-day { height: 40; padding: 0; background: transparent; color: var(--text); font-weight: 400; border-radius: 20; }
+            .calendar-today { color: var(--primary); font-weight: 700; }
+            .calendar-chosen { background: var(--primary); color: var(--on-primary); font-weight: 700; }
             HeaderTitle { font-size: 18; font-weight: 700; color: var(--text); }
             """;
 }

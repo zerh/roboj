@@ -1,6 +1,11 @@
 package roboj.cli;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,8 +16,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import roboj.desktop.Project;
 import roboj.desktop.Simulator;
+import roboj.lower.Permission;
 import roboj.lower.PhoneBuild;
 
 /** El comando {@code roboj}. */
@@ -27,7 +34,7 @@ public final class Main {
         }
     }
 
-    private static final String HELP = """
+    private static final String HELP = java.util.Locale.getDefault().getLanguage().equals("es") ? """
             RoboJ: apps para iOS y Android en Java 25
 
               roboj create <carpeta>          crea una app nueva
@@ -36,6 +43,15 @@ public final class Main {
               roboj run android [carpeta]     instala la app en un teléfono o emulador
               roboj run ios [carpeta]         abre la app en el simulador de iPhone (solo Mac)
               roboj prepare android|ios       solo genera el proyecto, sin compilarlo
+            """ : """
+            RoboJ: iOS and Android apps in Java 25
+
+              roboj create <folder>           create a new app
+              roboj dev [folder]              open the simulator and reload on save
+              roboj check [folder]            find errors and APIs that phones do not have
+              roboj run android [folder]      install the app on a phone or emulator
+              roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
+              roboj prepare android|ios       only generate the project, without building it
             """;
 
     public static void main(String[] args) {
@@ -96,10 +112,12 @@ public final class Main {
             if (name.endsWith(".jar")) return bytes;
             String text = new String(bytes, StandardCharsets.UTF_8);
             boolean properties = name.endsWith(".properties"), xml = name.endsWith(".xml");
-            String shown = xml ? p.name().replace("&", "&amp;").replace("<", "&lt;") : properties ? escape(p.name()) : p.name();
+            String shown = xml ? xml(p.name()) : properties ? escape(p.name()) : p.name();
             return text.replace("@NAME@", shown).replace("@ID@", id).replace("@SLUG@", slug.isEmpty() ? "App" : slug).replace("@EXEC@", slug.isEmpty() ? "App" : slug)
                     .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass()).getBytes(StandardCharsets.UTF_8);
         });
+        declarePermissions(p, classes, dir, android);
+        icon(p, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
         PhoneBuild.jar(classes, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
         Path assets = dir.resolve(android ? "app/src/main/assets" : "resources");
@@ -116,6 +134,69 @@ public final class Main {
             }
         }
         return dir;
+    }
+
+    private static final String FROM = "<!-- roboj:permisos -->", TO = "<!-- /roboj:permisos -->";
+
+    /** Reescribe el bloque marcado del manifiesto; el resto del archivo no se toca. */
+    private static void declarePermissions(Project p, Path classes, Path dir, boolean android) throws IOException {
+        Path file = dir.resolve(android ? "app/src/main/AndroidManifest.xml" : "Info.plist.xml");
+        String text = Files.readString(file);
+        int from = text.indexOf(FROM), to = text.indexOf(TO);
+        Set<Permission> used = Permission.usedBy(classes);
+        if (from < 0 || to < from) {
+            if (!used.isEmpty()) System.out.println("Aviso: " + file.getFileName() + " no tiene el bloque " + FROM + "; declara tú los permisos.");
+            return;
+        }
+        String indent = text.substring(text.lastIndexOf('\n', from) + 1, from);
+        StringBuilder b = new StringBuilder(FROM).append('\n');
+        for (Permission x : used) {
+            if (android) {
+                for (String name : x.android) b.append(indent).append("<uses-permission android:name=\"android.permission.").append(name).append("\" />\n");
+            } else if (x.ios != null) {
+                String reason = p.settings.getProperty(x.key);
+                if (reason == null) {
+                    reason = x.defaultReason(p.name());
+                    System.out.println("Sugerencia: Apple revisa el motivo de cada permiso. Escríbelo en roboj.properties: " + x.key + "=...");
+                }
+                b.append(indent).append("<key>").append(x.ios).append("</key>\n").append(indent).append("<string>").append(xml(reason)).append("</string>\n");
+            }
+        }
+        Files.writeString(file, text.substring(0, from) + b + indent + text.substring(to));
+        if (!used.isEmpty()) System.out.println("Permisos detectados: " + used.stream().map(x -> x.key).collect(java.util.stream.Collectors.joining(", ")));
+    }
+
+    /** {@code res/icon.png}, cuadrado y de 1024 de lado, es el icono en ambas plataformas. */
+    private static void icon(Project p, Path dir, boolean android) throws IOException {
+        Path own = p.resources().resolve("icon.png");
+        BufferedImage source;
+        try (InputStream in = Files.exists(own) ? Files.newInputStream(own) : Main.class.getResourceAsStream("/roboj/icon.png")) {
+            source = ImageIO.read(in);
+        }
+        if (source == null) throw new Stop("No pude leer res/icon.png");
+        Path target = dir.resolve(android ? "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" : "resources/Images.xcassets/AppIcon.appiconset/icon.png");
+        Files.createDirectories(target.getParent());
+        int side = android ? 192 : 1024;
+        // Sin transparencia: Apple la rechaza en los iconos.
+        BufferedImage out = new BufferedImage(side, side, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = out.createGraphics();
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, side, side);
+        g.drawImage(source.getScaledInstance(side, side, Image.SCALE_SMOOTH), 0, 0, null);
+        g.dispose();
+        ImageIO.write(out, "png", target.toFile());
+        if (!android) {
+            Files.writeString(target.resolveSibling("Contents.json"), """
+                    {
+                      "images": [{ "idiom": "universal", "platform": "ios", "size": "1024x1024", "filename": "icon.png" }],
+                      "info": { "author": "xcode", "version": 1 }
+                    }
+                    """);
+        }
+    }
+
+    private static String xml(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;");
     }
 
     private static String escape(String s) {

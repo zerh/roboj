@@ -48,7 +48,7 @@ abstract class Scroller extends Component {
     /** Arrastre con el dedo: {@code dy} positivo mueve el contenido hacia abajo. */
     final void drag(float dy) {
         float next = offset - dy, max = maxOffset();
-        if (!ui.host.cupertino()) {
+        if (!ui.platform.cupertino()) {
             moveTo(Math.max(0, Math.min(max, next)));
             return;
         }
@@ -69,7 +69,7 @@ abstract class Scroller extends Component {
             if (!outside) return;
             v = 0;
         }
-        simulation = ui.host.cupertino() ? new Physics.Bouncing(offset, v, 0, max) : new Physics.Clamping(offset, v, 0, max);
+        simulation = ui.platform.cupertino() ? new Physics.Bouncing(offset, v, 0, max) : new Physics.Clamping(offset, v, 0, max);
         simulationStart = ui.now();
         shifted = 0;
         ui.activeScrollers.add(this);

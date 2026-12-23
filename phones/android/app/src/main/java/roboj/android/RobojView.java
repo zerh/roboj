@@ -2,97 +2,49 @@ package roboj.android;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.text.Editable;
-import android.text.InputType;
-import android.text.TextWatcher;
-import android.util.Log;
-import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeProvider;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.FrameLayout;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import roboj.ui.App;
-import roboj.ui.Font;
-import roboj.ui.Host;
-import roboj.ui.TextField;
 import roboj.ui.UI;
 
-/** Une RoboJ con Android: dibujo, toques, teclado nativo, portapapeles y TalkBack. */
+/** La superficie de la app en Android: dibujo, toques y TalkBack. Los servicios están en {@link AndroidPlatform}. */
 @SuppressLint("ViewConstructor")
-public final class RobojView extends FrameLayout implements Host {
-    private final Fonts fonts;
+public final class RobojView extends FrameLayout {
+    final Requests requests;
     private final AndroidCanvas canvas;
     private final UI ui;
-    private final EditText editor;
     private final float density;
-    private TextField field;
-    private boolean updating;
     private int insetTop, insetBottom;
 
     @SuppressWarnings("deprecation")
     public RobojView(Activity activity, App app, boolean dark) {
         super(activity);
         density = getResources().getDisplayMetrics().density;
-        fonts = new Fonts(activity);
+        Fonts fonts = new Fonts(activity);
         canvas = new AndroidCanvas(fonts);
+        requests = new Requests(activity);
         setWillNotDraw(false);
         setFocusableInTouchMode(true);
         setSystemUiVisibility(SYSTEM_UI_FLAG_LAYOUT_STABLE | SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         activity.getWindow().setStatusBarColor(Color.TRANSPARENT);
         activity.getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
-        editor = new EditText(activity);
-        editor.setBackground(null);
-        editor.setPadding(0, 0, 0, 0);
-        editor.setVisibility(GONE);
-        editor.setSingleLine(true);
-        editor.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (field != null && !updating) field.nativeChange(s.toString());
-            }
-        });
-        editor.setOnEditorActionListener((v, action, event) -> {
-            if (field != null && (event == null || event.getAction() == android.view.KeyEvent.ACTION_DOWN)) field.submit();
-            return true;
-        });
-        addView(editor, new LayoutParams(1, 1));
-
-        ui = new UI(this, asset("styles.css"), dark);
+        AndroidPlatform platform = new AndroidPlatform(activity, this, fonts, requests, new NativeEditor(this, fonts, density));
+        byte[] css = platform.resources().read("styles.css");
+        ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), dark);
         dark(dark);
         ui.start(app);
-    }
-
-    private String asset(String name) {
-        try (InputStream in = getContext().getAssets().open(name)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
-            return out.toString("UTF-8");
-        } catch (IOException e) {
-            Log.w("RoboJ", "No encontré " + name);
-            return "";
-        }
     }
 
     @SuppressWarnings("deprecation")
@@ -158,94 +110,6 @@ public final class RobojView extends FrameLayout implements Host {
         }
         ui.pointer(type, e.getX() / density, e.getY() / density, e.getEventTime(), false);
         return true;
-    }
-
-    // ---- Host ----
-
-    @Override public Platform platform() { return Platform.ANDROID; }
-    @Override public boolean cupertino() { return false; }
-    @Override public float textWidth(String text, Font font) { return fonts.paint(font).measureText(text); }
-    @Override public void requestFrame() { postInvalidateOnAnimation(); }
-    @Override public void runOnUi(Runnable task) { new android.os.Handler(android.os.Looper.getMainLooper()).post(task); }
-
-    private ClipboardManager clipboardManager() {
-        return (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-    }
-
-    @Override
-    public String clipboard() {
-        ClipData clip = clipboardManager().getPrimaryClip();
-        return clip == null || clip.getItemCount() == 0 ? null : String.valueOf(clip.getItemAt(0).coerceToText(getContext()));
-    }
-
-    @Override
-    public void clipboard(String text) {
-        clipboardManager().setPrimaryClip(ClipData.newPlainText("texto", text));
-    }
-
-    // ---- teclado ----
-
-    private InputMethodManager keyboard() {
-        return (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-    }
-
-    private static int inputType(TextField f) {
-        if (f.isPassword()) return InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
-        switch (f.keyboardType()) {
-            case NUMBER: return InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED;
-            case EMAIL: return InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS;
-            case PHONE: return InputType.TYPE_CLASS_PHONE;
-            case URL: return InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI;
-            default: return InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
-        }
-    }
-
-    @Override
-    public boolean beginTextInput(TextField f) {
-        field = null;
-        editor.setInputType(inputType(f));
-        editor.setTypeface(fonts.typeface(400));
-        editor.setTextSize(TypedValue.COMPLEX_UNIT_PX, f.fontSize() * density);
-        editor.setTextColor(f.textColor());
-        editor.setHint(f.placeholder());
-        editor.setHintTextColor(0xFF8A919E);
-        editor.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        editor.setText(f.value());
-        editor.setSelection(editor.length());
-        field = f;
-        moveTextInput(f);
-        editor.setVisibility(VISIBLE);
-        editor.requestFocus();
-        editor.post(() -> keyboard().showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT));
-        return true;
-    }
-
-    @Override
-    public void moveTextInput(TextField f) {
-        if (!editor.getText().toString().equals(f.value())) {
-            updating = true;
-            editor.setText(f.value());
-            editor.setSelection(editor.length());
-            updating = false;
-        }
-        float[] b = f.textBounds();
-        int w = Math.round(b[2] * density), h = Math.round(b[3] * density);
-        LayoutParams p = (LayoutParams) editor.getLayoutParams();
-        if (p.width != w || p.height != h) {
-            p.width = w;
-            p.height = h;
-            editor.post(() -> editor.setLayoutParams(p));
-        }
-        editor.setTranslationX(b[0] * density);
-        editor.setTranslationY(b[1] * density);
-    }
-
-    @Override
-    public void endTextInput() {
-        field = null;
-        keyboard().hideSoftInputFromWindow(getWindowToken(), 0);
-        editor.setVisibility(GONE);
-        requestFocus();
     }
 
     // ---- TalkBack ----
@@ -321,6 +185,7 @@ public final class RobojView extends FrameLayout implements Host {
             case "button": return "android.widget.Button";
             case "checkbox": return "android.widget.CheckBox";
             case "switch": return "android.widget.Switch";
+            case "tab": return "android.widget.Button";
             case "textfield": return "android.widget.EditText";
             case "image": return "android.widget.ImageView";
             default: return "android.widget.TextView";

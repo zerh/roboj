@@ -133,8 +133,8 @@ public abstract class Component {
         requireUi().toast(message);
     }
 
-    protected final Host.Platform platform() {
-        return requireUi().host.platform();
+    protected final roboj.platform.Platform.Kind platform() {
+        return requireUi().platform.kind();
     }
 
     private UI requireUi() {
@@ -173,7 +173,8 @@ public abstract class Component {
         ui = owner;
         styled = false;
         for (Runnable b : bindings) effects.add(Effect.of(b));
-        for (Component c : new ArrayList<>(children)) c.mount(owner);
+        // Un vínculo pudo haber agregado hijos que ya están montados.
+        for (Component c : new ArrayList<>(children)) if (c.ui == null) c.mount(owner);
         onMount();
         owner.invalidateStyle();
     }
@@ -196,7 +197,7 @@ public abstract class Component {
     }
 
     final void repaint() {
-        if (ui != null) ui.host.requestFrame();
+        if (ui != null) ui.requestFrame();
     }
 
     // ---- estilo ----
@@ -301,6 +302,28 @@ public abstract class Component {
         invalidate();
     }
 
+    /** Muestra u oculta sin animación; para usar durante el layout. */
+    final void appear(boolean on) {
+        shown = on;
+        presence = on ? 1 : 0;
+    }
+
+    /** Desplazamiento visual que vuelve solo a cero: así se mueven las filas de una lista. */
+    private float nudge;
+    private UI.Animation nudgeAnim;
+
+    final void slideFrom(float dy) {
+        if (nudgeAnim != null) nudgeAnim.cancel();
+        float from = nudge + dy;
+        nudge = from;
+        nudgeAnim = ui.animate(260, 0, roboj.anim.Curve.EMPHASIZED, v -> nudge = Transform.lerp(from, 0, v), null);
+    }
+
+    final void fadeIn() {
+        presence = 0;
+        presenceAnim = ui.animate(220, 0, roboj.anim.Curve.EASE_OUT, v -> presence = (float) v, null);
+    }
+
     /** Sigue ocupando lugar mientras termina de desaparecer. */
     final boolean present() {
         return shown || presence > 0.001f;
@@ -369,7 +392,7 @@ public abstract class Component {
         float opacity = visual(Prop.OPACITY, 1f) * presence;
         if (opacity <= 0.002f) return;
         c.save();
-        c.translate(x, y);
+        c.translate(x, y + nudge);
         Transform t = visual(Prop.TRANSFORM, Transform.NONE);
         float scale = t.scale() * (motion == Motion.SCALE ? 0.92f + 0.08f * presence : 1);
         if (t.x() != 0 || t.y() != 0) c.translate(t.x(), t.y());

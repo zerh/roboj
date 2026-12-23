@@ -12,8 +12,10 @@ import org.robovm.apple.coregraphics.CGPoint;
 import org.robovm.apple.coregraphics.CGRect;
 import org.robovm.apple.coregraphics.CGSize;
 import org.robovm.apple.foundation.NSString;
+import roboj.platform.Bitmap;
 import roboj.ui.Canvas;
 import roboj.ui.Font;
+import roboj.ui.Path;
 
 /** Dibujo sobre Core Graphics. */
 final class IosCanvas implements Canvas {
@@ -123,5 +125,22 @@ final class IosCanvas implements Canvas {
     public void text(String text, float x, float y, Font font, int argb) {
         if (text.isEmpty()) return;
         NSString.draw(text, new CGPoint(x, y - fonts.ascender(font)), fonts.attributes(font, argb));
+    }
+
+    @Override
+    public void image(Bitmap bitmap, float x, float y, float w, float h) {
+        ((IosBitmap) bitmap).image.draw(new CGRect(x, y, w, h));
+    }
+
+    @Override
+    public void path(Path path, float width, int argb) {
+        line(width, argb, true);
+        path.replay(new Path.Sink() {
+            @Override public void move(float x, float y) { c.moveToPoint(x, y); }
+            @Override public void line(float x, float y) { c.addLineToPoint(x, y); }
+            @Override public void cubic(float a, float b, float d, float e, float x, float y) { c.addCurveToPoint(a, b, d, e, x, y); }
+            @Override public void close() { c.closePath(); }
+        });
+        c.strokePath();
     }
 }

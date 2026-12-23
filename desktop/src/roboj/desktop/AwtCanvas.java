@@ -18,8 +18,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import roboj.platform.Bitmap;
 import roboj.ui.Canvas;
 import roboj.ui.Font;
+import roboj.ui.Path;
 
 /** Dibujo de escritorio sobre Java2D. */
 final class AwtCanvas implements Canvas {
@@ -190,5 +192,27 @@ final class AwtCanvas implements Canvas {
         g.setColor(new Color(color, true));
         g.setFont(Fonts.awt(font));
         g.drawString(text, x, y);
+    }
+
+    @Override
+    public void image(Bitmap bitmap, float x, float y, float w, float h) {
+        BufferedImage img = ((AwtBitmap) bitmap).image();
+        AffineTransform t = AffineTransform.getTranslateInstance(x, y);
+        t.scale(w / img.getWidth(), h / img.getHeight());
+        g.drawImage(img, t, null);
+    }
+
+    @Override
+    public void path(Path path, float width, int color) {
+        Path2D.Float p = new Path2D.Float();
+        path.replay(new Path.Sink() {
+            @Override public void move(float x, float y) { p.moveTo(x, y); }
+            @Override public void line(float x, float y) { p.lineTo(x, y); }
+            @Override public void cubic(float a, float b, float c, float d, float x, float y) { p.curveTo(a, b, c, d, x, y); }
+            @Override public void close() { p.closePath(); }
+        });
+        g.setColor(new Color(color, true));
+        g.setStroke(round(width));
+        g.draw(p);
     }
 }

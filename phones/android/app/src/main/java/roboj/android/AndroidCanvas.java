@@ -6,6 +6,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import java.util.ArrayList;
 import java.util.List;
+import roboj.platform.Bitmap;
 import roboj.ui.Canvas;
 import roboj.ui.Font;
 
@@ -13,6 +14,7 @@ import roboj.ui.Font;
 final class AndroidCanvas implements Canvas {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint picture = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final Path path = new Path();
     private final List<Float> alphas = new ArrayList<>();
@@ -108,5 +110,24 @@ final class AndroidCanvas implements Canvas {
         Paint p = fonts.paint(font);
         p.setColor(color(argb));
         c.drawText(text, x, y, p);
+    }
+
+    @Override
+    public void image(Bitmap bitmap, float x, float y, float w, float h) {
+        picture.setAlpha(Math.round(255 * alpha));
+        rect.set(x, y, x + w, y + h);
+        c.drawBitmap(((AndroidBitmap) bitmap).image, null, rect, picture);
+    }
+
+    @Override
+    public void path(roboj.ui.Path shape, float width, int argb) {
+        path.rewind();
+        shape.replay(new roboj.ui.Path.Sink() {
+            @Override public void move(float x, float y) { path.moveTo(x, y); }
+            @Override public void line(float x, float y) { path.lineTo(x, y); }
+            @Override public void cubic(float a, float b, float d, float e, float x, float y) { path.cubicTo(a, b, d, e, x, y); }
+            @Override public void close() { path.close(); }
+        });
+        c.drawPath(path, line(width, argb, true));
     }
 }

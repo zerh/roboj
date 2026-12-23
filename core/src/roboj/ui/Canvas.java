@@ -1,5 +1,7 @@
 package roboj.ui;
 
+import roboj.platform.Bitmap;
+
 /** Lo único que cada plataforma debe saber dibujar. Los colores van en ARGB. */
 public interface Canvas {
     void save();
@@ -19,6 +21,10 @@ public interface Canvas {
     void shadow(float x, float y, float w, float h, float radius, float blur, int color);
     /** {@code y} es la línea base del texto. */
     void text(String text, float x, float y, Font font, int color);
+
+    void image(Bitmap bitmap, float x, float y, float w, float h);
+    /** Traza el contorno con puntas redondeadas. */
+    void path(Path path, float width, int color);
 
     default void fillRect(float x, float y, float w, float h, int color) {
         fillRoundRect(x, y, w, h, 0, color);

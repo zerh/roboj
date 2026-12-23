@@ -47,6 +47,8 @@
             <string>UIInterfaceOrientationLandscapeRight</string>
         </array>
 
+        <!-- roboj:permisos -->
+        <!-- /roboj:permisos -->
         <key>UIAppFonts</key>
         <array>
             <string>Inter-Regular.otf</string>

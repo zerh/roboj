@@ -5,8 +5,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.InputEvent;
@@ -30,23 +28,25 @@ import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import roboj.lower.PhoneBuild;
+import roboj.platform.Window;
 import roboj.ui.App;
+import roboj.ui.AppLayout;
 import roboj.ui.CssException;
 import roboj.ui.Font;
-import roboj.ui.Host;
 import roboj.ui.Screen;
 import roboj.ui.TextField;
 import roboj.ui.UI;
 
 /** El teléfono simulado: carga la app, la dibuja y le pasa ratón y teclado. */
 @SuppressWarnings("serial")
-final class Phone extends JComponent implements Host {
+final class Phone extends JComponent implements Window {
     private static final int BEZEL = 12;
 
     final Project project;
     private final Consumer<String> status;
     Device device = Device.IPHONE;
     boolean dark;
+    private final DesktopPlatform platform;
     private UI ui;
     private ClassLoader loader;
     private String error;
@@ -56,6 +56,7 @@ final class Phone extends JComponent implements Host {
     Phone(Project project, Consumer<String> status) {
         this.project = project;
         this.status = status;
+        platform = new DesktopPlatform(this, project);
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         enableInputMethods(true);
@@ -140,7 +141,7 @@ final class Phone extends JComponent implements Host {
             Constructor<?> make = main.getDeclaredConstructor();
             make.setAccessible(true);
             if (!(make.newInstance() instanceof App app)) throw new IOException(project.mainClass() + " debe extender App");
-            UI next = new UI(this, project.css(), dark);
+            UI next = new UI(platform, project.css(), dark);
             applySize(next);
             if (keepState && ui != null) copyStatics(classes, fresh);
             List<Screen> screens = new ArrayList<>();
@@ -188,6 +189,12 @@ final class Phone extends JComponent implements Host {
             }
             if (!fresh.get(i).getClass().getName().equals(before.getClass().getName())) return;
             StateTransfer.copy(before, fresh.get(i));
+            if (before instanceof AppLayout was && fresh.get(i) instanceof AppLayout now) {
+                for (int p = 0; p < Math.min(was.pages().size(), now.pages().size()); p++) {
+                    if (was.pages().get(p) != null) StateTransfer.copy(was.pages().get(p), now.page(p));
+                }
+                now.select(was.selected());
+            }
         }
     }
 
@@ -309,6 +316,8 @@ final class Phone extends JComponent implements Host {
         TextField.Key key = switch (e.getKeyCode()) {
             case KeyEvent.VK_LEFT -> mac && command ? TextField.Key.HOME : word ? TextField.Key.WORD_LEFT : TextField.Key.LEFT;
             case KeyEvent.VK_RIGHT -> mac && command ? TextField.Key.END : word ? TextField.Key.WORD_RIGHT : TextField.Key.RIGHT;
+            case KeyEvent.VK_UP -> TextField.Key.UP;
+            case KeyEvent.VK_DOWN -> TextField.Key.DOWN;
             case KeyEvent.VK_HOME -> TextField.Key.HOME;
             case KeyEvent.VK_END -> TextField.Key.END;
             case KeyEvent.VK_BACK_SPACE -> word ? TextField.Key.WORD_BACKSPACE : TextField.Key.BACKSPACE;
@@ -346,9 +355,10 @@ final class Phone extends JComponent implements Host {
         c.fillRoundRect(-BEZEL, -BEZEL, w + BEZEL * 2, h + BEZEL * 2, corner + BEZEL, 0xFF15171B);
         c.save();
         c.clipRoundRect(0, 0, w, h, corner);
-        c.fillRect(0, 0, w, h, dark ? 0xFF0E1116 : 0xFFF6F7F9);
+        c.fillRect(0, 0, w, h, dark ? 0xFF101721 : 0xFFF5F7FA);
         if (ui != null) guard(() -> ui.frame(new AwtCanvas((Graphics2D) g.create()), clock()));
         statusBar(c, w, h);
+        paintBanner(c, w);
         if (error != null) paintError(c, w, h);
         c.restore();
         g.dispose();
@@ -388,22 +398,7 @@ final class Phone extends JComponent implements Host {
         }
     }
 
-    // ---- Host ----
-
-    @Override
-    public Platform platform() {
-        return Platform.DESKTOP;
-    }
-
-    @Override
-    public boolean cupertino() {
-        return device.cupertino;
-    }
-
-    @Override
-    public float textWidth(String text, Font font) {
-        return Fonts.width(text, font);
-    }
+    // ---- Window ----
 
     @Override
     public void requestFrame() {
@@ -411,22 +406,47 @@ final class Phone extends JComponent implements Host {
     }
 
     @Override
-    public void runOnUi(Runnable task) {
+    public void run(Runnable task) {
         SwingUtilities.invokeLater(() -> guard(task));
     }
 
-    @Override
-    public String clipboard() {
-        try {
-            return (String) Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor);
-        } catch (Exception e) {
-            return null;
-        }
+    /** Mensaje en la barra inferior de la ventana. */
+    void note(String text) {
+        status.accept(text);
     }
 
-    @Override
-    public void clipboard(String text) {
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+    // ---- notificaciones simuladas ----
+
+    private String bannerTitle, bannerBody;
+    private double bannerFrom;
+
+    void banner(String title, String body) {
+        bannerTitle = title;
+        bannerBody = body;
+        bannerFrom = clock();
+        requestFrame();
+    }
+
+    private void paintBanner(AwtCanvas c, float w) {
+        if (bannerTitle == null) return;
+        double t = clock() - bannerFrom;
+        if (t > 4200) {
+            bannerTitle = null;
+            return;
+        }
+        float in = (float) Math.min(1, Math.min(t / 260, (4200 - t) / 260));
+        float y = -80 + in * (90 + device.top * 0.6f);
+        c.shadow(12, y + 4, w - 24, 66, 20, 18, 0x50000000);
+        c.fillRoundRect(12, y, w - 24, 66, 20, dark ? 0xFF2A303A : 0xFFFFFFFF);
+        int ink = dark ? 0xFFF3F4F6 : 0xFF111827;
+        c.fillRoundRect(24, y + 14, 38, 38, 10, 0xFF006AF5);
+        c.text(project.name().substring(0, 1).toUpperCase(), 36, y + 40, new Font(20, 700), 0xFFFFFFFF);
+        c.save();
+        c.clipRoundRect(72, y, w - 100, 66, 0);
+        c.text(bannerTitle, 74, y + 29, new Font(15, 600), ink);
+        c.text(bannerBody, 74, y + 49, new Font(14, 400), ink & 0xFFFFFF | 0xB0000000);
+        c.restore();
+        requestFrame();
     }
 
     static Color background() {

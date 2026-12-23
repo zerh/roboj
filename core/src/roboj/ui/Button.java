@@ -2,9 +2,10 @@ package roboj.ui;
 
 import java.util.function.Supplier;
 
-/** Botón con texto. */
+/** Botón con texto, con icono o con ambos. */
 public class Button extends Component {
     private String text = "";
+    private Icon icon;
 
     public Button(String text, Runnable onTap) {
         this.text = text;
@@ -19,27 +20,47 @@ public class Button extends Component {
         });
     }
 
+    public Button(Icon icon, String text, Runnable onTap) {
+        this(text, onTap);
+        this.icon = icon;
+    }
+
+    /** Solo el icono. Descríbelo con {@code label("...")} para los lectores de pantalla. */
+    public Button(Icon icon, Runnable onTap) {
+        this(icon, "", onTap);
+    }
+
     @Override
     String typeName() {
         return "Button";
     }
 
+    private float iconSize() {
+        return icon == null ? 0 : style.num(Prop.FONT_SIZE, 16) * 1.3f;
+    }
+
+    private float iconSpace() {
+        return icon == null ? 0 : iconSize() + (text.isEmpty() ? 0 : 8);
+    }
+
     @Override
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
-        contentW = (float) Math.ceil(ui.host.textWidth(text, style.font()));
+        contentW = (float) Math.ceil(ui.textWidth(text, style.font()) + iconSpace());
         contentH = style.num(Prop.FONT_SIZE, 16) * 1.4f;
     }
 
     @Override
     void paintContent(Canvas c) {
         Font f = style.font();
-        float tw = ui.host.textWidth(text, f), free = innerW() - tw;
-        float tx = switch (style.word(Prop.TEXT_ALIGN, "center")) {
+        int color = visual(Prop.COLOR, 0xFF000000);
+        float free = innerW() - ui.textWidth(text, f) - iconSpace();
+        float tx = insetX() + switch (style.word(Prop.TEXT_ALIGN, "center")) {
             case "left" -> 0;
             case "right" -> free;
             default -> free / 2;
         };
-        c.text(text, insetX() + tx, h / 2 + f.size() * 0.355f, f, visual(Prop.COLOR, 0xFF000000));
+        if (icon != null) IconView.draw(c, icon, tx, (h - iconSize()) / 2, iconSize(), color);
+        c.text(text, tx + iconSpace(), h / 2 + f.size() * 0.355f, f, color);
     }
 
     @Override
@@ -50,6 +71,6 @@ public class Button extends Component {
     @Override
     String accessibleText() {
         String own = super.accessibleText();
-        return own.isEmpty() ? text : own;
+        return !own.isEmpty() ? own : !text.isEmpty() ? text : icon == null ? "" : icon.name().toLowerCase(java.util.Locale.ROOT);
     }
 }

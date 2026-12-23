@@ -1,0 +1,25 @@
+.top    { padding: 4 16 10; gap: 8; }
+.page   { padding: 8 16 24; gap: 12; }
+.list   { padding: 2 16 16; gap: 8; }
+
+.name   { font-weight: 600; }
+.muted  { color: var(--muted); font-size: 14; }
+.low    { color: var(--danger); font-size: 14; }
+
+.square { width: 46; padding: 0; }
+.step   { width: 38; height: 38; padding: 0; background: var(--background); color: var(--primary); }
+
+.thumb  { width: 48; height: 48; border-radius: 10; }
+.photo  { height: 190; border-radius: 12; }
+.no-photo      { background: var(--background); justify-content: center; }
+.no-photo-icon { color: var(--muted); width: 20; height: 20; }
+
+.card, .card-column {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12;
+}
+.card        { padding: 10 12; gap: 10; transition: transform 140ms ease-out; }
+.card:active { transform: scale(0.98); }
+.card-column { padding: 14; gap: 12; }
+Column { gap: 2; }

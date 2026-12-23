@@ -1,68 +1,48 @@
 package roboj.ios;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.util.List;
 import org.robovm.apple.coreanimation.CADisplayLink;
 import org.robovm.apple.coregraphics.CGPoint;
 import org.robovm.apple.coregraphics.CGRect;
-import org.robovm.apple.dispatch.DispatchQueue;
-import org.robovm.apple.foundation.NSBundle;
+import org.robovm.apple.foundation.NSArray;
+import org.robovm.apple.foundation.NSMutableArray;
+import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSRunLoop;
 import org.robovm.apple.foundation.NSRunLoopMode;
 import org.robovm.apple.foundation.NSSet;
+import org.robovm.apple.uikit.UIAccessibilityElement;
+import org.robovm.apple.uikit.UIAccessibilityTraits;
 import org.robovm.apple.uikit.UIEdgeInsets;
 import org.robovm.apple.uikit.UIEvent;
 import org.robovm.apple.uikit.UIGraphics;
 import org.robovm.apple.uikit.UIKeyboardAnimation;
-import org.robovm.apple.uikit.UIKeyboardType;
-import org.robovm.apple.uikit.UIPasteboard;
-import org.robovm.apple.uikit.UITextField;
-import org.robovm.apple.uikit.UITextFieldDelegateAdapter;
 import org.robovm.apple.uikit.UITouch;
 import org.robovm.apple.uikit.UITraitCollection;
 import org.robovm.apple.uikit.UIUserInterfaceStyle;
 import org.robovm.apple.uikit.UIView;
+import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
 import org.robovm.objc.annotation.CustomClass;
+import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.ui.App;
-import roboj.ui.Font;
-import roboj.ui.Host;
-import roboj.ui.TextField;
 import roboj.ui.UI;
 
-/** Une RoboJ con iOS: dibujo, toques, teclado nativo y portapapeles. */
+/** La superficie de la app en iOS: dibujo, toques y VoiceOver. Los servicios están en {@link IosPlatform}. */
 @CustomClass("RobojView")
-public class RobojView extends UIView implements Host {
-    private final Fonts fonts = new Fonts();
-    private final IosCanvas canvas = new IosCanvas(fonts);
-    private final UITextField editor = new UITextField();
-    private final UITextFieldDelegateAdapter editorDelegate;
+public class RobojView extends UIView {
+    final UIViewController controller;
+    private final IosCanvas canvas;
     private final CADisplayLink link;
-    private final App app;
     private UI ui;
     private UITouch finger;
-    private TextField field;
     private double keyboard;
 
-    public RobojView(App app) {
-        this.app = app;
-        editorDelegate = new UITextFieldDelegateAdapter() {
-            @Override
-            public boolean shouldReturn(UITextField f) {
-                if (field != null) field.submit();
-                return false;
-            }
-        };
-        editor.setHidden(true);
-        editor.setDelegate(editorDelegate);
-        editor.addOnEditingChangedListener(control -> {
-            if (field != null) field.nativeChange(editor.getText());
-        });
-        addSubview(editor);
-
+    public RobojView(App app, UIViewController controller) {
+        this.controller = controller;
+        Fonts fonts = new Fonts();
+        canvas = new IosCanvas(fonts);
         link = new CADisplayLink((CADisplayLink l) -> {
             l.setPaused(true);
             setNeedsDisplay();
@@ -83,17 +63,14 @@ public class RobojView extends UIView implements Host {
             }
         });
 
-        ui = new UI(this, resource("styles.css"), isDark());
+        IosPlatform platform = new IosPlatform(this, fonts, new NativeEditor(this, fonts));
+        byte[] css = platform.resources().read("styles.css");
+        ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), isDark());
         ui.start(app);
     }
 
-    private static String resource(String name) {
-        try {
-            return new String(Files.readAllBytes(Paths.get(NSBundle.getMainBundle().getResourcePath(), name)), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            System.err.println("RoboJ: no encontré " + name);
-            return "";
-        }
+    void requestFrame() {
+        link.setPaused(false);
     }
 
     private boolean isDark() {
@@ -173,51 +150,23 @@ public class RobojView extends UIView implements Host {
         finger = null;
     }
 
-    // ---- Host ----
+    // ---- VoiceOver ----
 
-    @Override public Platform platform() { return Platform.IOS; }
-    @Override public boolean cupertino() { return true; }
-    @Override public float textWidth(String text, Font font) { return fonts.width(text, font); }
-    @Override public void requestFrame() { if (link != null) link.setPaused(false); }
-    @Override public void runOnUi(Runnable task) { DispatchQueue.getMainQueue().async(task); }
-    @Override public String clipboard() { return UIPasteboard.getGeneralPasteboard().getString(); }
-    @Override public void clipboard(String text) { UIPasteboard.getGeneralPasteboard().setString(text); }
-
-    private static UIKeyboardType keyboardType(TextField f) {
-        switch (f.keyboardType()) {
-            case NUMBER: return UIKeyboardType.DecimalPad;
-            case EMAIL: return UIKeyboardType.EmailAddress;
-            case PHONE: return UIKeyboardType.PhonePad;
-            case URL: return UIKeyboardType.URL;
-            default: return UIKeyboardType.Default;
+    /** VoiceOver pregunta qué hay en pantalla. Al activar un elemento, iOS simula un toque en su centro. */
+    @Method(selector = "accessibilityElements")
+    public NSArray<NSObject> accessibilityElements() {
+        List<UI.Accessible> items = ui.accessibleElements();
+        NSMutableArray<NSObject> out = new NSMutableArray<>();
+        for (UI.Accessible item : items) {
+            UIAccessibilityElement e = new UIAccessibilityElement();
+            e.setValueForKey(this, "accessibilityContainer");
+            e.setAccessibilityElement(true);
+            e.setAccessibilityLabel(item.text);
+            e.setAccessibilityFrameInContainerSpace(new CGRect(item.x, item.y, item.w, item.h));
+            boolean text = item.role.equals("text"), image = item.role.equals("image");
+            e.setAccessibilityTraits(text ? UIAccessibilityTraits.StaticText : image ? UIAccessibilityTraits.Image : UIAccessibilityTraits.Button);
+            out.add(e);
         }
-    }
-
-    @Override
-    public boolean beginTextInput(TextField f) {
-        field = f;
-        editor.setSecureTextEntry(f.isPassword());
-        editor.setKeyboardType(keyboardType(f));
-        editor.setFont(fonts.font(new Font(f.fontSize(), 400)));
-        editor.setTextColor(Fonts.color(f.textColor()));
-        editor.setPlaceholder(f.placeholder());
-        moveTextInput(f);
-        editor.setHidden(false);
-        editor.becomeFirstResponder();
-        return true;
-    }
-
-    @Override
-    public void moveTextInput(TextField f) {
-        if (!f.value().equals(editor.getText())) editor.setText(f.value());
-        float[] b = f.textBounds();
-        editor.setFrame(new CGRect(b[0], b[1], b[2], b[3]));
-    }
-
-    @Override
-    public void endTextInput() {
-        field = null;
-        editor.resignFirstResponder();
-        editor.setHidden(true);
+        return out;
     }
 }

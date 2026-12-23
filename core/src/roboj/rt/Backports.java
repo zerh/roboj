@@ -12,7 +12,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -156,6 +158,22 @@ public final class Backports {
     @Replaces(Optional.class)
     public static boolean isEmpty(Optional<?> o) {
         return !o.isPresent();
+    }
+
+    @Replaces(Optional.class)
+    public static void ifPresentOrElse(Optional<Object> o, Consumer<Object> some, Runnable none) {
+        if (o.isPresent()) some.accept(o.get());
+        else none.run();
+    }
+
+    @Replaces(Optional.class)
+    public static Optional<?> or(Optional<?> o, Supplier<? extends Optional<?>> other) {
+        return o.isPresent() ? o : other.get();
+    }
+
+    @Replaces(Optional.class)
+    public static Stream<?> stream(Optional<?> o) {
+        return o.isPresent() ? Stream.of(o.get()) : Stream.empty();
     }
 
     @Replaces(value = Predicate.class, isStatic = true)

@@ -25,7 +25,7 @@ public class ListView<T> extends Scroller {
     private final Map<Object, Mounted<T>> mounted = new HashMap<>();
     private final Map<Object, Float> heights = new HashMap<>();
     private float estimate = 56, rowWidth = -1;
-    private boolean estimated;
+    private boolean estimated, changed;
 
     public ListView(Supplier<List<T>> source, Function<T, ?> key, Function<T, Component> row) {
         this.key = key;
@@ -38,6 +38,7 @@ public class ListView<T> extends Scroller {
                 if (!keys.add(key.apply(t))) throw new IllegalStateException("ListView: la clave " + key.apply(t) + " está repetida");
             }
             heights.keySet().retainAll(keys);
+            changed = !mounted.isEmpty();
             invalidate();
         });
     }
@@ -97,6 +98,11 @@ public class ListView<T> extends Scroller {
             estimated = false;
             rowWidth = width;
         }
+        // Tras un cambio en los datos, cada fila se desliza desde donde estaba y las nuevas aparecen.
+        boolean animate = changed;
+        changed = false;
+        Map<Object, Float> places = new HashMap<>();
+        if (animate) mounted.forEach((k, m) -> places.put(k, m.view.y));
         List<Component> visible = new ArrayList<>();
         Set<Object> keep = new HashSet<>();
         float top = 0, from = offset - OVERSCAN, to = offset + innerH() + OVERSCAN;
@@ -114,6 +120,11 @@ public class ListView<T> extends Scroller {
                 rowH = view.h;
                 view.x = insetX();
                 view.y = insetY() + top;
+                if (animate) {
+                    Float old = places.get(k);
+                    if (old == null) view.fadeIn();
+                    else if (Math.abs(old - view.y) > 0.5f) view.slideFrom(old - view.y);
+                }
                 visible.add(view);
                 keep.add(k);
             } else if (top > to) {

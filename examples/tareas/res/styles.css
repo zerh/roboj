@@ -1,10 +1,4 @@
 /* Guarda este archivo con el simulador abierto: los cambios se ven al instante. */
-:root { --primary: #0f766e; }
-
-@media (prefers-color-scheme: dark) {
-  :root { --primary: #2dd4bf; --on-primary: #042f2e; }
-}
-
 .top    { padding: 0 16 12; gap: 12; }
 .page   { padding: 8 16 24; gap: 12; }
 .list   { padding: 4 16 16; gap: 8; }

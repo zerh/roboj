@@ -19,11 +19,11 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
-      - run: ./roboj prepare android examples/tareas
+      - run: ./roboj prepare android examples/tienda
       - run: ./gradlew assembleDebug
-        working-directory: examples/tareas/android
+        working-directory: examples/tienda/android
       - uses: actions/upload-artifact@v5
-        with: { name: tareas-android, path: examples/tareas/android/app/build/outputs/apk/debug/*.apk }
+        with: { name: tienda-android, path: examples/tienda/android/app/build/outputs/apk/debug/*.apk }
 
   ios:
     needs: pruebas
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
-      - run: ./roboj prepare ios examples/tareas
+      - run: ./roboj prepare ios examples/tienda
       # Compila para el simulador, sin firma: comprueba que la app pasa por MobiVM y Xcode.
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
-        working-directory: examples/tareas/ios
+        working-directory: examples/tienda/ios

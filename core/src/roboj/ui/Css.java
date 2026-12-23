@@ -307,7 +307,8 @@ final class Css {
             Prop.JUSTIFY_CONTENT, Set.of("flex-start", "center", "flex-end", "space-between", "space-around"),
             Prop.FLEX_WRAP, Set.of("nowrap", "wrap"),
             Prop.TEXT_ALIGN, Set.of("left", "center", "right"),
-            Prop.TEXT_DECORATION, Set.of("none", "line-through", "underline"));
+            Prop.TEXT_DECORATION, Set.of("none", "line-through", "underline"),
+            Prop.OBJECT_FIT, Set.of("cover", "contain"));
 
     private static String keyword(Prop p, String v) {
         Set<String> valid = WORDS.get(p);

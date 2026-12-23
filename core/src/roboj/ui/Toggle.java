@@ -46,7 +46,7 @@ abstract class Toggle extends Component {
 
     @Override
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
-        float label = text.isEmpty() ? 0 : 10 + (float) Math.ceil(ui.host.textWidth(text, style.font()));
+        float label = text.isEmpty() ? 0 : 10 + (float) Math.ceil(ui.textWidth(text, style.font()));
         contentW = boxWidth() + label;
         contentH = Math.max(24, style.num(Prop.FONT_SIZE, 16) * 1.4f);
     }

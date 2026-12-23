@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="@NAME@" android:theme="@style/RobojTheme" android:supportsRtl="true">
+    <!-- roboj:permisos -->
+    <!-- /roboj:permisos -->
+    <application android:label="@NAME@" android:icon="@mipmap/ic_launcher" android:theme="@style/RobojTheme" android:supportsRtl="true">
         <activity
             android:name="roboj.android.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|density"
@@ -12,5 +14,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider
+            android:name="roboj.android.SharedFiles"
+            android:authorities="${applicationId}.roboj"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <receiver android:name="roboj.android.Reminder" android:exported="false" />
     </application>
 </manifest>

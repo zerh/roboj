@@ -32,7 +32,7 @@ public class Main {
         public void willConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions options) {
             if (!(scene instanceof UIWindowScene)) return;
             UIViewController controller = new UIViewController();
-            controller.setView(new RobojView(new @MAIN@()));
+            controller.setView(new RobojView(new @MAIN@(), controller));
             window = new UIWindow((UIWindowScene) scene);
             window.setRootViewController(controller);
             window.makeKeyAndVisible();

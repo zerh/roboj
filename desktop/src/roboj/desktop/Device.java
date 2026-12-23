@@ -5,7 +5,8 @@ enum Device {
     IPHONE("iPhone", 393, 852, 54, 30, true),
     IPHONE_SMALL("iPhone pequeño", 375, 667, 20, 0, true),
     ANDROID("Android", 412, 892, 30, 22, false),
-    ANDROID_SMALL("Android pequeño", 360, 640, 24, 14, false);
+    ANDROID_SMALL("Android pequeño", 360, 640, 24, 14, false),
+    TABLET("Tableta", 834, 1112, 24, 20, true);
 
     final String label;
     final int width, height, top, bottom;

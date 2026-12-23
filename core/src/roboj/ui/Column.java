@@ -8,6 +8,6 @@ public class Column extends Container {
 
     @Override
     String typeName() {
-        return this instanceof Screen ? "Screen" : "Column";
+        return "Column";
     }
 }
