@@ -124,6 +124,12 @@ final class DesktopPlatform implements Platform {
     }
 
     private void pick(String title, Answer<Photo> answer) {
+        // simulator.photo=archivo en roboj.properties evita la ventana, para probar más rápido.
+        String fixed = project.settings.getProperty("simulator.photo");
+        if (fixed != null) {
+            read(project.dir.resolve(fixed), answer);
+            return;
+        }
         FileDialog d = new FileDialog((Frame) SwingUtilities.getWindowAncestor(phone), title, FileDialog.LOAD);
         d.setFilenameFilter((dir, name) -> name.toLowerCase().matches(".*\\.(jpe?g|png|gif)"));
         d.setVisible(true);
@@ -131,10 +137,14 @@ final class DesktopPlatform implements Platform {
             answer.cancelled();
             return;
         }
+        read(Path.of(d.getDirectory(), d.getFile()), answer);
+    }
+
+    private static void read(Path file, Answer<Photo> answer) {
         try {
-            answer.ok(new Photo(Files.readAllBytes(Path.of(d.getDirectory(), d.getFile()))));
+            answer.ok(new Photo(Files.readAllBytes(file)));
         } catch (IOException e) {
-            answer.failed("No pude leer la imagen");
+            answer.failed("No pude leer " + file.getFileName());
         }
     }
 

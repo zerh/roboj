@@ -283,7 +283,7 @@ public final class UI {
             case SHEET -> {
                 c.translate(0, (p.h + insetBottom) * (1 - o.progress));
                 // El fondo redondeado baja hasta el borde de la ventana.
-                c.fillRoundRect(p.x, p.y - 8, p.w, p.h + insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
+                c.fillRoundRect(p.x, p.y, p.w, p.h + insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
             }
             case DRAWER -> c.translate(-p.w * (1 - o.progress), 0);
         }
@@ -542,7 +542,7 @@ public final class UI {
     }
 
     private void down(float px, float py, double t) {
-        if (change != null) return;
+        finishChange(); // Tocar durante una transición la termina, en vez de perder el toque.
         down = true;
         moved = false;
         samples = 0;

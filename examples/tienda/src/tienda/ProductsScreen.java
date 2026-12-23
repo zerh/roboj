@@ -28,11 +28,8 @@ public class ProductsScreen extends Screen {
     }
 
     private Component row(Product p) {
-        byte[] photo = Storage.read(p.photoKey());
         return new Row(
-            photo == null
-                ? new Row(new IconView(Icon.IMAGE).addClass("no-photo-icon")).addClass("thumb").addClass("no-photo")
-                : new Image(() -> new Photo(photo), "").addClass("thumb"),
+            thumbnail(p),
             new Column(
                 new Text(p.name()).addClass("name"),
                 new Text(stockText(p.stock())).addClass(p.stock() < 5 ? "low" : "muted")
@@ -40,6 +37,13 @@ public class ProductsScreen extends Screen {
             new Button(Icon.MINUS, () -> Store.save(p.withStock(p.stock() - 1))).addClass("step").enabled(p.stock() > 0).label("Quitar uno"),
             new Button(Icon.PLUS, () -> Store.save(p.withStock(p.stock() + 1))).addClass("step").label("Sumar uno")
         ).addClass("card").onTap(() -> navigate(new EditScreen(p)));
+    }
+
+    private static Component thumbnail(Product p) {
+        byte[] photo = Storage.read(p.photoKey());
+        if (photo != null) return new Image(() -> new Photo(photo), "").addClass("thumb");
+        if (p.isSample()) return new Image("product-" + p.id() + ".png", "").addClass("thumb");
+        return new Row(new IconView(Icon.IMAGE).addClass("no-photo-icon")).addClass("thumb").addClass("no-photo");
     }
 
     private static String stockText(Integer stock) {

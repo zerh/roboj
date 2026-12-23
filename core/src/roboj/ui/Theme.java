@@ -115,7 +115,7 @@ final class Theme {
             Tab { color: var(--muted); font-size: 11; font-weight: 600; transition: color 150ms; }
             .tab-on { color: var(--primary); }
             Dialog { background: var(--surface); border-radius: 20; padding: 22; gap: 10; box-shadow: 0 10 30 rgba(0, 0, 0, 0.25); }
-            Sheet { background: var(--surface); padding: 20 16 12 16; gap: 8; }
+            Sheet { background: var(--surface); border-radius: 20; padding: 20 16 12 16; gap: 8; }
             .dialog-title { font-size: 18; font-weight: 700; }
             .dialog-buttons { margin: 10 0 0 0; }
             .option { padding: 13 6; border-radius: 10; }

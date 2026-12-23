@@ -1,7 +1,11 @@
 name: RoboJ
-on: [push, pull_request, workflow_dispatch]
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
 jobs:
-  pruebas:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -12,7 +16,7 @@ jobs:
         with: { name: roboj, path: roboj.jar }
 
   android:
-    needs: pruebas
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -24,9 +28,23 @@ jobs:
         working-directory: examples/tienda/android
       - uses: actions/upload-artifact@v5
         with: { name: tienda-android, path: examples/tienda/android/app/build/outputs/apk/debug/*.apk }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: bash tools/ci-android.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: screenshots-android, path: shots/ }
 
   ios:
-    needs: pruebas
+    needs: test
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -34,6 +52,10 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
       - run: ./roboj prepare ios examples/tienda
-      # Compila para el simulador, sin firma: comprueba que la app pasa por MobiVM y Xcode.
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
         working-directory: examples/tienda/ios
+      - name: Open the app on an iPhone simulator
+        run: bash tools/ci-ios.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: screenshots-ios, path: shots/ }

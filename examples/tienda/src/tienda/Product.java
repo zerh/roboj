@@ -6,6 +6,11 @@ public record Product(int id, String name, String category, int stock, String no
         return new Product(id, name, category, Math.max(0, n), notes);
     }
 
+    /** Los tres productos de ejemplo traen su imagen en res/. */
+    boolean isSample() {
+        return id <= 3;
+    }
+
     String photoKey() {
         return "foto-" + id;
     }
