@@ -474,10 +474,8 @@ public final class AllTests {
             Component i = new Image(photo::get, "Foto").style("width: 100");
             Rig r = new Rig("", new TestScreen(new Row(i)), phone);
             photo.set(new roboj.device.Photo(new byte[] {40, 20}));
-            for (int n = 0; n < 100 && i.h == 0; n++) {
-                Thread.sleep(5);
-                r.run(10);
-            }
+            phone.finishBackgroundWork();
+            r.run(20);
             eq(i.w, 100f);
             eq(i.h, 50f);
         });

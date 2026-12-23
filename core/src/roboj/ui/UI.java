@@ -386,7 +386,7 @@ public final class UI {
     }
 
     /** Avanza animaciones y recalcula lo necesario, sin dibujar. */
-    void advance(double millis) {
+    public void advance(double millis) {
         now = millis;
         if (pressTimer != null && now >= pressAt) firePress();
         tick();

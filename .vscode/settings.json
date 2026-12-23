@@ -1,5 +1,5 @@
 {
-  "java.project.sourcePaths": ["core/src", "lower/src", "desktop/src", "cli/src", "tests/src", "examples/tareas/src"],
+  "java.project.sourcePaths": ["core/src", "lower/src", "desktop/src", "cli/src", "tests/src", "examples/tienda/src", "examples/tienda/test", "examples/tareas/src"],
   "java.project.outputPath": "build/vscode",
   "java.project.referencedLibraries": [],
   "files.exclude": { "build": true }

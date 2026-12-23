@@ -5,7 +5,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import roboj.device.Answer;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
@@ -26,6 +28,7 @@ import roboj.platform.Resources;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
+import roboj.ui.Tasks;
 
 /**
  * Teléfono de mentira para probar apps sin pantalla. Cada letra mide la mitad del tamaño de la
@@ -46,6 +49,17 @@ public class FakePlatform implements Platform {
     /** Campo que se edita con el control nativo, si {@link #nativeText} es verdadero. */
     public Editable editing;
     public boolean nativeText;
+
+    private final Thread owner = Thread.currentThread();
+    private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
+
+    /** Espera el trabajo en segundo plano y atiende sus respuestas, en el hilo de la prueba. */
+    public void finishBackgroundWork() {
+        do {
+            Tasks.awaitIdle();
+            for (Runnable r; (r = waiting.poll()) != null; ) r.run();
+        } while (Tasks.busy() || !waiting.isEmpty());
+    }
 
     private <T> void answer(String service, Answer<T> a, T value) {
         if (denied.contains(service)) a.denied();
@@ -73,7 +87,12 @@ public class FakePlatform implements Platform {
     public Window window() {
         return new Window() {
             @Override public void requestFrame() { frames++; }
-            @Override public void run(Runnable task) { task.run(); }
+
+            @Override
+            public void run(Runnable task) {
+                if (Thread.currentThread() == owner) task.run();
+                else waiting.add(task);
+            }
         };
     }
 

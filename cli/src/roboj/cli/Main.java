@@ -6,6 +6,11 @@ import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,6 +45,7 @@ public final class Main {
               roboj create <carpeta>          crea una app nueva
               roboj dev [carpeta]             abre el simulador y recarga al guardar
               roboj check [carpeta]           busca errores y API que no existen en los teléfonos
+              roboj test [carpeta]            corre las pruebas de test/
               roboj run android [carpeta]     instala la app en un teléfono o emulador
               roboj run ios [carpeta]         abre la app en el simulador de iPhone (solo Mac)
               roboj prepare android|ios       solo genera el proyecto, sin compilarlo
@@ -49,6 +55,7 @@ public final class Main {
               roboj create <folder>           create a new app
               roboj dev [folder]              open the simulator and reload on save
               roboj check [folder]            find errors and APIs that phones do not have
+              roboj test [folder]             run the tests in test/
               roboj run android [folder]      install the app on a phone or emulator
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
               roboj prepare android|ios       only generate the project, without building it
@@ -71,6 +78,7 @@ public final class Main {
             case "dev" -> Simulator.open(project(args, 1));
             case "create" -> create(args);
             case "check" -> check(project(args, 1));
+            case "test" -> test(project(args, 1));
             case "prepare", "run" -> {
                 String platform = args.length > 1 ? args[1] : "";
                 if (!platform.equals("android") && !platform.equals("ios")) throw new Stop("Indica la plataforma: roboj " + command + " android, o roboj " + command + " ios");
@@ -96,6 +104,50 @@ public final class Main {
         if (!warnings.isEmpty()) throw new Stop("\n" + warnings.size() + " problema(s) para los teléfonos.");
         System.out.println("Todo bien: la app solo usa lo que existe en Android e iOS.");
         return classes;
+    }
+
+    // ---- test ----
+
+    /** Cada método sin parámetros de las clases {@code *Test} es una prueba, con un objeto nuevo. */
+    private static void test(Project p) throws IOException, Project.CompileError {
+        Path app = p.compile(), out = p.compileTests(app);
+        int passed = 0, failed = 0;
+        URL[] where = {out.toUri().toURL(), app.toUri().toURL(), p.resources().toUri().toURL()};
+        try (URLClassLoader loader = new URLClassLoader(where, Main.class.getClassLoader())) {
+            loader.setDefaultAssertionStatus(true);
+            List<Path> classes;
+            try (Stream<Path> s = Files.walk(out)) {
+                classes = s.filter(f -> f.toString().endsWith("Test.class")).sorted().toList();
+            }
+            for (Path file : classes) {
+                Class<?> type = Class.forName(out.relativize(file).toString().replaceAll("\\.class$", "").replaceAll("[/\\\\]", "."), true, loader);
+                for (Method m : type.getDeclaredMethods()) {
+                    if (m.getParameterCount() > 0 || m.isSynthetic() || Modifier.isStatic(m.getModifiers()) || Modifier.isPrivate(m.getModifiers())) continue;
+                    try {
+                        var make = type.getDeclaredConstructor();
+                        make.setAccessible(true);
+                        m.setAccessible(true);
+                        m.invoke(make.newInstance());
+                        passed++;
+                        System.out.println("  ok     " + type.getSimpleName() + "." + m.getName());
+                    } catch (InvocationTargetException e) {
+                        failed++;
+                        Throwable cause = e.getCause();
+                        System.out.println("  FALLA  " + type.getSimpleName() + "." + m.getName() + ": " + cause);
+                        for (StackTraceElement at : cause.getStackTrace()) {
+                            if (at.getClassName().startsWith(type.getName())) {
+                                System.out.println("         " + at.getFileName() + ":" + at.getLineNumber());
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IOException(e);
+        }
+        System.out.println(passed + " bien, " + failed + " con fallas");
+        if (failed > 0) throw new Stop("");
     }
 
     // ---- teléfonos ----

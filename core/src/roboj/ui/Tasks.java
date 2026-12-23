@@ -3,6 +3,7 @@ package roboj.ui;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import roboj.platform.Window;
 
@@ -16,13 +17,41 @@ public final class Tasks {
         return t;
     });
 
+    private static final AtomicInteger RUNNING = new AtomicInteger();
+
     static void background(Runnable work) {
-        POOL.execute(work);
+        RUNNING.incrementAndGet();
+        POOL.execute(() -> {
+            try {
+                work.run();
+            } finally {
+                RUNNING.decrementAndGet();
+            }
+        });
+    }
+
+    /** Si queda trabajo en segundo plano. */
+    public static boolean busy() {
+        return RUNNING.get() > 0;
+    }
+
+    /** Bloquea hasta que termine el trabajo en segundo plano. Solo para pruebas. */
+    public static void awaitIdle() {
+        long limit = System.currentTimeMillis() + 10_000;
+        while (busy()) {
+            if (System.currentTimeMillis() > limit) throw new IllegalStateException("El trabajo en segundo plano no termina");
+            try {
+                Thread.sleep(1);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 
     public static <T> void run(Callable<T> work, Consumer<T> done, Consumer<Exception> failed) {
         Window window = Device.platform().window();
-        POOL.execute(() -> {
+        background(() -> {
             try {
                 T result = work.call();
                 window.run(() -> done.accept(result));

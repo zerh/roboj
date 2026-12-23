@@ -86,31 +86,18 @@ public final class Project {
         return out;
     }
 
+    /** Compila {@code test/} contra las clases de la app. */
+    public Path compileTests(Path classes) throws IOException, CompileError {
+        Path out = dir.resolve("build/test-classes");
+        delete(out);
+        compile(dir.resolve("test"), out, frameworkPath() + java.io.File.pathSeparator + classes);
+        return out;
+    }
+
     /** Compila a una carpeta nueva y la devuelve. */
     public Path compile() throws IOException, CompileError {
-        JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
-        if (javac == null) throw new IOException("Hace falta un JDK 25, no solo un JRE.");
-        List<Path> sources = files(sources(), ".java");
-        if (sources.isEmpty()) throw new CompileError("No hay archivos .java en " + sources());
         Path build = dir.resolve("build"), out = build.resolve("classes-" + System.nanoTime());
-        Files.createDirectories(out);
-        var problems = new DiagnosticCollector<JavaFileObject>();
-        try (var manager = javac.getStandardFileManager(problems, Locale.getDefault(), StandardCharsets.UTF_8)) {
-            List<String> options = List.of("--release", "25", "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", frameworkPath());
-            boolean ok = javac.getTask(new StringWriter(), manager, problems, options, null, manager.getJavaFileObjectsFromPaths(sources)).call();
-            if (!ok) {
-                delete(out);
-                StringBuilder b = new StringBuilder();
-                for (Diagnostic<? extends JavaFileObject> d : problems.getDiagnostics()) {
-                    if (d.getKind() != Diagnostic.Kind.ERROR) continue;
-                    if (d.getSource() != null) {
-                        b.append(sources().relativize(Path.of(d.getSource().toUri()))).append(':').append(d.getLineNumber()).append('\n');
-                    }
-                    b.append("  ").append(d.getMessage(Locale.getDefault()).replace("\n", "\n  ")).append("\n\n");
-                }
-                throw new CompileError(b.toString().strip());
-            }
-        }
+        compile(sources(), out, frameworkPath());
         // Se conservan solo las últimas compilaciones: la anterior puede seguir en uso.
         try (Stream<Path> old = Files.list(build)) {
             List<Path> all = old.filter(p -> p.getFileName().toString().startsWith("classes-"))
@@ -118,6 +105,31 @@ public final class Project {
             for (int i = 0; i < all.size() - 2; i++) delete(all.get(i));
         }
         return out;
+    }
+
+    private static void compile(Path root, Path out, String classpath) throws IOException, CompileError {
+        JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
+        if (javac == null) throw new IOException("Hace falta un JDK 25, no solo un JRE.");
+        List<Path> sources = files(root, ".java");
+        if (sources.isEmpty()) throw new CompileError("No hay archivos .java en " + root);
+        Files.createDirectories(out);
+        var problems = new DiagnosticCollector<JavaFileObject>();
+        try (var manager = javac.getStandardFileManager(problems, Locale.getDefault(), StandardCharsets.UTF_8)) {
+            List<String> options = List.of("--release", "25", "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", classpath);
+            boolean ok = javac.getTask(new StringWriter(), manager, problems, options, null, manager.getJavaFileObjectsFromPaths(sources)).call();
+            if (!ok) {
+                delete(out);
+                StringBuilder b = new StringBuilder();
+                for (Diagnostic<? extends JavaFileObject> d : problems.getDiagnostics()) {
+                    if (d.getKind() != Diagnostic.Kind.ERROR) continue;
+                    if (d.getSource() != null) {
+                        b.append(root.relativize(Path.of(d.getSource().toUri()))).append(':').append(d.getLineNumber()).append('\n');
+                    }
+                    b.append("  ").append(d.getMessage(Locale.getDefault()).replace("\n", "\n  ")).append("\n\n");
+                }
+                throw new CompileError(b.toString().strip());
+            }
+        }
     }
 
     static String frameworkPath() {

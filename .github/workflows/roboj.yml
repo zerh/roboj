@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java test
+      - run: ./roboj test examples/tienda
       - uses: actions/upload-artifact@v5
         with: { name: roboj, path: roboj.jar }
 
