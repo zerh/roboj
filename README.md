@@ -1,119 +1,89 @@
-# RoboJ
+<p align="center">
+  <img src="docs/assets/social-en.png" alt="RoboJ: iOS and Android apps, in Java" width="720">
+</p>
 
-**Apps para iOS y Android en Java 25.** Una sola base de código, una sola interfaz y un simulador de escritorio que se actualiza al guardar.
+<p align="center">
+  <a href="https://zerh.github.io/roboj/">Website</a> ·
+  <a href="https://zerh.github.io/roboj/guide/">Guide</a> ·
+  <a href="https://zerh.github.io/roboj/es/">Español</a>
+</p>
 
-> Versión 0.1, experimental. Consulta el [estado por plataforma](#estado).
+[![Build](https://github.com/zerh/roboj/actions/workflows/roboj.yml/badge.svg)](https://github.com/zerh/roboj/actions/workflows/roboj.yml)
 
-## Probarlo
-
-Solo necesitas el [JDK 25](https://adoptium.net).
-
-| Windows | Mac / Linux |
-|---|---|
-| Doble clic en `probar.bat` | `./probar.sh` |
-
-Con el simulador abierto, cambia un texto en `examples/tareas/src/tareas/HomeScreen.java` o un color en `examples/tareas/res/styles.css` y guarda. La app se actualiza sin perder lo que estabas haciendo.
-
-| En el simulador | |
-|---|---|
-| Rueda o arrastrar | Desplazar |
-| Arrastrar desde el borde izquierdo | Volver, como en iOS |
-| `Esc` | Atrás |
-| `Ctrl/Cmd + D` | Modo oscuro |
-| `Ctrl/Cmd + R` | Reiniciar sin conservar el estado |
-
-## Crear una app
-
-```bash
-./roboj create mi-app      # en Windows: roboj create mi-app
-cd mi-app
-./roboj dev
-```
-
-La app incluye su propia copia de RoboJ en `lib/`. En VSCode, ábrela con las extensiones de Java recomendadas y pulsa F5.
+RoboJ builds iOS and Android apps from one codebase in **Java 25**. You see the app in a phone on your desktop, and it reloads every time you save.
 
 ```java
 public class HomeScreen extends Screen {
     private final Signal<Integer> count = signal(0);
 
     public HomeScreen() {
-        title("Contador");
+        title("Counter");
         add(
             new Text(() -> "Total: " + count.get()),
-            new Button("Sumar", () -> count.update(n -> n + 1))
+            new Button("Add", () -> count.update(n -> n + 1)),
+            new Button(Icon.CAMERA, "Photo", () -> Camera.takePhoto(this::save))
         );
     }
 }
 ```
 
-`() -> ...` se vuelve a ejecutar cuando cambia un signal que leyó. Un valor directo queda fijo.
+## Try it
 
-## Componentes
-
-`Text`, `Button`, `TextField`, `Checkbox`, `Switch`, `Row`, `Column`, `ScrollView`, `ListView`, `Dynamic`, `Drawing`, `Divider`, `Spinner` y `Screen`.
-
-Todos aceptan `addClass`, `style`, `visible`, `enabled`, `onTap`, `grow` y `label` (texto para lectores de pantalla). Dentro de una pantalla tienes `navigate(...)`, `back()` y `toast(...)`. Para trabajo en segundo plano, `Tasks.run(trabajo, listo, error)`.
-
-## Estilos
-
-Un subconjunto de CSS en `res/styles.css`. Lo que no se soporta da error con su línea; nunca se ignora.
-
-- **Selectores:** `.clase`, `Componente` y los estados `:active`, `:disabled`, `:focus` y `:checked`. Sin selectores anidados.
-- **Tamaño y espacio:** `width`, `height` (y `min-`/`max-`), `padding`, `margin`, `gap`
-- **Flex:** `flex-grow`, `flex-wrap`, `align-items`, `align-self`, `justify-content`
-- **Aspecto:** `background`, `color`, `border`, `border-radius`, `box-shadow`, `opacity`, `transform`
-- **Texto:** `font-size`, `font-weight`, `line-height`, `text-align`, `text-decoration`
-- **Movimiento:** `transition` con `ease`, `linear`, `cubic-bezier(...)` o `spring(rigidez, freno)`
-- **Tema:** variables en `:root` y `@media (prefers-color-scheme: dark)`
-
-## Llevarla al teléfono
+You only need [JDK 25](https://adoptium.net).
 
 ```bash
-./roboj check          # avisa si usas algo que no existe en los teléfonos
-./roboj run android    # necesita Android Studio (o su SDK)
-./roboj run ios        # necesita una Mac con Xcode
+git clone https://github.com/zerh/roboj
+cd roboj
+./roboj dev examples/tienda     # Windows: roboj dev examples\tienda
 ```
 
-La primera vez se crean las carpetas `android/` e `ios/`. Son tuyas: cambia ahí permisos, íconos y versiones. RoboJ solo reemplaza `app.jar` y los recursos.
+Then create your own app:
 
-Sin Mac, `.github/workflows/roboj.yml` compila el ejemplo para ambas plataformas en GitHub Actions.
+```bash
+./roboj create my-app
+cd my-app
+./roboj dev
+```
 
-## Java 25 en los teléfonos
+## What you get
 
-Antes de D8 (Android) y MobiVM (iOS), RoboJ convierte las clases compiladas:
+- **Java 25 on both phones.** Records, sealed types and pattern matching are converted before the Android and iOS compilers run.
+- **One interface.** Components, lists, dialogs, forms and an `AppLayout` that adapts from phone to tablet, styled with a strict subset of CSS.
+- **Phone services in one line.** Camera, gallery, notifications, location, storage, sharing and more.
+- **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
+- **Tests without a phone.** `roboj test` runs your app against a phone in memory.
 
-- Los records pasan a ser clases normales y los `switch` con patrones, comparaciones directas.
-- Los métodos recientes más usados (`isBlank`, `strip`, `repeat`, `toList`, `getFirst`, `Math.clamp`...) se cambian por versiones propias.
-- Lo que no se puede convertir, como los virtual threads o `HttpClient`, se avisa con archivo y línea.
+## On a phone
 
-La lista de API disponibles sale del código del runtime de MobiVM 3.0.2.
+```bash
+./roboj run android    # needs Android Studio or its SDK
+./roboj run ios        # needs a Mac with Xcode
+```
 
-## Estado
+Without a Mac, copy [the workflow](.github/workflows/roboj.yml): it builds both apps on GitHub and opens them in simulators.
 
-| | Estado |
-|---|---|
-| Simulador de escritorio | Funciona; probado en Linux |
-| Conversión de Java 25 | Funciona; comparada con el original y leída por el lector de bytecode de MobiVM |
-| Android | El código compila contra la API de Android. **Falta probarlo en un teléfono** |
-| iOS | El código compila contra los bindings de MobiVM 3.0.2. **Falta probarlo en un iPhone** |
+## Status
 
-**Todavía no hay:** imágenes, texto de varias líneas, diálogos, animaciones al mover filas, mapas, cámara, notificaciones, ni VoiceOver en iOS.
+Experimental. Every change is built for both platforms and opened in an Android emulator and an iPhone simulator; see the latest [screenshots](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real devices. The code comments and console messages are in Spanish.
 
-## Cómo está hecho
+## How it works
+
+The core only knows interfaces (`Platform`, `Canvas`, `TextInput`, `Camera`...). Android implements them on the system Canvas, iOS on Core Graphics through [MobiVM](https://mobivm.github.io), and the desktop on Java2D.
 
 ```
-core/      signals, componentes, layout, CSS, gestos y scroll
-desktop/   simulador (Java2D)
-lower/     conversión de Java 25 y verificador de API
-cli/       el comando roboj
-phones/    proyectos base de Android e iOS
-template/  lo que genera "roboj create"
+core/       components, state, layout, CSS, gestures and the interfaces
+desktop/    the simulator
+lower/      Java 25 conversion and the phone API checker
+cli/        the roboj command
+phones/     Android and iOS implementations
+template/   what "roboj create" generates
+docs/       the website, built by tools/site/build.py
 ```
 
 ```bash
-java tools/Build.java test    # compila roboj.jar y corre las pruebas
+java tools/Build.java test    # build roboj.jar and run the tests
 ```
 
-## Licencia
+## License
 
-[MIT](LICENSE). La física del scroll es una adaptación de Flutter (BSD) y la fuente incluida es Inter (OFL); ver [NOTICE](NOTICE). RoboJ no está afiliado a RoboVM, MobiVM, Flutter, Google ni Apple.
+[MIT](LICENSE). Scrolling is adapted from Flutter (BSD), icons are from Lucide (ISC) and the bundled font is Inter (OFL); see [NOTICE](NOTICE). RoboJ is not affiliated with RoboVM, MobiVM, Vaadin, Flutter, Google or Apple.

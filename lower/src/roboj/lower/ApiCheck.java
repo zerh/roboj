@@ -39,7 +39,7 @@ public final class ApiCheck {
             Map.entry("java/util/stream/Stream.mapMulti", "usa flatMap"),
             Map.entry("java/util/stream/Stream.gather", "todavía no hay Gatherers"),
             Map.entry("java/util/List.reversed", "usa Collections.reverse sobre una copia"),
-            Map.entry("java/net/http/HttpClient", "usa HttpURLConnection dentro de Tasks.run"));
+            Map.entry("java/net/http/HttpClient", "usa Http.get(...)"));
 
     private static Map<String, Type> load() {
         Map<String, Type> out = new HashMap<>();

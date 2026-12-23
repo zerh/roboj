@@ -1,94 +1,89 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RoboJ: apps para iOS y Android en Java 25</title>
-<meta name="description" content="Una sola base de código en Java 25, una sola interfaz y un simulador de escritorio que se actualiza al guardar.">
-<style>
-  :root { color-scheme: light dark; --bg: #f6f7f9; --ink: #14211f; --soft: #56635f; --line: #dde3e1; --accent: #0f766e; --code: #10201d; --code-ink: #dcebe7; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0e1413; --ink: #eef4f2; --soft: #9fb0ab; --line: #26312e; --accent: #2dd4bf; --code: #080d0c; } }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
-  .hero { display: grid; grid-template-columns: 1.15fr 300px; gap: 56px; align-items: center; }
-  .hero > *, .two > * { min-width: 0; }
-  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
-  h2 { font-size: 1.5rem; letter-spacing: -.01em; margin: 72px 0 12px; }
-  p { margin: 0 0 16px; max-width: 62ch; }
-  .lead { font-size: 1.15rem; color: var(--soft); }
-  .name { font-weight: 700; color: var(--accent); margin-bottom: 12px; }
-  video { width: 100%; border-radius: 38px; display: block; }
-  pre { background: var(--code); color: var(--code-ink); padding: 20px; border-radius: 12px; overflow-x: auto; font: 14px/1.65 ui-monospace, Menlo, Consolas, monospace; margin: 0 0 16px; }
-  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
-  a { color: var(--accent); }
-  table { width: 100%; border-collapse: collapse; }
-  td, th { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
-  @media (max-width: 780px) { .hero, .two { grid-template-columns: 1fr; gap: 24px; } .hero video { max-width: 280px; margin: 0 auto; } main { padding-top: 32px; } }
-</style>
+<title>RoboJ: iOS and Android apps in Java 25</title>
+<meta name="description" content="Write one app in Java 25 and see it on your desktop as you type. Runs on iOS and Android.">
+<meta property="og:title" content="RoboJ: iOS and Android apps in Java 25">
+<meta property="og:description" content="Write one app in Java 25 and see it on your desktop as you type. Runs on iOS and Android.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="es" href="es/">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body data-copy="Copy">
+<header class="bar"><nav>
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="guide/">Guide</a>
+  <a href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="./" lang="en" hreflang="en" aria-current="page">EN</a><a href="es/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
 <main>
-  <section class="hero">
-    <div>
-      <p class="name">RoboJ 0.1, experimental</p>
-      <h1>Apps para iOS y Android en Java 25</h1>
-      <p class="lead">Una sola base de código, una sola interfaz y un simulador de escritorio que se actualiza al guardar.</p>
-      <pre>./roboj create mi-app
-cd mi-app
-./roboj dev</pre>
-      <p>Para empezar solo necesitas el <a href="https://adoptium.net">JDK 25</a>.</p>
-    </div>
-    <video src="demo.mp4" poster="demo.png" autoplay muted loop playsinline controls aria-label="Demostración de RoboJ: se agrega una tarea, se filtra la lista, se recorren mil filas y se activa el modo oscuro"></video>
-  </section>
-
-  <h2>La pantalla es código Java</h2>
-  <p>Lo que va dentro de <code>() -&gt;</code> se actualiza solo cuando cambia un signal. El diseño se escribe con un subconjunto de CSS que revisa cada propiedad.</p>
-  <div class="two">
-<pre>public class HomeScreen extends Screen {
-  private final Signal&lt;Integer&gt; count = signal(0);
-
-  public HomeScreen() {
-    title("Contador");
-    add(
-      new Text(() -&gt; "Total: " + count.get())
-          .addClass("total"),
-      new Button("Sumar",
-          () -&gt; count.update(n -&gt; n + 1))
-    );
-  }
-}</pre>
-<pre>:root { --primary: #0f766e; }
-
-@media (prefers-color-scheme: dark) {
-  :root { --primary: #2dd4bf; }
-}
-
-.total {
-  font-size: 28;
-  font-weight: 700;
-}
-
-Button:active {
-  transform: scale(0.97);
-}</pre>
+<section class="wrap hero">
+  <div>
+    <h1>iOS and Android apps, in <em>Java</em>.</h1>
+    <p class="lead">One codebase in Java 25. Save, and see it on your desktop.</p>
+    <div class="actions"><a class="button" href="guide/">Get started</a><a href="https://github.com/zerh/roboj">View on GitHub</a></div>
   </div>
+  <video class="phone" src="assets/demo-en.mp4" poster="assets/products-en.png" width="420" height="880" autoplay muted loop playsinline aria-label="A shop app made with RoboJ: adding a product with its photo, choosing a date and switching to dark mode"></video>
+</section>
+<section class="wrap section">
+  <h2>A few lines, a real screen</h2>
+  <p>These are the actual code and screens of the example app.</p>
+  <div class="tour"><div role="tablist"><button role="tab" id="t-layout" aria-controls="p-layout" aria-selected="true" tabindex="0">Structure</button><button role="tab" id="t-camera" aria-controls="p-camera" aria-selected="false" tabindex="-1">Camera</button><button role="tab" id="t-dates" aria-controls="p-dates" aria-selected="false" tabindex="-1">Dates and alerts</button><button role="tab" id="t-dark" aria-controls="p-dark" aria-selected="false" tabindex="-1">Styles</button></div><div class="pane" role="tabpanel" id="p-layout" aria-labelledby="t-layout"><div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
+    <span class="kw">public</span> <span class="type">MainLayout</span>() {
+        title(<span class="str">"My shop"</span>);
+        item(<span class="str">"Products"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>);
+        item(<span class="str">"Orders"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>);
+        item(<span class="str">"Settings"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>);
+    }
+}</code></pre></div><img src="assets/products-en.png" width="420" height="880" loading="lazy" alt="Structure"></div><div class="pane" role="tabpanel" id="p-camera" aria-labelledby="t-camera" hidden><div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
 
-  <h2>Java 25, también en el teléfono</h2>
-  <p>RoboJ convierte records, tipos sellados y switch con patrones antes de compilar para cada plataforma. Si usas algo que no existe en el teléfono, te dice en qué línea:</p>
-  <pre>HomeScreen.java:18  Thread.ofVirtual() no está disponible en los teléfonos. Usa Tasks.run(...).</pre>
+add(
+    <span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Product photo"</span>),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">CAMERA</span>, <span class="str">"Add photo"</span>,
+        () -&gt; <span class="type">Camera</span>.takePhoto(photo::set)),
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Name"</span>).bind(name),
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Category"</span>, categories).bind(category)
+);</code></pre></div><img src="assets/form-en.png" width="420" height="880" loading="lazy" alt="Camera"></div><div class="pane" role="tabpanel" id="p-dates" aria-labelledby="t-dates" hidden><div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; date = signal(<span class="kw">null</span>);
 
-  <h2>Estado</h2>
-  <table>
-    <tr><th>Simulador de escritorio</th><td>Funciona; probado en Linux.</td></tr>
-    <tr><th>Conversión de Java 25</th><td>Funciona y tiene pruebas automáticas.</td></tr>
-    <tr><th>Android</th><td>El código compila. Falta probarlo en un teléfono.</td></tr>
-    <tr><th>iOS</th><td>El código compila contra MobiVM 3.0.2. Falta probarlo en un iPhone.</td></tr>
-  </table>
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Delivery"</span>).bind(date),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">BELL</span>, <span class="str">"Remind me"</span>, () -&gt;
+        <span class="type">Notifications</span>.after(<span class="type">Duration</span>.ofHours(2),
+            <span class="str">"My shop"</span>, <span class="str">"Time to restock"</span>))
+);</code></pre></div><img src="assets/calendar-en.png" width="420" height="880" loading="lazy" alt="Dates and alerts"></div><div class="pane" role="tabpanel" id="p-dark" aria-labelledby="t-dark" hidden><div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#006af5</span>; }
 
-  <footer>Licencia MIT. El scroll adapta código de Flutter y la fuente incluida es Inter. RoboJ no está afiliado a RoboVM, MobiVM, Flutter, Google ni Apple.</footer>
+<span class="kw">@media</span> (prefers-color-scheme: dark) {
+  <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#3d8bff</span>; }
+}
+
+<span class="type">.card</span> {
+  background: var(<span class="kw">--surface</span>);
+  border-radius: 12;
+  transition: transform 140ms ease-out;
+}
+<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }</code></pre></div><img src="assets/dark-en.png" width="420" height="880" loading="lazy" alt="Styles"></div></div>
+</section>
+<section class="wrap section">
+  <h2>What you skip</h2>
+  <dl class="nots"><div><dt>Android Studio to see your app</dt><dd>A desktop phone reloads in under a second and keeps your place.</dd></div><div><dt>Permission files</dt><dd>Use the camera and RoboJ declares the permission and asks for it.</dd></div><div><dt>A second language</dt><dd>Records, sealed types and pattern matching from Java 25, on both phones.</dd></div><div><dt>Guessing at style errors</dt><dd>Unsupported CSS tells you the line and suggests a fix.</dd></div><div><dt>Two versions of each screen</dt><dd>The same components draw on iOS, Android and your desktop.</dd></div></dl>
+</section>
+<section class="wrap section">
+  <h2>Try it</h2>
+  <p>You need JDK 25. The first run takes a few seconds.</p>
+  <div class="block"><pre tabindex="0"><code>git clone https://github.com/zerh/roboj
+cd roboj
+./roboj create my-app
+cd my-app
+./roboj dev</code></pre></div>
+  <p style="margin: 20px 0 0">RoboJ is experimental. Every change is built for both platforms and opened in their simulators.</p>
+</section>
 </main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

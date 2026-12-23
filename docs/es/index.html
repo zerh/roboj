@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboJ: apps para iOS y Android en Java 25</title>
+<meta name="description" content="Escribe una sola app en Java 25 y mírala en tu escritorio mientras la haces. Funciona en iOS y Android.">
+<meta property="og:title" content="RoboJ: apps para iOS y Android en Java 25">
+<meta property="og:description" content="Escribe una sola app en Java 25 y mírala en tu escritorio mientras la haces. Funciona en iOS y Android.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="alternate" hreflang="es" href="../es/">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy="Copiar">
+<header class="bar"><nav>
+  <a class="brand" href="../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../es/guide/">Guía</a>
+  <a href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../" lang="en" hreflang="en">EN</a><a href="../es/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Apps para iOS y Android, en <em>Java</em>.</h1>
+    <p class="lead">Un solo código en Java 25. Guardas y lo ves en tu escritorio.</p>
+    <div class="actions"><a class="button" href="guide/">Empezar</a><a href="https://github.com/zerh/roboj">Ver en GitHub</a></div>
+  </div>
+  <video class="phone" src="../assets/demo-es.mp4" poster="../assets/products-es.png" width="420" height="880" autoplay muted loop playsinline aria-label="Una app de tienda hecha con RoboJ: se agrega un producto con su foto, se elige una fecha y se activa el modo oscuro"></video>
+</section>
+<section class="wrap section">
+  <h2>Pocas líneas, una pantalla real</h2>
+  <p>Este es el código y estas son las pantallas de la app de ejemplo.</p>
+  <div class="tour"><div role="tablist"><button role="tab" id="t-layout" aria-controls="p-layout" aria-selected="true" tabindex="0">Estructura</button><button role="tab" id="t-camera" aria-controls="p-camera" aria-selected="false" tabindex="-1">Cámara</button><button role="tab" id="t-dates" aria-controls="p-dates" aria-selected="false" tabindex="-1">Fechas y avisos</button><button role="tab" id="t-dark" aria-controls="p-dark" aria-selected="false" tabindex="-1">Estilos</button></div><div class="pane" role="tabpanel" id="p-layout" aria-labelledby="t-layout"><div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
+    <span class="kw">public</span> <span class="type">MainLayout</span>() {
+        title(<span class="str">"Mi tienda"</span>);
+        item(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>);
+        item(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>);
+        item(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>);
+    }
+}</code></pre></div><img src="../assets/products-es.png" width="420" height="880" loading="lazy" alt="Estructura"></div><div class="pane" role="tabpanel" id="p-camera" aria-labelledby="t-camera" hidden><div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
+
+add(
+    <span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Foto del producto"</span>),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">CAMERA</span>, <span class="str">"Agregar foto"</span>,
+        () -&gt; <span class="type">Camera</span>.takePhoto(photo::set)),
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Nombre"</span>).bind(name),
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Categoría"</span>, categories).bind(category)
+);</code></pre></div><img src="../assets/form-es.png" width="420" height="880" loading="lazy" alt="Cámara"></div><div class="pane" role="tabpanel" id="p-dates" aria-labelledby="t-dates" hidden><div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; date = signal(<span class="kw">null</span>);
+
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Entrega"</span>).bind(date),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">BELL</span>, <span class="str">"Recordarme"</span>, () -&gt;
+        <span class="type">Notifications</span>.after(<span class="type">Duration</span>.ofHours(2),
+            <span class="str">"Mi tienda"</span>, <span class="str">"Hora de reponer"</span>))
+);</code></pre></div><img src="../assets/calendar-es.png" width="420" height="880" loading="lazy" alt="Fechas y avisos"></div><div class="pane" role="tabpanel" id="p-dark" aria-labelledby="t-dark" hidden><div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#006af5</span>; }
+
+<span class="kw">@media</span> (prefers-color-scheme: dark) {
+  <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#3d8bff</span>; }
+}
+
+<span class="type">.card</span> {
+  background: var(<span class="kw">--surface</span>);
+  border-radius: 12;
+  transition: transform 140ms ease-out;
+}
+<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }</code></pre></div><img src="../assets/dark-es.png" width="420" height="880" loading="lazy" alt="Estilos"></div></div>
+</section>
+<section class="wrap section">
+  <h2>Lo que te ahorras</h2>
+  <dl class="nots"><div><dt>Android Studio para ver tu app</dt><dd>Un teléfono de escritorio se recarga en menos de un segundo y conserva dónde estabas.</dd></div><div><dt>Archivos de permisos</dt><dd>Usas la cámara, y RoboJ declara el permiso y lo pide.</dd></div><div><dt>Un segundo lenguaje</dt><dd>Records, tipos sellados y patrones de Java 25, en ambos teléfonos.</dd></div><div><dt>Adivinar errores de estilo</dt><dd>El CSS que no se soporta dice en qué línea está y sugiere cómo corregirlo.</dd></div><div><dt>Dos versiones de cada pantalla</dt><dd>Los mismos componentes se dibujan en iOS, en Android y en tu escritorio.</dd></div></dl>
+</section>
+<section class="wrap section">
+  <h2>Pruébalo</h2>
+  <p>Necesitas el JDK 25. La primera vez tarda unos segundos.</p>
+  <div class="block"><pre tabindex="0"><code>git clone https://github.com/zerh/roboj
+cd roboj
+./roboj create mi-app
+cd mi-app
+./roboj dev</code></pre></div>
+  <p style="margin: 20px 0 0">RoboJ es experimental. Cada cambio se compila para ambas plataformas y se abre en sus simuladores.</p>
+</section>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
