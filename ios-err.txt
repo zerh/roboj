@@ -1,1 +1,9 @@
-2026-12-24 14:29:34.305 Shop[9991:38418] DATA OK SQLite 3.43.2
+2026-12-24 18:10:01.540 Shop[12221:38562] DATA OK SQLite 3.43.2
+2026-12-24 18:10:10.045 Shop[12221:38562] layers: same before Add product, 0.5922902649225269% (frames 2, pictures 10)
+2026-12-24 18:10:10.046 Shop[12221:38562] walk: tap Add product (frames 2)
+2026-12-24 18:10:18.447 Shop[12221:38562] layers: same before Name, 0.23537916823206623% (frames 18, pictures 15)
+2026-12-24 18:10:18.448 Shop[12221:38562] walk: tap Name (frames 18)
+2026-12-24 18:10:35.667 Shop[12221:38562] layers: same before Back, 0.449411979006569% (frames 21, pictures 20)
+2026-12-24 18:10:35.668 Shop[12221:38562] walk: tap Back (frames 21)
+2026-12-24 18:10:45.735 Shop[12221:38562] layers: same before Orders, 0.5922902649225269% (frames 35, pictures 32)
+2026-12-24 18:10:45.736 Shop[12221:38562] walk: tap Orders (frames 35)
