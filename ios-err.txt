@@ -1,0 +1,8 @@
+2026-12-24 00:49:48.757 Shop[8011:29884] java.lang.NullPointerException
+2026-12-24 00:49:48.757 Shop[8011:29884] 	at roboj.ios.RobojView.isDark(RobojView.java:77)
+2026-12-24 00:49:48.757 Shop[8011:29884] 	at roboj.ios.RobojView.<init>(RobojView.java:68)
+2026-12-24 00:49:48.757 Shop[8011:29884] 	at roboj.ios.Main$SceneDelegate.willConnect(Main.java:35)
+2026-12-24 00:49:48.757 Shop[8011:29884] 	at roboj.ios.Main$SceneDelegate.$cb$scene$willConnectToSession$options$(Main.java)
+2026-12-24 00:49:48.758 Shop[8011:29884] 	at org.robovm.apple.uikit.UIApplication.main(Native Method)
+2026-12-24 00:49:48.758 Shop[8011:29884] 	at org.robovm.apple.uikit.UIApplication.main(UIApplication.java:447)
+2026-12-24 00:49:48.758 Shop[8011:29884] 	at roboj.ios.Main.main(Main.java:44)
