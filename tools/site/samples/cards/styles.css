@@ -1,0 +1,21 @@
+.page { padding: 8 16 24 16; gap: 18; }
+
+.card {
+  background: var(--surface);
+  border-radius: 20;
+  box-shadow: 0 6 20 rgba(15, 23, 42, 0.12);
+  transition: transform 160ms ease-out;
+}
+.card:active { transform: scale(0.97); }
+
+.cover    { height: 118; border-radius: 20; align-items: center; justify-content: center; }
+.mountain { background: #f59e0b; }
+.midnight { background: #4338ca; }
+.harvest  { background: #e11d62; }
+.drawing  { width: 46; height: 46; color: white; }
+
+.info  { padding: 14 18 16 18; }
+.texts { gap: 2; }
+.name  { font-size: 18; font-weight: 700; }
+.about { font-size: 14; color: var(--muted); }
+.price { font-size: 20; font-weight: 700; color: var(--primary); }

@@ -172,6 +172,21 @@ For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes 
 
 `android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon and the block marked `roboj:permissions`.
 
+### The res folder
+
+`res/` has the files that are not code and travel inside the app: they are on the phone from the moment it is installed, without internet. In Java you write their path without `res/`:
+
+```
+res/
+  styles.css             the look of the app
+  icon.png               the icon
+  logo.png               new Image("logo.png", "Logo")
+  photos/house.jpg       new Image("photos/house.jpg", "House")
+  santiago.mbtiles       new MbTiles("santiago.mbtiles")
+```
+
+Everything there adds to the size of the app, and the app can only read it. What it saves or downloads goes in [`Files`](#files).
+
 ## The simulator
 
 `roboj dev` opens it. Each time you save, it compiles, reloads and keeps what you were doing: the open screen, the text you typed and your signals. If only `styles.css` changed, the new look appears without restarting anything.
@@ -328,7 +343,13 @@ new Column(new Text("{Nothing here|No hay nada}"))
 
 ## Styles
 
-The look of the app is in `res/styles.css`. There are three ways to choose what to style:
+The look of the app is in `res/styles.css`. This is the same Java, without that file and with it:
+
+```before
+labels
+```
+
+Its code is in [the examples](../examples/#labels), with nine more screens to copy. There are three ways to choose what to style:
 
 ```css
 /* {Every button|Todos los botones} */
@@ -348,16 +369,7 @@ Button { height: 50; }
 
 When two rules give the same property, the later one in this order wins: component, class, state, and finally `style("...")` in Java. If two are of the same kind, the one written last wins. There is nothing else to learn about priority.
 
-It is a small part of CSS, on purpose. Anything outside this table is an error with its line and, if it looks like a typo, a suggestion. Nothing is ignored in silence.
-
-| | |
-|---|---|
-| Selectors | `.class`, `Component`, and `:active` `:disabled` `:focus` `:checked`. No nesting |
-| Size | `width` `height` `min-*` `max-*` `padding` `margin` `gap` |
-| Flex | `flex-grow` `flex-wrap` `align-items` `align-self` `justify-content` |
-| Look | `background` `color` `border` `border-radius` `box-shadow` `opacity` `transform` `object-fit` |
-| Text | `font-size` `font-weight` `line-height` `text-align` `text-decoration` |
-| Motion | `transition` `animation` `@keyframes` |
+It is a small part of CSS, on purpose. Anything outside [this list](#styles-every-property) is an error with its line and, if it looks like a typo, a suggestion. Nothing is ignored in silence.
 
 ### Colors and dark mode
 
@@ -384,6 +396,66 @@ RoboJ comes with a theme made of variables, and every built-in component uses th
 If you use these variables instead of fixed colors, dark mode comes for free. You can also add your own: `--sale: #f97316`.
 
 `Button` has two ready-made variants: `.addClass("secondary")` and `.addClass("danger")`.
+
+### Every property
+
+Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `height` accept percentages, of the space the parent gives. There is no `rem`, `em` or `vh`.
+
+| | |
+|---|---|
+| `width` `height` | `120` or `50%` |
+| `min-width` `max-width` `min-height` `max-height` | `120` |
+| `padding` | `16`, or `8 16` for vertical and horizontal, or `8 16 12 16`: top, right, bottom, left. Also `padding-top` and the other sides |
+| `margin` | The same, and it can be negative to go over a neighbor. There is no `auto`: use `align-self` |
+| `gap` | `12`, between the contents of a `Row`, `Column` or list |
+| `flex-grow` | `1` takes the free space, same as `grow()` |
+| `flex-wrap` | `wrap` or `nowrap` |
+| `justify-content` | `flex-start` `center` `flex-end` `space-between` `space-around` |
+| `align-items` `align-self` | `stretch` `flex-start` `center` `flex-end` |
+| `background` | One color. For a picture behind something, use `Image` |
+| `color` | Of the text, of an icon, or of what moves in `ProgressBar` and `Spinner` |
+| `border` | `1px solid #e2e8f0`, on the four sides, or `none`. Also `border-width` and `border-color` |
+| `border-radius` | `12`, the same on the four corners. Half of the side makes a circle |
+| `box-shadow` | `0 6 20 rgba(0, 0, 0, 0.12)`: how far right, how far down, blur and color. Or `none` |
+| `opacity` | From `0` to `1` |
+| `transform` | `translate(8, 4)` `translateX(8)` `translateY(8)` `scale(1.1)` `rotate(15deg)`. You can write several |
+| `object-fit` | In an `Image`: `cover` fills and crops, `contain` shows all of it |
+| `font-size` | `16` |
+| `font-weight` | `400` or `normal`, `600`, and `700` or `bold`. The others use the closest one |
+| `line-height` | `1.4` times the size of the text. It has no unit |
+| `text-align` | `left` `center` `right` |
+| `text-decoration` | `none` `underline` `line-through` |
+| `transition` `animation` | See [Animations](#animations) |
+
+**Colors** are written `#0f766e`, `#0a7`, `#0f766e80` with opacity at the end, `rgb(15, 118, 110)` or `rgba(15, 118, 110, 0.5)`. There are also a few names: `transparent`, `white`, `black`, `red`, `orange`, `yellow`, `green`, `blue`, `purple` and `gray`.
+
+### If you come from the web
+
+- **Nothing is inherited.** A `color` on a `Column` does not reach the texts inside. Give the class to the `Text`.
+- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and a negative margin when something goes over another thing.
+- There is no `:hover`, because fingers do not hover. Use `:active`.
+- Selectors are not combined: `.card .title` and `.card.big` do not exist. Give each thing its own class. Two classes on the same component do work: `addClass("label", "paid")`.
+- No gradients, blur or your own fonts yet.
+
+### Changing what RoboJ brings
+
+What RoboJ draws also has a name, and you can style it like the rest:
+
+| | |
+|---|---|
+| `Header`, `HeaderTitle` | The bar at the top and its title |
+| `Tab`, `.tab-on`, `.tab-bar` | A tab, the open one, and the bar |
+| `.side-menu`, `.menu-item`, `.menu-item-on`, `.menu-badge` | The side menu and its counter |
+| `Dialog`, `.dialog-title`, `Sheet`, `.option` | Dialogs, and the panel with the options of a `Select` |
+| `.calendar-day`, `.calendar-today`, `.calendar-chosen` | The calendar |
+| `.map-credits`, `.map-credit`, `.map-location`, `.map-offline` | Over a [map](#maps) |
+
+```css
+Dialog { border-radius: 28; }
+.tab-bar { background: var(--primary); }
+Tab { color: rgba(255, 255, 255, 0.6); }
+.tab-on { color: white; }
+```
 
 ## Animations
 
@@ -768,7 +840,7 @@ What people have already seen is kept on the phone, up to 60 MB for each map, an
 
 ### Without connection
 
-An address that does not start with `https://` is a folder in `res/`, as in the example above. For a whole city, a single `.mbtiles` file is more convenient. Put it in `res/`, or let the app download it to `Files`:
+An address that does not start with `https://` is a folder inside [`res/`](#your-project-the-res-folder), as in the example above. For a whole city, a single `.mbtiles` file is more convenient. Put it in `res/`, or let the app download it to `Files`:
 
 ```java
 Tiles city = new Tiles(new MbTiles("santiago.mbtiles"), "© OpenStreetMap contributors").zooms(10, 16);

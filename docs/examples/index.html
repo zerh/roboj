@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Examples · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../examples/">
+<link rel="alternate" hreflang="es" href="../es/examples/">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy="Copy" class="examples">
+<header class="bar"><nav>
+  <a class="brand" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../guide/">Guide</a>
+  <a href="../examples/" aria-current="page">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../examples/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../es/examples/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap gallery"><h1>Ten screens to start from</h1><p class="lead">Tap one to see its Java and its CSS. Copy both, change the names, and it is yours. Every picture is drawn by the simulator from the code next to it.</p><nav class="thumbs" aria-label="Examples"><a href="#cards"><span class="view"><picture><source srcset="../assets/shots/cards-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/cards-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Product cards</b></a><a href="#labels"><span class="view"><picture><source srcset="../assets/shots/labels-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/labels-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Status labels</b></a><a href="#inbox"><span class="view"><picture><source srcset="../assets/shots/inbox-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/inbox-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>List of messages</b></a><a href="#chat"><span class="view"><picture><source srcset="../assets/shots/chat-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/chat-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Chat</b></a><a href="#signin"><span class="view"><picture><source srcset="../assets/shots/signin-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/signin-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Sign in</b></a><a href="#profile"><span class="view"><picture><source srcset="../assets/shots/profile-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/profile-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Profile</b></a><a href="#prices"><span class="view"><picture><source srcset="../assets/shots/prices-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/prices-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Plans and prices</b></a><a href="#summary"><span class="view"><picture><source srcset="../assets/shots/summary-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/summary-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Summary of the day</b></a><a href="#floating"><span class="view"><picture><source srcset="../assets/shots/floating-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/floating-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Floating button</b></a><a href="#motion"><span class="view"><picture><source srcset="../assets/shots/motion-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/motion-en.webp" width="866" height="1784" loading="lazy" alt=""></picture></span><b>Animations</b></a></nav><section id="cards"><h2>Product cards</h2><p>Rounded corners, a soft shadow, and a card that sinks a little under the finger.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="cards-t0" aria-controls="cards-f0" aria-selected="true" tabindex="0">Coffees.java</button><button role="tab" id="cards-t1" aria-controls="cards-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="cards-f0" aria-labelledby="cards-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Coffees</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">public</span> <span class="type">Coffees</span>() {
+        title(<span class="str">"Coffees"</span>);
+        add(<span class="kw">new</span> <span class="type">ScrollView</span>(<span class="kw">new</span> <span class="type">Column</span>(
+            card(<span class="str">"Mountain"</span>, <span class="str">"Notes of cacao and orange"</span>, <span class="str">"$8"</span>, <span class="str">"mountain"</span>, <span class="type">Icon</span>.<span class="type">SUN</span>),
+            card(<span class="str">"Midnight"</span>, <span class="str">"Dark roast, for espresso"</span>, <span class="str">"$9"</span>, <span class="str">"midnight"</span>, <span class="type">Icon</span>.<span class="type">MOON</span>),
+            card(<span class="str">"Harvest"</span>, <span class="str">"Soft, for the whole day"</span>, <span class="str">"$7"</span>, <span class="str">"harvest"</span>, <span class="type">Icon</span>.<span class="type">HEART</span>)
+        ).addClass(<span class="str">"page"</span>)));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> card(<span class="type">String</span> name, <span class="type">String</span> about, <span class="type">String</span> price, <span class="type">String</span> color, <span class="type">Icon</span> icon) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">IconView</span>(icon).addClass(<span class="str">"drawing"</span>)).addClass(<span class="str">"cover"</span>, color),
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(name).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(about).addClass(<span class="str">"about"</span>)).addClass(<span class="str">"texts"</span>).grow(),
+                <span class="kw">new</span> <span class="type">Text</span>(price).addClass(<span class="str">"price"</span>)
+            ).addClass(<span class="str">"info"</span>)
+        ).addClass(<span class="str">"card"</span>).onTap(() -&gt; toast(name));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="cards-f1" aria-labelledby="cards-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 8 16 24 16; gap: 18; }
+
+<span class="type">.card</span> {
+  background: var(<span class="kw">--surface</span>);
+  border-radius: 20;
+  box-shadow: 0 6 20 rgba(15, 23, 42, 0.12);
+  transition: transform 160ms ease-out;
+}
+<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.97); }
+
+<span class="type">.cover</span>    { height: 118; border-radius: 20; align-items: center; justify-content: center; }
+<span class="type">.mountain</span> { background: <span class="str">#f59e0b</span>; }
+<span class="type">.midnight</span> { background: <span class="str">#4338ca</span>; }
+<span class="type">.harvest</span>  { background: <span class="str">#e11d62</span>; }
+<span class="type">.drawing</span>  { width: 46; height: 46; color: white; }
+
+<span class="type">.info</span>  { padding: 14 18 16 18; }
+<span class="type">.texts</span> { gap: 2; }
+<span class="type">.name</span>  { font-size: 18; font-weight: 700; }
+<span class="type">.about</span> { font-size: 14; color: var(<span class="kw">--muted</span>); }
+<span class="type">.price</span> { font-size: 20; font-weight: 700; color: var(<span class="kw">--primary</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/cards-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/cards-en.webp" width="866" height="1784" loading="lazy" alt="Product cards"></picture></div></div><p class="learn"><b>What to look at:</b> The shadow has a lot of blur and little opacity: that is what makes it look light. <code>:active</code> with <code>transition</code> makes the touch feel alive.</p></section><section id="labels"><h2>Status labels</h2><p>Paid, pending or overdue, at a glance.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="labels-t0" aria-controls="labels-f0" aria-selected="true" tabindex="0">Invoices.java</button><button role="tab" id="labels-t1" aria-controls="labels-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="labels-f0" aria-labelledby="labels-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Invoices</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    enum <span class="type">Status</span> { <span class="type">PAID</span>, <span class="type">PENDING</span>, <span class="type">OVERDUE</span> }
+
+    <span class="kw">public</span> <span class="type">Invoices</span>() {
+        title(<span class="str">"Invoices"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            invoice(<span class="str">"Colmado Ana"</span>, <span class="str">"$120"</span>, <span class="type">Status</span>.<span class="type">PAID</span>),
+            invoice(<span class="str">"Taller Ruiz"</span>, <span class="str">"$75"</span>, <span class="type">Status</span>.<span class="type">PENDING</span>),
+            invoice(<span class="str">"Bella Vista"</span>, <span class="str">"$310"</span>, <span class="type">Status</span>.<span class="type">OVERDUE</span>),
+            invoice(<span class="str">"Café Sol"</span>, <span class="str">"$48"</span>, <span class="type">Status</span>.<span class="type">PAID</span>)
+        ).addClass(<span class="str">"list"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> invoice(<span class="type">String</span> client, <span class="type">String</span> amount, <span class="type">Status</span> status) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(client).addClass(<span class="str">"client"</span>), <span class="kw">new</span> <span class="type">Text</span>(amount).addClass(<span class="str">"amount"</span>)).addClass(<span class="str">"texts"</span>).grow(),
+            label(status)
+        ).addClass(<span class="str">"invoice"</span>);
+    }
+
+    <span class="kw">private</span> <span class="type">Text</span> label(<span class="type">Status</span> status) {
+        <span class="kw">return</span> <span class="kw">switch</span> (status) {
+            <span class="kw">case</span> <span class="type">PAID</span> -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Paid"</span>).addClass(<span class="str">"label"</span>, <span class="str">"paid"</span>);
+            <span class="kw">case</span> <span class="type">PENDING</span> -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Pending"</span>).addClass(<span class="str">"label"</span>, <span class="str">"pending"</span>);
+            <span class="kw">case</span> <span class="type">OVERDUE</span> -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Overdue"</span>).addClass(<span class="str">"label"</span>, <span class="str">"overdue"</span>);
+        };
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="labels-f1" aria-labelledby="labels-t1" hidden><pre tabindex="0"><code><span class="type">.list</span>    { padding: 8 16; gap: 10; }
+<span class="type">.invoice</span> { background: var(<span class="kw">--surface</span>); padding: 14 16; border-radius: 14; border: 1px solid var(<span class="kw">--border</span>); }
+<span class="type">.texts</span>   { gap: 0; }
+<span class="type">.client</span>  { font-weight: 600; }
+<span class="type">.amount</span>  { color: var(<span class="kw">--muted</span>); font-size: 14; }
+
+<span class="note">/* What the labels share */</span>
+<span class="type">.label</span> { padding: 4 11; border-radius: 13; font-size: 13; font-weight: 600; }
+
+<span class="note">/* A soft background of the same color works in light and dark mode */</span>
+<span class="type">.paid</span>    { color: <span class="str">#16a34a</span>; background: rgba(34, 197, 94, 0.16); }
+<span class="type">.pending</span> { color: <span class="str">#d97706</span>; background: rgba(245, 158, 11, 0.18); }
+<span class="type">.overdue</span> { color: var(<span class="kw">--danger</span>); background: rgba(239, 68, 68, 0.16); }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/labels-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/labels-en.webp" width="866" height="1784" loading="lazy" alt="Status labels"></picture></div></div><p class="learn"><b>What to look at:</b> One class has the shape and another the color. To add a new status you only write one line of CSS.</p></section><section id="inbox"><h2>List of messages</h2><p>Round avatars, one line of text and a counter.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="inbox-t0" aria-controls="inbox-f0" aria-selected="true" tabindex="0">Inbox.java</button><button role="tab" id="inbox-t1" aria-controls="inbox-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="inbox-f0" aria-labelledby="inbox-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Inbox</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Chat</span>(<span class="type">String</span> name, <span class="type">String</span> last, <span class="type">String</span> time, <span class="kw">int</span> unread, <span class="type">String</span> color) {}
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Chat</span>&gt; chats = listSignal(
+        <span class="kw">new</span> <span class="type">Chat</span>(<span class="str">"Laura Peña"</span>, <span class="str">"See you at eight, then"</span>, <span class="str">"9:41"</span>, 2, <span class="str">"teal"</span>),
+        <span class="kw">new</span> <span class="type">Chat</span>(<span class="str">"Marcos"</span>, <span class="str">"I sent you the photos of the house"</span>, <span class="str">"9:12"</span>, 0, <span class="str">"orange"</span>),
+        <span class="kw">new</span> <span class="type">Chat</span>(<span class="str">"Family"</span>, <span class="str">"Mom: who is bringing the cake?"</span>, <span class="str">"8:30"</span>, 5, <span class="str">"violet"</span>),
+        <span class="kw">new</span> <span class="type">Chat</span>(<span class="str">"Workshop"</span>, <span class="str">"Your car is ready"</span>, <span class="str">"Yesterday"</span>, 0, <span class="str">"slate"</span>));
+
+    <span class="kw">public</span> <span class="type">Inbox</span>() {
+        title(<span class="str">"Messages"</span>);
+        add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(chats, <span class="type">Chat</span>::name, this::row).grow());
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> row(<span class="type">Chat</span> c) {
+        <span class="type">Text</span> badge = <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + c.unread()).addClass(<span class="str">"badge"</span>).visible(() -&gt; c.unread() &gt; 0);
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(c.name().substring(0, 1)).addClass(<span class="str">"letter"</span>)).addClass(<span class="str">"avatar"</span>, c.color()),
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(c.name()).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(c.last()).maxLines(1).addClass(<span class="str">"last"</span>)).addClass(<span class="str">"texts"</span>).grow(),
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(c.time()).addClass(<span class="str">"time"</span>), badge).addClass(<span class="str">"side"</span>)
+            ).addClass(<span class="str">"chat"</span>).onTap(() -&gt; toast(c.name())),
+            <span class="kw">new</span> <span class="type">Divider</span>().addClass(<span class="str">"line"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="inbox-f1" aria-labelledby="inbox-t1" hidden><pre tabindex="0"><code><span class="type">.chat</span> { padding: 12 16; gap: 12; transition: background 150ms; }
+<span class="type">.chat</span><span class="type">:active</span> { background: var(<span class="kw">--border</span>); }
+
+<span class="note">/* A circle: the radius is half of the side */</span>
+<span class="type">.avatar</span> { width: 48; height: 48; border-radius: 24; align-items: center; justify-content: center; }
+<span class="type">.letter</span> { color: white; font-size: 20; font-weight: 700; }
+<span class="type">.teal</span>   { background: <span class="str">#0d9488</span>; }
+<span class="type">.orange</span> { background: <span class="str">#ea580c</span>; }
+<span class="type">.violet</span> { background: <span class="str">#7c3aed</span>; }
+<span class="type">.slate</span>  { background: <span class="str">#64748b</span>; }
+
+<span class="type">.texts</span> { gap: 1; }
+<span class="type">.name</span>  { font-weight: 600; }
+<span class="type">.last</span>  { color: var(<span class="kw">--muted</span>); font-size: 14; }
+
+<span class="type">.side</span>  { align-items: flex-end; gap: 4; }
+<span class="type">.time</span>  { color: var(<span class="kw">--muted</span>); font-size: 12; }
+<span class="type">.badge</span> { background: var(<span class="kw">--primary</span>); color: var(<span class="kw">--on-primary</span>); font-size: 12; font-weight: 700; min-width: 20; padding: 2 6; border-radius: 10; text-align: center; }
+
+<span class="note">/* The line starts where the text does */</span>
+<span class="type">.line</span> { margin: 0 0 0 76; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/inbox-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/inbox-en.webp" width="866" height="1784" loading="lazy" alt="List of messages"></picture></div></div><p class="learn"><b>What to look at:</b> The avatar is a <code>Column</code> with a letter in the center. <code>maxLines(1)</code> cuts a long message with an ellipsis.</p></section><section id="chat"><h2>Chat</h2><p>Bubbles on each side, and the field at the bottom. The keyboard lifts it by itself.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="chat-t0" aria-controls="chat-f0" aria-selected="true" tabindex="0">Chat.java</button><button role="tab" id="chat-t1" aria-controls="chat-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="chat-f0" aria-labelledby="chat-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Chat</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Message</span>(<span class="kw">int</span> id, <span class="type">String</span> text, <span class="kw">boolean</span> mine) {}
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; draft = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Message</span>&gt; messages = listSignal(
+        <span class="kw">new</span> <span class="type">Message</span>(1, <span class="str">"Hi! Is the blue bicycle still for sale?"</span>, <span class="kw">false</span>),
+        <span class="kw">new</span> <span class="type">Message</span>(2, <span class="str">"Yes, it is"</span>, <span class="kw">true</span>),
+        <span class="kw">new</span> <span class="type">Message</span>(3, <span class="str">"I can show it to you today after five, if that works for you"</span>, <span class="kw">true</span>),
+        <span class="kw">new</span> <span class="type">Message</span>(4, <span class="str">"Perfect, see you there"</span>, <span class="kw">false</span>));
+
+    <span class="kw">public</span> <span class="type">Chat</span>() {
+        title(<span class="str">"Marcos"</span>);
+        add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(messages, <span class="type">Message</span>::id, this::bubble).grow(),
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Message"</span>).bind(draft).addClass(<span class="str">"write"</span>).grow(),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">UP</span>, this::send).label(<span class="str">"Send"</span>).addClass(<span class="str">"send"</span>).enabled(() -&gt; !draft.get().isBlank())
+            ).addClass(<span class="str">"bottom"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> bubble(<span class="type">Message</span> m) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(m.text()).addClass(<span class="str">"bubble"</span>, m.mine() ? <span class="str">"mine"</span> : <span class="str">"theirs"</span>)).addClass(m.mine() ? <span class="str">"right"</span> : <span class="str">"left"</span>);
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> send() {
+        messages.add(<span class="kw">new</span> <span class="type">Message</span>(messages.get().size() + 1, draft.get(), <span class="kw">true</span>));
+        draft.set(<span class="str">""</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="chat-f1" aria-labelledby="chat-t1" hidden><pre tabindex="0"><code><span class="type">ListView</span> { padding: 8 16; gap: 8; }
+<span class="type">.left</span>  { justify-content: flex-start; }
+<span class="type">.right</span> { justify-content: flex-end; }
+
+<span class="type">.bubble</span> { max-width: 270; padding: 10 15; border-radius: 19; }
+<span class="type">.mine</span>   { background: var(<span class="kw">--primary</span>); color: var(<span class="kw">--on-primary</span>); }
+<span class="type">.theirs</span> { background: var(<span class="kw">--surface</span>); border: 1px solid var(<span class="kw">--border</span>); }
+
+<span class="type">.bottom</span> { padding: 10 12; gap: 8; background: var(<span class="kw">--surface</span>); }
+<span class="type">.write</span>  { border-radius: 22; background: var(<span class="kw">--background</span>); }
+<span class="type">.send</span>   { width: 44; padding: 0; border-radius: 22; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/chat-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/chat-en.webp" width="866" height="1784" loading="lazy" alt="Chat"></picture></div></div><p class="learn"><b>What to look at:</b> The list has <code>grow()</code>, so it takes all the space the bottom row leaves. <code>max-width</code> keeps the bubbles from touching both edges.</p></section><section id="signin"><h2>Sign in</h2><p>Everything centered, and a button that waits until there is something to send.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="signin-t0" aria-controls="signin-f0" aria-selected="true" tabindex="0">SignIn.java</button><button role="tab" id="signin-t1" aria-controls="signin-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="signin-f0" aria-labelledby="signin-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">SignIn</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; password = signal(<span class="str">""</span>);
+
+    <span class="kw">public</span> <span class="type">SignIn</span>() {
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">LOCK</span>).addClass(<span class="str">"lock"</span>)).addClass(<span class="str">"logo"</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Welcome back"</span>).addClass(<span class="str">"title"</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Sign in to go on with your orders"</span>).addClass(<span class="str">"subtitle"</span>),
+            <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Email"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
+            <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Password"</span>).password().bind(password),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Sign in"</span>, () -&gt; toast(<span class="str">"Hello"</span>)).addClass(<span class="str">"enter"</span>)
+                .enabled(() -&gt; email.get().contains(<span class="str">"@"</span>) &amp;&amp; password.get().length() &gt; 3),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"New here?"</span>).addClass(<span class="str">"ask"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Create an account"</span>).addClass(<span class="str">"link"</span>).onTap(() -&gt; {})).addClass(<span class="str">"bottom"</span>)
+        ).addClass(<span class="str">"form"</span>).grow());
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="signin-f1" aria-labelledby="signin-t1" hidden><pre tabindex="0"><code><span class="type">.form</span> { justify-content: center; padding: 24; gap: 14; }
+
+<span class="type">.logo</span> { width: 68; height: 68; border-radius: 22; background: var(<span class="kw">--primary</span>); align-self: center; align-items: center; justify-content: center; box-shadow: 0 10 24 rgba(0, 106, 245, 0.35); }
+<span class="type">.lock</span> { color: var(<span class="kw">--on-primary</span>); width: 30; height: 30; }
+
+<span class="type">.title</span>    { font-size: 28; font-weight: 700; text-align: center; margin: 14 0 0 0; }
+<span class="type">.subtitle</span> { color: var(<span class="kw">--muted</span>); text-align: center; margin: 0 0 16 0; }
+
+<span class="note">/* Every field of this app */</span>
+<span class="type">TextField</span> { height: 52; border-radius: 14; padding: 0 16; }
+<span class="type">.enter</span>    { height: 52; border-radius: 14; margin: 6 0 0 0; }
+
+<span class="type">.bottom</span> { justify-content: center; margin: 12 0 0 0; gap: 6; }
+<span class="type">.ask</span>    { color: var(<span class="kw">--muted</span>); font-size: 15; }
+<span class="type">.link</span>   { color: var(<span class="kw">--primary</span>); font-size: 15; font-weight: 600; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/signin-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/signin-en.webp" width="866" height="1784" loading="lazy" alt="Sign in"></picture></div></div><p class="learn"><b>What to look at:</b> Written with its name, <code>TextField</code> changes every field of the app. <code>enabled</code> follows the signals.</p></section><section id="profile"><h2>Profile</h2><p>A cover, a round photo between the two halves, and the numbers in a row.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="profile-t0" aria-controls="profile-f0" aria-selected="true" tabindex="0">Profile.java</button><button role="tab" id="profile-t1" aria-controls="profile-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="profile-f0" aria-labelledby="profile-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Profile</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; following = signal(<span class="kw">false</span>);
+
+    <span class="kw">public</span> <span class="type">Profile</span>() {
+        add(<span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"cover"</span>),
+            <span class="kw">new</span> <span class="type">Column</span>(
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"AR"</span>).addClass(<span class="str">"initials"</span>)).addClass(<span class="str">"photo"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Ana Reyes"</span>).addClass(<span class="str">"name"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Photographer in Santiago"</span>).addClass(<span class="str">"about"</span>),
+                <span class="kw">new</span> <span class="type">Row</span>(number(<span class="str">"128"</span>, <span class="str">"Photos"</span>), number(<span class="str">"4.2k"</span>, <span class="str">"Followers"</span>), number(<span class="str">"310"</span>, <span class="str">"Following"</span>)).addClass(<span class="str">"numbers"</span>),
+                <span class="kw">new</span> <span class="type">Row</span>(
+                    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Follow"</span>, () -&gt; following.update(f -&gt; !f)).addClass(<span class="str">"follow"</span>).addClass(<span class="str">"secondary"</span>, following::get).grow(),
+                    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MAIL</span>, () -&gt; {}).label(<span class="str">"Write to Ana"</span>).addClass(<span class="str">"secondary"</span>, <span class="str">"square"</span>))
+            ).addClass(<span class="str">"sheet"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> number(<span class="type">String</span> value, <span class="type">String</span> what) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(value).addClass(<span class="str">"value"</span>), <span class="kw">new</span> <span class="type">Text</span>(what).addClass(<span class="str">"what"</span>)).addClass(<span class="str">"number"</span>).grow();
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="profile-f1" aria-labelledby="profile-t1" hidden><pre tabindex="0"><code><span class="type">Screen</span> { padding: 0; }
+<span class="type">.cover</span> { height: 170; background: <span class="str">#0f766e</span>; }
+
+<span class="note">/* A negative margin puts one thing on top of another */</span>
+<span class="type">.photo</span> { width: 108; height: 108; margin: -78 0 6 0; border-radius: 54; background: <span class="str">#f97316</span>; border: 5px solid var(<span class="kw">--surface</span>); align-self: center; align-items: center; justify-content: center; }
+<span class="type">.initials</span> { color: white; font-size: 36; font-weight: 700; }
+
+<span class="type">.sheet</span> { background: var(<span class="kw">--surface</span>); margin: -24 0 0 0; padding: 24; gap: 6; border-radius: 24; }
+<span class="type">.name</span>  { font-size: 24; font-weight: 700; text-align: center; }
+<span class="type">.about</span> { color: var(<span class="kw">--muted</span>); text-align: center; }
+
+<span class="type">.numbers</span> { margin: 16 0; padding: 14 0; background: var(<span class="kw">--background</span>); border-radius: 16; }
+<span class="type">.number</span>  { gap: 0; }
+<span class="type">.value</span>   { font-size: 19; font-weight: 700; text-align: center; }
+<span class="type">.what</span>    { font-size: 13; color: var(<span class="kw">--muted</span>); text-align: center; }
+<span class="type">.square</span>  { width: 44; padding: 0; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/profile-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/profile-en.webp" width="866" height="1784" loading="lazy" alt="Profile"></picture></div></div><p class="learn"><b>What to look at:</b> A negative <code>margin</code> puts one thing on top of another. For a real photo, use an <code>Image</code> with the same <code>.photo</code>.</p></section><section id="prices"><h2>Plans and prices</h2><p>Tap one to choose it, and the button says which.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="prices-t0" aria-controls="prices-f0" aria-selected="true" tabindex="0">Plans.java</button><button role="tab" id="prices-t1" aria-controls="prices-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="prices-f0" aria-labelledby="prices-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Plans</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; chosen = signal(<span class="str">"Pro"</span>);
+
+    <span class="kw">public</span> <span class="type">Plans</span>() {
+        title(<span class="str">"Choose your plan"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            plan(<span class="str">"Basic"</span>, <span class="str">"$0"</span>, <span class="str">"One store, up to 50 products"</span>, <span class="kw">false</span>),
+            plan(<span class="str">"Pro"</span>, <span class="str">"$12"</span>, <span class="str">"Three stores and reports"</span>, <span class="kw">true</span>),
+            plan(<span class="str">"Company"</span>, <span class="str">"$40"</span>, <span class="str">"No limits, with support"</span>, <span class="kw">false</span>),
+            <span class="kw">new</span> <span class="type">Button</span>(() -&gt; <span class="str">"Continue with "</span> + chosen.get(), () -&gt; {}).addClass(<span class="str">"go"</span>)
+        ).addClass(<span class="str">"page"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> plan(<span class="type">String</span> name, <span class="type">String</span> price, <span class="type">String</span> about, <span class="kw">boolean</span> popular) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(
+                <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(name).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Popular"</span>).addClass(<span class="str">"popular"</span>).visible(() -&gt; popular)),
+                <span class="kw">new</span> <span class="type">Text</span>(about).addClass(<span class="str">"about"</span>)
+            ).addClass(<span class="str">"texts"</span>).grow(),
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(price).addClass(<span class="str">"price"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"a month"</span>).addClass(<span class="str">"about"</span>)).addClass(<span class="str">"cost"</span>)
+        ).addClass(<span class="str">"plan"</span>).addClass(<span class="str">"chosen"</span>, () -&gt; chosen.get().equals(name)).onTap(() -&gt; chosen.set(name));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="prices-f1" aria-labelledby="prices-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 8 16; gap: 12; }
+
+<span class="note">/* The border is always there, so nothing moves when it changes color */</span>
+<span class="type">.plan</span> {
+  background: var(<span class="kw">--surface</span>);
+  border: 2px solid var(<span class="kw">--border</span>);
+  border-radius: 18;
+  padding: 18;
+  transition: border-color 180ms, transform 180ms spring(380, 24);
+}
+<span class="type">.chosen</span> { border-color: var(<span class="kw">--primary</span>); transform: scale(1.02); }
+
+<span class="type">.texts</span>   { gap: 4; }
+<span class="type">.name</span>    { font-size: 18; font-weight: 700; }
+<span class="type">.about</span>   { color: var(<span class="kw">--muted</span>); font-size: 14; }
+<span class="type">.cost</span>    { align-items: flex-end; gap: 0; }
+<span class="type">.price</span>   { font-size: 26; font-weight: 700; line-height: 1.1; }
+<span class="type">.popular</span> { background: <span class="str">#fde68a</span>; color: <span class="str">#78350f</span>; font-size: 12; font-weight: 700; padding: 2 8; border-radius: 9; }
+<span class="type">.go</span>      { height: 52; border-radius: 16; margin: 8 0 0 0; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/prices-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/prices-en.webp" width="866" height="1784" loading="lazy" alt="Plans and prices"></picture></div></div><p class="learn"><b>What to look at:</b> <code>addClass("chosen", () -> ...)</code> puts the class on and takes it off by itself. <code>spring</code> gives it a small bounce.</p></section><section id="summary"><h2>Summary of the day</h2><p>One big number and four small ones.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="summary-t0" aria-controls="summary-f0" aria-selected="true" tabindex="0">Summary.java</button><button role="tab" id="summary-t1" aria-controls="summary-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="summary-f0" aria-labelledby="summary-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Summary</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; goal = signal(68);
+
+    <span class="kw">public</span> <span class="type">Summary</span>() {
+        title(<span class="str">"Today"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Sales"</span>).addClass(<span class="str">"over"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$1,284"</span>).addClass(<span class="str">"total"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"+12% since yesterday"</span>).addClass(<span class="str">"over"</span>),
+                <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; goal.get() / 100.0).addClass(<span class="str">"bar"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(() -&gt; goal.get() + <span class="str">"% of the goal"</span>).addClass(<span class="str">"over"</span>)
+            ).addClass(<span class="str">"main"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(stat(<span class="type">Icon</span>.<span class="type">CART</span>, <span class="str">"36"</span>, <span class="str">"Orders"</span>, <span class="str">"blue"</span>), stat(<span class="type">Icon</span>.<span class="type">USERS</span>, <span class="str">"9"</span>, <span class="str">"New customers"</span>, <span class="str">"green"</span>)).addClass(<span class="str">"pair"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(stat(<span class="type">Icon</span>.<span class="type">TRUCK</span>, <span class="str">"14"</span>, <span class="str">"On the way"</span>, <span class="str">"orange"</span>), stat(<span class="type">Icon</span>.<span class="type">STAR</span>, <span class="str">"4.8"</span>, <span class="str">"Rating"</span>, <span class="str">"pink"</span>)).addClass(<span class="str">"pair"</span>)
+        ).addClass(<span class="str">"page"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> stat(<span class="type">Icon</span> icon, <span class="type">String</span> value, <span class="type">String</span> what, <span class="type">String</span> color) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">IconView</span>(icon).addClass(<span class="str">"icon"</span>, color)).addClass(<span class="str">"tile"</span>, color + <span class="str">"-tile"</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(value).addClass(<span class="str">"value"</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(what).addClass(<span class="str">"what"</span>)
+        ).addClass(<span class="str">"stat"</span>).grow();
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="summary-f1" aria-labelledby="summary-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 8 16; gap: 12; }
+<span class="type">.pair</span> { gap: 12; align-items: stretch; }
+
+<span class="type">.main</span>  { background: <span class="str">#1d4ed8</span>; border-radius: 22; padding: 22; gap: 2; }
+<span class="type">.over</span>  { color: rgba(255, 255, 255, 0.8); font-size: 14; }
+<span class="type">.total</span> { color: white; font-size: 40; font-weight: 700; line-height: 1.2; }
+<span class="type">.bar</span>   { background: rgba(255, 255, 255, 0.25); color: white; margin: 16 0 6 0; }
+
+<span class="type">.stat</span>  { background: var(<span class="kw">--surface</span>); border: 1px solid var(<span class="kw">--border</span>); border-radius: 18; padding: 16; gap: 0; }
+<span class="type">.value</span> { font-size: 26; font-weight: 700; margin: 12 0 0 0; }
+<span class="type">.what</span>  { color: var(<span class="kw">--muted</span>); font-size: 14; }
+
+<span class="note">/* The icon has the color, and its tile the same one but almost transparent */</span>
+<span class="type">.tile</span> { width: 40; height: 40; border-radius: 12; align-items: center; justify-content: center; }
+<span class="type">.icon</span> { width: 20; height: 20; }
+<span class="type">.blue</span>   { color: <span class="str">#3b82f6</span>; }  <span class="type">.blue-tile</span>   { background: rgba(59, 130, 246, 0.15); }
+<span class="type">.green</span>  { color: <span class="str">#16a34a</span>; }  <span class="type">.green-tile</span>  { background: rgba(34, 197, 94, 0.15); }
+<span class="type">.orange</span> { color: <span class="str">#ea580c</span>; }  <span class="type">.orange-tile</span> { background: rgba(249, 115, 22, 0.15); }
+<span class="type">.pink</span>   { color: <span class="str">#db2777</span>; }  <span class="type">.pink-tile</span>   { background: rgba(236, 72, 153, 0.15); }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/summary-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/summary-en.webp" width="866" height="1784" loading="lazy" alt="Summary of the day"></picture></div></div><p class="learn"><b>What to look at:</b> The two cards of each row have <code>grow()</code>, so they share the width. The same color with 15% opacity makes the background of each icon.</p></section><section id="floating"><h2>Floating button</h2><p>Round buttons above, and one that stays over the list.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="floating-t0" aria-controls="floating-f0" aria-selected="true" tabindex="0">Notes.java</button><button role="tab" id="floating-t1" aria-controls="floating-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="floating-f0" aria-labelledby="floating-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Notes</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; notes = listSignal(
+        <span class="str">"Call the bank"</span>, <span class="str">"Ideas for the trip"</span>, <span class="str">"Buy paint"</span>,
+        <span class="str">"Read chapter 4"</span>, <span class="str">"Fix the bicycle"</span>, <span class="str">"Dinner on Friday"</span>);
+
+    <span class="kw">public</span> <span class="type">Notes</span>() {
+        title(<span class="str">"Notes"</span>);
+        add(<span class="kw">new</span> <span class="type">Row</span>(round(<span class="type">Icon</span>.<span class="type">STAR</span>), round(<span class="type">Icon</span>.<span class="type">CLOCK</span>), round(<span class="type">Icon</span>.<span class="type">TAG</span>), round(<span class="type">Icon</span>.<span class="type">TRASH</span>)).addClass(<span class="str">"tools"</span>),
+            <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(notes, n -&gt; n, n -&gt; <span class="kw">new</span> <span class="type">Text</span>(n).addClass(<span class="str">"note"</span>)).grow(),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; notes.add(0, <span class="str">"Note "</span> + (notes.get().size() + 1))).label(<span class="str">"New note"</span>).addClass(<span class="str">"floating"</span>));
+    }
+
+    <span class="kw">private</span> <span class="type">Button</span> round(<span class="type">Icon</span> icon) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Button</span>(icon, () -&gt; {}).addClass(<span class="str">"round"</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="floating-f1" aria-labelledby="floating-t1" hidden><pre tabindex="0"><code><span class="type">.tools</span> { padding: 4 16 8 16; gap: 12; }
+<span class="type">.round</span> { width: 48; height: 48; padding: 0; border-radius: 24; background: var(<span class="kw">--surface</span>); color: var(<span class="kw">--text</span>); border: 1px solid var(<span class="kw">--border</span>); }
+
+<span class="type">ListView</span> { padding: 0 16 96 16; gap: 10; }
+<span class="type">.note</span> { background: var(<span class="kw">--surface</span>); padding: 18 16; border-radius: 14; border: 1px solid var(<span class="kw">--border</span>); font-weight: 600; }
+
+<span class="note">/* The list fills the screen, and the negative margin lifts the button over it */</span>
+<span class="type">.floating</span> {
+  width: 60; height: 60; padding: 0; border-radius: 30;
+  align-self: flex-end; margin: -76 20 16 0;
+  box-shadow: 0 8 20 rgba(0, 106, 245, 0.45);
+}</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/floating-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/floating-en.webp" width="866" height="1784" loading="lazy" alt="Floating button"></picture></div></div><p class="learn"><b>What to look at:</b> There is no <code>position</code> in RoboJ: a negative margin lifts the button. The list has <code>padding</code> at the end, so the last note is never hidden.</p></section><section id="motion"><h2>Animations</h2><p>A heartbeat, someone writing, syncing, a bell and content that is loading.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="motion-t0" aria-controls="motion-f0" aria-selected="true" tabindex="0">Moving.java</button><button role="tab" id="motion-t1" aria-controls="motion-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="motion-f0" aria-labelledby="motion-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Moving</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">public</span> <span class="type">Moving</span>() {
+        title(<span class="str">"In motion"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HEART</span>).addClass(<span class="str">"heart"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"A heart that beats"</span>).grow()).addClass(<span class="str">"card"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Row</span>().addClass(<span class="str">"dot"</span>), <span class="kw">new</span> <span class="type">Row</span>().addClass(<span class="str">"dot"</span>, <span class="str">"second"</span>), <span class="kw">new</span> <span class="type">Row</span>().addClass(<span class="str">"dot"</span>, <span class="str">"third"</span>)).addClass(<span class="str">"dots"</span>),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Someone is writing"</span>).grow()).addClass(<span class="str">"card"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">REFRESH</span>).addClass(<span class="str">"turn"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Syncing"</span>).grow()).addClass(<span class="str">"card"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">BELL</span>).addClass(<span class="str">"bell"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"You have a reminder"</span>).grow()).addClass(<span class="str">"card"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>, <span class="str">"circle"</span>),
+                <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>, <span class="str">"long"</span>), <span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>, <span class="str">"short"</span>)).addClass(<span class="str">"bones"</span>).grow()).addClass(<span class="str">"card"</span>)
+        ).addClass(<span class="str">"page"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="motion-f1" aria-labelledby="motion-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 8 16; gap: 12; }
+<span class="type">.card</span> { background: var(<span class="kw">--surface</span>); border: 1px solid var(<span class="kw">--border</span>); border-radius: 16; padding: 0 18; gap: 16; height: 76; }
+
+<span class="type">.heart</span> { color: <span class="str">#e11d62</span>; animation: beat 1200ms ease-in-out infinite; }
+<span class="kw">@keyframes</span> <span class="type">beat</span> { 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } 60% { transform: scale(1); } }
+
+<span class="note">/* The same animation three times, each one a little later */</span>
+<span class="type">.dots</span>   { gap: 5; width: 34; }
+<span class="type">.dot</span>    { width: 8; height: 8; border-radius: 4; background: var(<span class="kw">--muted</span>); animation: jump 1200ms ease-in-out infinite; }
+<span class="type">.second</span> { animation: jump 1200ms ease-in-out 150ms infinite; }
+<span class="type">.third</span>  { animation: jump 1200ms ease-in-out 300ms infinite; }
+<span class="kw">@keyframes</span> <span class="type">jump</span> { 0% { transform: translateY(0); } 20% { transform: translateY(-9); } 40% { transform: translateY(0); } }
+
+<span class="type">.turn</span> { color: var(<span class="kw">--primary</span>); animation: turn 1200ms linear infinite; }
+<span class="kw">@keyframes</span> <span class="type">turn</span> { <span class="type">from</span> { transform: rotate(0); } <span class="type">to</span> { transform: rotate(360); } }
+
+<span class="type">.bell</span> { color: <span class="str">#d97706</span>; animation: ring 1200ms ease-in-out infinite; }
+<span class="kw">@keyframes</span> <span class="type">ring</span> { 10% { transform: rotate(16); } 20% { transform: rotate(-14); } 30% { transform: rotate(9); } 40% { transform: rotate(-6); } 50% { transform: rotate(0); } }
+
+<span class="type">.bone</span>   { background: var(<span class="kw">--border</span>); animation: breathe 1200ms ease-in-out infinite; }
+<span class="type">.circle</span> { width: 40; height: 40; border-radius: 20; }
+<span class="type">.bones</span>  { gap: 9; }
+<span class="type">.long</span>   { height: 12; border-radius: 6; }
+<span class="type">.short</span>  { height: 12; border-radius: 6; width: 55%; }
+<span class="kw">@keyframes</span> <span class="type">breathe</span> { 50% { opacity: 0.4; } }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/motion-en-dark-moving.webp" media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)"><source srcset="../assets/shots/motion-en-moving.webp" media="(prefers-reduced-motion: no-preference)"><source srcset="../assets/shots/motion-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/motion-en.webp" width="866" height="1784" loading="lazy" alt="Animations"></picture></div></div><p class="learn"><b>What to look at:</b> Each one is a <code>@keyframes</code> of one line. If the person asked for less motion on their phone, they do not play.</p></section></main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

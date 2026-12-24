@@ -1,0 +1,11 @@
+ListView { padding: 8 16; gap: 8; }
+.left  { justify-content: flex-start; }
+.right { justify-content: flex-end; }
+
+.bubble { max-width: 270; padding: 10 15; border-radius: 19; }
+.mine   { background: var(--primary); color: var(--on-primary); }
+.theirs { background: var(--surface); border: 1px solid var(--border); }
+
+.bottom { padding: 10 12; gap: 8; background: var(--surface); }
+.write  { border-radius: 22; background: var(--background); }
+.send   { width: 44; padding: 0; border-radius: 22; }

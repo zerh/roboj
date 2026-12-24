@@ -20,12 +20,15 @@ import roboj.signal.*;
 import roboj.ui.*;
 '''
 MAIN = {'hero': 'Home', 'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery', 'map': 'Delivery'}
+EXAMPLES = ['cards', 'labels', 'inbox', 'signin', 'profile', 'prices', 'summary', 'chat', 'floating', 'motion']
 EXTRA = 'class Orders extends Screen { Orders() { title("Orders"); } }\nclass Settings extends Screen { Settings() { title("Settings"); } }\n'
 STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140'],
          'first3': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140', 'wait:300', 'type:{Coffee|Café}', 'tap:345,140', 'wait:300', 'type:{Bread|Pan}', 'tap:345,140', 'wait:300', 'tap:120,215', 'wait:500'],
          'boxes': [], 'signup': ['tap:120,140', 'type:ana@mail.com', 'tap:30,393', 'wait:300'], 'skeleton': [], 'gallery': [], 'drawing': [],
          'expenses': ['tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:40', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Transport|Transporte}', 'tap:290,140', 'type:25', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:18', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Books|Libros}', 'tap:290,140', 'type:30', 'tap:355,140', 'wait:300'],
-         'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500'], 'map': ['wait:900']}
+         'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500'], 'map': ['wait:900'],
+         **{e: [] for e in EXAMPLES}}
+STEPS['signin'] = ['tap:195,447', 'type:ana@mail.com', 'tap:195,513', 'type:secret', 'wait:300']
 
 
 def words(text, lang):
@@ -56,6 +59,22 @@ def draw(d, lang, steps):
     region = 'US' if lang == 'en' else 'DO'
     subprocess.run([JAVA / 'java', '-Djava.awt.headless=true', f'-Duser.language={lang}', f'-Duser.country={region}',
                     '-cp', f'{ROOT}/roboj.jar:{WORK}/tool', 'roboj.desktop.Shots', d, *steps], check=True, stderr=subprocess.STDOUT)
+
+
+def film(folder, name, length, every=50):
+    """An animated picture of something that repeats. It is drawn during many turns, because this computer does
+    not draw as fast as a phone, and one frame is taken for each moment of a turn."""
+    moments = {}
+    for f in folder.glob('*.png'):
+        at = int(f.stem) % length
+        slot = at // every * every
+        if slot not in moments or abs(at - slot) < moments[slot][0]:
+            moments[slot] = (at - slot, f)
+    assert len(moments) > length // every * 0.9, f'only {len(moments)} moments'
+    slots = sorted(moments)
+    pictures = [Image.open(moments[s][1]).convert('RGBA') for s in slots]
+    times = [b - a for a, b in zip(slots, slots[1:] + [length])]
+    pictures[0].save(OUT / f'{name}.webp', save_all=True, append_images=pictures[1:], duration=times, loop=0, quality=80, method=4)
 
 
 def publish(png, name):
@@ -99,6 +118,18 @@ for lang in ('en', 'es'):
         run(name, java, css, lang, [*steps, f'save:{tmp}', 'dark', f'save:{dark}'])
         publish(tmp, f'{name}-{lang}')
         publish(dark, f'{name}-{lang}-dark')
+        if name == 'motion':
+            for mode in ('light', 'dark'):
+                folder = WORK / f'film-{mode}'
+                shutil.rmtree(folder, ignore_errors=True)
+                folder.mkdir()
+                run(name, java, css, lang, [mode, 'wait:600', f'film:{folder},24000'])
+                film(folder, f'{name}-{lang}{"-dark" if mode == "dark" else ""}-moving', 1200)
+        if name == 'labels':
+            # The same screen without its styles, for the guide.
+            run(name, java, '', lang, [f'save:{tmp}', 'dark', f'save:{dark}'])
+            publish(tmp, f'{name}-plain-{lang}')
+            publish(dark, f'{name}-plain-{lang}-dark')
     if not ONLY or 'shop' in ONLY:
         shutil.rmtree(WORK / f'shop-{lang}', ignore_errors=True)
         a, b, c = WORK / 'a.png', WORK / 'b.png', WORK / 'c.png'

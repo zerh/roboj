@@ -1,0 +1,25 @@
+.page { padding: 8 16; gap: 12; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16; padding: 0 18; gap: 16; height: 76; }
+
+.heart { color: #e11d62; animation: beat 1200ms ease-in-out infinite; }
+@keyframes beat { 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } 60% { transform: scale(1); } }
+
+/* {The same animation three times, each one a little later|La misma animación tres veces, cada una un poco después} */
+.dots   { gap: 5; width: 34; }
+.dot    { width: 8; height: 8; border-radius: 4; background: var(--muted); animation: jump 1200ms ease-in-out infinite; }
+.second { animation: jump 1200ms ease-in-out 150ms infinite; }
+.third  { animation: jump 1200ms ease-in-out 300ms infinite; }
+@keyframes jump { 0% { transform: translateY(0); } 20% { transform: translateY(-9); } 40% { transform: translateY(0); } }
+
+.turn { color: var(--primary); animation: turn 1200ms linear infinite; }
+@keyframes turn { from { transform: rotate(0); } to { transform: rotate(360); } }
+
+.bell { color: #d97706; animation: ring 1200ms ease-in-out infinite; }
+@keyframes ring { 10% { transform: rotate(16); } 20% { transform: rotate(-14); } 30% { transform: rotate(9); } 40% { transform: rotate(-6); } 50% { transform: rotate(0); } }
+
+.bone   { background: var(--border); animation: breathe 1200ms ease-in-out infinite; }
+.circle { width: 40; height: 40; border-radius: 20; }
+.bones  { gap: 9; }
+.long   { height: 12; border-radius: 6; }
+.short  { height: 12; border-radius: 6; width: 55%; }
+@keyframes breathe { 50% { opacity: 0.4; } }

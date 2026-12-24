@@ -1,0 +1,16 @@
+Screen { padding: 0; }
+.cover { height: 170; background: #0f766e; }
+
+/* {A negative margin puts one thing on top of another|Un margen negativo pone una cosa encima de otra} */
+.photo { width: 108; height: 108; margin: -78 0 6 0; border-radius: 54; background: #f97316; border: 5px solid var(--surface); align-self: center; align-items: center; justify-content: center; }
+.initials { color: white; font-size: 36; font-weight: 700; }
+
+.sheet { background: var(--surface); margin: -24 0 0 0; padding: 24; gap: 6; border-radius: 24; }
+.name  { font-size: 24; font-weight: 700; text-align: center; }
+.about { color: var(--muted); text-align: center; }
+
+.numbers { margin: 16 0; padding: 14 0; background: var(--background); border-radius: 16; }
+.number  { gap: 0; }
+.value   { font-size: 19; font-weight: 700; text-align: center; }
+.what    { font-size: 13; color: var(--muted); text-align: center; }
+.square  { width: 44; padding: 0; }

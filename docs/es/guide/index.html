@@ -18,7 +18,8 @@
 <header class="bar"><nav>
   <a class="brand" href="../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
   <a href="../../es/guide/" aria-current="page">Guía</a>
-  <a href="https://github.com/zerh/roboj">GitHub</a>
+  <a href="../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../guide/" lang="en" hreflang="en">EN</a><a href="../../es/guide/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
 <main class="wrap docs">
@@ -250,7 +251,16 @@ location=To find the nearest store.
 location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <p>La línea sin idioma es para todos los demás, así que escríbela en inglés. Guarda el archivo en UTF-8.</p>
 <p>Para el icono, pon una imagen cuadrada de 1024 × 1024 en <code>res/icon.png</code>. RoboJ hace los que necesita cada sistema.</p>
-<p><code>android/</code> e <code>ios/</code> son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado <code>roboj:permissions</code>.</p></section><section id="el-simulador"><h2>El simulador</h2><p>Se abre con <code>roboj dev</code>. Cada vez que guardas, compila, recarga y conserva lo que estabas haciendo: la pantalla abierta, el texto que escribiste y tus signals. Si solo cambió <code>styles.css</code>, el aspecto nuevo aparece sin reiniciar nada.</p>
+<p><code>android/</code> e <code>ios/</code> son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado <code>roboj:permissions</code>.</p>
+<h3 id="tu-proyecto-la-carpeta-res">La carpeta res</h3>
+<p><code>res/</code> tiene los archivos que no son código y viajan dentro de la app: están en el teléfono desde que se instala, sin internet. En Java escribes su ruta sin <code>res/</code>:</p>
+<div class="block"><pre tabindex="0"><code>res/
+  styles.css             el aspecto de la app
+  icon.png               el icono
+  logo.png               new Image("logo.png", "Logo")
+  photos/house.jpg       new Image("photos/house.jpg", "Casa")
+  santiago.mbtiles       new MbTiles("santiago.mbtiles")</code></pre></div>
+<p>Todo lo que hay ahí suma al tamaño de la app, y la app solo puede leerlo. Lo que guarda o descarga va en <a href="#archivos"><code>Files</code></a>.</p></section><section id="el-simulador"><h2>El simulador</h2><p>Se abre con <code>roboj dev</code>. Cada vez que guardas, compila, recarga y conserva lo que estabas haciendo: la pantalla abierta, el texto que escribiste y tus signals. Si solo cambió <code>styles.css</code>, el aspecto nuevo aparece sin reiniciar nada.</p>
 <p>Si el código no compila, el error sale en el teléfono con su archivo y su línea, y debajo sigue la última versión que funcionaba.</p>
 <table>
 <thead>
@@ -420,7 +430,9 @@ simulator.location=18.48,-69.93</code></pre></div>
 <p>Para centrar algo en toda la pantalla:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"No hay nada"</span>))
     .grow()
-    .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div></section><section id="estilos"><h2>Estilos</h2><p>El aspecto de la app está en <code>res/styles.css</code>. Hay tres formas de elegir a qué le das estilo:</p>
+    .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div></section><section id="estilos"><h2>Estilos</h2><p>El aspecto de la app está en <code>res/styles.css</code>. Este es el mismo Java, sin ese archivo y con él:</p>
+<div class="before"><figure><div class="view"><picture><source srcset="../../assets/shots/labels-plain-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/labels-plain-es.webp" width="866" height="1784" loading="lazy" alt=""></picture></div><figcaption>Sin estilos</figcaption></figure><figure><div class="view"><picture><source srcset="../../assets/shots/labels-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/labels-es.webp" width="866" height="1784" loading="lazy" alt=""></picture></div><figcaption>Con estos</figcaption></figure></div>
+<p>Su código está en <a href="../examples/#labels">los ejemplos</a>, con nueve pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:</p>
 <div class="block"><pre tabindex="0"><code><span class="note">/* Todos los botones */</span>
 <span class="type">Button</span> { height: 50; }
 
@@ -435,41 +447,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <span class="note">/* Una tarjeta mientras tiene un dedo encima */</span>
 <span class="type">.card</span><span class="type">:active</span> { opacity: 0.8; }</code></pre></div>
 <p>Cuando dos reglas dan la misma propiedad, gana la que viene después en este orden: componente, clase, estado y, al final, <code>style("...")</code> en Java. Si son del mismo tipo, gana la última escrita. No hay nada más que aprender sobre prioridades.</p>
-<p>Es una parte pequeña de CSS, a propósito. Lo que no esté en esta tabla da un error con su línea y, si parece un error de escritura, una sugerencia. Nada se ignora en silencio.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Selectores</td>
-<td><code>.clase</code>, <code>Componente</code> y <code>:active</code> <code>:disabled</code> <code>:focus</code> <code>:checked</code>. Sin anidar</td>
-</tr>
-<tr>
-<td>Tamaño</td>
-<td><code>width</code> <code>height</code> <code>min-*</code> <code>max-*</code> <code>padding</code> <code>margin</code> <code>gap</code></td>
-</tr>
-<tr>
-<td>Flex</td>
-<td><code>flex-grow</code> <code>flex-wrap</code> <code>align-items</code> <code>align-self</code> <code>justify-content</code></td>
-</tr>
-<tr>
-<td>Aspecto</td>
-<td><code>background</code> <code>color</code> <code>border</code> <code>border-radius</code> <code>box-shadow</code> <code>opacity</code> <code>transform</code> <code>object-fit</code></td>
-</tr>
-<tr>
-<td>Texto</td>
-<td><code>font-size</code> <code>font-weight</code> <code>line-height</code> <code>text-align</code> <code>text-decoration</code></td>
-</tr>
-<tr>
-<td>Movimiento</td>
-<td><code>transition</code> <code>animation</code> <code>@keyframes</code></td>
-</tr>
-</tbody>
-</table>
+<p>Es una parte pequeña de CSS, a propósito. Lo que no esté en <a href="#estilos-todas-las-propiedades">esta lista</a> da un error con su línea y, si parece un error de escritura, una sugerencia. Nada se ignora en silencio.</p>
 <h3 id="estilos-colores-y-modo-oscuro">Colores y modo oscuro</h3>
 <p>RoboJ trae un tema hecho de variables, y todos sus componentes las usan. Cambia una variable y toda la app la sigue. Dentro de <code>@media (prefers-color-scheme: dark)</code> van los valores del modo oscuro.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#0f766e</span>; }
@@ -516,7 +494,160 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tbody>
 </table>
 <p>Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. También puedes crear las tuyas: <code>--sale: #f97316</code>.</p>
-<p><code>Button</code> tiene dos variantes listas: <code>.addClass("secondary")</code> y <code>.addClass("danger")</code>.</p></section><section id="animaciones"><h2>Animaciones</h2><p>Hay tres herramientas, de la más simple a la más flexible.</p>
+<p><code>Button</code> tiene dos variantes listas: <code>.addClass("secondary")</code> y <code>.addClass("danger")</code>.</p>
+<h3 id="estilos-todas-las-propiedades">Todas las propiedades</h3>
+<p>Los números son puntos, y <code>px</code> significa lo mismo: <code>16</code> y <code>16px</code>. Solo <code>width</code> y <code>height</code> aceptan porcentajes, del espacio que da el padre. No hay <code>rem</code>, <code>em</code> ni <code>vh</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code> <code>height</code></td>
+<td><code>120</code> o <code>50%</code></td>
+</tr>
+<tr>
+<td><code>min-width</code> <code>max-width</code> <code>min-height</code> <code>max-height</code></td>
+<td><code>120</code></td>
+</tr>
+<tr>
+<td><code>padding</code></td>
+<td><code>16</code>, o <code>8 16</code> para vertical y horizontal, o <code>8 16 12 16</code>: arriba, derecha, abajo, izquierda. También <code>padding-top</code> y los demás lados</td>
+</tr>
+<tr>
+<td><code>margin</code></td>
+<td>Igual, y puede ser negativo para ponerse sobre un vecino. No hay <code>auto</code>: usa <code>align-self</code></td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td><code>12</code>, entre los contenidos de un <code>Row</code>, un <code>Column</code> o una lista</td>
+</tr>
+<tr>
+<td><code>flex-grow</code></td>
+<td><code>1</code> toma el espacio libre, igual que <code>grow()</code></td>
+</tr>
+<tr>
+<td><code>flex-wrap</code></td>
+<td><code>wrap</code> o <code>nowrap</code></td>
+</tr>
+<tr>
+<td><code>justify-content</code></td>
+<td><code>flex-start</code> <code>center</code> <code>flex-end</code> <code>space-between</code> <code>space-around</code></td>
+</tr>
+<tr>
+<td><code>align-items</code> <code>align-self</code></td>
+<td><code>stretch</code> <code>flex-start</code> <code>center</code> <code>flex-end</code></td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td>Un color. Para una foto detrás de algo, usa <code>Image</code></td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>Del texto, de un icono, o de lo que se mueve en <code>ProgressBar</code> y <code>Spinner</code></td>
+</tr>
+<tr>
+<td><code>border</code></td>
+<td><code>1px solid #e2e8f0</code>, en los cuatro lados, o <code>none</code>. También <code>border-width</code> y <code>border-color</code></td>
+</tr>
+<tr>
+<td><code>border-radius</code></td>
+<td><code>12</code>, igual en las cuatro esquinas. La mitad del lado hace un círculo</td>
+</tr>
+<tr>
+<td><code>box-shadow</code></td>
+<td><code>0 6 20 rgba(0, 0, 0, 0.12)</code>: cuánto a la derecha, cuánto abajo, desenfoque y color. O <code>none</code></td>
+</tr>
+<tr>
+<td><code>opacity</code></td>
+<td>De <code>0</code> a <code>1</code></td>
+</tr>
+<tr>
+<td><code>transform</code></td>
+<td><code>translate(8, 4)</code> <code>translateX(8)</code> <code>translateY(8)</code> <code>scale(1.1)</code> <code>rotate(15deg)</code>. Puedes escribir varios</td>
+</tr>
+<tr>
+<td><code>object-fit</code></td>
+<td>En un <code>Image</code>: <code>cover</code> llena y recorta, <code>contain</code> la muestra entera</td>
+</tr>
+<tr>
+<td><code>font-size</code></td>
+<td><code>16</code></td>
+</tr>
+<tr>
+<td><code>font-weight</code></td>
+<td><code>400</code> o <code>normal</code>, <code>600</code>, y <code>700</code> o <code>bold</code>. Los demás usan el más cercano</td>
+</tr>
+<tr>
+<td><code>line-height</code></td>
+<td><code>1.4</code> veces el tamaño del texto. No lleva unidad</td>
+</tr>
+<tr>
+<td><code>text-align</code></td>
+<td><code>left</code> <code>center</code> <code>right</code></td>
+</tr>
+<tr>
+<td><code>text-decoration</code></td>
+<td><code>none</code> <code>underline</code> <code>line-through</code></td>
+</tr>
+<tr>
+<td><code>transition</code> <code>animation</code></td>
+<td>Mira <a href="#animaciones">Animaciones</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Los colores</strong> se escriben <code>#0f766e</code>, <code>#0a7</code>, <code>#0f766e80</code> con la opacidad al final, <code>rgb(15, 118, 110)</code> o <code>rgba(15, 118, 110, 0.5)</code>. También hay algunos nombres: <code>transparent</code>, <code>white</code>, <code>black</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code> y <code>gray</code>.</p>
+<h3 id="estilos-si-vienes-de-la-web">Si vienes de la web</h3>
+<ul>
+<li><strong>Nada se hereda.</strong> Un <code>color</code> en un <code>Column</code> no llega a los textos que tiene dentro. Ponle la clase al <code>Text</code>.</li>
+<li>No hay <code>display</code>, <code>position</code>, <code>float</code> ni <code>grid</code>. Todo es <code>Row</code> y <code>Column</code>, y un margen negativo cuando algo va encima de otra cosa.</li>
+<li>No hay <code>:hover</code>, porque los dedos no pasan por encima. Usa <code>:active</code>.</li>
+<li>Los selectores no se combinan: <code>.card .title</code> y <code>.card.big</code> no existen. Dale a cada cosa su propia clase. Dos clases en el mismo componente sí funcionan: <code>addClass("label", "paid")</code>.</li>
+<li>Todavía no hay degradados, desenfoque ni fuentes propias.</li>
+</ul>
+<h3 id="estilos-cambiar-lo-que-trae-roboj">Cambiar lo que trae RoboJ</h3>
+<p>Lo que dibuja RoboJ también tiene nombre, y le das estilo como a lo demás:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Header</code>, <code>HeaderTitle</code></td>
+<td>La barra de arriba y su título</td>
+</tr>
+<tr>
+<td><code>Tab</code>, <code>.tab-on</code>, <code>.tab-bar</code></td>
+<td>Una pestaña, la que está abierta y la barra</td>
+</tr>
+<tr>
+<td><code>.side-menu</code>, <code>.menu-item</code>, <code>.menu-item-on</code>, <code>.menu-badge</code></td>
+<td>El menú lateral y su contador</td>
+</tr>
+<tr>
+<td><code>Dialog</code>, <code>.dialog-title</code>, <code>Sheet</code>, <code>.option</code></td>
+<td>Los diálogos, y el panel con las opciones de un <code>Select</code></td>
+</tr>
+<tr>
+<td><code>.calendar-day</code>, <code>.calendar-today</code>, <code>.calendar-chosen</code></td>
+<td>El calendario</td>
+</tr>
+<tr>
+<td><code>.map-credits</code>, <code>.map-credit</code>, <code>.map-location</code>, <code>.map-offline</code></td>
+<td>Sobre un <a href="#mapas">mapa</a></td>
+</tr>
+</tbody>
+</table>
+<div class="block"><pre tabindex="0"><code><span class="type">Dialog</span> { border-radius: 28; }
+<span class="type">.tab-bar</span> { background: var(<span class="kw">--primary</span>); }
+<span class="type">Tab</span> { color: rgba(255, 255, 255, 0.6); }
+<span class="type">.tab-on</span> { color: white; }</code></pre></div></section><section id="animaciones"><h2>Animaciones</h2><p>Hay tres herramientas, de la más simple a la más flexible.</p>
 <p><strong><code>visible</code> con un movimiento</strong>, para algo que aparece y desaparece:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Sin conexión"</span>).visible(() -&gt; offline.get(), <span class="type">Motion</span>.<span class="type">FADE</span>);</code></pre></div>
 <p>Las opciones son <code>FADE</code>, <code>SCALE</code>, <code>SLIDE</code> y <code>NONE</code>.</p>
@@ -937,7 +1068,7 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <p>Si la dirección tiene <code>{r}</code>, RoboJ pide las imágenes más nítidas que ofrecen algunos proveedores. <code>dark(...)</code> recibe la dirección de otro mapa para el modo oscuro, y <code>zooms(0, 18)</code> dice qué acercamientos existen. Más cerca que eso, se agranda el último.</p>
 <p>Lo que la persona ya vio se guarda en el teléfono, hasta 60 MB por mapa, y es lo que ve sin conexión. Si falta algo, el mapa avisa que no hay conexión y lo intenta otra vez solo.</p>
 <h3 id="mapas-sin-conexion">Sin conexión</h3>
-<p>Una dirección que no empieza con <code>https://</code> es una carpeta de <code>res/</code>, como en el ejemplo de arriba. Para una ciudad entera es más cómodo un solo archivo <code>.mbtiles</code>. Ponlo en <code>res/</code>, o deja que la app lo descargue en <code>Files</code>:</p>
+<p>Una dirección que no empieza con <code>https://</code> es una carpeta dentro de <a href="#tu-proyecto-la-carpeta-res"><code>res/</code></a>, como en el ejemplo de arriba. Para una ciudad entera es más cómodo un solo archivo <code>.mbtiles</code>. Ponlo en <code>res/</code>, o deja que la app lo descargue en <code>Files</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tiles</span> city = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="kw">new</span> <span class="type">MbTiles</span>(<span class="str">"santiago.mbtiles"</span>), <span class="str">"© OpenStreetMap contributors"</span>).zooms(10, 16);</code></pre></div>
 <p>Tiene que estar hecho de imágenes. Los vectoriales, de tipo <code>pbf</code>, no funcionan. El archivo se lee entero la primera vez, así que mantenlo por debajo de unos 50 MB. Comprueba que la licencia del mapa te permita distribuirlo.</p>
 <p>Si tus tiles vienen de otro lugar, implementa <code>TileSource</code>. Es un solo método que recibe el acercamiento, <code>x</code> e <code>y</code>, y devuelve los bytes de la imagen.</p>

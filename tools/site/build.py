@@ -19,7 +19,7 @@ T = {
     'en': dict(
         title='RoboJ: iOS and Android apps in Java',
         description='Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.',
-        guide='Guide', copy='Copy', copied='Copied', github='GitHub',
+        guide='Guide', examples='Examples', exh='Ten screens to start from', exp='Tap one to see its Java and its CSS. Copy both, change the names, and it is yours. Every picture is drawn by the simulator from the code next to it.', learn='What to look at', exgo='See the examples', plain='Without styles', styled='With these', copy='Copy', copied='Copied', github='GitHub',
         h1='One Java app for iPhone and Android',
         lead='Write it once. See it on your desktop every time you save. Run it on both phones.',
         paste=dict(macOS='Paste it in Terminal', Linux='Paste it in your terminal', Windows='Paste it in PowerShell'),
@@ -49,7 +49,7 @@ T = {
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
-        guide='Guía', copy='Copiar', copied='Copiado', github='GitHub',
+        guide='Guía', examples='Ejemplos', exh='Diez pantallas para empezar', exp='Toca una para ver su Java y su CSS. Copia los dos, cambia los nombres y es tuya. Cada imagen la dibuja el simulador con el código que tiene al lado.', learn='En qué fijarse', exgo='Ver los ejemplos', plain='Sin estilos', styled='Con estos', copy='Copiar', copied='Copiado', github='GitHub',
         h1='Una app en Java para iPhone y Android',
         lead='Escríbela una vez. Mírala en tu escritorio cada vez que guardas. Córrela en ambos teléfonos.',
         paste=dict(macOS='Pégalo en Terminal', Linux='Pégalo en tu terminal', Windows='Pégalo en PowerShell'),
@@ -76,6 +76,29 @@ T = {
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
         guideh='Guía', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
+}
+
+EXAMPLES = {
+    'cards': dict(en=('Product cards', 'Rounded corners, a soft shadow, and a card that sinks a little under the finger.', 'The shadow has a lot of blur and little opacity: that is what makes it look light. <code>:active</code> with <code>transition</code> makes the touch feel alive.'),
+                  es=('Tarjetas de productos', 'Esquinas redondas, una sombra suave y una tarjeta que se hunde un poco bajo el dedo.', 'La sombra tiene mucho desenfoque y poca opacidad: eso la hace ver ligera. <code>:active</code> con <code>transition</code> hace que el toque se sienta vivo.')),
+    'labels': dict(en=('Status labels', 'Paid, pending or overdue, at a glance.', 'One class has the shape and another the color. To add a new status you only write one line of CSS.'),
+                   es=('Etiquetas de estado', 'Pagada, pendiente o vencida, de un vistazo.', 'Una clase tiene la forma y otra el color. Para agregar un estado nuevo solo escribes una línea de CSS.')),
+    'inbox': dict(en=('List of messages', 'Round avatars, one line of text and a counter.', 'The avatar is a <code>Column</code> with a letter in the center. <code>maxLines(1)</code> cuts a long message with an ellipsis.'),
+                  es=('Lista de mensajes', 'Avatares redondos, una línea de texto y un contador.', 'El avatar es una <code>Column</code> con una letra en el centro. <code>maxLines(1)</code> corta un mensaje largo con puntos suspensivos.')),
+    'chat': dict(en=('Chat', 'Bubbles on each side, and the field at the bottom. The keyboard lifts it by itself.', 'The list has <code>grow()</code>, so it takes all the space the bottom row leaves. <code>max-width</code> keeps the bubbles from touching both edges.'),
+                 es=('Chat', 'Burbujas a cada lado y el campo abajo. El teclado lo sube solo.', 'La lista tiene <code>grow()</code>, así que toma todo el espacio que deja la fila de abajo. <code>max-width</code> evita que las burbujas toquen los dos bordes.')),
+    'signin': dict(en=('Sign in', 'Everything centered, and a button that waits until there is something to send.', 'Written with its name, <code>TextField</code> changes every field of the app. <code>enabled</code> follows the signals.'),
+                   es=('Inicio de sesión', 'Todo centrado, y un botón que espera hasta que haya algo que enviar.', 'Escrito con su nombre, <code>TextField</code> cambia todos los campos de la app. <code>enabled</code> sigue a los signals.')),
+    'profile': dict(en=('Profile', 'A cover, a round photo between the two halves, and the numbers in a row.', 'A negative <code>margin</code> puts one thing on top of another. For a real photo, use an <code>Image</code> with the same <code>.photo</code>.'),
+                    es=('Perfil', 'Una portada, una foto redonda entre las dos mitades y los números en fila.', 'Un <code>margin</code> negativo pone una cosa encima de otra. Para una foto de verdad, usa un <code>Image</code> con la misma <code>.photo</code>.')),
+    'prices': dict(en=('Plans and prices', 'Tap one to choose it, and the button says which.', '<code>addClass("chosen", () -> ...)</code> puts the class on and takes it off by itself. <code>spring</code> gives it a small bounce.'),
+                   es=('Planes y precios', 'Toca uno para elegirlo, y el botón dice cuál.', '<code>addClass("chosen", () -> ...)</code> pone y quita la clase por su cuenta. <code>spring</code> le da un pequeño rebote.')),
+    'summary': dict(en=('Summary of the day', 'One big number and four small ones.', 'The two cards of each row have <code>grow()</code>, so they share the width. The same color with 15% opacity makes the background of each icon.'),
+                    es=('Resumen del día', 'Un número grande y cuatro pequeños.', 'Las dos tarjetas de cada fila tienen <code>grow()</code>, así que se reparten el ancho. El mismo color con 15% de opacidad hace el fondo de cada icono.')),
+    'floating': dict(en=('Floating button', 'Round buttons above, and one that stays over the list.', 'There is no <code>position</code> in RoboJ: a negative margin lifts the button. The list has <code>padding</code> at the end, so the last note is never hidden.'),
+                     es=('Botón flotante', 'Botones redondos arriba, y uno que se queda sobre la lista.', 'En RoboJ no hay <code>position</code>: un margen negativo sube el botón. La lista tiene <code>padding</code> al final, así la última nota nunca queda tapada.')),
+    'motion': dict(en=('Animations', 'A heartbeat, someone writing, syncing, a bell and content that is loading.', 'Each one is a <code>@keyframes</code> of one line. If the person asked for less motion on their phone, they do not play.'),
+                   es=('Animaciones', 'Un latido, alguien escribiendo, sincronizar, una campana y contenido que está cargando.', 'Cada una es un <code>@keyframes</code> de una línea. Si la persona pidió menos movimiento en su teléfono, no se reproducen.')),
 }
 
 PERMISSIONS = {
@@ -135,9 +158,10 @@ def block(code, language):
 
 def page(lang, name, body, depth):
     t, up = T[lang], '../' * depth
-    en, es = (up + p for p in (('guide/', 'es/guide/') if name == 'guide' else ('', 'es/')))
+    here = '' if name == 'home' else name + '/'
+    en, es = up + here, up + 'es/' + here
     home = up + ('es/' if lang == 'es' else '')
-    title = t['title'] if name == 'home' else f"{t['guideh']} · RoboJ"
+    title = t['title'] if name == 'home' else f"{t['guideh' if name == 'guide' else 'examples']} · RoboJ"
     current = lambda on: ' aria-current="page"' if on else ''
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -159,7 +183,8 @@ def page(lang, name, body, depth):
 <header class="bar"><nav>
   <a class="brand" href="{home or './'}">{MARK}RoboJ</a>
   <a href="{home}guide/"{current(name == 'guide')}>{t['guide']}</a>
-  <a href="{REPO}">GitHub</a>
+  <a href="{home}examples/"{current(name == 'examples')}>{t['examples']}</a>
+  <a class="code" href="{REPO}">GitHub</a>
   <span class="lang"><a href="{en or './'}" lang="en" hreflang="en"{current(lang == 'en')}>EN</a><a href="{es}" lang="es" hreflang="es"{current(lang == 'es')}>ES</a></span>
 </nav></header>
 {body}
@@ -268,7 +293,7 @@ def home(lang):
 </section>
 
 <section class="end"><div class="wrap">
-  <div><h2>{t['end']}</h2><p>{t['endp']}</p><a class="button" href="guide/">{t['full']}</a></div>
+  <div><h2>{t['end']}</h2><p>{t['endp']}</p><a class="button" href="guide/">{t['full']}</a> <a class="also" href="examples/">{t['exgo']}</a></div>
   <div>{installer(lang, 'end')}
   <pre class="steps" tabindex="0"><code>roboj create {t['app']}
 cd {t['app']}
@@ -308,6 +333,33 @@ def sample(name, lang):
             f'<img src="{shot}.webp" width="866" height="1784" loading="lazy" alt="{T[lang]["result"]}"></picture></div></div>')
 
 
+def before(name, lang):
+    """The same screen without its styles and with them."""
+    up, t = '../../' if lang == 'es' else '../', T[lang]
+    phone = lambda key, say: (f'<figure><div class="view"><picture><source srcset="{up}assets/shots/{key}-{lang}-dark.webp" media="(prefers-color-scheme: dark)">'
+                              f'<img src="{up}assets/shots/{key}-{lang}.webp" width="866" height="1784" loading="lazy" alt=""></picture></div><figcaption>{say}</figcaption></figure>')
+    return f'<div class="before">{phone(name + "-plain", t["plain"])}{phone(name, t["styled"])}</div>'
+
+
+def examples(lang):
+    t, up = T[lang], '../../' if lang == 'es' else '../'
+    thumbs, sections = [], []
+    for key, texts in EXAMPLES.items():
+        title, about, learn = texts[lang]
+        shot = f'{up}assets/shots/{key}-{lang}'
+        still = f'<source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
+        moving = ''
+        if key == 'motion':
+            calm = '(prefers-reduced-motion: no-preference)'
+            moving = f'<source srcset="{shot}-dark-moving.webp" media="{calm} and (prefers-color-scheme: dark)"><source srcset="{shot}-moving.webp" media="{calm}">'
+        img = lambda alt, more='': f'<picture>{more}{still}<img src="{shot}.webp" width="866" height="1784" loading="lazy" alt="{alt}"></picture>'
+        thumbs.append(f'<a href="#{key}"><span class="view">{img("")}</span><b>{title}</b></a>')
+        main = next((HERE / 'samples' / key).glob('*.java')).stem
+        sections.append(f'<section id="{key}"><h2>{title}</h2><p>{about}</p><div class="sample">{files(key, main, lang)}<div class="view">{img(title, moving)}</div></div>'
+                        f'<p class="learn"><b>{t["learn"]}:</b> {learn}</p></section>')
+    return f'<main class="wrap gallery"><h1>{t["exh"]}</h1><p class="lead">{t["exp"]}</p><nav class="thumbs" aria-label="{t["examples"]}">{"".join(thumbs)}</nav>{"".join(sections)}</main>'
+
+
 def guide(lang):
     t = T[lang]
     links, sections = [], []
@@ -323,7 +375,7 @@ def guide(lang):
 
         def keep(m):
             code = m.group(2).rstrip('\n')
-            blocks.append(sample(code, lang) if m.group(1) == 'sample' else block(code, m.group(1)))
+            blocks.append(sample(code, lang) if m.group(1) == 'sample' else before(code, lang) if m.group(1) == 'before' else block(code, m.group(1)))
             return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
         text = FENCE.sub(keep, text)
         body = markdown.markdown(text, extensions=['tables'])
@@ -344,4 +396,6 @@ for lang in T:
     (root / 'guide').mkdir(parents=True, exist_ok=True)
     (root / 'index.html').write_text(page(lang, 'home', home(lang), base))
     (root / 'guide/index.html').write_text(page(lang, 'guide', guide(lang), base + 1))
+    (root / 'examples').mkdir(exist_ok=True)
+    (root / 'examples/index.html').write_text(page(lang, 'examples', examples(lang), base + 1))
 (DOCS / 'assets/icon.svg').write_text(MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))

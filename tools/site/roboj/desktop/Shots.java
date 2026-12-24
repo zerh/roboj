@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | type:text | wait:ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | type:text | wait:ms | film:folder,ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -48,6 +48,23 @@ public final class Shots {
                 case "type" -> {
                     for (char c : step[1].toCharArray()) key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, c);
                     pause(100);
+                }
+                case "film" -> {
+                    // film:folder,milliseconds: as many frames as this computer can draw, each named after its moment.
+                    String[] p = step[1].split(",");
+                    long begin = System.nanoTime();
+                    double length = Double.parseDouble(p[1]);
+                    for (int n = 0; ; n++) {
+                        double at = (System.nanoTime() - begin) / 1e6;
+                        if (at >= length) break;
+                        pause(0);
+                        BufferedImage half = new BufferedImage(image.getWidth() / 2, image.getHeight() / 2, BufferedImage.TYPE_INT_ARGB);
+                        Graphics2D g = half.createGraphics();
+                        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                        g.drawImage(image, 0, 0, half.getWidth(), half.getHeight(), null);
+                        g.dispose();
+                        ImageIO.write(half, "png", new File(p[0], String.format("%06d.png", Math.round(at))));
+                    }
                 }
                 case "save" -> { pause(100); ImageIO.write(image, "png", new File(step[1])); }
                 default -> throw new IllegalArgumentException(args[i]);

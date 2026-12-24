@@ -1,0 +1,19 @@
+.page { padding: 8 16; gap: 12; }
+.pair { gap: 12; align-items: stretch; }
+
+.main  { background: #1d4ed8; border-radius: 22; padding: 22; gap: 2; }
+.over  { color: rgba(255, 255, 255, 0.8); font-size: 14; }
+.total { color: white; font-size: 40; font-weight: 700; line-height: 1.2; }
+.bar   { background: rgba(255, 255, 255, 0.25); color: white; margin: 16 0 6 0; }
+
+.stat  { background: var(--surface); border: 1px solid var(--border); border-radius: 18; padding: 16; gap: 0; }
+.value { font-size: 26; font-weight: 700; margin: 12 0 0 0; }
+.what  { color: var(--muted); font-size: 14; }
+
+/* {The icon has the color, and its tile the same one but almost transparent|El icono lleva el color, y su cuadro el mismo pero casi transparente} */
+.tile { width: 40; height: 40; border-radius: 12; align-items: center; justify-content: center; }
+.icon { width: 20; height: 20; }
+.blue   { color: #3b82f6; }  .blue-tile   { background: rgba(59, 130, 246, 0.15); }
+.green  { color: #16a34a; }  .green-tile  { background: rgba(34, 197, 94, 0.15); }
+.orange { color: #ea580c; }  .orange-tile { background: rgba(249, 115, 22, 0.15); }
+.pink   { color: #db2777; }  .pink-tile   { background: rgba(236, 72, 153, 0.15); }

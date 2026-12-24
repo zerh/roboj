@@ -129,6 +129,7 @@ h2 { font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: 
 .end h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); letter-spacing: -.04em; }
 .end p { font-size: 1.15rem; margin: 18px 0 28px; }
 .end .button { background: #fff; color: #0052c4; }
+.end .also { color: #fff; margin-left: 18px; white-space: nowrap; }
 .end .button:hover { background: #dce9ff; }
 .steps { background: var(--night); color: #fff; border-radius: 18px; margin-top: 12px; padding: 20px 24px; font-size: 15.5px; }
 .end .status-note { grid-column: 1 / -1; font-size: 15px; margin: 24px 0 0; max-width: 68ch; }
@@ -201,7 +202,30 @@ footer .wrap { padding: 28px 0 40px; }
 .sample .files pre { margin: 0; }
 .sample .view { background: var(--stage); border-radius: 16px; padding: 28px 32px 0; max-height: 440px; overflow: hidden; }
 .sample img { width: 100%; height: auto; }
+.before { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 28px; }
+.before figure { margin: 0; }
+.before figcaption { font-size: 14px; color: var(--soft); text-align: center; padding-top: 10px; }
+.before .view { background: var(--stage); border-radius: 16px; padding: 28px max(20px, 50% - 135px) 0; height: 340px; overflow: hidden; }
+.before img { width: 100%; height: auto; }
 .docs article pre { margin: 0 0 20px; }
+
+/* Examples: ten phones, and below each one its code */
+.gallery h1 { padding-top: 72px; }
+.gallery .lead { max-width: 62ch; margin: 20px 0 40px; font-size: 1.15rem; color: var(--soft); }
+.thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 18px; }
+.thumbs a { color: var(--ink); text-decoration: none; font-size: 15px; }
+.thumbs .view { display: block; background: var(--stage); border-radius: 18px; padding: 22px 22px 0; height: 250px; overflow: hidden; }
+.thumbs img { width: 100%; height: auto; transition: transform 220ms var(--out); }
+.thumbs a:hover img { transform: translateY(-8px); }
+.thumbs b { display: block; font-weight: 600; padding-top: 10px; }
+.gallery section { padding-top: 88px; }
+.gallery section > p { max-width: 68ch; margin: 12px 0 20px; }
+.gallery .sample { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+.gallery .sample .files pre { max-height: 560px; overflow: auto; }
+.gallery .sample .view { max-height: none; height: 610px; padding: 36px 46px 0; position: sticky; top: 88px; }
+.gallery .learn { color: var(--soft); }
+.gallery .learn b { color: var(--ink); font-weight: 600; }
+.gallery section:last-child { padding-bottom: 40px; }
 .docs table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 0 0 20px; display: block; overflow-x: auto; }
 .docs tbody, .docs thead { display: table; width: 100%; table-layout: fixed; }
 .docs td, .docs th { text-align: left; vertical-align: top; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); }
@@ -226,6 +250,8 @@ footer .wrap { padding: 28px 0 40px; }
   .panel body::after { content: ""; position: fixed; inset: 0; z-index: 10; background: rgb(6 14 30 / .5); }
   .sample { grid-template-columns: minmax(0, 1fr); }
   .sample .view { padding: 28px max(32px, 50% - 150px) 0; }
+  .gallery .sample { grid-template-columns: minmax(0, 1fr); }
+  .gallery .sample .view { position: static; padding: 32px max(32px, 50% - 150px) 0; height: 560px; order: -1; }
 }
 @media (max-width: 900px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
@@ -257,4 +283,13 @@ footer .wrap { padding: 28px 0 40px; }
   .modern, .end { margin-top: 88px; padding: 72px 0; } .modern pre { font-size: 12.5px; padding: 20px; }
   .lists { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 900px) { .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } .thumbs .view { height: 210px; padding: 16px 18px 0; }
+  .gallery h1 { padding-top: 40px; } .gallery section { padding-top: 64px; }
+  .gallery .sample .files pre { max-height: 420px; }
+  .before { gap: 10px; } .before .view { height: 250px; padding: 14px 12px 0; }
+  .bar .code { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.docs h3 { scroll-margin-top: 28px; }

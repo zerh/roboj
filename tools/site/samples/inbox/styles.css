@@ -1,0 +1,21 @@
+.chat { padding: 12 16; gap: 12; transition: background 150ms; }
+.chat:active { background: var(--border); }
+
+/* {A circle: the radius is half of the side|Un círculo: el radio es la mitad del lado} */
+.avatar { width: 48; height: 48; border-radius: 24; align-items: center; justify-content: center; }
+.letter { color: white; font-size: 20; font-weight: 700; }
+.teal   { background: #0d9488; }
+.orange { background: #ea580c; }
+.violet { background: #7c3aed; }
+.slate  { background: #64748b; }
+
+.texts { gap: 1; }
+.name  { font-weight: 600; }
+.last  { color: var(--muted); font-size: 14; }
+
+.side  { align-items: flex-end; gap: 4; }
+.time  { color: var(--muted); font-size: 12; }
+.badge { background: var(--primary); color: var(--on-primary); font-size: 12; font-weight: 700; min-width: 20; padding: 2 6; border-radius: 10; text-align: center; }
+
+/* {The line starts where the text does|La línea empieza donde empieza el texto} */
+.line { margin: 0 0 0 76; }

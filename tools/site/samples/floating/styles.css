@@ -1,0 +1,12 @@
+.tools { padding: 4 16 8 16; gap: 12; }
+.round { width: 48; height: 48; padding: 0; border-radius: 24; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+ListView { padding: 0 16 96 16; gap: 10; }
+.note { background: var(--surface); padding: 18 16; border-radius: 14; border: 1px solid var(--border); font-weight: 600; }
+
+/* {The list fills the screen, and the negative margin lifts the button over it|La lista llena la pantalla, y el margen negativo sube el botón encima de ella} */
+.floating {
+  width: 60; height: 60; padding: 0; border-radius: 30;
+  align-self: flex-end; margin: -76 20 16 0;
+  box-shadow: 0 8 20 rgba(0, 106, 245, 0.45);
+}

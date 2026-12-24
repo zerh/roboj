@@ -76,6 +76,13 @@ for m in re.finditer(r'^```java\n(.*?)^```$', guide, re.S | re.M):
         context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
         context = re.sub(rf' class {name} extends Screen {{}}', '', context)
     (d / 'All.java').write_text(f'package line{line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
+# The complete screens of the guide and of the examples page.
+for f in sorted((HERE / 'samples').glob('*/*.java')):
+    count += 1
+    d = WORK / f'src/sample_{f.parent.name}'
+    d.mkdir(parents=True)
+    extra = 'class Orders extends Screen {} class Settings extends Screen {}' if f.parent.name == 'layout' else ''
+    (d / f.name).write_text(f'package sample_{f.parent.name};\n{IMPORTS}{words(f.read_text())}{extra}')
 (WORK / 'roboj.properties').write_text('name=Guide\nid=app.guide\nmain=Start\n')
 java = pathlib.Path(os.environ['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in os.environ else 'java'
 print(f'{count} examples')

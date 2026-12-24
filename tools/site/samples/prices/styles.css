@@ -1,0 +1,19 @@
+.page { padding: 8 16; gap: 12; }
+
+/* {The border is always there, so nothing moves when it changes color|El borde siempre está, así nada se mueve al cambiar de color} */
+.plan {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18;
+  padding: 18;
+  transition: border-color 180ms, transform 180ms spring(380, 24);
+}
+.chosen { border-color: var(--primary); transform: scale(1.02); }
+
+.texts   { gap: 4; }
+.name    { font-size: 18; font-weight: 700; }
+.about   { color: var(--muted); font-size: 14; }
+.cost    { align-items: flex-end; gap: 0; }
+.price   { font-size: 26; font-weight: 700; line-height: 1.1; }
+.popular { background: #fde68a; color: #78350f; font-size: 12; font-weight: 700; padding: 2 8; border-radius: 9; }
+.go      { height: 52; border-radius: 16; margin: 8 0 0 0; }
