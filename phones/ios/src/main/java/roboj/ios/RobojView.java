@@ -23,14 +23,14 @@ import org.robovm.apple.uikit.UIUserInterfaceStyle;
 import org.robovm.apple.uikit.UIView;
 import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
-import org.robovm.objc.annotation.CustomClass;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.ui.App;
 import roboj.ui.UI;
 
 /** The app's surface on iOS: drawing, touch and VoiceOver. The services are in {@link IosPlatform}. */
-@CustomClass("RobojView")
+// Without @CustomClass on purpose: with it, MobiVM 3.0.2 intercepts initWithFrame: and UIKit never
+// finishes creating a view that was made from Java.
 public class RobojView extends UIView {
     final UIViewController controller;
     private final IosCanvas canvas;
