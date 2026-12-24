@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import java.util.function.*;
+import roboj.data.*;
 import roboj.device.*;
 import roboj.signal.*;
 import roboj.testing.*;
@@ -32,10 +33,13 @@ abstract class Context extends Screen {
     Signal<Photo> photo = signal(null), picture = signal(null);
     Signal<User> user = signal(null);
     Product p;
+    static final Database db = Shops.db;
+    Computed<List<Product>> found;
     String bigFile, text, address;
     void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
     List<Product> parse(String s) { return List.of(); } String summarize(String s) { return s; }
 }
+class Shops { static final Database db = Database.open("shop"); }
 class Store { static int lowStock() { return 0; } }
 class ProductsScreen extends Screen {} class OrdersScreen extends Screen {} class SettingsScreen extends Screen {}
 class Groceries extends Screen {}

@@ -46,7 +46,7 @@ Vamos a hacer una lista de compras, en tres pasos. Deja `roboj dev` abierto, as�
 
 ### 1. Una pantalla
 
-Crea `src/app/Groceries.java` con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de `roboj.ui`, `roboj.signal` y `roboj.device`.
+Crea `src/app/Groceries.java` con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de `roboj.ui`, `roboj.signal`, `roboj.data` y `roboj.device`.
 
 ```=
 ```
@@ -489,19 +489,129 @@ location=Para encontrar la tienda más cercana.
 
 ## Guardar datos
 
-Lo más simple es un signal que se guarda solo. Lo usas como cualquier otro, y sigue teniendo su valor la próxima vez que se abre la app:
+Hay tres formas, y la primera les basta a muchas apps:
+
+| | |
+|---|---|
+| `Storage` | Ajustes y listas cortas. Un signal que se guarda solo |
+| `Files` | Fotos, documentos y descargas |
+| `Database` | Muchos registros, o algo que quieras buscar, cruzar o sumar |
+
+Lo que guardan es privado de la app y sigue ahí después de cerrarla. Desaparece al desinstalarla. No está cifrado, así que no guardes contraseñas.
+
+Un signal guardado se usa como cualquier otro, y la próxima vez que se abre la app sigue teniendo su valor:
 
 ```=
 ```
 
 El primer texto es el nombre con que se guarda, y el segundo valor es el que tiene la primera vez. Funciona con texto, `int`, `double` y `boolean`. Para una lista, dices cómo cada elemento se convierte en texto y cómo vuelve, igual que en [tu primera app](#tu-primera-app).
 
-Para fotos y otros datos, lee y escribe bytes:
+La lista entera se vuelve a escribir con cada cambio. Si tiene más de unos cientos de elementos, usa una base de datos.
+
+## Archivos
 
 ```=
 ```
 
-Los datos son privados de la app, pero no están cifrados: no guardes contraseñas.
+Las carpetas se crean solas. Las rutas usan `/` en todos los sistemas y nunca salen de la carpeta de la app, así que no necesitas ningún permiso.
+
+Un archivo se reemplaza entero o no se toca: si el teléfono se apaga a la mitad, sigue estando el anterior. Si no queda espacio, `write` lanza una `UncheckedIOException`.
+
+Para mostrar una foto guardada:
+
+```=
+```
+
+Los archivos grandes tardan. Léelos y escríbelos dentro de [`Tasks.run`](#trabajo-en-segundo-plano).
+
+## Base de datos
+
+RoboJ usa SQLite, que ya viene en todos los teléfonos. Tú escribes el SQL y las filas llegan como tus records.
+
+```=
+```
+
+Esta pantalla no tiene ninguna lista de gastos en memoria. `live` es una consulta que se repite sola cuando cambia la base de datos, así que después del `INSERT` los totales ya están al día.
+
+`static final` crea la base de datos una sola vez para toda la app. Si la usan varias pantallas, ponla en una clase propia, con los métodos que necesiten.
+
+### Consultas
+
+```=
+```
+
+**Pasa siempre los valores con `?`**, nunca pegando textos. Así un nombre con comillas no rompe el SQL y nadie puede colar el suyo.
+
+**Un record es el resultado de una consulta, no una tabla.** Cada componente toma la columna del mismo nombre, y `unitPrice` también toma `unit_price`. Por eso funciona igual para un `JOIN` o una suma: escribe un record con lo que pides. Para una sola columna, usa su tipo, como en el `count(*)`.
+
+Los valores pueden ser texto, números, `boolean`, `byte[]`, enums y las fechas de `java.time`. Si una columna puede estar vacía, usa `Integer` en vez de `int`.
+
+En `live`, un argumento puede ser un signal. Esta lista busca mientras escribes:
+
+```=
+```
+
+### Varios cambios a la vez
+
+Dentro de una transacción se guarda todo o no se guarda nada. Si algo lanza un error, la base de datos vuelve a como estaba.
+
+```=
+```
+
+También es mucho más rápido para guardar muchas filas.
+
+### Versiones
+
+Un día necesitarás otra columna, y habrá teléfonos con tus tablas anteriores. Cada `version` dice cómo llegar a ella desde la anterior:
+
+```=
+```
+
+Un teléfono nuevo corre las tres. Uno que tenía la versión 1 corre solo la 2 y la 3. Si una falla, la base de datos se queda en la versión anterior, con sus datos.
+
+**No cambies una versión que ya publicaste.** Los teléfonos que la tienen no la volverán a correr. Agrega otra.
+
+Mientras desarrollas, antes de publicar, puedes cambiar la versión 1 todo lo que quieras: borra `build/data` y empieza de nuevo.
+
+Para eliminar una tabla que ya no usas, agrega una versión con `DROP TABLE`. Para eliminar una base de datos completa:
+
+```=
+```
+
+Si no existe, no pasa nada. Puedes dejar esa línea en el `start()` de la app para limpiar los teléfonos que todavía la tengan.
+
+### Conviene saber
+
+- **Hilos.** Puedes usarla desde cualquier hilo, y `live` siempre le avisa a la interfaz. Una consulta rápida puede ir directamente en la pantalla. Si lee miles de filas, usa [`Tasks.run`](#trabajo-en-segundo-plano).
+- **Relaciones.** `REFERENCES` se respeta: SQLite rechaza la venta de un producto que no existe.
+- **Errores.** Son una `DatabaseException`, con la explicación de SQLite, el SQL que falló y la versión de SQLite.
+- **En tu computadora.** Java no trae SQLite. La primera vez que un proyecto usa una base de datos, el simulador lo descarga (12 MB) en `~/.roboj/lib`. No va dentro de tu app.
+
+### Versiones de SQLite
+
+Cada teléfono usa el SQLite de su sistema, y uno viejo no conoce lo más nuevo. Lo habitual funciona en todos: `SELECT`, `JOIN`, `GROUP BY`, `WITH`, índices, triggers y transacciones. Antes de usar algo de esta lista, mira qué tienen tus teléfonos:
+
+| SQL | SQLite | Android | iOS |
+|---|---|---|---|
+| `ON CONFLICT ... DO UPDATE` | 3.24 | 11 | 12 |
+| Funciones de ventana, con `OVER` | 3.25 | 11 | 13 |
+| `ALTER TABLE ... RENAME COLUMN` | 3.25 | 11 | 13 |
+| `RETURNING`, `ALTER TABLE ... DROP COLUMN` | 3.35 | 14 | 15 |
+| Tablas `STRICT` | 3.37 | 14 | 15.4 |
+
+| Android | SQLite | | iOS | SQLite |
+|---|---|---|---|---|
+| 8 | 3.18 | | 13 | 3.28 |
+| 9, 10 | 3.22 | | 14 | 3.32 |
+| 11 | 3.28 | | 15 | 3.36 |
+| 12, 13 | 3.32 | | 16 | 3.39 |
+| 14 | 3.39 | | 18 | 3.43 |
+| 15, 16 | 3.44 | | 26 | 3.51 |
+| 17 | 3.50 | | 27 | 3.54 |
+
+Son las versiones con las que empezó cada sistema, según [Google](https://developer.android.com/reference/android/database/sqlite/package-summary) y, como Apple no las publica, según las listas de [GRDB](https://github.com/groue/GRDB.swift/wiki/SQLite-versions) y [YapDatabase](https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29). Algunos fabricantes de Android usan otra. Para saberlo con certeza: `db.first(String.class, "SELECT sqlite_version()")`.
+
+Tu computadora tiene una más nueva, así que el simulador acepta cosas que un teléfono viejo no. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.
 
 ## Red
 
@@ -573,6 +683,8 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 | `phone.nextPhoto`, `phone.position` | Lo que responderán la cámara y la ubicación |
 | `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | Lo que hizo la app |
+
+Cada `AppTester` es un teléfono nuevo: no tiene archivos, y sus bases de datos viven en memoria con un SQLite de verdad.
 
 ## En un teléfono
 
@@ -685,7 +797,8 @@ El núcleo tiene los componentes, el estado, la distribución, el CSS y los gest
 | `Canvas` | Dibuja formas, texto e imágenes |
 | `Window`, `Texts`, `Images`, `Resources` | Superficie, medida del texto, imágenes, archivos |
 | `TextInput` | Edición de texto nativa |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Storage`, `Share`, `Links`, `Clipboard`, `Vibration` | Servicios del teléfono |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Servicios del teléfono |
+| `Disk`, `SqlEngine` | La carpeta de la app y su SQLite, debajo de `Storage`, `Files` y `Database` |
 
 | Implementación | Dónde |
 |---|---|

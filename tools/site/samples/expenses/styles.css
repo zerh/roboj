@@ -1,0 +1,12 @@
+.form   { padding: 12 16; }
+.amount { width: 90; }
+.plus   { width: 44; padding: 0; }
+
+ListView { padding: 4 16; gap: 8; }
+.card {
+  padding: 14 16;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12;
+}
+.total { font-weight: 600; }

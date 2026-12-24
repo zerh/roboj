@@ -2,6 +2,23 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.6.0] - 2026-12-24
+
+### Added
+
+- `Database`: the SQLite that each phone already has, with your own SQL. Rows arrive as records, `version(...)` brings old phones up to date, and `live(...)` is a query that repeats itself when the data changes.
+- `Files`: photos, documents and downloads in the app's private folder.
+- In tests, each `AppTester` has its own files and databases, in memory.
+- The simulator downloads SQLite the first time a project uses a database. It does not go into the app.
+
+### Changed
+
+- **Breaking:** `Storage` moved from `roboj.device` to `roboj.data`, next to `Files` and `Database`. Change the import.
+- **Breaking:** `Storage.read` and `Storage.write` are gone. Use `Files.read` and `Files.write`.
+- **Breaking:** what an app saved with an earlier version is not read by this one.
+- If a value cannot be saved because the phone is out of space, the app says so.
+- The example shop keeps its products in a database and their photos in files.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

@@ -13,6 +13,7 @@ import static roboj.signal.Signal.computed;
 import static roboj.signal.Signal.signal;
 import java.time.*;
 import java.util.List;
+import roboj.data.*;
 import roboj.device.*;
 import roboj.signal.*;
 import roboj.ui.*;
@@ -22,6 +23,7 @@ EXTRA = 'class Orders extends Screen { Orders() { title("Orders"); } }\nclass Se
 STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140'],
          'first3': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140', 'wait:300', 'type:{Coffee|Café}', 'tap:345,140', 'wait:300', 'type:{Bread|Pan}', 'tap:345,140', 'wait:300', 'tap:120,215', 'wait:500'],
          'boxes': [], 'signup': ['tap:120,140', 'type:ana@mail.com', 'tap:30,393', 'wait:300'], 'skeleton': [], 'gallery': [], 'drawing': [],
+         'expenses': ['tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:40', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Transport|Transporte}', 'tap:290,140', 'type:25', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:18', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Books|Libros}', 'tap:290,140', 'type:30', 'tap:355,140', 'wait:300'],
          'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500']}
 
 

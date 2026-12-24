@@ -51,7 +51,7 @@ Let's make a grocery list, in three steps. Leave `roboj dev` running, so you see
 
 ### 1. A screen
 
-Create `src/app/Groceries.java` with this. The imports are left out here: your editor adds them, and they all come from `roboj.ui`, `roboj.signal` and `roboj.device`.
+Create `src/app/Groceries.java` with this. The imports are left out here: your editor adds them, and they all come from `roboj.ui`, `roboj.signal`, `roboj.data` and `roboj.device`.
 
 ```sample
 first1
@@ -692,7 +692,17 @@ location=To find the nearest store.
 
 ## Saving data
 
-The simplest way is a signal that saves itself. You use it like any other, and it still has its value the next time the app opens:
+There are three ways, and the first one is enough for many apps:
+
+| | |
+|---|---|
+| `Storage` | Settings and short lists. A signal that saves itself |
+| `Files` | Photos, documents and downloads |
+| `Database` | Many records, or anything you want to search, join or add up |
+
+What they save is private to the app and is still there after closing it. It goes away when the app is uninstalled. It is not encrypted, so do not store passwords.
+
+You use a saved signal like any other, and the next time the app opens it still has its value:
 
 ```java
 static final Signal<String> name = Storage.signal("name", "");
@@ -702,15 +712,142 @@ static final ListSignal<Item> items = Storage.list("items", Item::encode, Item::
 
 The first text is the name it is saved under, and the second value is the one it has the first time. It works with text, `int`, `double` and `boolean`. For a list, you say how each item becomes text and back, as in [your first app](#your-first-app).
 
-For photos and other data, read and write bytes:
+The whole list is written again with every change. With more than a few hundred items, use a database.
+
+## Files
 
 ```java
-Storage.write("photo-1", photo.get().data());
-byte[] data = Storage.read("photo-1");         // {null if it does not exist|null si no existe}
-Storage.remove("photo-1");
+Files.write("invoices/7.txt", "{Total: 40|Total: 40}");    // {text, or bytes|texto, o bytes}
+Files.write("photos/1.jpg", photo.get().data());
+
+String invoice = Files.readText("invoices/7.txt");   // {null if it does not exist|null si no existe}
+byte[] image = Files.read("photos/1.jpg");
+
+List<String> names = Files.list("invoices");         // [7.txt]
+Files.delete("invoices");                            // {the folder and everything in it|la carpeta y todo lo que tiene}
 ```
 
-Data is private to the app but it is not encrypted: do not store passwords.
+Folders create themselves. Paths use `/` on every system and never leave the app's own folder, so you do not need any permission.
+
+A file is replaced whole or not at all: if the phone turns off halfway, the previous one is still there. If there is no space left, `write` throws an `UncheckedIOException`.
+
+To show a saved photo:
+
+```java
+new Image(() -> new Photo(Files.read("photos/1.jpg")), "{Product|Producto}");
+```
+
+Big files take time. Read and write them inside [`Tasks.run`](#background-work).
+
+## Database
+
+RoboJ uses SQLite, which is already in every phone. You write the SQL and the rows arrive as your records.
+
+```sample
+expenses
+```
+
+This screen has no list of expenses in memory. `live` is a query that repeats itself when the database changes, so after the `INSERT` the totals are already up to date.
+
+`static final` creates the database once for the whole app. If several screens use it, put it in a class of its own, with the methods they need.
+
+### Queries
+
+```java
+int changed = db.run("UPDATE product SET stock = stock - 1 WHERE id = ?", 7);
+long id = db.insert("INSERT INTO product (name, stock) VALUES (?, ?)", "{Coffee|Café}", 12);
+
+List<Product> cheap = db.query(Product.class, "SELECT * FROM product WHERE price < ?", 100);
+Product one = db.first(Product.class, "SELECT * FROM product WHERE id = ?", id);   // {or null|o null}
+int total = db.first(Integer.class, "SELECT count(*) FROM product");
+```
+
+**Always pass values with `?`**, never by joining texts. That way a name with a quote does not break the SQL, and nobody can slip in their own.
+
+**A record is the result of a query, not a table.** Each component takes the column with the same name, and `unitPrice` also takes `unit_price`. That is why it works the same for a `JOIN` or a sum: write a record with what you ask for. For a single column, use its type, as with the `count(*)`.
+
+The values can be text, numbers, `boolean`, `byte[]`, enums and the dates of `java.time`. If a column can be empty, use `Integer` instead of `int`.
+
+In `live`, an argument can be a signal. This list searches while you type:
+
+```java
+Signal<String> search = signal("");
+Computed<List<Product>> found = db.live(Product.class,
+    "SELECT * FROM product WHERE name LIKE '%' || ? || '%' ORDER BY name", search);
+```
+
+### Several changes at once
+
+Inside a transaction, either everything is saved or nothing is. If something throws an error, the database goes back to how it was.
+
+```java
+db.transaction(() -> {
+    db.run("UPDATE account SET balance = balance - ? WHERE id = ?", 50, 1);
+    db.run("UPDATE account SET balance = balance + ? WHERE id = ?", 50, 2);
+});
+```
+
+It is also much faster for saving many rows.
+
+### Versions
+
+One day you will need another column, and there will be phones with your previous tables. Each `version` says how to get there from the one before:
+
+```java
+static final Database db = Database.open("shop")
+    .version(1, "CREATE TABLE product (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER)")
+    .version(2, "ALTER TABLE product ADD COLUMN price INTEGER NOT NULL DEFAULT 0")
+    .version(3,
+        "CREATE TABLE sale (id INTEGER PRIMARY KEY, product INTEGER REFERENCES product(id))",
+        "CREATE INDEX sale_product ON sale(product)");
+```
+
+A new phone runs all three. One that had version 1 runs only 2 and 3. If one fails, the database stays in the previous version, with its data.
+
+**Do not change a version that you have already published.** The phones that have it will not run it again. Add another one.
+
+While you develop, before publishing, you can change version 1 as much as you like: delete `build/data` and start over.
+
+To delete a table you no longer use, add a version with `DROP TABLE`. To delete a whole database:
+
+```java
+Database.delete("old-shop");
+```
+
+If it does not exist, nothing happens. You can leave that line in the app's `start()` to clean the phones that still have it.
+
+### Good to know
+
+- **Threads.** You can use it from any thread, and `live` always notifies the interface. A quick query can go directly in the screen. If it reads thousands of rows, use [`Tasks.run`](#background-work).
+- **Relations.** `REFERENCES` is enforced: SQLite rejects a sale of a product that does not exist.
+- **Errors.** They are a `DatabaseException`, with SQLite's explanation, the SQL that failed and the version of SQLite.
+- **On your computer.** Java does not bring SQLite. The first time a project uses a database, the simulator downloads it (12 MB) to `~/.roboj/lib`. It does not go into your app.
+
+### SQLite versions
+
+Each phone uses the SQLite of its system, and an old phone does not know the newest things. The usual ones work on all of them: `SELECT`, `JOIN`, `GROUP BY`, `WITH`, indexes, triggers and transactions. Before using something from this list, look at what your phones have:
+
+| SQL | SQLite | Android | iOS |
+|---|---|---|---|
+| `ON CONFLICT ... DO UPDATE` | 3.24 | 11 | 12 |
+| Window functions, with `OVER` | 3.25 | 11 | 13 |
+| `ALTER TABLE ... RENAME COLUMN` | 3.25 | 11 | 13 |
+| `RETURNING`, `ALTER TABLE ... DROP COLUMN` | 3.35 | 14 | 15 |
+| `STRICT` tables | 3.37 | 14 | 15.4 |
+
+| Android | SQLite | | iOS | SQLite |
+|---|---|---|---|---|
+| 8 | 3.18 | | 13 | 3.28 |
+| 9, 10 | 3.22 | | 14 | 3.32 |
+| 11 | 3.28 | | 15 | 3.36 |
+| 12, 13 | 3.32 | | 16 | 3.39 |
+| 14 | 3.39 | | 18 | 3.43 |
+| 15, 16 | 3.44 | | 26 | 3.51 |
+| 17 | 3.50 | | 27 | 3.54 |
+
+They are the versions each system started with, according to [Google](https://developer.android.com/reference/android/database/sqlite/package-summary) and, as Apple does not publish them, to the lists of [GRDB](https://github.com/groue/GRDB.swift/wiki/SQLite-versions) and [YapDatabase](https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29). Some Android manufacturers use a different one. To know for sure: `db.first(String.class, "SELECT sqlite_version()")`.
+
+Your computer has a newer one, so the simulator accepts things that an old phone does not. If you use something from this list, try it on the oldest phone you want to support.
 
 ## Network
 
@@ -873,6 +1010,8 @@ class ProductsTest {
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
+Each `AppTester` is a new phone: it has no files, and its databases live in memory with a real SQLite.
+
 ## On a phone
 
 First, check that your code only uses what phones have:
@@ -988,7 +1127,8 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 | `Canvas` | Draws shapes, text and images |
 | `Window`, `Texts`, `Images`, `Resources` | Surface, text measuring, pictures, files |
 | `TextInput` | Native text editing |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Storage`, `Share`, `Links`, `Clipboard`, `Vibration` | Phone services |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Phone services |
+| `Disk`, `SqlEngine` | The app's folder and its SQLite, under `Storage`, `Files` and `Database` |
 
 | Implementation | Where |
 |---|---|

@@ -22,7 +22,7 @@
   <span class="lang"><a href="../../guide/" lang="en" hreflang="en">EN</a><a href="../../es/guide/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
 <p>Cuatro ideas explican casi todo:</p>
 <ul>
@@ -45,7 +45,7 @@ roboj dev</code></pre></div>
 <p>RoboJ vive en <code>~/.roboj</code>. <code>roboj update</code> trae la última versión. Para desinstalarlo, borra esa carpeta.</p>
 <p>Para el simulador de escritorio no necesitas nada más. Android Studio y Xcode vienen después, cuando quieras <a href="#en-un-telefono">abrir la app en un teléfono</a>.</p></section><section id="tu-primera-app"><h2>Tu primera app</h2><p>Vamos a hacer una lista de compras, en tres pasos. Deja <code>roboj dev</code> abierto, así ves cada cambio al guardar.</p>
 <h3 id="tu-primera-app-1-una-pantalla">1. Una pantalla</h3>
-<p>Crea <code>src/app/Groceries.java</code> con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de <code>roboj.ui</code>, <code>roboj.signal</code> y <code>roboj.device</code>.</p>
+<p>Crea <code>src/app/Groceries.java</code> con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de <code>roboj.ui</code>, <code>roboj.signal</code>, <code>roboj.data</code> y <code>roboj.device</code>.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first1-t0" aria-controls="first1-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first1-t1" aria-controls="first1-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first1-f0" aria-labelledby="first1-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">Groceries</span>() {
         title(<span class="str">"Compras"</span>);
@@ -834,16 +834,248 @@ simulator.location=18.48,-69.93</code></pre></div>
 <p><code>Links.open</code> también abre <code>https:</code>, <code>mailto:</code> y direcciones de otras apps. <code>Notifications.after</code> funciona aunque la app esté cerrada.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Cuando alguien dice que no, RoboJ le explica para qué era y le ofrece abrir los ajustes.</p>
 <p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <code>roboj.properties</code>:</p>
 <div class="block"><pre tabindex="0"><code>camera=Para tomar fotos de tus productos.
-location=Para encontrar la tienda más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Lo más simple es un signal que se guarda solo. Lo usas como cualquier otro, y sigue teniendo su valor la próxima vez que se abre la app:</p>
+location=Para encontrar la tienda más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera les basta a muchas apps:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Storage</code></td>
+<td>Ajustes y listas cortas. Un signal que se guarda solo</td>
+</tr>
+<tr>
+<td><code>Files</code></td>
+<td>Fotos, documentos y descargas</td>
+</tr>
+<tr>
+<td><code>Database</code></td>
+<td>Muchos registros, o algo que quieras buscar, cruzar o sumar</td>
+</tr>
+</tbody>
+</table>
+<p>Lo que guardan es privado de la app y sigue ahí después de cerrarla. Desaparece al desinstalarla. No está cifrado, así que no guardes contraseñas.</p>
+<p>Un signal guardado se usa como cualquier otro, y la próxima vez que se abre la app sigue teniendo su valor:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = <span class="type">Storage</span>.signal(<span class="str">"name"</span>, <span class="str">""</span>);
 <span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = <span class="type">Storage</span>.signal(<span class="str">"alerts"</span>, <span class="kw">true</span>);
 <span class="kw">static</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Item</span>&gt; items = <span class="type">Storage</span>.list(<span class="str">"items"</span>, <span class="type">Item</span>::encode, <span class="type">Item</span>::decode);</code></pre></div>
 <p>El primer texto es el nombre con que se guarda, y el segundo valor es el que tiene la primera vez. Funciona con texto, <code>int</code>, <code>double</code> y <code>boolean</code>. Para una lista, dices cómo cada elemento se convierte en texto y cómo vuelve, igual que en <a href="#tu-primera-app">tu primera app</a>.</p>
-<p>Para fotos y otros datos, lee y escribe bytes:</p>
-<div class="block"><pre tabindex="0"><code><span class="type">Storage</span>.write(<span class="str">"photo-1"</span>, photo.get().data());
-<span class="kw">byte</span>[] data = <span class="type">Storage</span>.read(<span class="str">"photo-1"</span>);         <span class="note">// null si no existe</span>
-<span class="type">Storage</span>.remove(<span class="str">"photo-1"</span>);</code></pre></div>
-<p>Los datos son privados de la app, pero no están cifrados: no guardes contraseñas.</p></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
+<p>La lista entera se vuelve a escribir con cada cambio. Si tiene más de unos cientos de elementos, usa una base de datos.</p></section><section id="archivos"><h2>Archivos</h2><div class="block"><pre tabindex="0"><code><span class="type">Files</span>.write(<span class="str">"invoices/7.txt"</span>, <span class="str">"Total: 40"</span>);    <span class="note">// texto, o bytes</span>
+<span class="type">Files</span>.write(<span class="str">"photos/1.jpg"</span>, photo.get().data());
+
+<span class="type">String</span> invoice = <span class="type">Files</span>.readText(<span class="str">"invoices/7.txt"</span>);   <span class="note">// null si no existe</span>
+<span class="kw">byte</span>[] image = <span class="type">Files</span>.read(<span class="str">"photos/1.jpg"</span>);
+
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; names = <span class="type">Files</span>.list(<span class="str">"invoices"</span>);         <span class="note">// [7.txt]</span>
+<span class="type">Files</span>.delete(<span class="str">"invoices"</span>);                            <span class="note">// la carpeta y todo lo que tiene</span></code></pre></div>
+<p>Las carpetas se crean solas. Las rutas usan <code>/</code> en todos los sistemas y nunca salen de la carpeta de la app, así que no necesitas ningún permiso.</p>
+<p>Un archivo se reemplaza entero o no se toca: si el teléfono se apaga a la mitad, sigue estando el anterior. Si no queda espacio, <code>write</code> lanza una <code>UncheckedIOException</code>.</p>
+<p>Para mostrar una foto guardada:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(() -&gt; <span class="kw">new</span> <span class="type">Photo</span>(<span class="type">Files</span>.read(<span class="str">"photos/1.jpg"</span>)), <span class="str">"Producto"</span>);</code></pre></div>
+<p>Los archivos grandes tardan. Léelos y escríbelos dentro de <a href="#trabajo-en-segundo-plano"><code>Tasks.run</code></a>.</p></section><section id="base-de-datos"><h2>Base de datos</h2><p>RoboJ usa SQLite, que ya viene en todos los teléfonos. Tú escribes el SQL y las filas llegan como tus records.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="expenses-t0" aria-controls="expenses-f0" aria-selected="true" tabindex="0">Expenses.java</button><button role="tab" id="expenses-t1" aria-controls="expenses-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="expenses-f0" aria-labelledby="expenses-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Expenses</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Total</span>(<span class="type">String</span> category, <span class="kw">int</span> amount) {}
+
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">final</span> <span class="type">Database</span> db = <span class="type">Database</span>.open(<span class="str">"expenses"</span>)
+        .version(1, <span class="str">"CREATE TABLE expense (id INTEGER PRIMARY KEY, category TEXT, amount INTEGER)"</span>);
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; category = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; amount = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Total</span>&gt;&gt; totals = db.live(<span class="type">Total</span>.<span class="kw">class</span>, <span class="str">""</span>"
+        <span class="type">SELECT</span> category, sum(amount) <span class="type">AS</span> amount
+        <span class="type">FROM</span> expense
+        <span class="type">GROUP</span> <span class="type">BY</span> category
+        <span class="type">ORDER</span> <span class="type">BY</span> sum(amount) <span class="type">DESC</span>
+        <span class="str">""</span>");
+
+    <span class="kw">public</span> <span class="type">Expenses</span>() {
+        title(<span class="str">"Gastos"</span>);
+        add(
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Categoría"</span>).bind(category).grow(),
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"$"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">NUMBER</span>).bind(amount).addClass(<span class="str">"amount"</span>),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, this::save).addClass(<span class="str">"plus"</span>).label(<span class="str">"Agregar"</span>)
+            ).addClass(<span class="str">"form"</span>),
+            <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(totals, <span class="type">Total</span>::category, t -&gt; <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Text</span>(t.category()).grow(),
+                <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$"</span> + t.amount()).addClass(<span class="str">"total"</span>)
+            ).addClass(<span class="str">"card"</span>))
+        );
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> save() {
+        db.run(<span class="str">"INSERT INTO expense (category, amount) VALUES (?, ?)"</span>,
+            category.get(), <span class="type">Integer</span>.parseInt(amount.get()));
+        category.set(<span class="str">""</span>);
+        amount.set(<span class="str">""</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="expenses-f1" aria-labelledby="expenses-t1" hidden><pre tabindex="0"><code><span class="type">.form</span>   { padding: 12 16; }
+<span class="type">.amount</span> { width: 90; }
+<span class="type">.plus</span>   { width: 44; padding: 0; }
+
+<span class="type">ListView</span> { padding: 4 16; gap: 8; }
+<span class="type">.card</span> {
+  padding: 14 16;
+  background: var(<span class="kw">--surface</span>);
+  border: 1px solid var(<span class="kw">--border</span>);
+  border-radius: 12;
+}
+<span class="type">.total</span> { font-weight: 600; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/expenses-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/expenses-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Esta pantalla no tiene ninguna lista de gastos en memoria. <code>live</code> es una consulta que se repite sola cuando cambia la base de datos, así que después del <code>INSERT</code> los totales ya están al día.</p>
+<p><code>static final</code> crea la base de datos una sola vez para toda la app. Si la usan varias pantallas, ponla en una clase propia, con los métodos que necesiten.</p>
+<h3 id="base-de-datos-consultas">Consultas</h3>
+<div class="block"><pre tabindex="0"><code><span class="kw">int</span> changed = db.run(<span class="str">"UPDATE product SET stock = stock - 1 WHERE id = ?"</span>, 7);
+long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES (?, ?)"</span>, <span class="str">"Café"</span>, 12);
+
+<span class="type">List</span>&lt;<span class="type">Product</span>&gt; cheap = db.query(<span class="type">Product</span>.<span class="kw">class</span>, <span class="str">"SELECT * FROM product WHERE price &lt; ?"</span>, 100);
+<span class="type">Product</span> one = db.first(<span class="type">Product</span>.<span class="kw">class</span>, <span class="str">"SELECT * FROM product WHERE id = ?"</span>, id);   <span class="note">// o null</span>
+<span class="kw">int</span> total = db.first(<span class="type">Integer</span>.<span class="kw">class</span>, <span class="str">"SELECT count(*) FROM product"</span>);</code></pre></div>
+<p><strong>Pasa siempre los valores con <code>?</code></strong>, nunca pegando textos. Así un nombre con comillas no rompe el SQL y nadie puede colar el suyo.</p>
+<p><strong>Un record es el resultado de una consulta, no una tabla.</strong> Cada componente toma la columna del mismo nombre, y <code>unitPrice</code> también toma <code>unit_price</code>. Por eso funciona igual para un <code>JOIN</code> o una suma: escribe un record con lo que pides. Para una sola columna, usa su tipo, como en el <code>count(*)</code>.</p>
+<p>Los valores pueden ser texto, números, <code>boolean</code>, <code>byte[]</code>, enums y las fechas de <code>java.time</code>. Si una columna puede estar vacía, usa <code>Integer</code> en vez de <code>int</code>.</p>
+<p>En <code>live</code>, un argumento puede ser un signal. Esta lista busca mientras escribes:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
+<span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Product</span>&gt;&gt; found = db.live(<span class="type">Product</span>.<span class="kw">class</span>,
+    <span class="str">"SELECT * FROM product WHERE name LIKE '%' || ? || '%' ORDER BY name"</span>, search);</code></pre></div>
+<h3 id="base-de-datos-varios-cambios-a-la-vez">Varios cambios a la vez</h3>
+<p>Dentro de una transacción se guarda todo o no se guarda nada. Si algo lanza un error, la base de datos vuelve a como estaba.</p>
+<div class="block"><pre tabindex="0"><code>db.transaction(() -&gt; {
+    db.run(<span class="str">"UPDATE account SET balance = balance - ? WHERE id = ?"</span>, 50, 1);
+    db.run(<span class="str">"UPDATE account SET balance = balance + ? WHERE id = ?"</span>, 50, 2);
+});</code></pre></div>
+<p>También es mucho más rápido para guardar muchas filas.</p>
+<h3 id="base-de-datos-versiones">Versiones</h3>
+<p>Un día necesitarás otra columna, y habrá teléfonos con tus tablas anteriores. Cada <code>version</code> dice cómo llegar a ella desde la anterior:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">final</span> <span class="type">Database</span> db = <span class="type">Database</span>.open(<span class="str">"shop"</span>)
+    .version(1, <span class="str">"CREATE TABLE product (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER)"</span>)
+    .version(2, <span class="str">"ALTER TABLE product ADD COLUMN price INTEGER NOT NULL DEFAULT 0"</span>)
+    .version(3,
+        <span class="str">"CREATE TABLE sale (id INTEGER PRIMARY KEY, product INTEGER REFERENCES product(id))"</span>,
+        <span class="str">"CREATE INDEX sale_product ON sale(product)"</span>);</code></pre></div>
+<p>Un teléfono nuevo corre las tres. Uno que tenía la versión 1 corre solo la 2 y la 3. Si una falla, la base de datos se queda en la versión anterior, con sus datos.</p>
+<p><strong>No cambies una versión que ya publicaste.</strong> Los teléfonos que la tienen no la volverán a correr. Agrega otra.</p>
+<p>Mientras desarrollas, antes de publicar, puedes cambiar la versión 1 todo lo que quieras: borra <code>build/data</code> y empieza de nuevo.</p>
+<p>Para eliminar una tabla que ya no usas, agrega una versión con <code>DROP TABLE</code>. Para eliminar una base de datos completa:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Database</span>.delete(<span class="str">"old-shop"</span>);</code></pre></div>
+<p>Si no existe, no pasa nada. Puedes dejar esa línea en el <code>start()</code> de la app para limpiar los teléfonos que todavía la tengan.</p>
+<h3 id="base-de-datos-conviene-saber">Conviene saber</h3>
+<ul>
+<li><strong>Hilos.</strong> Puedes usarla desde cualquier hilo, y <code>live</code> siempre le avisa a la interfaz. Una consulta rápida puede ir directamente en la pantalla. Si lee miles de filas, usa <a href="#trabajo-en-segundo-plano"><code>Tasks.run</code></a>.</li>
+<li><strong>Relaciones.</strong> <code>REFERENCES</code> se respeta: SQLite rechaza la venta de un producto que no existe.</li>
+<li><strong>Errores.</strong> Son una <code>DatabaseException</code>, con la explicación de SQLite, el SQL que falló y la versión de SQLite.</li>
+<li><strong>En tu computadora.</strong> Java no trae SQLite. La primera vez que un proyecto usa una base de datos, el simulador lo descarga (12 MB) en <code>~/.roboj/lib</code>. No va dentro de tu app.</li>
+</ul>
+<h3 id="base-de-datos-versiones-de-sqlite">Versiones de SQLite</h3>
+<p>Cada teléfono usa el SQLite de su sistema, y uno viejo no conoce lo más nuevo. Lo habitual funciona en todos: <code>SELECT</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>WITH</code>, índices, triggers y transacciones. Antes de usar algo de esta lista, mira qué tienen tus teléfonos:</p>
+<table>
+<thead>
+<tr>
+<th>SQL</th>
+<th>SQLite</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ON CONFLICT ... DO UPDATE</code></td>
+<td>3.24</td>
+<td>11</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Funciones de ventana, con <code>OVER</code></td>
+<td>3.25</td>
+<td>11</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>ALTER TABLE ... RENAME COLUMN</code></td>
+<td>3.25</td>
+<td>11</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>RETURNING</code>, <code>ALTER TABLE ... DROP COLUMN</code></td>
+<td>3.35</td>
+<td>14</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Tablas <code>STRICT</code></td>
+<td>3.37</td>
+<td>14</td>
+<td>15.4</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Android</th>
+<th>SQLite</th>
+<th></th>
+<th>iOS</th>
+<th>SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>3.18</td>
+<td></td>
+<td>13</td>
+<td>3.28</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td>3.22</td>
+<td></td>
+<td>14</td>
+<td>3.32</td>
+</tr>
+<tr>
+<td>11</td>
+<td>3.28</td>
+<td></td>
+<td>15</td>
+<td>3.36</td>
+</tr>
+<tr>
+<td>12, 13</td>
+<td>3.32</td>
+<td></td>
+<td>16</td>
+<td>3.39</td>
+</tr>
+<tr>
+<td>14</td>
+<td>3.39</td>
+<td></td>
+<td>18</td>
+<td>3.43</td>
+</tr>
+<tr>
+<td>15, 16</td>
+<td>3.44</td>
+<td></td>
+<td>26</td>
+<td>3.51</td>
+</tr>
+<tr>
+<td>17</td>
+<td>3.50</td>
+<td></td>
+<td>27</td>
+<td>3.54</td>
+</tr>
+</tbody>
+</table>
+<p>Son las versiones con las que empezó cada sistema, según <a href="https://developer.android.com/reference/android/database/sqlite/package-summary">Google</a> y, como Apple no las publica, según las listas de <a href="https://github.com/groue/GRDB.swift/wiki/SQLite-versions">GRDB</a> y <a href="https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29">YapDatabase</a>. Algunos fabricantes de Android usan otra. Para saberlo con certeza: <code>db.first(String.class, "SELECT sqlite_version()")</code>.</p>
+<p>Tu computadora tiene una más nueva, así que el simulador acepta cosas que un teléfono viejo no. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.</p></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
     error -&gt; toast(<span class="str">"Sin conexión"</span>));
@@ -983,7 +1215,8 @@ location=Para encontrar la tienda más cercana.</code></pre></div></section><sec
 <td>Lo que hizo la app</td>
 </tr>
 </tbody>
-</table></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
+</table>
+<p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos viven en memoria con un SQLite de verdad.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
 <div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
 <h3 id="en-un-telefono-android">Android</h3>
 <p>Instala <a href="https://developer.android.com/studio">Android Studio</a>, y abre un emulador o conecta un teléfono con la depuración USB activada. Luego:</p>
@@ -1103,8 +1336,12 @@ location=Para encontrar la tienda más cercana.</code></pre></div></section><sec
 <td>Edición de texto nativa</td>
 </tr>
 <tr>
-<td><code>Camera</code>, <code>Gallery</code>, <code>Notifications</code>, <code>Location</code>, <code>Storage</code>, <code>Share</code>, <code>Links</code>, <code>Clipboard</code>, <code>Vibration</code></td>
+<td><code>Camera</code>, <code>Gallery</code>, <code>Notifications</code>, <code>Location</code>, <code>Share</code>, <code>Links</code>, <code>Clipboard</code>, <code>Vibration</code></td>
 <td>Servicios del teléfono</td>
+</tr>
+<tr>
+<td><code>Disk</code>, <code>SqlEngine</code></td>
+<td>La carpeta de la app y su SQLite, debajo de <code>Storage</code>, <code>Files</code> y <code>Database</code></td>
 </tr>
 </tbody>
 </table>

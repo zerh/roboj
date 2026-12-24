@@ -57,7 +57,8 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 
 - **Up to Java 25 on both phones.** Records, sealed types and pattern matching are converted before the Android and iOS compilers run.
 - **One interface.** Components, lists, dialogs, forms and an `AppLayout` that adapts from phone to tablet, styled with a strict subset of CSS.
-- **Phone services in one line.** Camera, gallery, notifications, location, storage, sharing and more.
+- **Phone services in one line.** Camera, gallery, notifications, location, sharing and more.
+- **Data without ceremony.** Signals that save themselves, files, and the SQLite of each phone with your own SQL.
 - **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
 - **Tests without a phone.** `roboj test` runs your app against a phone in memory.
 
