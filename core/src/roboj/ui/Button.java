@@ -2,7 +2,7 @@ package roboj.ui;
 
 import java.util.function.Supplier;
 
-/** Botón con texto, con icono o con ambos. */
+/** Button with text, an icon or both. */
 public class Button extends Component {
     private String text = "";
     private Icon icon;
@@ -25,7 +25,7 @@ public class Button extends Component {
         this.icon = icon;
     }
 
-    /** Solo el icono. Descríbelo con {@code label("...")} para los lectores de pantalla. */
+    /** Only the icon. Describe it with {@code label("...")} for screen readers. */
     public Button(Icon icon, Runnable onTap) {
         this(icon, "", onTap);
     }

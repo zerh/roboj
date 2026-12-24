@@ -1,6 +1,6 @@
 package roboj.platform;
 
-/** Un campo de texto de RoboJ, visto desde la plataforma que lo edita. */
+/** A RoboJ text field, as seen by the platform that edits it. */
 public interface Editable {
     enum Keyboard { TEXT, NUMBER, EMAIL, PHONE, URL }
 
@@ -13,12 +13,12 @@ public interface Editable {
     float lineHeight();
     int textColor();
 
-    /** x, y, ancho y alto del área de texto, en puntos de la ventana. */
+    /** x, y, width and height of the text area, in window points. */
     float[] textBounds();
 
-    /** El usuario cambió el texto. */
+    /** The user changed the text. */
     void nativeChange(String text);
 
-    /** El usuario pulsó la tecla de aceptar. */
+    /** The user pressed the submit key. */
     void submit();
 }

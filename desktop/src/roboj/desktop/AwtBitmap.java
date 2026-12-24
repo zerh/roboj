@@ -8,7 +8,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import roboj.platform.Bitmap;
 
-/** Imagen de escritorio. */
+/** Desktop image. */
 record AwtBitmap(BufferedImage image) implements Bitmap {
     @Override
     public int width() {
@@ -25,7 +25,7 @@ record AwtBitmap(BufferedImage image) implements Bitmap {
             BufferedImage img = ImageIO.read(new ByteArrayInputStream(data));
             if (img == null) return null;
             img = upright(img, orientation(data));
-            // Reducir a la mitad varias veces conserva mejor el detalle que un solo salto.
+            // Halving several times keeps more detail than a single jump.
             double scale = Math.min(1, (double) maxSide / Math.max(img.getWidth(), img.getHeight()));
             int w = Math.max(1, (int) Math.round(img.getWidth() * scale)), h = Math.max(1, (int) Math.round(img.getHeight() * scale));
             while (img.getWidth() > w || img.getHeight() > h) img = resize(img, Math.max(w, img.getWidth() / 2), Math.max(h, img.getHeight() / 2));
@@ -63,7 +63,7 @@ record AwtBitmap(BufferedImage image) implements Bitmap {
         return out;
     }
 
-    /** Giro con que el teléfono guardó la foto (etiqueta EXIF 0x0112); 1 si no lo dice. */
+    /** Rotation stored by the phone with the photo (EXIF tag 0x0112); 1 if missing. */
     static int orientation(byte[] d) {
         int i = 2;
         while (d.length > i + 4 && (d[0] & 255) == 0xFF && (d[1] & 255) == 0xD8 && (d[i] & 255) == 0xFF) {

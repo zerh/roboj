@@ -1,7 +1,7 @@
 package roboj.ui;
 
-/** Punto de entrada de la aplicación. */
+/** Entry point of the app. */
 public abstract class App {
-    /** Primera pantalla. */
+    /** First screen. */
     public abstract Screen start();
 }

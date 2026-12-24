@@ -1,6 +1,6 @@
 package roboj.signal;
 
-/** Código que se vuelve a ejecutar cuando cambia algún signal que leyó. */
+/** Code that runs again when a signal it read changes. */
 public final class Effect extends Reactive.Computation {
     private final Runnable body;
     private boolean disposed;

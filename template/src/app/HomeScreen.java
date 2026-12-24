@@ -16,16 +16,16 @@ public class HomeScreen extends Screen {
         add(new Column(
             new Text(() -> "" + count.get()).addClass("number"),
             new Text(this::message).addClass("muted"),
-            new Button("Sumar", () -> count.update(n -> n + 1)),
-            new Button("Reiniciar", () -> count.set(0)).addClass("secondary").enabled(() -> count.get() > 0)
+            new Button("Add one", () -> count.update(n -> n + 1)),
+            new Button("Reset", () -> count.set(0)).addClass("secondary").enabled(() -> count.get() > 0)
         ).addClass("page"));
     }
 
     private String message() {
         return switch (count.get()) {
-            case 0 -> "Toca el botón para empezar";
-            case Integer n when n < 10 -> "Vas bien";
-            default -> "¡Imparable!";
+            case 0 -> "Tap the button to start";
+            case Integer n when n < 10 -> "Going well";
+            default -> "Unstoppable!";
         };
     }
 }

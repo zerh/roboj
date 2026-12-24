@@ -26,7 +26,7 @@
 <article><h1>Guide</h1><section id="start"><h2>Start</h2><p>You need <a href="https://adoptium.net">JDK 25</a> and nothing else.</p>
 <div class="block"><pre tabindex="0"><code>git clone https://github.com/zerh/roboj
 cd roboj
-./roboj dev examples/tienda     <span class="note"># Windows: roboj dev examples\tienda</span></code></pre></div>
+./roboj dev examples/shop     <span class="note"># Windows: roboj dev examples\shop</span></code></pre></div>
 <p>The first run builds RoboJ in a few seconds. To create your own app:</p>
 <div class="block"><pre tabindex="0"><code>./roboj create my-app
 cd my-app
@@ -68,7 +68,7 @@ cd my-app
   res/                 styles.css, images, icon.png
   lib/roboj.jar        RoboJ, so the project needs nothing installed
   android/  ios/       generated the first time you build for each phone</code></pre></div>
-<p><code>android/</code> and <code>ios/</code> are yours to edit. RoboJ only rewrites the app code, the resources and the block marked <code>roboj:permisos</code>.</p>
+<p><code>android/</code> and <code>ios/</code> are yours to edit. RoboJ only rewrites the app code, the resources and the block marked <code>roboj:permissions</code>.</p>
 <p>A square <code>res/icon.png</code> (1024 × 1024) becomes the icon on both platforms.</p></section><section id="screens"><h2>Screens</h2><p>A screen is a class. Add components in the constructor.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">HomeScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">HomeScreen</span>() {
@@ -231,7 +231,7 @@ add(
 <p>Set only <code>width</code> or only <code>height</code> to keep the proportions. With both, <code>object-fit: cover</code> crops and <code>contain</code> fits.</p></section><section id="styles"><h2>Styles</h2><p><code>res/styles.css</code> is a small, strict subset of CSS. Anything unsupported is an error with its line, never silently ignored.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#006af5</span>; }
 
-<span class="kw">@media</span> (prefers-color-scheme: dark) {
+<span class="kw">@media</span> (<span class="type">prefers-color-scheme</span>: <span class="type">dark</span>) {
   <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#3d8bff</span>; }
 }
 

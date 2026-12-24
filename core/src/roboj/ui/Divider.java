@@ -1,4 +1,4 @@
 package roboj.ui;
 
-/** Línea separadora. */
+/** Separator line. */
 public class Divider extends Component {}

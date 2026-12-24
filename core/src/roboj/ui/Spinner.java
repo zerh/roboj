@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Indicador de carga. */
+/** Loading indicator. */
 public class Spinner extends Component {
     @Override
     void paintContent(Canvas c) {
@@ -16,6 +16,6 @@ public class Spinner extends Component {
 
     @Override
     String accessibleText() {
-        return "Cargando";
+        return Words.say("Cargando", "Loading");
     }
 }

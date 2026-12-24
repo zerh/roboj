@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Campo de texto de una línea. En el teléfono se edita con el control nativo. */
+/** Single-line text field. On the phone it is edited with the native control. */
 public class TextField extends Field<TextField> {
     private boolean password;
     private float scroll;
@@ -14,7 +14,7 @@ public class TextField extends Field<TextField> {
         return this;
     }
 
-    /** Al pulsar Enter o el botón del teclado. */
+    /** On Enter or the keyboard's submit button. */
     public TextField onSubmit(Runnable action) {
         submit = action;
         return this;

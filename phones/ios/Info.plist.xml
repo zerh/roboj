@@ -3,7 +3,12 @@
 <plist version="1.0">
     <dict>
         <key>CFBundleDevelopmentRegion</key>
-        <string>es</string>
+        <string>en</string>
+        <key>CFBundleLocalizations</key>
+        <array>
+            <string>en</string>
+            <string>es</string>
+        </array>
         <key>CFBundleDisplayName</key>
         <string>${app.name}</string>
         <key>CFBundleExecutable</key>
@@ -47,8 +52,8 @@
             <string>UIInterfaceOrientationLandscapeRight</string>
         </array>
 
-        <!-- roboj:permisos -->
-        <!-- /roboj:permisos -->
+        <!-- roboj:permissions -->
+        <!-- /roboj:permissions -->
         <key>UIAppFonts</key>
         <array>
             <string>Inter-Regular.otf</string>

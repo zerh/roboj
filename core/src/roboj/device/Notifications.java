@@ -2,22 +2,23 @@ package roboj.device;
 
 import java.time.Duration;
 import roboj.ui.Device;
+import roboj.ui.Words;
 
-/** Avisos locales. El permiso se pide solo, la primera vez. */
+/** Local notifications. The permission is requested by itself, the first time. */
 public interface Notifications {
-    /** {@code answer.ok} cuando quedó mostrada o programada. */
+    /** {@code answer.ok} once it is shown or scheduled. */
     void post(String title, String body, long delayMillis, Answer<Void> answer);
 
-    /** Quita las programadas que todavía no aparecen. */
+    /** Removes the scheduled ones that have not appeared yet. */
     void clearScheduled();
 
     static void show(String title, String body) {
         after(Duration.ZERO, title, body);
     }
 
-    /** La muestra más tarde, aunque la app esté cerrada. */
+    /** Shows it later, even if the app is closed. */
     static void after(Duration delay, String title, String body) {
-        Device.platform().notifications().post(title, body, Math.max(0, delay.toMillis()), Device.answer("las notificaciones", v -> {}));
+        Device.platform().notifications().post(title, body, Math.max(0, delay.toMillis()), Device.answer(Words.say("las notificaciones", "notifications"), v -> {}));
     }
 
     static void cancelAll() {

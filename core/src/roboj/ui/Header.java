@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Barra superior de una pantalla, con el botón de volver cuando hace falta. */
+/** Top bar of a screen, with the back button when needed. */
 final class Header extends Row {
     private static final class Back extends Component {
         Back() {
@@ -31,7 +31,7 @@ final class Header extends Row {
         add(new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(Words.say("Menú", "Menu")), new Back().visible(() -> ui != null && ui.depth() > 1), new HeaderTitle(title).style("margin: 0 8"));
     }
 
-    /** El AppLayout que contiene esta pantalla, o nulo. */
+    /** The AppLayout that contains this screen, or null. */
     private AppLayout layout() {
         for (Component c = parent; c != null; c = c.parent) if (c instanceof AppLayout a) return a;
         return null;

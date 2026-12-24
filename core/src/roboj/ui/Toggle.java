@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 import roboj.anim.Curve;
 import roboj.signal.Signal;
 
-/** Base de {@link Checkbox} y {@link Switch}: algo encendido o apagado, con etiqueta. */
+/** Base of {@link Checkbox} and {@link Switch}: something on or off, with a label. */
 abstract class Toggle extends Component {
     final String text;
     boolean on;
@@ -59,6 +59,6 @@ abstract class Toggle extends Component {
     @Override
     String accessibleText() {
         String own = super.accessibleText();
-        return (own.isEmpty() ? text : own) + (on ? ", activado" : ", desactivado");
+        return (own.isEmpty() ? text : own) + (on ? Words.say(", activado", ", on") : Words.say(", desactivado", ", off"));
     }
 }

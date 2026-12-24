@@ -1,8 +1,8 @@
 RoboJ
-Licencia MIT (ver LICENSE). Incluye partes de otros proyectos, con sus propias licencias:
+MIT license (see LICENSE). Includes parts of other projects, with their own licenses:
 
 ----
-roboj.anim.Physics adapta a Java código de Flutter (https://github.com/flutter/flutter):
+roboj.anim.Physics adapts Flutter code to Java (https://github.com/flutter/flutter):
 
 Copyright 2014 The Flutter Authors. All rights reserved.
 
@@ -31,10 +31,10 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ----
-La fuente Inter se distribuye bajo SIL Open Font License 1.1: ver roboj/fonts/OFL.txt.
+The Inter font is distributed under the SIL Open Font License 1.1: see roboj/fonts/OFL.txt.
 
 ----
-Los iconos (roboj.ui.Icon) son de Lucide (https://lucide.dev):
+The icons (roboj.ui.Icon) are from Lucide (https://lucide.dev):
 
 ISC License
 
@@ -81,6 +81,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----
-Info.plist.xml y Main.java de phones/ios parten de las plantillas de MobiVM
-(https://github.com/MobiVM/robovm), con licencia Apache 2.0
-(https://www.apache.org/licenses/LICENSE-2.0). Fueron modificados.
+Info.plist.xml and Main.java in phones/ios are based on the MobiVM templates
+(https://github.com/MobiVM/robovm), under the Apache 2.0 license
+(https://www.apache.org/licenses/LICENSE-2.0). They were modified.

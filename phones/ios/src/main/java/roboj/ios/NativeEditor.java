@@ -13,7 +13,7 @@ import roboj.platform.Editable;
 import roboj.platform.TextInput;
 import roboj.ui.Font;
 
-/** Los campos de texto de iOS, colocados sobre el campo dibujado. */
+/** iOS text fields, placed over the drawn field. */
 final class NativeEditor implements TextInput {
     private final Fonts fonts;
     private final UITextField line = new UITextField();

@@ -10,8 +10,8 @@ import roboj.signal.ListSignal;
 import roboj.signal.Signal;
 
 /**
- * Pasa el estado de la versión vieja de una clase a la recién compilada: signals y campos simples
- * con el mismo nombre. Los records de la app se reconstruyen con la clase nueva.
+ * Moves state from the old version of a class to the newly compiled one: signals and simple fields
+ * with the same name. The app's records are rebuilt with the new class.
  */
 final class StateTransfer {
     private StateTransfer() {}
@@ -46,7 +46,7 @@ final class StateTransfer {
                 target.setAccessible(true);
                 transfer(source, target, from, to, newClass.getClassLoader());
             } catch (ReflectiveOperationException | Incompatible | RuntimeException e) {
-                // Ese campo cambió de forma: empieza con su valor inicial.
+                // That field changed shape: start from its initial value.
             }
         }
     }

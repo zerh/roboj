@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Consumer;
 import roboj.signal.Signal;
 
-/** Casilla de verificación. */
+/** Checkbox. */
 public class Checkbox extends Toggle {
     public Checkbox(String label) {
         super(label, false, null);

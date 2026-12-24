@@ -9,7 +9,7 @@ import org.robovm.apple.uikit.UIColor;
 import org.robovm.apple.uikit.UIFont;
 import roboj.ui.Font;
 
-/** Inter, la misma fuente del simulador. Info.plist.xml la declara en UIAppFonts. */
+/** Inter, the same font as the simulator. Info.plist.xml declares it in UIAppFonts. */
 final class Fonts {
     private final Map<Font, UIFont> fonts = new HashMap<>();
     private final Map<String, Float> widths = new LinkedHashMap<String, Float>(512, 0.75f, true) {

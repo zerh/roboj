@@ -1,8 +1,8 @@
 package roboj.device;
 
-/** Una foto de la cámara o de la galería, en JPEG o PNG. */
+/** A photo from the camera or the gallery, as JPEG or PNG. */
 public record Photo(byte[] data) {
-    /** Tamaño del archivo, en bytes. */
+    /** File size, in bytes. */
     public int size() {
         return data.length;
     }

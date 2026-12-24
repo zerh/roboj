@@ -3,10 +3,10 @@
   "configurations": [
     {
       "type": "java",
-      "name": "RoboJ: ejemplo Tareas",
+      "name": "RoboJ: shop example",
       "request": "launch",
       "mainClass": "roboj.cli.Main",
-      "args": ["dev", "${workspaceFolder}/examples/tienda"],
+      "args": ["dev", "${workspaceFolder}/examples/shop"],
       "classPaths": ["${workspaceFolder}/roboj.jar"]
     }
   ]

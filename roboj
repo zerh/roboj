@@ -1,10 +1,10 @@
 #!/bin/sh
-# Ejecuta RoboJ con el JDK de JAVA_HOME o el que esté en el PATH.
+# Runs RoboJ with the JDK in JAVA_HOME or the one in the PATH.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 VERSION="$("$JAVA" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)"
 if [ "${VERSION:-0}" -lt 25 ]; then
-  echo "RoboJ necesita el JDK 25 (encontré: ${VERSION:-ninguno}). Descárgalo de https://adoptium.net" >&2
+  echo "RoboJ needs JDK 25 (found: ${VERSION:-none}). Get it from https://adoptium.net" >&2
   exit 1
 fi
 if [ ! -f "$HERE/roboj.jar" ]; then

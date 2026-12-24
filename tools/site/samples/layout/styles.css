@@ -1,0 +1,9 @@
+ListView { padding: 8 16; gap: 8; }
+IconView { color: var(--muted); }
+
+.card {
+  padding: 16;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12;
+}

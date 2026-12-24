@@ -8,7 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
-/** Imagen de Android. */
+/** Android image. */
 final class AndroidBitmap implements roboj.platform.Bitmap {
     final Bitmap image;
 

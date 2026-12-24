@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import roboj.platform.Texts;
 
-/** Texto partido en líneas que recuerda qué letras van en cada una. Lo usa {@link TextArea}. */
+/** Text broken into lines that remembers which letters go in each. Used by {@link TextArea}. */
 final class Paragraph {
     record Line(int start, int end) {}
 
@@ -58,12 +58,12 @@ final class Paragraph {
         return texts.width(text.substring(l.start, Math.min(index, l.end)), font);
     }
 
-    /** Última posición del cursor en la línea. El final de una línea partida ya pertenece a la siguiente. */
+    /** Last caret position in the line. The end of a wrapped line already belongs to the next one. */
     int lastOf(Line l) {
         return l.end < text.length() && l.end > l.start && text.charAt(l.end) != '\n' ? l.end - 1 : l.end;
     }
 
-    /** Letra más cercana a {@code x} en esa línea. */
+    /** Letter closest to {@code x} in that line. */
     int indexAt(int line, float x) {
         Line l = lines.get(Math.max(0, Math.min(lines.size() - 1, line)));
         int best = l.start;

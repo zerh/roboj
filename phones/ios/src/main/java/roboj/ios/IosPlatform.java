@@ -61,13 +61,14 @@ import roboj.platform.Resources;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
+import roboj.ui.Words;
 
-/** {@link Platform} para iOS. */
+/** {@link Platform} for iOS. */
 final class IosPlatform implements Platform {
     private final RobojView view;
     private final Fonts fonts;
     private final TextInput editor;
-    /** iOS no retiene a los delegados: hay que guardarlos mientras trabajan. */
+    /** iOS does not retain delegates: they must be kept while they work. */
     private NSObject pickerDelegate, notificationDelegate, locationDelegate;
     private CLLocationManager locationManager;
 
@@ -122,7 +123,7 @@ final class IosPlatform implements Platform {
         return view.controller;
     }
 
-    // ---- fotos ----
+    // ---- photos ----
 
     private void pick(UIImagePickerControllerSourceType source, Answer<Photo> answer) {
         UIImagePickerController picker = new UIImagePickerController();
@@ -149,9 +150,9 @@ final class IosPlatform implements Platform {
     @Override
     public Camera camera() {
         return answer -> {
-            // iOS pide el permiso al abrir la cámara, con el motivo que está en Info.plist.xml.
+            // iOS asks for the permission when the camera opens, with the reason in Info.plist.xml.
             if (UIImagePickerController.isSourceTypeAvailable(UIImagePickerControllerSourceType.Camera)) pick(UIImagePickerControllerSourceType.Camera, answer);
-            else pick(UIImagePickerControllerSourceType.PhotoLibrary, answer); // El simulador de iPhone no tiene cámara.
+            else pick(UIImagePickerControllerSourceType.PhotoLibrary, answer); // The iPhone simulator has no camera.
         };
     }
 
@@ -160,7 +161,7 @@ final class IosPlatform implements Platform {
         return answer -> pick(UIImagePickerControllerSourceType.PhotoLibrary, answer);
     }
 
-    // ---- notificaciones ----
+    // ---- notifications ----
 
     @Override
     public Notifications notifications() {
@@ -169,7 +170,7 @@ final class IosPlatform implements Platform {
             UNUserNotificationCenterDelegateAdapter delegate = new UNUserNotificationCenterDelegateAdapter() {
                 @Override
                 public void willPresentNotification(UNUserNotificationCenter c, UNNotification n, VoidBlock1<UNNotificationPresentationOptions> show) {
-                    // Sin esto, iOS no las muestra mientras la app está abierta.
+                    // Without this, iOS does not show them while the app is open.
                     show.invoke(new UNNotificationPresentationOptions(16L | 8L | 2L));
                 }
             };
@@ -203,7 +204,7 @@ final class IosPlatform implements Platform {
         };
     }
 
-    // ---- ubicación ----
+    // ---- location ----
 
     @Override
     public Location location() {
@@ -237,7 +238,7 @@ final class IosPlatform implements Platform {
                 public void didFail(CLLocationManager m, NSError error) {
                     if (done) return;
                     done = true;
-                    answer.failed("No pude obtener la ubicación");
+                    answer.failed(Words.say("No pude obtener la ubicación", "Could not get the location"));
                 }
             };
             locationDelegate = delegate;
@@ -246,7 +247,7 @@ final class IosPlatform implements Platform {
         };
     }
 
-    // ---- lo demás ----
+    // ---- everything else ----
 
     @Override
     public Storage storage() {
@@ -277,12 +278,12 @@ final class IosPlatform implements Platform {
                         Files.deleteIfExists(file(name));
                         return;
                     }
-                    // Se escribe aparte y se renombra: si la app muere a mitad, queda el dato anterior.
+                    // Written aside and renamed: if the app dies halfway, the previous data remains.
                     Path temporary = new File(dir, file(name).getFileName() + ".tmp").toPath();
                     Files.write(temporary, data);
                     Files.move(temporary, file(name), StandardCopyOption.REPLACE_EXISTING);
                 } catch (IOException e) {
-                    System.err.println("RoboJ: no pude guardar " + name + ": " + e.getMessage());
+                    System.err.println("RoboJ: could not save " + name + ": " + e.getMessage());
                 }
             }
         };

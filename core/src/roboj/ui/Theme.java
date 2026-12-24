@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Estilos de la app: los de fábrica más {@code styles.css}. */
+/** Styles of the app: the built-in ones plus {@code styles.css}. */
 final class Theme {
     private record Key(String type, Set<String> classes, Set<String> states) {}
 
@@ -34,7 +34,7 @@ final class Theme {
     Style style(String type, Set<String> classes, Set<String> states, List<Css.Decl> inline) {
         Style base = cache.computeIfAbsent(new Key(type, Set.copyOf(classes), Set.copyOf(states)), k -> {
             Style s = new Style();
-            // Primero componentes, después clases, después estados: sin especificidad ni cascada.
+            // First components, then classes, then states: no specificity, no cascade.
             for (int pass = 0; pass < 4; pass++) {
                 for (Css.Rule r : css.rules) {
                     int order = (r.cls() != null ? 1 : 0) + (r.state() != null ? 2 : 0);

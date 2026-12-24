@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Coloca sus componentes uno al lado del otro. */
+/** Places its components side by side. */
 public class Row extends Container {
     public Row(Component... items) {
         super(true, items);

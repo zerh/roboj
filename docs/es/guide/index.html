@@ -26,7 +26,7 @@
 <article><h1>Guía</h1><section id="empezar"><h2>Empezar</h2><p>Necesitas el <a href="https://adoptium.net">JDK 25</a> y nada más.</p>
 <div class="block"><pre tabindex="0"><code>git clone https://github.com/zerh/roboj
 cd roboj
-./roboj dev examples/tienda     <span class="note"># Windows: roboj dev examples\tienda</span></code></pre></div>
+./roboj dev examples/shop     <span class="note"># Windows: roboj dev examples\shop</span></code></pre></div>
 <p>La primera vez, RoboJ se compila en unos segundos. Para crear tu propia app:</p>
 <div class="block"><pre tabindex="0"><code>./roboj create mi-app
 cd mi-app
@@ -68,7 +68,7 @@ cd mi-app
   res/                 styles.css, imágenes, icon.png
   lib/roboj.jar        RoboJ, para no tener que instalar nada
   android/  ios/       se generan la primera vez que compilas para cada teléfono</code></pre></div>
-<p><code>android/</code> e <code>ios/</code> son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado <code>roboj:permisos</code>.</p>
+<p><code>android/</code> e <code>ios/</code> son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado <code>roboj:permissions</code>.</p>
 <p>Un <code>res/icon.png</code> cuadrado (1024 × 1024) será el icono en ambas plataformas.</p></section><section id="pantallas"><h2>Pantallas</h2><p>Una pantalla es una clase. Agrega componentes en el constructor.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">HomeScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">HomeScreen</span>() {
@@ -114,7 +114,7 @@ cd mi-app
 <p>Los records van muy bien como estado, porque reemplazar uno es lo que dispara la actualización.</p></section><section id="applayout"><h2>AppLayout</h2><p>La estructura principal de la app. Pestañas abajo en el teléfono, menú fijo en pantallas anchas y menú lateral si hay más de cinco secciones.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
     <span class="kw">public</span> <span class="type">MainLayout</span>() {
-        title(<span class="str">"Mi tienda"</span>);
+        title(<span class="str">"Mi shop"</span>);
         item(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>, <span class="type">Store</span>::lowStock);  <span class="note">// con contador</span>
         item(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>);
         item(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>);
@@ -226,12 +226,12 @@ add(
 <span class="type">Dialog</span>.choose(<span class="str">"Ordenar por"</span>, <span class="type">List</span>.of(<span class="str">"Nombre"</span>, <span class="str">"Precio"</span>), option -&gt; sort(option));
 
 <span class="kw">new</span> <span class="type">Dialog</span>(<span class="str">"Filtros"</span>, <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Con existencias"</span>).bind(inStock)).open();</code></pre></div></section><section id="imagenes"><h2>Imágenes</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(<span class="str">"logo.png"</span>, <span class="str">"Logo"</span>)
-<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/foto.jpg"</span>, <span class="str">"Nuestra tienda"</span>)
+<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/foto.jpg"</span>, <span class="str">"Nuestra shop"</span>)
 <span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Foto de perfil"</span>)     <span class="note">// photo es un Signal&lt;Photo&gt;</span></code></pre></div>
 <p>Define solo <code>width</code> o solo <code>height</code> para conservar la proporción. Con ambos, <code>object-fit: cover</code> recorta y <code>contain</code> encaja.</p></section><section id="estilos"><h2>Estilos</h2><p><code>res/styles.css</code> es un subconjunto de CSS pequeño y estricto. Lo que no se soporta da error con su línea; nunca se ignora en silencio.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#006af5</span>; }
 
-<span class="kw">@media</span> (prefers-color-scheme: dark) {
+<span class="kw">@media</span> (<span class="type">prefers-color-scheme</span>: <span class="type">dark</span>) {
   <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#3d8bff</span>; }
 }
 
@@ -296,7 +296,7 @@ add(
 <p>En el simulador, la cámara abre un archivo, las notificaciones salen sobre el teléfono y los permisos se preguntan igual. En <code>roboj.properties</code>, <code>simulator.photo=foto.jpg</code> evita la ventana de archivos y <code>simulator.location=18.48,-69.93</code> fija la posición.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, el permiso se declara en cada plataforma y se pide la primera vez. Si dejas de usarla, desaparece. Si el usuario dice que no, RoboJ se lo explica y le ofrece abrir los ajustes.</p>
 <p>Lo único opcional es el motivo que muestra iOS, que Apple revisa:</p>
 <div class="block"><pre tabindex="0"><code>camera=Para fotografiar tus productos.
-location=Para encontrar la tienda más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = <span class="type">Storage</span>.signal(<span class="str">"nombre"</span>, <span class="str">""</span>);       <span class="note">// se guarda solo</span>
+location=Para encontrar la shop más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = <span class="type">Storage</span>.signal(<span class="str">"nombre"</span>, <span class="str">""</span>);       <span class="note">// se guarda solo</span>
 <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = <span class="type">Storage</span>.signal(<span class="str">"avisos"</span>, <span class="kw">true</span>);
 
 <span class="type">ListSignal</span>&lt;<span class="type">Task</span>&gt; tasks = <span class="type">Storage</span>.list(<span class="str">"tareas"</span>, <span class="type">Task</span>::encode, <span class="type">Task</span>::decode);

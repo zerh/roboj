@@ -8,8 +8,8 @@ import roboj.device.Photo;
 import roboj.platform.Bitmap;
 
 /**
- * Imagen de {@code res/}, de internet o de la cámara. Con solo {@code width} o {@code height}
- * conserva su proporción; con ambos, {@code object-fit} decide si se recorta o se encaja.
+ * Image from {@code res/}, the internet or the camera. With only {@code width} or {@code height}
+ * it keeps its proportions; with both, {@code object-fit} decides whether to crop or fit.
  */
 public class Image extends Component {
     private static final int MAX_SIDE = 1600;
@@ -24,13 +24,13 @@ public class Image extends Component {
     private Object loading;
     private boolean missing;
 
-    /** {@code source} es un archivo de {@code res/} o una dirección {@code https://}. */
+    /** {@code source} is a file in {@code res/} or an {@code https://} address. */
     public Image(String source, String description) {
         label(description);
         bind(() -> load(source));
     }
 
-    /** Una foto que puede cambiar. Con nulo no se dibuja nada. */
+    /** A photo that can change. Null draws nothing. */
     public Image(Supplier<Photo> photo, String description) {
         label(description);
         bind(() -> load(photo.get()));
@@ -60,7 +60,7 @@ public class Image extends Component {
                 };
                 if (data != null) decoded = platform.images().decode(data, MAX_SIDE);
             } catch (Exception e) {
-                System.err.println("RoboJ: no pude cargar la imagen: " + e.getMessage());
+                System.err.println("RoboJ: could not load the image: " + e.getMessage());
             }
             Bitmap result = decoded;
             platform.window().run(() -> {
@@ -71,13 +71,13 @@ public class Image extends Component {
     }
 
     private void show(Object source, Bitmap b) {
-        if (loading != source) return; // Mientras cargaba se pidió otra.
+        if (loading != source) return; // Another one was requested while loading.
         bitmap = b;
         missing = b == null && source != null;
         invalidate();
     }
 
-    /** La recarga del simulador vuelve a leer las imágenes. */
+    /** The simulator reads images again on reload. */
     static void clearCache() {
         CACHE.clear();
     }

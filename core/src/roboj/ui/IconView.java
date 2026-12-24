@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Un icono. Su color y tamaño salen de {@code color}, {@code width} y {@code height}. */
+/** An icon. Its color and size come from {@code color}, {@code width} and {@code height}. */
 public class IconView extends Component {
     private final Icon icon;
 

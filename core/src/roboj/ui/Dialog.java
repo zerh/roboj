@@ -7,11 +7,11 @@ import java.util.function.Function;
 import roboj.signal.Signal;
 
 /**
- * Ventana sobre la pantalla actual. Para lo común están los métodos estáticos:
+ * Window over the current screen. The static methods cover the common cases:
  *
- * <pre>Dialog.confirm("¿Eliminar producto?", () -> products.remove(p));</pre>
+ * <pre>Dialog.confirm("Delete the product?", () -> products.remove(p));</pre>
  *
- * Para algo a medida: {@code new Dialog("Título", componentes...).open()}.
+ * For something custom: {@code new Dialog("Title", components...).open()}.
  */
 public class Dialog extends Column {
     private Runnable onClose;
@@ -26,7 +26,7 @@ public class Dialog extends Column {
         return "Dialog";
     }
 
-    /** Se ejecuta al cerrarse, sea como sea. */
+    /** Runs when it closes, however that happens. */
     public Dialog onClose(Runnable action) {
         onClose = action;
         return this;
@@ -71,7 +71,7 @@ public class Dialog extends Column {
         d.open();
     }
 
-    /** Pide un texto. */
+    /** Asks for a text. */
     public static void prompt(String title, String initial, Consumer<String> done) {
         Signal<String> value = Signal.signal(initial == null ? "" : initial);
         Dialog d = new Dialog(title);
@@ -83,7 +83,7 @@ public class Dialog extends Column {
         d.open();
     }
 
-    /** Muestra las opciones en una hoja inferior. */
+    /** Shows the options in a bottom sheet. */
     public static <T> void choose(String title, List<T> options, Consumer<T> done) {
         choose(title, options, String::valueOf, null, done);
     }

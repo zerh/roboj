@@ -7,4 +7,4 @@ if not exist "%~dp0roboj.jar" (
   popd
 )
 "%RJ%" -jar "%~dp0roboj.jar" %*
-if errorlevel 1 echo Si no abre, revisa que tengas el JDK 25: https://adoptium.net
+if errorlevel 1 echo If it does not open, check that you have JDK 25: https://adoptium.net

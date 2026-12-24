@@ -8,7 +8,7 @@ import java.time.format.TextStyle;
 import java.util.Locale;
 import roboj.signal.Signal;
 
-/** Campo de fecha con calendario. */
+/** Date field with a calendar. */
 public class DatePicker extends Component {
     private final String placeholder;
     private Signal<LocalDate> value = Signal.signal(null);

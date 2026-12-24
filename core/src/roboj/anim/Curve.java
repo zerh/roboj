@@ -1,6 +1,6 @@
 package roboj.anim;
 
-/** Curva de una animación: recibe el progreso lineal (0..1) y devuelve el visual. */
+/** Curve of an animation: takes linear progress (0..1) and returns the visual one. */
 public interface Curve {
     double at(double t);
 
@@ -9,7 +9,7 @@ public interface Curve {
     Curve EASE_IN = cubicBezier(0.42, 0, 1, 1);
     Curve EASE_OUT = cubicBezier(0, 0, 0.58, 1);
     Curve EASE_IN_OUT = cubicBezier(0.42, 0, 0.58, 1);
-    /** Curva de las transiciones de pantalla. */
+    /** Curve of screen transitions. */
     Curve EMPHASIZED = cubicBezier(0.32, 0.72, 0, 1);
 
     static Curve cubicBezier(double x1, double y1, double x2, double y2) {

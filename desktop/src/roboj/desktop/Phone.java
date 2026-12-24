@@ -37,7 +37,7 @@ import roboj.ui.Screen;
 import roboj.ui.TextField;
 import roboj.ui.UI;
 
-/** El teléfono simulado: carga la app, la dibuja y le pasa ratón y teclado. */
+/** The simulated phone: loads the app, draws it and passes it mouse and keyboard. */
 @SuppressWarnings("serial")
 final class Phone extends JComponent implements Window {
     private static final int BEZEL = 12;
@@ -99,7 +99,7 @@ final class Phone extends JComponent implements Window {
                 editKey(e);
             }
         });
-        // Acentos con tecla muerta y otros métodos de entrada.
+        // Dead-key accents and other input methods.
         addInputMethodListener(new InputMethodListener() {
             @Override
             public void inputMethodTextChanged(InputMethodEvent e) {
@@ -131,7 +131,7 @@ final class Phone extends JComponent implements Window {
 
     // ---- app ----
 
-    /** Compila y arranca. Si algo falla se muestra el error y sigue la versión anterior. */
+    /** Compiles and starts. If something fails, shows the error and keeps the previous version. */
     void reload(boolean keepState) {
         long begin = System.nanoTime();
         try {
@@ -140,7 +140,7 @@ final class Phone extends JComponent implements Window {
             Class<?> main = Class.forName(project.mainClass(), true, fresh);
             Constructor<?> make = main.getDeclaredConstructor();
             make.setAccessible(true);
-            if (!(make.newInstance() instanceof App app)) throw new IOException(project.mainClass() + " debe extender App");
+            if (!(make.newInstance() instanceof App app)) throw new IOException(project.mainClass() + " must extend App");
             UI next = new UI(platform, project.css(), dark);
             applySize(next);
             if (keepState && ui != null) copyStatics(classes, fresh);
@@ -154,12 +154,12 @@ final class Phone extends JComponent implements Window {
             error = null;
             long millis = (System.nanoTime() - begin) / 1_000_000;
             Set<String> warnings = PhoneBuild.warnings(classes);
-            for (String w : warnings) System.out.println("Aviso: " + w);
-            status.accept("Listo en " + millis + " ms" + (warnings.isEmpty() ? "" : " · " + warnings.size() + " aviso(s) para teléfonos: mira la consola"));
+            for (String w : warnings) System.out.println("Warning: " + w);
+            status.accept("Ready in " + millis + " ms" + (warnings.isEmpty() ? "" : " · " + warnings.size() + " phone warning(s): see the console"));
         } catch (Project.CompileError e) {
-            fail(e.getMessage(), "Hay errores de compilación");
+            fail(e.getMessage(), "There are compile errors");
         } catch (Throwable e) {
-            fail(describe(e), "La app falló al iniciar");
+            fail(describe(e), "The app failed to start");
         }
         requestFrame();
     }
@@ -170,7 +170,7 @@ final class Phone extends JComponent implements Window {
             try {
                 StateTransfer.copyStatics(Class.forName(name, true, loader), Class.forName(name, true, fresh));
             } catch (ReflectiveOperationException | LinkageError e) {
-                // Clase nueva o que ya no existe.
+                // New class, or one that no longer exists.
             }
         }
     }
@@ -184,7 +184,7 @@ final class Phone extends JComponent implements Window {
                     make.setAccessible(true);
                     fresh.add((Screen) make.newInstance());
                 } catch (ReflectiveOperationException e) {
-                    return; // Necesita datos para crearse: se vuelve a la pantalla anterior.
+                    return; // Needs data to be created: go back to the previous screen.
                 }
             }
             if (!fresh.get(i).getClass().getName().equals(before.getClass().getName())) return;
@@ -198,7 +198,7 @@ final class Phone extends JComponent implements Window {
         }
     }
 
-    /** Solo cambió el CSS: no hace falta reiniciar nada. */
+    /** Only the CSS changed: no need to restart anything. */
     void reloadCss() {
         if (ui == null) {
             reload(false);
@@ -207,11 +207,11 @@ final class Phone extends JComponent implements Window {
         try {
             ui.css(project.css());
             error = null;
-            status.accept("Estilos actualizados");
+            status.accept("Styles updated");
         } catch (CssException e) {
-            fail(e.getMessage(), "Hay un error en los estilos");
+            fail(e.getMessage(), "There is an error in the styles");
         } catch (IOException e) {
-            fail(e.toString(), "No pude leer los estilos");
+            fail(e.toString(), "Could not read the styles");
         }
         requestFrame();
     }
@@ -236,13 +236,13 @@ final class Phone extends JComponent implements Window {
         return b.toString();
     }
 
-    /** Ejecuta código de la app sin que una excepción cierre el simulador. */
+    /** Runs app code without letting an exception close the simulator. */
     private void guard(Runnable action) {
         if (ui == null) return;
         try {
             action.run();
         } catch (Throwable e) {
-            fail(describe(e), "La app lanzó un error");
+            fail(describe(e), "The app threw an error");
             requestFrame();
         }
     }
@@ -271,7 +271,7 @@ final class Phone extends JComponent implements Window {
         target.resize(device.width, device.height, device.top, device.bottom);
     }
 
-    // ---- entrada ----
+    // ---- input ----
 
     private float scale() {
         return Math.min((getWidth() - BEZEL * 2f - 16) / device.width, (getHeight() - BEZEL * 2f - 16) / device.height);
@@ -334,7 +334,7 @@ final class Phone extends JComponent implements Window {
         e.consume();
     }
 
-    // ---- dibujo ----
+    // ---- drawing ----
 
     @Override
     public Dimension getPreferredSize() {
@@ -380,9 +380,9 @@ final class Phone extends JComponent implements Window {
     private void paintError(AwtCanvas c, float w, float h) {
         c.fillRect(0, 0, w, h, 0xF01B1012);
         float y = device.top + 34;
-        c.text("Algo salió mal", 20, y, new Font(20, 700), 0xFFFCA5A5);
+        c.text("Something went wrong", 20, y, new Font(20, 700), 0xFFFCA5A5);
         y += 26;
-        c.text("Corrige y guarda, o toca para ocultar.", 20, y, new Font(13, 400), 0xFFD1A5A8);
+        c.text("Fix it and save, or tap to hide.", 20, y, new Font(13, 400), 0xFFD1A5A8);
         y += 30;
         Font f = new Font(13, 400);
         for (String line : error.split("\n")) {
@@ -410,12 +410,12 @@ final class Phone extends JComponent implements Window {
         SwingUtilities.invokeLater(() -> guard(task));
     }
 
-    /** Mensaje en la barra inferior de la ventana. */
+    /** Message in the window's bottom bar. */
     void note(String text) {
         status.accept(text);
     }
 
-    // ---- notificaciones simuladas ----
+    // ---- simulated notifications ----
 
     private String bannerTitle, bannerBody;
     private double bannerFrom;

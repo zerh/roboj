@@ -43,10 +43,10 @@ import java.util.Map;
 import roboj.rt.Backports;
 
 /**
- * Convierte clases de Java 25 a un formato que aceptan D8 (Android) y MobiVM (iOS). Los records
- * pasan a ser clases normales y los switch con patrones, comparaciones directas: nada de esto
- * necesita apoyo del runtime del teléfono. Las lambdas y la concatenación de textos se dejan
- * igual, porque ambos compiladores ya las traducen.
+ * Converts Java 25 classes to a format that D8 (Android) and MobiVM (iOS) accept. Records become
+ * plain classes and pattern switches become direct comparisons: none of this needs support from
+ * the phone's runtime. Lambdas and string concatenation are left alone, because both compilers
+ * already translate them.
  */
 public final class Lowering {
     private static final ClassDesc RECORD = ClassDesc.of("java.lang.Record");
@@ -58,7 +58,7 @@ public final class Lowering {
 
     private final ClassFile classFile;
 
-    /** {@code classes} busca los .class de la app y del framework, para calcular los tipos comunes. */
+    /** {@code classes} finds the .class files of the app and the framework, to compute common types. */
     public Lowering(ClassLoader classes) {
         ClassHierarchyResolver app = ClassHierarchyResolver.ofResourceParsing((ClassDesc d) -> resource(classes, d));
         classFile = ClassFile.of(
@@ -72,7 +72,7 @@ public final class Lowering {
     }
 
     private static final ClassDesc BACKPORTS = ClassDesc.of("roboj.rt.Backports");
-    /** De "dueño.nombre(parámetros)" al tipo del reemplazo en {@link roboj.rt.Backports}. */
+    /** From "owner.name(parameters)" to the type of the replacement in {@link roboj.rt.Backports}. */
     private static final Map<String, MethodTypeDesc> REPLACEMENTS = replacements();
 
     private static Map<String, MethodTypeDesc> replacements() {
@@ -94,7 +94,7 @@ public final class Lowering {
         return owner.descriptorString() + (isStatic ? "!" : ".") + name + d.substring(0, d.indexOf(')'));
     }
 
-    /** Una referencia como {@code String::isBlank} también debe apuntar al reemplazo. */
+    /** A reference such as {@code String::isBlank} must also point to the replacement. */
     private static ConstantDesc replaceHandle(ConstantDesc c) {
         if (!(c instanceof DirectMethodHandleDesc h) || h.kind() == DirectMethodHandleDesc.Kind.CONSTRUCTOR) return c;
         boolean isStatic = h.refKind() == java.lang.invoke.MethodHandleInfo.REF_invokeStatic;
@@ -158,7 +158,7 @@ public final class Lowering {
                 if (!returns.isPrimitive() && !returns.equals(type.returnType())) cb.checkcast(returns);
             }
             case InvokeDynamicInstruction indy when !owner(indy).equals("LambdaMetafactory") && !owner(indy).equals("StringConcatFactory") ->
-                    throw unsupported(self, "invokedynamic hacia " + indy.bootstrapMethod().owner().displayName());
+                    throw unsupported(self, "invokedynamic to " + indy.bootstrapMethod().owner().displayName());
             case InvokeInstruction i when i.owner().asSymbol().equals(RECORD) && i.name().equalsString("<init>") ->
                     cb.invokespecial(CD_Object, "<init>", MethodTypeDesc.ofDescriptor("()V"));
             case InvokeInstruction i when i.owner().asSymbol().equals(MATCH) ->
@@ -175,7 +175,7 @@ public final class Lowering {
     }
 
     private static IllegalArgumentException unsupported(ClassDesc self, String what) {
-        return new IllegalArgumentException(self.displayName() + ": " + what + " no está soportado en los teléfonos");
+        return new IllegalArgumentException(self.displayName() + ": " + what + " is not supported on phones");
     }
 
     private static String owner(InvokeDynamicInstruction i) {
@@ -254,7 +254,7 @@ public final class Lowering {
 
     // ---- switch ----
 
-    /** Genera el método que decide qué rama toca, empezando desde el índice dado. */
+    /** Generates the method that decides which branch applies, starting from the given index. */
     private static void helper(ClassDesc self, Helper h, ClassBuilder out) {
         int flags = ClassFile.ACC_STATIC | ClassFile.ACC_SYNTHETIC | ClassFile.ACC_PRIVATE;
         out.withMethodBody(h.name, SWITCH_TYPE, flags, cb -> {
@@ -272,7 +272,7 @@ public final class Lowering {
 
     private static void match(ClassDesc self, Helper h, ConstantDesc label, CodeBuilder cb, Label next) {
         switch (label) {
-            case ClassDesc type when type.isPrimitive() -> throw unsupported(self, "un patrón con tipo primitivo (es una función en vista previa)");
+            case ClassDesc type when type.isPrimitive() -> throw unsupported(self, "a pattern with a primitive type (it is a preview feature)");
             case ClassDesc type -> cb.aload(0).instanceOf(type).ifeq(next);
             case String name when h.enums ->
                     cb.aload(0).checkcast(ENUM).invokevirtual(ENUM, "name", MethodTypeDesc.of(CD_String)).loadConstant(name)
@@ -285,21 +285,21 @@ public final class Lowering {
                         .labelBinding(isInteger).aload(0).checkcast(INTEGER).invokevirtual(INTEGER, "intValue", MethodTypeDesc.of(CD_int))
                         .labelBinding(compare).loadConstant(number).if_icmpne(next);
             }
-            // Componente primitivo de un record, como Circle(double r): el tipo ya coincide siempre.
+            // Primitive component of a record, such as Circle(double r): the type always matches.
             case DynamicConstantDesc<?> constant when constant.bootstrapMethod().methodName().equals("primitiveClass") -> {
-                if (!constant.constantName().equals(h.target.descriptorString())) throw unsupported(self, "un patrón que convierte tipos primitivos (es una función en vista previa)");
+                if (!constant.constantName().equals(h.target.descriptorString())) throw unsupported(self, "a pattern that converts primitive types (it is a preview feature)");
             }
             case DynamicConstantDesc<?> constant -> {
                 String[] parts = enumConstant(constant);
-                if (parts == null) throw unsupported(self, "una etiqueta de switch: " + constant);
+                if (parts == null) throw unsupported(self, "a switch label: " + constant);
                 ClassDesc type = ClassDesc.of(parts[0]);
                 cb.getstatic(type, parts[1], type).aload(0).if_acmpne(next);
             }
-            default -> throw unsupported(self, "una etiqueta de switch: " + label);
+            default -> throw unsupported(self, "a switch label: " + label);
         }
     }
 
-    /** {@code EnumDesc.of(ClassDesc.of("Tipo"), "CONSTANTE")}, tal como lo escribe javac. */
+    /** {@code EnumDesc.of(ClassDesc.of("Type"), "CONSTANT")}, exactly as javac writes it. */
     private static String[] enumConstant(DynamicConstantDesc<?> d) {
         List<ConstantDesc> args = d.bootstrapArgsList();
         if (args.size() == 3 && args.get(0) instanceof DirectMethodHandleDesc m && m.owner().displayName().contains("EnumDesc")

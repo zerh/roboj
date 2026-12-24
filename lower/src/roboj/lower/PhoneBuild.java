@@ -19,11 +19,11 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
 
-/** Arma el .jar que usan los proyectos de Android e iOS. */
+/** Builds the .jar used by the Android and iOS projects. */
 public final class PhoneBuild {
     private PhoneBuild() {}
 
-    /** Partes de RoboJ que van en el teléfono. */
+    /** Parts of RoboJ that go on the phone. */
     private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/");
 
     private static ClassLoader loader(Path classes) throws IOException {
@@ -36,7 +36,7 @@ public final class PhoneBuild {
         }
     }
 
-    /** Lo que la app usa y no existe en los teléfonos. */
+    /** What the app uses and phones do not have. */
     public static Set<String> warnings(Path classes) throws IOException {
         Lowering lowering = new Lowering(loader(classes));
         Set<String> out = new TreeSet<>();
@@ -89,7 +89,7 @@ public final class PhoneBuild {
         }
     }
 
-    /** El .jar (o la carpeta) desde donde corre RoboJ. */
+    /** The .jar (or folder) RoboJ runs from. */
     public static Path home() {
         try {
             URI here = PhoneBuild.class.getProtectionDomain().getCodeSource().getLocation().toURI();
@@ -99,7 +99,7 @@ public final class PhoneBuild {
         }
     }
 
-    /** Copia los recursos de RoboJ que empiezan con {@code prefix}. */
+    /** Copies RoboJ's resources that start with {@code prefix}. */
     public static void copyResources(String prefix, Path target, java.util.function.BiFunction<String, byte[], byte[]> edit) throws IOException {
         Path home = home();
         if (Files.isDirectory(home)) {

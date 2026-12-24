@@ -19,14 +19,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Métodos de Java 11 a 25 que faltan en el runtime de los teléfonos. Al compilar para Android e
- * iOS, las llamadas a los originales se cambian por estas; en el escritorio no se usan. En los
- * métodos de instancia, el primer parámetro es el objeto.
+ * Methods from Java 11 to 25 missing in the phones' runtime. When building for Android and iOS,
+ * calls to the originals are switched to these; the desktop does not use them. For instance
+ * methods, the first parameter is the object.
  */
 public final class Backports {
     private Backports() {}
 
-    /** Clases cuyo método, del mismo nombre, se reemplaza. */
+    /** Classes whose method of the same name is replaced. */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
     public @interface Replaces {
@@ -101,7 +101,7 @@ public final class Backports {
         return s.length() == 0;
     }
 
-    // ---- colecciones ----
+    // ---- collections ----
 
     @Replaces(Stream.class)
     public static <T> List<T> toList(Stream<T> s) {
@@ -147,7 +147,7 @@ public final class Backports {
         list.add(item);
     }
 
-    // ---- otros ----
+    // ---- others ----
 
     @Replaces(Optional.class)
     public static Object orElseThrow(Optional<?> o) {

@@ -5,19 +5,19 @@ import java.util.function.Consumer;
 import roboj.device.Answer;
 import roboj.platform.Platform;
 
-/** Une los servicios del teléfono con la app que está en pantalla. Las apps no lo usan directamente. */
+/** Connects the phone's services with the app on screen. Apps do not use it directly. */
 public final class Device {
     private Device() {}
 
     private static Platform platform;
 
-    /** La plataforma en uso. Se puede fijar antes de crear la {@link UI}. */
+    /** The platform in use. Can be set before creating the {@link UI}. */
     public static void install(Platform p) {
         platform = p;
     }
 
     public static Platform platform() {
-        if (platform == null) throw new IllegalStateException("RoboJ todavía no ha iniciado");
+        if (platform == null) throw new IllegalStateException("RoboJ has not started yet");
         return platform;
     }
 
@@ -27,8 +27,8 @@ public final class Device {
     }
 
     /**
-     * Respuesta que vuelve al hilo de la interfaz y se encarga de lo que salga mal: si falta el
-     * permiso, ofrece abrir los ajustes; si falla, lo avisa.
+     * Answer that returns to the UI thread and takes care of what goes wrong: if the permission is
+     * missing, offers to open the settings; if it fails, says so.
      */
     public static <T> Answer<T> answer(String what, Consumer<T> done) {
         Platform p = platform();
@@ -55,7 +55,7 @@ public final class Device {
         };
     }
 
-    /** Pantallas abiertas, de la primera a la actual. */
+    /** Open screens, from the first to the current one. */
     static List<Screen> screens() {
         return UI.current().screens();
     }

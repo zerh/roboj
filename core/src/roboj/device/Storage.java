@@ -10,19 +10,19 @@ import roboj.signal.Signal;
 import roboj.ui.Device;
 
 /**
- * Datos que se conservan al cerrar la app. Son privados de la app, pero no están cifrados: no
- * guardes contraseñas.
+ * Data that survives closing the app. It is private to the app but not encrypted: do not store
+ * passwords.
  *
- * <pre>Signal&lt;String&gt; name = Storage.signal("nombre", "");</pre>
+ * <pre>Signal&lt;String&gt; name = Storage.signal("name", "");</pre>
  */
 public interface Storage {
-    /** Nulo si no existe. */
+    /** Null if it does not exist. */
     byte[] load(String name);
 
-    /** Con {@code data} nulo, lo borra. */
+    /** With null {@code data}, deletes it. */
     void store(String name, byte[] data);
 
-    // ---- uso directo ----
+    // ---- direct use ----
 
     static byte[] read(String name) {
         return Device.platform().storage().load(name);
@@ -45,7 +45,7 @@ public interface Storage {
         write(name, value.getBytes(StandardCharsets.UTF_8));
     }
 
-    // ---- signals que se guardan solos ----
+    // ---- signals that save themselves ----
 
     private static <T> Signal<T> saved(String name, T fallback, Function<String, T> parse) {
         String text = get(name, null);
@@ -75,7 +75,7 @@ public interface Storage {
         return saved(name, fallback, Boolean::valueOf);
     }
 
-    /** Lista que se guarda sola. Cada elemento se convierte a texto y de vuelta. */
+    /** A list that saves itself. Each element is converted to text and back. */
     static <T> ListSignal<T> list(String name, Function<T, String> encode, Function<String, T> decode) {
         ListSignal<T> list = Signal.listSignal();
         List<T> items = new ArrayList<>();

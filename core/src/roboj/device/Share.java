@@ -2,9 +2,9 @@ package roboj.device;
 
 import roboj.ui.Device;
 
-/** El menú de compartir del sistema. */
+/** The system share menu. */
 public interface Share {
-    /** Uno de los dos puede ser nulo. */
+    /** One of the two can be null. */
     void open(String text, Photo photo);
 
     static void text(String text) {

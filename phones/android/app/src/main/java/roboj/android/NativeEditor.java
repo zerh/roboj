@@ -14,7 +14,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import roboj.platform.TextInput;
 
-/** Un EditText transparente sobre el campo dibujado: el teclado, el corrector y la selección son los de Android. */
+/** A transparent EditText over the drawn field: keyboard, autocorrect and selection are Android's. */
 final class NativeEditor implements TextInput {
     private final RobojView root;
     private final Fonts fonts;

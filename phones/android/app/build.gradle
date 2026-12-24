@@ -18,7 +18,7 @@ android {
 }
 
 dependencies {
-    // Tu app y RoboJ, ya convertidos desde Java 25 por "roboj android".
+    // Your app and RoboJ, already converted from Java 25 by "roboj run android".
     implementation files('libs/app.jar')
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
 }

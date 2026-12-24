@@ -2,7 +2,7 @@ package roboj.ui;
 
 import roboj.anim.Physics;
 
-/** Base de lo que se desplaza en vertical. */
+/** Base of everything that scrolls vertically. */
 abstract class Scroller extends Component {
     float offset;
     float contentHeight;
@@ -20,7 +20,7 @@ abstract class Scroller extends Component {
         return -offset;
     }
 
-    /** Se llama cuando cambió la posición. */
+    /** Called when the position changed. */
     void scrolled() {}
 
     final boolean moving() {
@@ -31,7 +31,7 @@ abstract class Scroller extends Component {
         simulation = null;
     }
 
-    /** Corre la posición cuando cambió el tamaño de lo que quedó arriba, sin cortar la inercia. */
+    /** Shifts the position when what is above changed size, without cutting the momentum. */
     final void shift(float by) {
         offset += by;
         shifted += by;
@@ -45,7 +45,7 @@ abstract class Scroller extends Component {
         repaint();
     }
 
-    /** Arrastre con el dedo: {@code dy} positivo mueve el contenido hacia abajo. */
+    /** Finger drag: positive {@code dy} moves the content down. */
     final void drag(float dy) {
         float next = offset - dy, max = maxOffset();
         if (!ui.platform.cupertino()) {
@@ -60,7 +60,7 @@ abstract class Scroller extends Component {
         moveTo(next);
     }
 
-    /** Suelta el dedo con velocidad {@code vy}, en puntos por segundo. */
+    /** Releases the finger with velocity {@code vy}, in points per second. */
     final void fling(float vy) {
         double v = -Math.max(-Physics.MAX_FLING, Math.min(Physics.MAX_FLING, vy));
         float max = maxOffset();
@@ -78,17 +78,17 @@ abstract class Scroller extends Component {
 
     @Override
     void unmount() {
-        stop(); // Al volver, arrange() la deja en una posición válida.
+        stop(); // On return, arrange() leaves it in a valid position.
         super.unmount();
     }
 
-    /** Rueda del ratón: movimiento directo, sin rebote. */
+    /** Mouse wheel: direct movement, no bounce. */
     final void wheel(float dy) {
         stop();
         moveTo(Math.max(0, Math.min(maxOffset(), offset + dy)));
     }
 
-    /** Avanza la inercia. Devuelve falso cuando terminó. */
+    /** Advances the momentum. Returns false when it finished. */
     final boolean tick(double now) {
         if (simulation == null || ui == null) return false;
         double t = (now - simulationStart) / 1000;

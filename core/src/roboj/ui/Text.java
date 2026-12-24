@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import roboj.platform.Texts;
 
-/** Texto de una o varias líneas. */
+/** Text of one or several lines. */
 public class Text extends Component {
     private String text = "";
     private int maxLines = Integer.MAX_VALUE;
@@ -16,7 +16,7 @@ public class Text extends Component {
         set(text);
     }
 
-    /** Se actualiza solo cuando cambia un signal que lea {@code text}. */
+    /** Updates itself when a signal read by {@code text} changes. */
     public Text(Supplier<String> text) {
         bind(() -> set(text.get()));
     }
@@ -28,7 +28,7 @@ public class Text extends Component {
         invalidate();
     }
 
-    /** Corta con puntos suspensivos si pasa de {@code n} líneas. */
+    /** Cuts with an ellipsis past {@code n} lines. */
     public Text maxLines(int n) {
         maxLines = n;
         return this;
@@ -68,7 +68,7 @@ public class Text extends Component {
                 }
                 if (!line.isEmpty()) out.add(line.stripTrailing());
                 line = word;
-                // Una palabra más ancha que la línea se parte por letras.
+                // A word wider than the line is broken by letters.
                 while (texts.width(line.stripTrailing(), f) > width && line.stripTrailing().length() > 1) {
                     int n = line.length() - 1;
                     while (n > 1 && texts.width(line.substring(0, n), f) > width) n--;

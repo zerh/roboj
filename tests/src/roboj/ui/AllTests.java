@@ -21,7 +21,7 @@ import roboj.signal.Effect;
 import roboj.signal.Reactive;
 import roboj.testing.FakePlatform;
 
-/** Pruebas de RoboJ, sin librerías externas. */
+/** RoboJ's tests, without external libraries. */
 public final class AllTests {
     private interface Test {
         void run() throws Exception;
@@ -35,17 +35,17 @@ public final class AllTests {
             passed++;
         } catch (Throwable e) {
             failed++;
-            System.out.println("FALLA  " + name);
+            System.out.println("FAILED  " + name);
             e.printStackTrace(System.out);
         }
     }
 
     private static void eq(Object actual, Object expected) {
-        if (!expected.equals(actual)) throw new AssertionError("esperaba " + expected + " y salió " + actual);
+        if (!expected.equals(actual)) throw new AssertionError("expected " + expected + " but got " + actual);
     }
 
     private static void near(double actual, double expected, double tolerance) {
-        if (Math.abs(actual - expected) > tolerance) throw new AssertionError("esperaba cerca de " + expected + " y salió " + actual);
+        if (Math.abs(actual - expected) > tolerance) throw new AssertionError("expected about " + expected + " but got " + actual);
     }
 
     private static String cssError(String css) {
@@ -54,7 +54,7 @@ public final class AllTests {
         } catch (CssException e) {
             return e.getMessage();
         }
-        throw new AssertionError("debió fallar: " + css);
+        throw new AssertionError("should have failed: " + css);
     }
 
     private static final class Rig {
@@ -116,7 +116,8 @@ public final class AllTests {
     }
 
     public static void main(String[] args) {
-        test("los efectos corren una vez por lote", () -> {
+        java.util.Locale.setDefault(java.util.Locale.US);
+        test("effects run once per batch", () -> {
             var a = signal(1);
             var b = signal(2);
             int[] runs = {0};
@@ -129,7 +130,7 @@ public final class AllTests {
             a.set(7);
             eq(runs[0], 2);
         });
-        test("las dependencias son dinámicas", () -> {
+        test("dependencies are dynamic", () -> {
             var which = signal(true);
             var a = signal("a");
             var b = signal("b");
@@ -141,7 +142,7 @@ public final class AllTests {
             b.set("z");
             eq(seen, List.of("a", "x", "z"));
         });
-        test("computed recalcula solo cuando hace falta", () -> {
+        test("computed recalculates only when needed", () -> {
             var n = signal(2);
             int[] runs = {0};
             var twice = computed(() -> { runs[0]++; return n.get() * 2; });
@@ -152,7 +153,7 @@ public final class AllTests {
             n.set(5);
             eq(seen, List.of(4, 10));
         });
-        test("un ciclo de signals se detecta", () -> {
+        test("a signal cycle is detected", () -> {
             var n = signal(0);
             try {
                 Effect.of(() -> n.set(n.get() + 1));
@@ -160,19 +161,19 @@ public final class AllTests {
             } catch (IllegalStateException e) {
                 return;
             }
-            throw new AssertionError("no detectó el ciclo");
+            throw new AssertionError("did not detect the cycle");
         });
 
-        test("errores de CSS con línea y sugerencia", () -> {
-            eq(cssError(".a {\n  colr: red;\n}"), "styles.css:2  \"colr\" no está soportado. ¿Quisiste decir color?");
-            eq(cssError(".a { display: grid }"), "styles.css:1  \"display\" no está soportado. Usa Row, Column o flex-wrap.");
-            eq(cssError(".a .b { gap: 1 }").contains("anidados"), true);
+        test("CSS errors with line and suggestion", () -> {
+            eq(cssError(".a {\n  colr: red;\n}"), "styles.css:2  \"colr\" is not supported. Did you mean color?");
+            eq(cssError(".a { display: grid }"), "styles.css:1  \"display\" is not supported. Use Row, Column or flex-wrap.");
+            eq(cssError(".a .b { gap: 1 }").contains("nested"), true);
             eq(cssError(".a { color: var(--primry) }").contains("--primary"), true);
-            eq(cssError(".a { gap: mucho }").contains("valor inválido para gap"), true);
-            eq(cssError(".a { gap: 1").contains("llave"), true);
-            eq(cssError(".a { transition: width 1s }").contains("no se puede animar"), true);
+            eq(cssError(".a { gap: lots }").contains("invalid value for gap"), true);
+            eq(cssError(".a { gap: 1").contains("brace"), true);
+            eq(cssError(".a { transition: width 1s }").contains("cannot be animated"), true);
         });
-        test("orden de estilos: tipo, clase, estado, directo", () -> {
+        test("style order: type, class, state, direct", () -> {
             Text t = new Text("x");
             Rig r = new Rig("Text { color: #010101; font-size: 10 } .c { color: #020202 } .c:disabled { color: #030303 }", new TestScreen(t));
             eq(t.style.color(Prop.COLOR, 0), 0xFF010101);
@@ -187,7 +188,7 @@ public final class AllTests {
             eq(t.style.color(Prop.COLOR, 0), 0xFF040404);
             eq(t.style.num(Prop.FONT_SIZE, 0), 10f);
         });
-        test("el modo oscuro cambia las variables", () -> {
+        test("dark mode changes the variables", () -> {
             Text t = new Text("x");
             Rig r = new Rig(":root { --k: #111111 } @media (prefers-color-scheme: dark) { :root { --k: #eeeeee } } Text { color: var(--k) }", new TestScreen(t));
             r.ui.dark(true);
@@ -195,7 +196,7 @@ public final class AllTests {
             eq(t.style.color(Prop.COLOR, 0), 0xFFEEEEEE);
         });
 
-        test("flex: reparto, espacio y relleno", () -> {
+        test("flex: distribution, space and padding", () -> {
             Component a = new Divider().style("width: 50; height: 10"), b = new Divider().style("height: 10; flex-grow: 1"), c = new Divider().style("height: 10; flex-grow: 3");
             Row row = new Row(a, b, c);
             new Rig("", new TestScreen(row.style("gap: 10; padding: 0 15")));
@@ -205,7 +206,7 @@ public final class AllTests {
             near(c.w, 225, 0.01);
             near(c.x + c.w, 385, 0.01);
         });
-        test("flex: justify, align y porcentajes", () -> {
+        test("flex: justify, align and percentages", () -> {
             Component a = new Divider().style("width: 25%; height: 10"), b = new Divider().style("width: 100; height: 30");
             Component row = new Row(a, b).style("justify-content: space-between; gap: 0");
             new Rig("", new TestScreen(row));
@@ -214,7 +215,7 @@ public final class AllTests {
             eq(a.y, 10f);
             eq(row.h, 30f);
         });
-        test("flex-wrap pasa a otra línea", () -> {
+        test("flex-wrap moves to another line", () -> {
             List<Component> chips = new ArrayList<>();
             for (int i = 0; i < 5; i++) chips.add(new Divider().style("width: 150; height: 20"));
             Component row = new Row(chips.toArray(Component[]::new)).style("flex-wrap: wrap; gap: 10");
@@ -222,7 +223,7 @@ public final class AllTests {
             eq(row.h, 80f);
             eq(chips.get(2).y, 30f);
         });
-        test("el texto se parte y se encoge dentro de una fila", () -> {
+        test("text wraps and shrinks inside a row", () -> {
             Text t = new Text("palabra ".repeat(20).strip());
             Component b = new Divider().style("width: 100; height: 10");
             new Rig("Text { line-height: 1 }", new TestScreen(new Row(t, b)));
@@ -230,13 +231,13 @@ public final class AllTests {
             eq(b.x + b.w <= 400.01f, true);
             eq(t.h, 80f);
         });
-        test("maxLines corta con puntos suspensivos", () -> {
+        test("maxLines cuts with an ellipsis", () -> {
             List<String> l = Text.breakLines(new FakePlatform().texts(), "uno dos tres cuatro", new Font(10, 400), 40, 2);
             eq(l.size(), 2);
             eq(l.get(1).endsWith("…"), true);
         });
 
-        test("botones: toque, deshabilitado y soltar fuera", () -> {
+        test("buttons: tap, disabled and release outside", () -> {
             int[] taps = {0};
             Component on = new Button("a", () -> taps[0]++), off = new Button("b", () -> taps[0] += 100).enabled(false);
             Rig r = new Rig("", new TestScreen(on, off));
@@ -248,7 +249,7 @@ public final class AllTests {
             r.lift(200, 300);
             eq(taps[0], 1);
         });
-        test("campo de texto: escribir, mover, seleccionar y pegar", () -> {
+        test("text field: type, move, select and paste", () -> {
             var value = signal("");
             TextField f = new TextField("x").bind(value);
             Rig r = new Rig("", new TestScreen(f));
@@ -273,7 +274,7 @@ public final class AllTests {
             eq(value.get(), "nuevo!");
         });
 
-        test("la lista solo crea las filas visibles y las recicla", () -> {
+        test("the list only creates the visible rows and recycles them", () -> {
             var items = listSignal();
             items.set(IntStream.range(0, 1000).boxed().toList());
             int[] made = {0};
@@ -290,7 +291,7 @@ public final class AllTests {
             eq(list.children.stream().anyMatch(c -> c.accessibleText().equals("fila 500")), true);
             eq(list.children.size() < 30, true);
         });
-        test("scroll de iOS: rebota y vuelve al borde", () -> {
+        test("iOS scrolling: bounces and returns to the edge", () -> {
             ScrollView s = new ScrollView(new Divider().style("height: 3000"));
             Rig r = new Rig("", new TestScreen(s));
             r.drag(200, 100, 200, 500, 20);
@@ -306,7 +307,7 @@ public final class AllTests {
             eq(s.offset > atLift + 200, true);
             eq(s.moving(), false);
         });
-        test("salir a mitad del rebote no deja la lista corrida", () -> {
+        test("leaving mid-bounce does not leave the list shifted", () -> {
             ScrollView s = new ScrollView(new Divider().style("height: 300"));
             Screen first = new TestScreen(s);
             Rig r = new Rig("", first);
@@ -320,7 +321,7 @@ public final class AllTests {
             r.run(20);
             eq(s.offset, 0f);
         });
-        test("scroll de Android: no se pasa del borde", () -> {
+        test("Android scrolling: does not pass the edge", () -> {
             ScrollView s = new ScrollView(new Divider().style("height: 1500"));
             Rig r = new Rig("", new TestScreen(s));
             r.host.ios = false;
@@ -334,7 +335,7 @@ public final class AllTests {
             }
             eq(s.offset, s.maxOffset());
         });
-        test("deslizar una lista no activa sus botones", () -> {
+        test("swiping a list does not press its buttons", () -> {
             int[] taps = {0};
             ScrollView s = new ScrollView(new Column(new Button("a", () -> taps[0]++), new Divider().style("height: 2000")));
             Rig r = new Rig("", new TestScreen(s));
@@ -343,13 +344,13 @@ public final class AllTests {
             r.lift(200, -80);
             eq(taps[0], 0);
         });
-        test("física: la fricción frena donde predice", () -> {
+        test("physics: friction stops where predicted", () -> {
             var f = new Physics.Friction(0.135, 0, 1000);
             near(f.x(10), f.finalX(), 0.01);
             near(f.x(f.timeAt(300)), 300, 0.01);
         });
 
-        test("navegación: abrir, volver y gesto desde el borde", () -> {
+        test("navigation: open, back and edge gesture", () -> {
             Screen first = new TestScreen(new Text("uno")), second = new TestScreen(new Text("dos")), third = new TestScreen(new Text("tres"));
             Rig r = new Rig("", first);
             r.ui.push(second);
@@ -371,7 +372,7 @@ public final class AllTests {
             r.run(600);
             eq(r.ui.back(), false);
         });
-        test("visible con animación ocupa lugar hasta desaparecer", () -> {
+        test("visible with animation takes space until it disappears", () -> {
             var on = signal(true);
             Component a = new Divider().style("height: 100").visible(on::get, Component.Motion.SLIDE);
             Component b = new Text("b");
@@ -383,7 +384,7 @@ public final class AllTests {
             r.run(300);
             eq(b.y, 0f);
         });
-        test("las transiciones se interrumpen sin saltos", () -> {
+        test("transitions are interrupted without jumps", () -> {
             Component a = new Divider().style("height: 10");
             Rig r = new Rig("Divider { opacity: 0; transition: opacity 200ms linear } .on { opacity: 1 }", new TestScreen(a));
             a.addClass("on");
@@ -396,17 +397,17 @@ public final class AllTests {
             r.run(400);
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
         });
-        test("accesibilidad: roles y nombres", () -> {
+        test("accessibility: roles and names", () -> {
             var on = signal(true);
-            Rig r = new Rig("", new TestScreen(new Button("Guardar", () -> {}), new Checkbox("Acepto").bind(on), new Text("hola")));
-            eq(r.ui.accessibleElements().stream().map(e -> e.role + ":" + e.text).toList(), List.of("button:Guardar", "checkbox:Acepto, activado", "text:hola"));
+            Rig r = new Rig("", new TestScreen(new Button("Save", () -> {}), new Checkbox("Accept").bind(on), new Text("hola")));
+            eq(r.ui.accessibleElements().stream().map(e -> e.role + ":" + e.text).toList(), List.of("button:Save", "checkbox:Accept, on", "text:hola"));
             r.ui.accessibleElements().get(1).activate();
             eq(on.get(), false);
         });
 
-        test("área de texto: líneas, flechas y salto", () -> {
+        test("text area: lines, arrows and line break", () -> {
             var value = signal("");
-            TextArea a = new TextArea("Notas").bind(value);
+            TextArea a = new TextArea("Notes").bind(value);
             Rig r = new Rig("TextArea { font-size: 10; line-height: 1; padding: 0; border: none; min-height: 0; width: 50 }", new TestScreen(new Row(a)));
             r.tap(a);
             r.ui.type("uno dos tres cuatro");
@@ -423,7 +424,7 @@ public final class AllTests {
             r.ui.type("!");
             eq(value.get().endsWith("cuatro!"), true);
         });
-        test("el campo nativo recibe el foco y devuelve los cambios", () -> {
+        test("the native field gets focus and returns the changes", () -> {
             var phone = new FakePlatform();
             phone.nativeText = true;
             var value = signal("a");
@@ -436,7 +437,7 @@ public final class AllTests {
             r.ui.blur();
             eq(phone.editing == null, true);
         });
-        test("el teclado no tapa el campo activo", () -> {
+        test("the keyboard does not cover the active field", () -> {
             TextField f = new TextField("x");
             ScrollView s = new ScrollView(new Column(new Divider().style("height: 700"), f, new Divider().style("height: 300")));
             Rig r = new Rig("", new TestScreen(s));
@@ -445,10 +446,10 @@ public final class AllTests {
             r.run(30);
             eq(f.windowPosition()[1] + f.h <= 500, true);
         });
-        test("diálogo: aceptar, tocar fuera y botón atrás", () -> {
+        test("dialog: accept, tap outside and back button", () -> {
             int[] yes = {0};
             Rig r = new Rig("", new TestScreen(new Button("fondo", () -> yes[0] += 100)));
-            Dialog.confirm("¿Seguro?", () -> yes[0]++);
+            Dialog.confirm("Sure?", () -> yes[0]++);
             r.run(300);
             eq(r.ui.accessibleElements().stream().map(e -> e.text).toList().contains("fondo"), false);
             r.ui.accessibleElements().getLast().activate();
@@ -467,10 +468,10 @@ public final class AllTests {
             eq(r.ui.back(), false);
             eq(yes[0], 1);
         });
-        test("Select y DatePicker cambian su signal", () -> {
+        test("Select and DatePicker change their signal", () -> {
             var size = signal((String) null);
             var date = signal(java.time.LocalDate.of(2026, 2, 10));
-            Component s = new Select<>("Talla", List.of("S", "M")).bind(size), d = new DatePicker("Fecha").bind(date);
+            Component s = new Select<>("Size", List.of("S", "M")).bind(size), d = new DatePicker("Date").bind(date);
             Rig r = new Rig("", new TestScreen(s, d));
             r.tap(s);
             r.run(400);
@@ -482,7 +483,7 @@ public final class AllTests {
             r.ui.accessibleElements().stream().filter(e -> e.text.equals("28")).findFirst().orElseThrow().activate();
             eq(date.get(), java.time.LocalDate.of(2026, 2, 28));
         });
-        test("imagen: proporción y foto que cambia", () -> {
+        test("image: proportions and a photo that changes", () -> {
             var phone = new FakePlatform();
             var photo = signal((roboj.device.Photo) null);
             Component i = new Image(photo::get, "Foto").style("width: 100");
@@ -493,7 +494,7 @@ public final class AllTests {
             eq(i.w, 100f);
             eq(i.h, 50f);
         });
-        test("servicios: foto, permiso negado, avisos y datos guardados", () -> {
+        test("services: photo, denied permission, notifications and saved data", () -> {
             var phone = new FakePlatform();
             Rig r = new Rig("", new TestScreen(new Text("x")), phone);
             var got = new ArrayList<Integer>();
@@ -517,7 +518,7 @@ public final class AllTests {
             list.set(List.of("uno\ndos", "", "a\\n"));
             eq(roboj.device.Storage.list("lista", (String x) -> x, x -> x).get(), List.of("uno\ndos", "", "a\\n"));
         });
-        test("AppLayout: pestañas, menú fijo y estado conservado", () -> {
+        test("AppLayout: tabs, fixed menu and preserved state", () -> {
             var text = signal("");
             class Main extends AppLayout {
                 Main() {
@@ -545,7 +546,7 @@ public final class AllTests {
             r.tap(100, 130);
             eq(m.selected(), 1);
         });
-        test("iconos de SVG", () -> {
+        test("SVG icons", () -> {
             for (Icon i : Icon.values()) {
                 float[] box = {99, 99, -99, -99};
                 i.path().replay(new roboj.ui.Path.Sink() {
@@ -563,25 +564,25 @@ public final class AllTests {
                 if (box[0] < 0 || box[1] < 0 || box[2] > 24 || box[3] > 24 || box[2] < 10) throw new AssertionError(i + " " + java.util.Arrays.toString(box));
             }
         });
-        test("permisos deducidos del código", () -> {
+        test("permissions deduced from the code", () -> {
             Path dir = Files.createTempDirectory("roboj"), src = dir.resolve("P.java");
             Files.writeString(src, "class P { void f() { roboj.device.Camera.takePhoto(p -> {}); roboj.device.Share.text(\"x\"); } }");
             ToolProvider.getSystemJavaCompiler().run(null, null, null, "-cp", "build/classes", "-d", dir.resolve("out").toString(), src.toString());
             eq(roboj.lower.Permission.usedBy(dir.resolve("out")).toString(), "[CAMERA]");
         });
 
-        test("Java 25 convertido se comporta igual", AllTests::java25);
-        test("el verificador encuentra lo que no existe en el teléfono", () -> {
+        test("converted Java 25 behaves the same", AllTests::java25);
+        test("the checker finds what phones do not have", () -> {
             Path dir = Files.createTempDirectory("roboj");
             Path src = dir.resolve("Bad.java");
             Files.writeString(src, "class Bad { void f() { Thread.ofVirtual(); \"a\".isBlank(); java.util.List.of(1).getFirst(); } }");
             ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", dir.resolve("out").toString(), src.toString());
             var w = PhoneBuild.warnings(dir.resolve("out"));
             eq(w.size(), 1);
-            eq(w.iterator().next(), "Bad.java:1  Thread.ofVirtual() no está disponible en los teléfonos. Usa Tasks.run(...).");
+            eq(w.iterator().next(), "Bad.java:1  Thread.ofVirtual() is not available on phones. Use Tasks.run(...).");
         });
 
-        System.out.println(passed + " pruebas bien" + (failed > 0 ? ", " + failed + " con fallas" : ""));
+        System.out.println(passed + " tests passed" + (failed > 0 ? ", " + failed + " failed" : ""));
         System.exit(failed > 0 ? 1 : 0);
     }
 

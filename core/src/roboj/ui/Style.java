@@ -4,14 +4,14 @@ import java.util.Arrays;
 import java.util.List;
 import roboj.anim.Curve;
 
-/** Valores ya calculados de un componente. Lo que no se definió queda en su valor por defecto. */
+/** Computed values of a component. Whatever was not set keeps its default. */
 final class Style {
-    /** Tamaño en puntos o, si {@code percent}, en porcentaje del padre. */
+    /** Size in points or, if {@code percent}, as a percentage of the parent. */
     record Size(float value, boolean percent) {}
 
     record Shadow(float x, float y, float blur, int color) {}
 
-    /** {@code prop} nula significa "all". Si hay {@code spring}, la duración sale del resorte. */
+    /** Null {@code prop} means "all". With a {@code spring}, the duration comes from the spring. */
     record Transition(Prop prop, double millis, double delay, Curve curve) {}
 
     final Object[] values = new Object[Prop.values().length];

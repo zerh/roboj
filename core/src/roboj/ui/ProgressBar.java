@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Supplier;
 import roboj.anim.Curve;
 
-/** Avance entre 0 y 1. */
+/** Progress between 0 and 1. */
 public class ProgressBar extends Component {
     private float shown;
     private UI.Animation anim;

@@ -11,7 +11,7 @@ import roboj.platform.Editable;
 import roboj.platform.Platform;
 import roboj.signal.Reactive;
 
-/** Une la app con una plataforma: pantallas, animaciones, toques y dibujo. */
+/** Connects the app with a platform: screens, animations, touch and drawing. */
 public final class UI {
     private static UI current;
 
@@ -62,7 +62,7 @@ public final class UI {
         push(app.start(), false);
     }
 
-    /** Desmonta todo. */
+    /** Unmounts everything. */
     public void dispose() {
         focus(null);
         for (Overlay o : overlays) if (o.panel.ui != null) o.panel.unmount();
@@ -73,7 +73,7 @@ public final class UI {
         activeScrollers.clear();
     }
 
-    // ---- configuración ----
+    // ---- setup ----
 
     public void resize(float w, float h, float top, float bottom) {
         if (w == width && h == height && top == insetTop && bottom == insetBottom) return;
@@ -93,7 +93,7 @@ public final class UI {
         invalidateStyle();
     }
 
-    /** Cambia los estilos sin reiniciar. Lanza {@link CssException} y conserva los anteriores si hay un error. */
+    /** Changes the styles without restarting. Throws {@link CssException} and keeps the previous ones on error. */
     public void css(String source) {
         theme = new Theme(source, dark);
         css = source;
@@ -119,7 +119,7 @@ public final class UI {
         return now;
     }
 
-    // ---- navegación ----
+    // ---- navigation ----
 
     private record Change(Screen from, Screen to, boolean forward) {}
 
@@ -135,7 +135,7 @@ public final class UI {
         return new ArrayList<>(stack);
     }
 
-    /** Reemplaza todas las pantallas, sin animación. Lo usa la recarga del simulador. */
+    /** Replaces all the screens, without animation. Used by the simulator's reload. */
     public void restore(List<Screen> screens) {
         for (Screen s : screens) push(s, false);
     }
@@ -161,7 +161,7 @@ public final class UI {
         invalidateLayout();
     }
 
-    /** Cierra lo que esté encima o vuelve a la pantalla anterior. Devuelve falso si no hay nada que cerrar. */
+    /** Closes whatever is on top or goes back one screen. Returns false if there is nothing to close. */
     public boolean back() {
         if (topOverlay() != null) {
             close(topOverlay().panel);
@@ -203,7 +203,7 @@ public final class UI {
         return stack.isEmpty() ? null : stack.get(stack.size() - 1);
     }
 
-    // ---- diálogos y menús ----
+    // ---- dialogs and menus ----
 
     private final List<Overlay> overlays = new ArrayList<>();
 
@@ -282,7 +282,7 @@ public final class UI {
             }
             case SHEET -> {
                 c.translate(0, (p.h + insetBottom) * (1 - o.progress));
-                // El fondo redondeado baja hasta el borde de la ventana.
+                // The rounded background goes down to the window edge.
                 c.fillRoundRect(p.x, p.y, p.w, p.h + insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
             }
             case DRAWER -> c.translate(-p.w * (1 - o.progress), 0);
@@ -291,7 +291,7 @@ public final class UI {
         c.restore();
     }
 
-    // ---- avisos ----
+    // ---- toasts ----
 
     private String toast;
     private float toastAlpha;
@@ -318,7 +318,7 @@ public final class UI {
         c.restore();
     }
 
-    // ---- animaciones ----
+    // ---- animations ----
 
     final class Animation {
         private final double begin, millis;
@@ -365,9 +365,9 @@ public final class UI {
         for (Scroller s : new ArrayList<>(activeScrollers)) if (!s.tick(now)) activeScrollers.remove(s);
     }
 
-    // ---- cuadro ----
+    // ---- frame ----
 
-    /** Dibuja un cuadro. {@code millis} es un reloj que solo avanza. */
+    /** Draws a frame. {@code millis} is a clock that only moves forward. */
     public void frame(Canvas c, double millis) {
         current = this;
         advance(millis);
@@ -385,7 +385,7 @@ public final class UI {
         if (!animations.isEmpty() || !activeScrollers.isEmpty()) requestFrame();
     }
 
-    /** Avanza animaciones y recalcula lo necesario, sin dibujar. */
+    /** Advances animations and recalculates what is needed, without drawing. */
     public void advance(double millis) {
         now = millis;
         if (pressTimer != null && now >= pressAt) firePress();
@@ -414,7 +414,7 @@ public final class UI {
 
     private boolean reveal;
 
-    /** Sube el contenido si el teclado tapó el campo activo. */
+    /** Moves the content up if the keyboard covered the active field. */
     private void revealFocused() {
         if (focused == null) return;
         for (Component c = focused.parent; c != null; c = c.parent) {
@@ -444,7 +444,7 @@ public final class UI {
     }
 
     private void paintChange(Canvas c) {
-        // "over" es la pantalla que se mueve por encima; p va de 0 (tapa todo) a 1 (fuera).
+        // "over" is the screen moving on top; p goes from 0 (covers everything) to 1 (outside).
         Screen over = change.forward ? change.to : change.from, under = change.forward ? change.from : change.to;
         float p = change.forward ? 1 - changeProgress : changeProgress;
         if (platform.cupertino()) {
@@ -462,7 +462,7 @@ public final class UI {
         }
     }
 
-    // ---- foco y teclado ----
+    // ---- focus and keyboard ----
 
     void focus(Component next) {
         if (next == focused) return;
@@ -481,7 +481,7 @@ public final class UI {
         requestFrame();
     }
 
-    /** El teclado nativo se cerró. */
+    /** The native keyboard was closed. */
     public void blur() {
         focus(null);
     }
@@ -498,7 +498,7 @@ public final class UI {
         if (focused instanceof Field<?> f) Reactive.batch(() -> f.key(key, select));
     }
 
-    // ---- toques ----
+    // ---- touch ----
 
     public enum Pointer { DOWN, MOVE, UP, CANCEL }
 
@@ -518,7 +518,7 @@ public final class UI {
         return dragged == s;
     }
 
-    /** {@code mouse} usa un margen menor antes de considerar que se está arrastrando. */
+    /** {@code mouse} uses a smaller margin before treating it as a drag. */
     public void pointer(Pointer type, float px, float py, double millis, boolean mouse) {
         current = this;
         now = Math.max(now, millis);
@@ -542,7 +542,7 @@ public final class UI {
     }
 
     private void down(float px, float py, double t) {
-        finishChange(); // Tocar durante una transición la termina, en vez de perder el toque.
+        finishChange(); // Touching during a transition finishes it, instead of losing the touch.
         down = true;
         moved = false;
         samples = 0;
@@ -564,7 +564,7 @@ public final class UI {
             }
             if (pressed == null && c.tappable()) pressed = c;
         }
-        // Tocar una lista en movimiento solo la detiene.
+        // Touching a moving list only stops it.
         if (wasMoving || (pressed != null && pressed.disabled())) pressed = null;
         if (pressed != null) {
             if (candidate != null) {
@@ -629,7 +629,7 @@ public final class UI {
         lastY = py;
     }
 
-    /** Quita el estado de pulsado sin ejecutar la acción. */
+    /** Clears the pressed state without running the action. */
     private void release() {
         if (pressed != null) pressed.state("active", false);
         pressed = null;
@@ -664,7 +664,7 @@ public final class UI {
         boolean quick = pressTimer != null;
         release();
         if (quick) {
-            // En un toque rápido dentro de una lista, el botón igual se ve pulsado un instante.
+            // On a quick tap inside a list, the button still looks pressed for a moment.
             target.state("active", true);
             animate(90, 0, Curve.LINEAR, v -> {}, () -> target.state("active", false));
         }
@@ -688,7 +688,7 @@ public final class UI {
         }
     }
 
-    /** Velocidad en puntos por segundo, con los últimos 100 ms. */
+    /** Velocity in points per second, over the last 100 ms. */
     private float velocity(double t, float[] axis) {
         int last = samples - 1, first = last;
         if (t - st[last % SAMPLES] > 40) return 0;
@@ -706,9 +706,9 @@ public final class UI {
         }
     }
 
-    // ---- accesibilidad ----
+    // ---- accessibility ----
 
-    /** Elemento que puede anunciar un lector de pantalla. */
+    /** Element that a screen reader can announce. */
     public static final class Accessible {
         public final String role, text;
         public final float x, y, w, h;

@@ -2,12 +2,13 @@ package roboj.device;
 
 import java.util.function.Consumer;
 import roboj.ui.Device;
+import roboj.ui.Words;
 
-/** Fotos guardadas. El sistema muestra su propio selector y no necesita permisos. */
+/** Saved photos. The system shows its own picker and needs no permission. */
 public interface Gallery {
     void choose(Answer<Photo> answer);
 
     static void pickPhoto(Consumer<Photo> done) {
-        Device.platform().gallery().choose(Device.answer("tus fotos", done));
+        Device.platform().gallery().choose(Device.answer(Words.say("tus fotos", "your photos"), done));
     }
 }

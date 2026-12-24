@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ejecuta RoboJ con el JDK de JAVA_HOME o el que esté en el PATH.
+# Runs RoboJ with the JDK in JAVA_HOME or the one in the PATH.
 cd "$(dirname "$0")" || exit 1
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 exec "$JAVA" -jar lib/roboj.jar "$@"

@@ -42,8 +42,9 @@ import roboj.platform.Resources;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
+import roboj.ui.Words;
 
-/** {@link Platform} para Android. */
+/** {@link Platform} for Android. */
 final class AndroidPlatform implements Platform {
     private static final int PHOTO_SIDE = 2400;
 
@@ -112,21 +113,21 @@ final class AndroidPlatform implements Platform {
         };
     }
 
-    // ---- fotos ----
+    // ---- photos ----
 
     private interface Source {
         byte[] read() throws IOException;
     }
 
-    /** Endereza y reduce la foto fuera del hilo de la interfaz. */
+    /** Straightens and shrinks the photo off the UI thread. */
     private static void deliver(Source source, Answer<Photo> answer) {
         new Thread(() -> {
             try {
                 AndroidBitmap b = AndroidBitmap.decode(source.read(), PHOTO_SIDE);
-                if (b == null) answer.failed("No pude leer la foto");
+                if (b == null) answer.failed(Words.say("No pude leer la foto", "Could not read the photo"));
                 else answer.ok(new Photo(b.jpeg()));
             } catch (IOException | OutOfMemoryError e) {
-                answer.failed("No pude leer la foto");
+                answer.failed(Words.say("No pude leer la foto", "Could not read the photo"));
             }
         }, "roboj-foto").start();
     }
@@ -134,7 +135,7 @@ final class AndroidPlatform implements Platform {
     @Override
     public Camera camera() {
         return answer -> {
-            // La app de cámara toma la foto, así que no hace falta el permiso CAMERA.
+            // The camera app takes the photo, so the CAMERA permission is not needed.
             String name = "foto.jpg";
             File file = SharedFiles.file(activity, name);
             file.delete();
@@ -146,7 +147,7 @@ final class AndroidPlatform implements Platform {
                 if (!ok || file.length() == 0) answer.cancelled();
                 else deliver(() -> readFile(file), answer);
             });
-            if (!started) answer.failed("Este teléfono no tiene cámara");
+            if (!started) answer.failed(Words.say("Este teléfono no tiene cámara", "This phone has no camera"));
         };
     }
 
@@ -166,11 +167,11 @@ final class AndroidPlatform implements Platform {
                     }
                 }, answer);
             });
-            if (!started) answer.failed("No encontré una galería");
+            if (!started) answer.failed(Words.say("No encontré una galería", "No gallery found"));
         };
     }
 
-    // ---- notificaciones ----
+    // ---- notifications ----
 
     @Override
     public Notifications notifications() {
@@ -196,7 +197,7 @@ final class AndroidPlatform implements Platform {
         };
     }
 
-    // ---- ubicación ----
+    // ---- location ----
 
     @Override
     public Location location() {
@@ -224,7 +225,7 @@ final class AndroidPlatform implements Platform {
         }
         String provider = manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
         if (!manager.isProviderEnabled(provider)) {
-            answer.failed("Activa la ubicación del teléfono");
+            answer.failed(Words.say("Activa la ubicación del teléfono", "Turn on the phone's location"));
             return;
         }
         android.location.Location fallback = best;
@@ -252,7 +253,7 @@ final class AndroidPlatform implements Platform {
             done[0] = true;
             manager.removeUpdates(listener);
             if (fallback != null) answer.ok(position(fallback));
-            else answer.failed("No pude obtener la ubicación");
+            else answer.failed(Words.say("No pude obtener la ubicación", "Could not get the location"));
         }, 20_000);
     }
 
@@ -260,11 +261,11 @@ final class AndroidPlatform implements Platform {
         try {
             return m.getLastKnownLocation(provider);
         } catch (SecurityException e) {
-            return null; // Solo dio permiso para la ubicación aproximada.
+            return null; // Only approximate location was allowed.
         }
     }
 
-    // ---- lo demás ----
+    // ---- everything else ----
 
     @Override
     public Storage storage() {
@@ -295,13 +296,13 @@ final class AndroidPlatform implements Platform {
                     f.delete();
                     return;
                 }
-                // Se escribe aparte y se renombra: si la app muere a mitad, queda el dato anterior.
+                // Written aside and renamed: if the app dies halfway, the previous data remains.
                 File temporary = new File(dir, f.getName() + ".tmp");
                 try {
                     writeFile(temporary, data);
                     if (!temporary.renameTo(f)) throw new IOException("rename");
                 } catch (IOException e) {
-                    android.util.Log.e("RoboJ", "No pude guardar " + name, e);
+                    android.util.Log.e("RoboJ", "Could not save " + name, e);
                 }
             }
         };
@@ -352,7 +353,7 @@ final class AndroidPlatform implements Platform {
 
             @Override
             public void write(String text) {
-                manager.setPrimaryClip(ClipData.newPlainText("texto", text));
+                manager.setPrimaryClip(ClipData.newPlainText("text", text));
             }
         };
     }

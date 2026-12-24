@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Campo de texto de varias líneas. Crece con el contenido; limítalo con {@code max-height}. */
+/** Multi-line text field. Grows with its content; limit it with {@code max-height}. */
 public class TextArea extends Field<TextArea> {
     private Paragraph paragraph;
     private float paragraphWidth = -1, scroll;

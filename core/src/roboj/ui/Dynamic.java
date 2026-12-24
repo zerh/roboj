@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Supplier;
 import roboj.signal.Reactive;
 
-/** Muestra lo que devuelva la función, y lo cambia cuando cambian sus signals. */
+/** Shows whatever the function returns, and swaps it when its signals change. */
 public class Dynamic extends Column {
     public Dynamic(Supplier<Component> content) {
         bind(() -> {

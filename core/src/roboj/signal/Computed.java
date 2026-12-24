@@ -2,7 +2,7 @@ package roboj.signal;
 
 import java.util.function.Supplier;
 
-/** Valor derivado: se recalcula solo cuando se lee y algo de lo que depende cambió. */
+/** Derived value: recalculated only when read after something it depends on changed. */
 public final class Computed<T> implements Supplier<T> {
     private final Supplier<T> body;
     private T value;

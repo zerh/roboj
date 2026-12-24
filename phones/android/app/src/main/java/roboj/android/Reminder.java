@@ -11,7 +11,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import @ID@.R;
 
-/** Muestra las notificaciones, también las programadas cuando la app está cerrada. */
+/** Shows notifications, including those scheduled while the app is closed. */
 public final class Reminder extends BroadcastReceiver {
     private static final String CHANNEL = "roboj";
 
@@ -38,7 +38,7 @@ public final class Reminder extends BroadcastReceiver {
         }
         Intent i = new Intent(c, Reminder.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
         PendingIntent p = PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        // Sin hora exacta: Android puede atrasarla un poco, a cambio de no pedir otro permiso.
+        // No exact time: Android may delay it a bit, in exchange for not asking for another permission.
         c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay, p);
     }
 

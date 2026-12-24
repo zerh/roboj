@@ -9,9 +9,9 @@ import java.util.Set;
 import java.util.function.Supplier;
 import roboj.signal.Effect;
 
-/** Base de todo lo que se ve en pantalla. */
+/** Base of everything seen on screen. */
 public abstract class Component {
-    /** Cómo aparece y desaparece un componente con {@code visible(...)}. */
+    /** How a component appears and disappears with {@code visible(...)}. */
     public enum Motion { NONE, FADE, SCALE, SLIDE }
 
     static final float INF = 1e7f;
@@ -42,7 +42,7 @@ public abstract class Component {
     private final Map<Prop, Object> animated = new EnumMap<>(Prop.class);
     private final Map<Prop, Running> running = new EnumMap<>(Prop.class);
 
-    // ---- API común ----
+    // ---- common API ----
 
     public Component addClass(String... names) {
         for (String n : names) classes.add(n);
@@ -55,7 +55,7 @@ public abstract class Component {
         return this;
     }
 
-    /** Agrega o quita la clase cada vez que cambian los signals que lee la condición. */
+    /** Adds or removes the class whenever the signals read by the condition change. */
     public Component addClass(String name, Supplier<Boolean> when) {
         bind(() -> {
             if (when.get() ? classes.add(name) : classes.remove(name)) restyle();
@@ -63,7 +63,7 @@ public abstract class Component {
         return this;
     }
 
-    /** CSS directo: {@code style("padding: 16; gap: 12")}. */
+    /** Direct CSS: {@code style("padding: 16; gap: 12")}. */
     public Component style(String css) {
         inline = Css.inline(css);
         restyle();
@@ -104,7 +104,7 @@ public abstract class Component {
         return this;
     }
 
-    /** Ocupa el espacio libre, igual que {@code flex-grow: 1}. */
+    /** Takes the free space, same as {@code flex-grow: 1}. */
     public Component grow() {
         List<Css.Decl> next = new ArrayList<>(inline);
         next.addAll(Css.inline("flex-grow: 1"));
@@ -113,13 +113,13 @@ public abstract class Component {
         return this;
     }
 
-    /** Descripción para los lectores de pantalla. */
+    /** Description for screen readers. */
     public Component label(String text) {
         label = text;
         return this;
     }
 
-    /** Abre otra pantalla. */
+    /** Opens another screen. */
     protected final void navigate(Screen screen) {
         requireUi().push(screen);
     }
@@ -128,7 +128,7 @@ public abstract class Component {
         requireUi().back();
     }
 
-    /** Muestra un aviso breve en la parte de abajo. */
+    /** Shows a short message at the bottom. */
     protected final void toast(String message) {
         requireUi().toast(message);
     }
@@ -138,7 +138,7 @@ public abstract class Component {
     }
 
     private UI requireUi() {
-        if (ui == null) throw new IllegalStateException(getClass().getSimpleName() + " todavía no está en pantalla");
+        if (ui == null) throw new IllegalStateException(getClass().getSimpleName() + " is not on screen yet");
         return ui;
     }
 
@@ -146,16 +146,16 @@ public abstract class Component {
 
     protected void onUnmount() {}
 
-    // ---- árbol ----
+    // ---- tree ----
 
-    /** Ejecuta {@code body} al montarse y de nuevo cuando cambie un signal que haya leído. */
+    /** Runs {@code body} when mounted and again when a signal it read changes. */
     protected final void bind(Runnable body) {
         bindings.add(body);
         if (ui != null) effects.add(Effect.of(body));
     }
 
     void addChild(int index, Component c) {
-        if (c.parent != null) throw new IllegalStateException(c.typeName() + " ya está dentro de otro componente");
+        if (c.parent != null) throw new IllegalStateException(c.typeName() + " is already inside another component");
         c.parent = this;
         children.add(index, c);
         if (ui != null) c.mount(ui);
@@ -173,7 +173,7 @@ public abstract class Component {
         ui = owner;
         styled = false;
         for (Runnable b : bindings) effects.add(Effect.of(b));
-        // Un vínculo pudo haber agregado hijos que ya están montados.
+        // A binding may have added children that are already mounted.
         for (Component c : new ArrayList<>(children)) if (c.ui == null) c.mount(owner);
         onMount();
         owner.invalidateStyle();
@@ -200,7 +200,7 @@ public abstract class Component {
         if (ui != null) ui.requestFrame();
     }
 
-    // ---- estilo ----
+    // ---- style ----
 
     String typeName() {
         return getClass().getSimpleName();
@@ -267,7 +267,7 @@ public abstract class Component {
     }
 
     static int mixColor(int a, int b, double t) {
-        // Hacia o desde transparente se conserva el tono, para que no pase por negro.
+        // To or from transparent the hue is kept, so it does not pass through black.
         if (a >>> 24 == 0) a = b & 0xFFFFFF;
         if (b >>> 24 == 0) b = a & 0xFFFFFF;
         int out = 0;
@@ -284,7 +284,7 @@ public abstract class Component {
         return v != null ? (T) v : style.get(p, fallback);
     }
 
-    // ---- visibilidad ----
+    // ---- visibility ----
 
     private void show(boolean on, boolean animate) {
         if (on == shown) return;
@@ -302,13 +302,13 @@ public abstract class Component {
         invalidate();
     }
 
-    /** Muestra u oculta sin animación; para usar durante el layout. */
+    /** Shows or hides without animation; for use during layout. */
     final void appear(boolean on) {
         shown = on;
         presence = on ? 1 : 0;
     }
 
-    /** Desplazamiento visual que vuelve solo a cero: así se mueven las filas de una lista. */
+    /** Visual offset that returns to zero by itself: this is how list rows move. */
     private float nudge;
     private UI.Animation nudgeAnim;
 
@@ -324,14 +324,14 @@ public abstract class Component {
         presenceAnim = ui.animate(220, 0, roboj.anim.Curve.EASE_OUT, v -> presence = (float) v, null);
     }
 
-    /** Sigue ocupando lugar mientras termina de desaparecer. */
+    /** Still takes up space while it finishes disappearing. */
     final boolean present() {
         return shown || presence > 0.001f;
     }
 
     // ---- layout ----
 
-    /** Mide y coloca. {@code fillW/fillH} indican que debe ocupar todo lo disponible. */
+    /** Measures and places. {@code fillW/fillH} mean it must take all the available space. */
     final void layout(float availW, boolean fillW, float availH, boolean fillH) {
         Style.Size sw = style.get(Prop.WIDTH, null), sh = style.get(Prop.HEIGHT, null);
         if (sw != null) {
@@ -357,16 +357,16 @@ public abstract class Component {
         arrange();
     }
 
-    /** Resultado de {@link #measure}. */
+    /** Result of {@link #measure}. */
     float contentW, contentH;
 
-    /** Calcula {@code contentW} y {@code contentH} con el espacio interior disponible. */
+    /** Computes {@code contentW} and {@code contentH} from the available inner space. */
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
         contentW = 0;
         contentH = 0;
     }
 
-    /** Se llama con {@code w} y {@code h} ya definitivos. */
+    /** Called once {@code w} and {@code h} are final. */
     void arrange() {}
 
     final float insetX() {
@@ -385,7 +385,7 @@ public abstract class Component {
         return h - style.padY() - 2 * style.num(Prop.BORDER_WIDTH, 0);
     }
 
-    // ---- dibujo ----
+    // ---- drawing ----
 
     final void paint(Canvas c) {
         if (!present() || w <= 0 || h <= 0) return;
@@ -427,18 +427,18 @@ public abstract class Component {
         for (int i = 0; i < children.size(); i++) children.get(i).paint(c);
     }
 
-    // ---- toques ----
+    // ---- touch ----
 
     boolean tappable() {
         return tap != null;
     }
 
-    /** Punto en coordenadas de este componente. */
+    /** Point in this component's coordinates. */
     void tapped(float px, float py) {
         if (tap != null) tap.run();
     }
 
-    /** Componente más profundo bajo el punto, en coordenadas del padre. */
+    /** Deepest component under the point, in the parent's coordinates. */
     Component hit(float px, float py) {
         if (!shown || px < x || py < y || px >= x + w || py >= y + h) return null;
         for (int i = children.size() - 1; i >= 0; i--) {
@@ -456,7 +456,7 @@ public abstract class Component {
         return 0;
     }
 
-    /** Posición en la ventana. */
+    /** Position in the window. */
     final float[] windowPosition() {
         float ax = 0, ay = 0;
         for (Component c = this; c != null; c = c.parent) {
@@ -470,9 +470,9 @@ public abstract class Component {
         return new float[] {ax, ay};
     }
 
-    // ---- accesibilidad ----
+    // ---- accessibility ----
 
-    /** Rol para el lector de pantalla, o nulo si no es un elemento por sí mismo. */
+    /** Role for the screen reader, or null if it is not an element by itself. */
     String role() {
         return tappable() ? "button" : null;
     }

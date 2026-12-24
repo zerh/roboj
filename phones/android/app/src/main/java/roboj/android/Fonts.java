@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import roboj.ui.Font;
 
-/** Inter, la misma fuente del simulador. */
+/** Inter, the same font as the simulator. */
 final class Fonts {
     private final Map<Font, Paint> paints = new HashMap<>();
     private final Typeface regular, semibold, bold;
@@ -32,7 +32,7 @@ final class Fonts {
             p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.LINEAR_TEXT_FLAG);
             p.setTypeface(typeface(f.weight()));
             p.setTextSize(f.size());
-            p.setFontFeatureSettings("'kern' 0"); // Igual que en el simulador, para cortar las líneas en el mismo sitio.
+            p.setFontFeatureSettings("'kern' 0"); // Same as in the simulator, to break lines in the same place.
             paints.put(f, p);
         }
         return p;

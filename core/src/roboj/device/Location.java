@@ -2,12 +2,13 @@ package roboj.device;
 
 import java.util.function.Consumer;
 import roboj.ui.Device;
+import roboj.ui.Words;
 
-/** Ubicación mientras se usa la app. El permiso se pide solo. */
+/** Location while the app is in use. The permission is requested by itself. */
 public interface Location {
     void locate(Answer<Position> answer);
 
     static void get(Consumer<Position> done) {
-        Device.platform().location().locate(Device.answer("tu ubicación", done));
+        Device.platform().location().locate(Device.answer(Words.say("tu ubicación", "your location"), done));
     }
 }

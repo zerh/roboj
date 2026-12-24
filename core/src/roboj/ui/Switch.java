@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Consumer;
 import roboj.signal.Signal;
 
-/** Interruptor deslizante. */
+/** Sliding switch. */
 public class Switch extends Toggle {
     public Switch(String label) {
         super(label, false, null);

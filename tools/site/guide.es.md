@@ -5,7 +5,7 @@ Necesitas el [JDK 25](https://adoptium.net) y nada más.
 ```bash
 git clone https://github.com/zerh/roboj
 cd roboj
-./roboj dev examples/tienda     # Windows: roboj dev examples\tienda
+./roboj dev examples/shop     # Windows: roboj dev examples\shop
 ```
 
 La primera vez, RoboJ se compila en unos segundos. Para crear tu propia app:
@@ -38,7 +38,7 @@ mi-app/
   android/  ios/       se generan la primera vez que compilas para cada teléfono
 ```
 
-`android/` e `ios/` son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado `roboj:permisos`.
+`android/` e `ios/` son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado `roboj:permissions`.
 
 Un `res/icon.png` cuadrado (1024 × 1024) será el icono en ambas plataformas.
 
@@ -88,7 +88,7 @@ La estructura principal de la app. Pestañas abajo en el teléfono, menú fijo e
 ```java
 public class MainLayout extends AppLayout {
     public MainLayout() {
-        title("Mi tienda");
+        title("Mi shop");
         item("Productos", Icon.BOX, ProductsScreen::new, Store::lowStock);  // con contador
         item("Pedidos", Icon.CART, OrdersScreen::new);
         item("Ajustes", Icon.SETTINGS, SettingsScreen::new);
@@ -185,7 +185,7 @@ new Dialog("Filtros", new Switch("Con existencias").bind(inStock)).open();
 
 ```java
 new Image("logo.png", "Logo")
-new Image("https://example.com/foto.jpg", "Nuestra tienda")
+new Image("https://example.com/foto.jpg", "Nuestra shop")
 new Image(photo, "Foto de perfil")     // photo es un Signal<Photo>
 ```
 
@@ -252,7 +252,7 @@ Lo único opcional es el motivo que muestra iOS, que Apple revisa:
 
 ```properties
 camera=Para fotografiar tus productos.
-location=Para encontrar la tienda más cercana.
+location=Para encontrar la shop más cercana.
 ```
 
 ## Guardar datos

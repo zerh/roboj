@@ -7,7 +7,7 @@ import java.util.zip.*;
 import javax.lang.model.element.Modifier;
 import javax.tools.*;
 
-/** Genera lower/res/roboj/api.txt.gz a partir del código del runtime de MobiVM. Uso: java tools/ApiIndex.java salida raíz... */
+/** Generates lower/res/roboj/api.txt.gz from the source of MobiVM's runtime. Usage: java tools/ApiIndex.java output root... */
 public class ApiIndex {
     public static void main(String[] a) throws Exception {
         var out = new TreeMap<String, String>();
@@ -34,7 +34,7 @@ public class ApiIndex {
         try (var w = new OutputStreamWriter(new GZIPOutputStream(new FileOutputStream(a[0])), "UTF-8")) {
             for (var e : out.entrySet()) w.write(e.getKey() + e.getValue() + "\n");
         }
-        System.out.println(out.size() + " tipos");
+        System.out.println(out.size() + " types");
     }
 
     static boolean hidden(CompilationUnitTree u, Tree t, DocTrees trees) {

@@ -5,7 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Motor de reactividad. Todo ocurre en el hilo de la interfaz. */
+/** Reactivity engine. Everything happens on the UI thread. */
 public final class Reactive {
     private Reactive() {}
 
@@ -14,7 +14,7 @@ public final class Reactive {
     private static LinkedHashSet<Effect> queue = new LinkedHashSet<>();
     private static boolean flushing;
 
-    /** Algo que lee signals y debe enterarse cuando cambian. */
+    /** Something that reads signals and must know when they change. */
     abstract static class Computation {
         final List<Source> sources = new ArrayList<>();
 
@@ -37,7 +37,7 @@ public final class Reactive {
         }
     }
 
-    /** Algo que se puede leer y observar. */
+    /** Something that can be read and observed. */
     abstract static class Source {
         final LinkedHashSet<Computation> subscribers = new LinkedHashSet<>();
 
@@ -60,7 +60,7 @@ public final class Reactive {
         queue.add(e);
     }
 
-    /** Agrupa varios cambios para que cada efecto corra una sola vez. */
+    /** Groups several changes so each effect runs only once. */
     public static void batch(Runnable body) {
         batchDepth++;
         try {
@@ -71,7 +71,7 @@ public final class Reactive {
         flush();
     }
 
-    /** Lee signals sin suscribirse a ellos. */
+    /** Reads signals without subscribing to them. */
     public static <T> T untracked(Supplier<T> body) {
         Computation previous = current;
         current = null;
@@ -89,7 +89,7 @@ public final class Reactive {
         try {
             while (!queue.isEmpty()) {
                 if (++rounds > 100) {
-                    throw new IllegalStateException("Ciclo de signals: un efecto modifica un valor del que él mismo depende");
+                    throw new IllegalStateException("Signal cycle: an effect changes a value it depends on");
                 }
                 LinkedHashSet<Effect> now = queue;
                 queue = new LinkedHashSet<>();

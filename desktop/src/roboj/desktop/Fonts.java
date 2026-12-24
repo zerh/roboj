@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import roboj.ui.Font;
 
-/** Inter, la fuente incluida, con las del sistema como respaldo para emojis y otros alfabetos. */
+/** Inter, the bundled font, with the system fonts as fallback for emoji and other alphabets. */
 final class Fonts {
     private Fonts() {}
 

@@ -11,7 +11,7 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Presta archivos temporales a la cámara y al menú de compartir, solo durante esa operación. */
+/** Lends temporary files to the camera and the share menu, only during that operation. */
 public final class SharedFiles extends ContentProvider {
     static File file(Context c, String name) {
         File dir = new File(c.getCacheDir(), "roboj");

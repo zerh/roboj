@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Contenido que se desplaza cuando no cabe. Ocupa el espacio libre. */
+/** Content that scrolls when it does not fit. Takes the free space. */
 public class ScrollView extends Scroller {
     private final Component content;
 

@@ -3,9 +3,9 @@ package roboj.ui;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Trazo formado por líneas y curvas. */
+/** Outline made of lines and curves. */
 public final class Path {
-    /** Recibe el trazo parte por parte. */
+    /** Receives the outline piece by piece. */
     public interface Sink {
         void move(float x, float y);
         void line(float x, float y);
@@ -46,7 +46,7 @@ public final class Path {
         }
     }
 
-    /** Lee el atributo {@code d} de un {@code <path>} de SVG. */
+    /** Reads the {@code d} attribute of an SVG {@code <path>}. */
     public static Path svg(String d) {
         return new Reader(d).read();
     }
@@ -85,7 +85,7 @@ public final class Path {
             return Float.parseFloat(s.substring(from, i));
         }
 
-        /** Las banderas de los arcos pueden venir pegadas: "a1 1 0 01.5.5". */
+        /** Arc flags may be glued together: "a1 1 0 01.5.5". */
         private boolean flag() {
             skip();
             return s.charAt(i++) == '1';
@@ -127,7 +127,7 @@ public final class Path {
                             x = startX;
                             y = startY;
                         }
-                        default -> throw new IllegalArgumentException("SVG: no conozco \"" + command + "\" en " + s);
+                        default -> throw new IllegalArgumentException("SVG: unknown command \"" + command + "\" in " + s);
                     }
                     previous = command;
                 } while (Character.toUpperCase(command) != 'Z' && more());
@@ -158,7 +158,7 @@ public final class Path {
             y = ny;
         }
 
-        /** Convierte el arco en curvas, siguiendo el apéndice B.2 de la especificación de SVG. */
+        /** Converts the arc into curves, following appendix B.2 of the SVG specification. */
         private void arc(double rx, double ry, double rotation, boolean large, boolean sweep, float nx, float ny) {
             rx = Math.abs(rx);
             ry = Math.abs(ry);

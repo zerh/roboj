@@ -1,10 +1,10 @@
 package roboj.platform;
 
-/** La superficie donde vive la app. */
+/** The surface where the app lives. */
 public interface Window {
-    /** Pide que se vuelva a dibujar cuanto antes. */
+    /** Asks to be redrawn as soon as possible. */
     void requestFrame();
 
-    /** Ejecuta en el hilo de la interfaz, desde cualquier hilo. */
+    /** Runs on the UI thread, from any thread. */
     void run(Runnable task);
 }

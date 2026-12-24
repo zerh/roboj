@@ -6,15 +6,15 @@ import java.util.function.Supplier;
 import roboj.signal.Signal;
 
 /**
- * Estructura principal de la app, como el AppLayout de Vaadin. En teléfonos muestra pestañas
- * abajo (o un menú lateral si hay más de cinco secciones); en pantallas anchas, un menú fijo.
+ * Main structure of the app, like Vaadin's AppLayout. On phones it shows tabs at the bottom (or a
+ * side menu with more than five sections); on wide screens, a fixed menu.
  *
  * <pre>
  * public class MainLayout extends AppLayout {
  *     public MainLayout() {
- *         title("Mi tienda");
- *         item("Inventario", Icon.BOX, InventoryScreen::new);
- *         item("Ajustes", Icon.SETTINGS, SettingsScreen::new);
+ *         title("My shop");
+ *         item("Products", Icon.BOX, ProductsScreen::new);
+ *         item("Settings", Icon.SETTINGS, SettingsScreen::new);
  *     }
  * }
  * </pre>
@@ -52,7 +52,7 @@ public abstract class AppLayout extends Screen {
         bind(() -> showItem(selected.get()));
     }
 
-    /** Nombre de la app, arriba del menú lateral. */
+    /** Name of the app, at the top of the side menu. */
     @Override
     protected void title(String text) {
         name = text;
@@ -64,7 +64,7 @@ public abstract class AppLayout extends Screen {
         rebuild();
     }
 
-    /** Con un número sobre el icono; con cero no se muestra. */
+    /** With a number over the icon; zero is not shown. */
     protected final void item(String text, Icon icon, Supplier<Screen> screen, Supplier<Integer> badge) {
         Item item = new Item(text, icon, screen);
         item.badge = badge;
@@ -72,12 +72,12 @@ public abstract class AppLayout extends Screen {
         rebuild();
     }
 
-    /** Usa menú lateral también en teléfonos, en vez de pestañas. */
+    /** Uses a side menu on phones too, instead of tabs. */
     protected final void drawer() {
         drawer = true;
     }
 
-    /** Cambia de sección. */
+    /** Switches section. */
     public final void select(int index) {
         if (index >= 0 && index < items.size()) selected.set(index);
     }
@@ -86,14 +86,14 @@ public abstract class AppLayout extends Screen {
         return selected.peek();
     }
 
-    /** Pantallas de cada sección; nulo si todavía no se ha abierto. */
+    /** Screen of each section; null if it has not been opened yet. */
     public final List<Screen> pages() {
         List<Screen> out = new ArrayList<>();
         for (Item i : items) out.add(i.screen);
         return out;
     }
 
-    /** La pantalla de una sección, creada si hace falta. */
+    /** The screen of a section, created if needed. */
     public final Screen page(int index) {
         Item i = items.get(index);
         if (i.screen == null) i.screen = i.make.get();
@@ -139,7 +139,7 @@ public abstract class AppLayout extends Screen {
         addChild(2, next);
     }
 
-    /** Falso cuando el menú ya está a la vista. */
+    /** False when the menu is already in view. */
     final boolean needsMenuButton() {
         return !wide && usesDrawer();
     }
@@ -177,7 +177,7 @@ public abstract class AppLayout extends Screen {
     @Override
     void arrange() {}
 
-    /** Contenedor del menú. Su fondo llega hasta los bordes de la ventana, detrás de las barras del sistema. */
+    /** Menu container. Its background reaches the window edges, behind the system bars. */
     private final class Menu extends Container {
         Menu() {
             super(false);
@@ -235,7 +235,7 @@ public abstract class AppLayout extends Screen {
         }
     }
 
-    /** Pestaña inferior. */
+    /** Bottom tab. */
     private final class Tab extends Component {
         private final int index;
 

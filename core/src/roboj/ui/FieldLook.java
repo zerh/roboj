@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Dibujo de los campos que se tocan en vez de escribirse. */
+/** Look of the fields that are tapped instead of typed into. */
 final class FieldLook {
     private FieldLook() {}
 

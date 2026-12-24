@@ -24,8 +24,8 @@ import java.util.TreeSet;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Avisa cuando la app usa algo de Java que existe en el escritorio pero no en los teléfonos. La
- * lista sale del runtime de MobiVM 3.0.2 (libcore de Android 12).
+ * Warns when the app uses something from Java that exists on the desktop but not on phones. The
+ * list comes from the runtime of MobiVM 3.0.2 (Android 12's libcore).
  */
 public final class ApiCheck {
     private record Type(String[] supers, Set<String> members) {}
@@ -33,13 +33,13 @@ public final class ApiCheck {
     private static final Map<String, Type> TYPES = load();
 
     private static final Map<String, String> HINTS = Map.ofEntries(
-            Map.entry("java/lang/Thread.ofVirtual", "usa Tasks.run(...)"),
-            Map.entry("java/lang/Thread.startVirtualThread", "usa Tasks.run(...)"),
-            Map.entry("java/util/concurrent/Executors.newVirtualThreadPerTaskExecutor", "usa Tasks.run(...)"),
-            Map.entry("java/util/stream/Stream.mapMulti", "usa flatMap"),
-            Map.entry("java/util/stream/Stream.gather", "todavía no hay Gatherers"),
-            Map.entry("java/util/List.reversed", "usa Collections.reverse sobre una copia"),
-            Map.entry("java/net/http/HttpClient", "usa Http.get(...)"));
+            Map.entry("java/lang/Thread.ofVirtual", "use Tasks.run(...)"),
+            Map.entry("java/lang/Thread.startVirtualThread", "use Tasks.run(...)"),
+            Map.entry("java/util/concurrent/Executors.newVirtualThreadPerTaskExecutor", "use Tasks.run(...)"),
+            Map.entry("java/util/stream/Stream.mapMulti", "use flatMap"),
+            Map.entry("java/util/stream/Stream.gather", "Gatherers are not available yet"),
+            Map.entry("java/util/List.reversed", "use Collections.reverse on a copy"),
+            Map.entry("java/net/http/HttpClient", "use Http.get(...)"));
 
     private static Map<String, Type> load() {
         Map<String, Type> out = new HashMap<>();
@@ -52,7 +52,7 @@ public final class ApiCheck {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        // El índice supone que un nombre suelto es del mismo paquete; si no existe ahí, es de java.lang.
+        // The index assumes a bare name is from the same package; if it does not exist there, it is from java.lang.
         for (Type t : out.values()) {
             for (int i = 0; i < t.supers.length; i++) {
                 String lang = "java/lang/" + t.supers[i].substring(t.supers[i].lastIndexOf('/') + 1);
@@ -65,7 +65,7 @@ public final class ApiCheck {
     private final Set<String> problems = new TreeSet<>();
     private String place;
 
-    /** Devuelve los problemas de una clase, uno por línea. */
+    /** Returns the problems of a class, one per line. */
     public static Set<String> check(byte[] classFile) {
         ApiCheck c = new ApiCheck();
         c.scan(ClassFile.of().parse(classFile));
@@ -100,7 +100,7 @@ public final class ApiCheck {
         return false;
     }
 
-    /** Lo que la conversión desde Java 25 elimina. */
+    /** What the conversion from Java 25 removes. */
     private static boolean lowered(String name) {
         return name.equals("java/lang/Record") || name.equals("java/lang/MatchException") || name.startsWith("java/lang/runtime/");
     }
@@ -111,7 +111,7 @@ public final class ApiCheck {
         if (Boolean.FALSE.equals(found)) report(owner + "." + name, owner.substring(owner.lastIndexOf('/') + 1).replace('$', '.') + "." + name + (key.contains("/") ? "()" : ""));
     }
 
-    /** Nulo si no se puede saber, porque falta información de algún tipo superior. */
+    /** Null if it cannot be known, because information about a supertype is missing. */
     private static Boolean find(String type, String key, Set<String> seen) {
         if (!seen.add(type)) return false;
         Type t = TYPES.get(type);
@@ -130,6 +130,6 @@ public final class ApiCheck {
     private void report(String key, String shown) {
         String hint = HINTS.get(key);
         if (hint == null) hint = HINTS.get(key.contains(".") ? key.substring(0, key.indexOf('.')) : key);
-        problems.add(place + "  " + shown + " no está disponible en los teléfonos." + (hint == null ? "" : " " + Character.toUpperCase(hint.charAt(0)) + hint.substring(1) + "."));
+        problems.add(place + "  " + shown + " is not available on phones." + (hint == null ? "" : " " + Character.toUpperCase(hint.charAt(0)) + hint.substring(1) + "."));
     }
 }

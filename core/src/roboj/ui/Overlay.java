@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Algo que aparece encima de la pantalla actual: diálogo, hoja inferior o menú lateral. */
+/** Something that appears over the current screen: dialog, bottom sheet or side menu. */
 final class Overlay {
     enum Kind { DIALOG, SHEET, DRAWER }
 

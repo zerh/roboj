@@ -3,6 +3,7 @@ package roboj.desktop;
 import java.awt.Desktop;
 import java.awt.FileDialog;
 import java.awt.Frame;
+import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
@@ -40,8 +41,8 @@ import roboj.platform.Texts;
 import roboj.platform.Window;
 
 /**
- * El teléfono simulado: la cámara abre un archivo, las notificaciones salen en la ventana y los
- * permisos se preguntan igual que en un teléfono, para poder probar qué pasa si los niegan.
+ * The simulated phone: the camera opens a file, notifications appear in the window and
+ * permissions are asked as on a phone, so you can try what happens when they are denied.
  */
 final class DesktopPlatform implements Platform {
     private final Phone phone;
@@ -64,11 +65,11 @@ final class DesktopPlatform implements Platform {
         return phone.device.cupertino;
     }
 
-    /** En el escritorio, "los ajustes" vuelven a preguntar por los permisos. */
+    /** On the desktop, "settings" asks for the permissions again. */
     @Override
     public void openSettings() {
         permissions.clear();
-        phone.note("Permisos reiniciados: se volverán a preguntar");
+        phone.note("Permissions reset: they will be asked again");
     }
 
     @Override
@@ -103,7 +104,7 @@ final class DesktopPlatform implements Platform {
         return new TextInput() {
             @Override
             public boolean begin(Editable field) {
-                return false; // El simulador usa la edición propia de RoboJ.
+                return false; // The simulator uses RoboJ's built-in editing.
             }
 
             @Override public void update(Editable field) {}
@@ -111,20 +112,20 @@ final class DesktopPlatform implements Platform {
         };
     }
 
-    // ---- teléfono ----
+    // ---- phone ----
 
     private <T> void withPermission(String what, Answer<T> answer, Runnable action) {
         SwingUtilities.invokeLater(() -> {
-            Boolean allowed = permissions.computeIfAbsent(what, k -> JOptionPane.showOptionDialog(phone,
-                    "\"" + project.name() + "\" quiere usar " + what + ".", "Permiso (simulado)", JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE, null, new Object[] {"Permitir", "No permitir"}, "Permitir") == 0);
+            Boolean allowed = permissions.computeIfAbsent(what, k -> GraphicsEnvironment.isHeadless() || JOptionPane.showOptionDialog(phone,
+                    "\"" + project.name() + "\" wants to use " + what + ".", "Permission (simulated)", JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE, null, new Object[] {"Allow", "Don't allow"}, "Allow") == 0);
             if (allowed) action.run();
             else answer.denied();
         });
     }
 
     private void pick(String title, Answer<Photo> answer) {
-        // simulator.photo=archivo en roboj.properties evita la ventana, para probar más rápido.
+        // simulator.photo=file in roboj.properties skips the dialog, to test faster.
         String fixed = project.settings.getProperty("simulator.photo");
         if (fixed != null) {
             read(project.dir.resolve(fixed), answer);
@@ -144,18 +145,18 @@ final class DesktopPlatform implements Platform {
         try {
             answer.ok(new Photo(Files.readAllBytes(file)));
         } catch (IOException e) {
-            answer.failed("No pude leer " + file.getFileName());
+            answer.failed("Could not read " + file.getFileName());
         }
     }
 
     @Override
     public Camera camera() {
-        return answer -> withPermission("la cámara", answer, () -> pick("Cámara simulada: elige una foto", answer));
+        return answer -> withPermission("the camera", answer, () -> pick("Simulated camera: choose a photo", answer));
     }
 
     @Override
     public Gallery gallery() {
-        return answer -> SwingUtilities.invokeLater(() -> pick("Elige una foto", answer));
+        return answer -> SwingUtilities.invokeLater(() -> pick("Choose a photo", answer));
     }
 
     @Override
@@ -163,7 +164,7 @@ final class DesktopPlatform implements Platform {
         return new Notifications() {
             @Override
             public void post(String title, String body, long delayMillis, Answer<Void> answer) {
-                withPermission("las notificaciones", answer, () -> {
+                withPermission("notifications", answer, () -> {
                     if (delayMillis == 0) {
                         phone.banner(title, body);
                     } else {
@@ -186,13 +187,13 @@ final class DesktopPlatform implements Platform {
 
     @Override
     public Location location() {
-        // Se cambia en roboj.properties con simulator.location=latitud,longitud
-        return answer -> withPermission("tu ubicación", answer, () -> {
+        // Change it in roboj.properties with simulator.location=latitude,longitude
+        return answer -> withPermission("your location", answer, () -> {
             String[] p = project.settings.getProperty("simulator.location", "18.4861,-69.9312").split("\\s*,\\s*");
             try {
                 answer.ok(new Position(Double.parseDouble(p[0]), Double.parseDouble(p[1]), 10));
             } catch (RuntimeException e) {
-                answer.failed("simulator.location debe ser latitud,longitud");
+                answer.failed("simulator.location must be latitude,longitude");
             }
         });
     }
@@ -221,7 +222,7 @@ final class DesktopPlatform implements Platform {
                     if (data == null) Files.deleteIfExists(file(name));
                     else Files.write(file(name), data);
                 } catch (IOException e) {
-                    System.err.println("No pude guardar " + name + ": " + e.getMessage());
+                    System.err.println("Could not save " + name + ": " + e.getMessage());
                 }
             }
         };
@@ -231,7 +232,7 @@ final class DesktopPlatform implements Platform {
     public Share share() {
         return (text, photo) -> {
             if (text != null) clipboard().write(text);
-            phone.note(text != null ? "Compartir (simulado): copiado al portapapeles" : "Compartir (simulado): una foto de " + photo.size() / 1024 + " KB");
+            phone.note(text != null ? "Share (simulated): copied to the clipboard" : "Share (simulated): a photo of " + photo.size() / 1024 + " KB");
         };
     }
 
@@ -268,6 +269,6 @@ final class DesktopPlatform implements Platform {
 
     @Override
     public Vibration vibration() {
-        return () -> phone.note("Vibración");
+        return () -> phone.note("Vibration");
     }
 }

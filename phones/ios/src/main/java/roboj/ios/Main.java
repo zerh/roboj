@@ -23,7 +23,7 @@ public class Main {
         }
     }
 
-    /** Info.plist.xml nombra esta clase; {@code preload} la hace visible para iOS. */
+    /** Info.plist.xml names this class; {@code preload} makes it visible to iOS. */
     @CustomClass(preload = true)
     public static class SceneDelegate extends UIWindowSceneDelegateAdapter {
         private UIWindow window;

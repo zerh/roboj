@@ -1,0 +1,74 @@
+package roboj.desktop;
+
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
+import javax.swing.SwingUtilities;
+
+/**
+ * Draws a project with the simulator, without a window, and saves what is seen.
+ * Usage: Shots folder (dark | light | tap:x,y | wait:ms | save:file.png)...
+ */
+public final class Shots {
+    private static final int SCALE = 2;
+    private static BufferedImage image;
+    private static Phone phone;
+
+    public static void main(String[] args) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                phone = new Phone(new Project(Path.of(args[0])), s -> { if (!s.startsWith("Ready")) System.out.println(s); });
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            phone.setSize(phone.device.width + 40, phone.device.height + 40);
+            phone.reload(false);
+        });
+        image = new BufferedImage(phone.getWidth() * SCALE, phone.getHeight() * SCALE, BufferedImage.TYPE_INT_ARGB);
+        pause(400);
+        for (int i = 1; i < args.length; i++) {
+            String[] step = args[i].split(":", 2);
+            switch (step[0]) {
+                case "dark", "light" -> { SwingUtilities.invokeAndWait(() -> phone.setDark(step[0].equals("dark"))); pause(500); }
+                case "wait" -> pause(Integer.parseInt(step[1]));
+                case "tap" -> {
+                    String[] p = step[1].split(",");
+                    int x = Integer.parseInt(p[0]) + 20, y = Integer.parseInt(p[1]) + 20;
+                    mouse(MouseEvent.MOUSE_PRESSED, x, y);
+                    pause(60);
+                    mouse(MouseEvent.MOUSE_RELEASED, x, y);
+                    pause(700);
+                }
+                case "save" -> { pause(100); ImageIO.write(image, "png", new File(step[1])); }
+                default -> throw new IllegalArgumentException(args[i]);
+            }
+        }
+        System.exit(0);
+    }
+
+    private static void mouse(int type, int x, int y) throws Exception {
+        SwingUtilities.invokeAndWait(() -> phone.dispatchEvent(new MouseEvent(phone, type, System.currentTimeMillis(), InputEvent.BUTTON1_DOWN_MASK, x, y, 1, false, MouseEvent.BUTTON1)));
+    }
+
+    /** Lets animations and tasks run while drawing. */
+    private static void pause(int millis) throws Exception {
+        long end = System.currentTimeMillis() + millis;
+        do {
+            SwingUtilities.invokeAndWait(() -> {
+                Graphics2D g = image.createGraphics();
+                g.setBackground(new java.awt.Color(0, true));
+                g.clearRect(0, 0, image.getWidth(), image.getHeight());
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.scale(SCALE, SCALE);
+                phone.paintComponent(g);
+                g.dispose();
+            });
+            Thread.sleep(16);
+        } while (System.currentTimeMillis() < end);
+    }
+}

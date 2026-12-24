@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Transformación visual: no afecta al layout. La rotación va en grados. */
+/** Visual transform: does not affect layout. Rotation is in degrees. */
 public record Transform(float x, float y, float scale, float rotate) {
     public static final Transform NONE = new Transform(0, 0, 1, 0);
 

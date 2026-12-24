@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.util.SparseArray;
 
-/** Convierte las respuestas de Android, que llegan a la Activity, en llamadas directas. */
+/** Turns Android's answers, which reach the Activity, into direct calls. */
 final class Requests {
     interface OnResult {
         void result(boolean ok, Intent data);
@@ -25,7 +25,7 @@ final class Requests {
         this.activity = activity;
     }
 
-    /** Falso si no hay ninguna app que atienda el pedido. */
+    /** False if no app can handle the request. */
     @SuppressWarnings("deprecation")
     boolean start(Intent intent, OnResult done) {
         int id = next++;

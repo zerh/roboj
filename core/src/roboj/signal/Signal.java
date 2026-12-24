@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
-/** Un valor observable. Leerlo dentro de {@code () -> ...} crea la dependencia. */
+/** An observable value. Reading it inside {@code () -> ...} creates the dependency. */
 public final class Signal<T> extends Reactive.Source implements Supplier<T> {
     private T value;
 
@@ -16,8 +16,12 @@ public final class Signal<T> extends Reactive.Source implements Supplier<T> {
         return new Signal<>(initial);
     }
 
-    public static <T> ListSignal<T> listSignal() {
-        return new ListSignal<>();
+    @SafeVarargs
+    @SuppressWarnings("varargs")
+    public static <T> ListSignal<T> listSignal(T... items) {
+        ListSignal<T> list = new ListSignal<>();
+        list.set(java.util.List.of(items));
+        return list;
     }
 
     public static <T> Computed<T> computed(Supplier<T> body) {
@@ -30,7 +34,7 @@ public final class Signal<T> extends Reactive.Source implements Supplier<T> {
         return value;
     }
 
-    /** Lee sin suscribirse. */
+    /** Reads without subscribing. */
     public T peek() {
         return value;
     }

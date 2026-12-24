@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- roboj:permisos -->
-    <!-- /roboj:permisos -->
+    <!-- roboj:permissions -->
+    <!-- /roboj:permissions -->
     <application android:label="@NAME@" android:icon="@mipmap/ic_launcher" android:theme="@style/RobojTheme" android:supportsRtl="true">
         <activity
             android:name="roboj.android.MainActivity"

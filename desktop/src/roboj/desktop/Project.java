@@ -22,9 +22,9 @@ import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.ToolProvider;
 
-/** Una app en disco: {@code roboj.properties}, {@code src/} y {@code res/}. */
+/** An app on disk: {@code roboj.properties}, {@code src/} and {@code res/}. */
 public final class Project {
-    /** Errores de compilación, ya listos para mostrar. */
+    /** Compile errors, ready to show. */
     @SuppressWarnings("serial")
     public static final class CompileError extends Exception {
         CompileError(String message) {
@@ -38,11 +38,11 @@ public final class Project {
     public Project(Path dir) throws IOException {
         this.dir = dir.toAbsolutePath().normalize();
         Path file = this.dir.resolve("roboj.properties");
-        if (!Files.exists(file)) throw new IOException("No encuentro roboj.properties en " + this.dir + ". ¿Es la carpeta de una app de RoboJ?");
+        if (!Files.exists(file)) throw new IOException("roboj.properties not found in " + this.dir + ". Is this the folder of a RoboJ app?");
         try (var in = Files.newBufferedReader(file)) {
             settings.load(in);
         }
-        if (mainClass() == null) throw new IOException("Falta \"main\" en " + file);
+        if (mainClass() == null) throw new IOException("Missing \"main\" in " + file);
     }
 
     public String name() {
@@ -73,20 +73,20 @@ public final class Project {
         }
     }
 
-    /** Fecha de cada archivo, para detectar cambios. */
+    /** Date of each file, to detect changes. */
     TreeMap<Path, Long> snapshot() {
         TreeMap<Path, Long> out = new TreeMap<>();
         for (Path root : List.of(sources(), resources())) {
             try {
                 for (Path p : files(root, "")) out.put(p, Files.getLastModifiedTime(p).toMillis());
             } catch (IOException | UncheckedIOException e) {
-                // Un archivo desapareció mientras se leía; el próximo vistazo lo resuelve.
+                // A file disappeared while reading; the next look sorts it out.
             }
         }
         return out;
     }
 
-    /** Compila {@code test/} contra las clases de la app. */
+    /** Compiles {@code test/} against the app's classes. */
     public Path compileTests(Path classes) throws IOException, CompileError {
         Path out = dir.resolve("build/test-classes");
         delete(out);
@@ -94,11 +94,11 @@ public final class Project {
         return out;
     }
 
-    /** Compila a una carpeta nueva y la devuelve. */
+    /** Compiles into a new folder and returns it. */
     public Path compile() throws IOException, CompileError {
         Path build = dir.resolve("build"), out = build.resolve("classes-" + System.nanoTime());
         compile(sources(), out, frameworkPath());
-        // Se conservan solo las últimas compilaciones: la anterior puede seguir en uso.
+        // Only the latest builds are kept: the previous one may still be in use.
         try (Stream<Path> old = Files.list(build)) {
             List<Path> all = old.filter(p -> p.getFileName().toString().startsWith("classes-"))
                     .sorted(Comparator.comparing((Path p) -> p.getFileName().toString().length()).thenComparing(Comparator.naturalOrder())).toList();
@@ -109,9 +109,9 @@ public final class Project {
 
     private static void compile(Path root, Path out, String classpath) throws IOException, CompileError {
         JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
-        if (javac == null) throw new IOException("Hace falta un JDK 25, no solo un JRE.");
+        if (javac == null) throw new IOException("A JDK 25 is needed, not just a JRE.");
         List<Path> sources = files(root, ".java");
-        if (sources.isEmpty()) throw new CompileError("No hay archivos .java en " + root);
+        if (sources.isEmpty()) throw new CompileError("No .java files in " + root);
         Files.createDirectories(out);
         var problems = new DiagnosticCollector<JavaFileObject>();
         try (var manager = javac.getStandardFileManager(problems, Locale.getDefault(), StandardCharsets.UTF_8)) {
@@ -153,7 +153,7 @@ public final class Project {
         try (Stream<Path> s = Files.walk(root)) {
             for (Path p : s.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
         } catch (IOException e) {
-            // En Windows puede quedar algún archivo en uso; se borra en la próxima compilación.
+            // On Windows a file may still be in use; the next build deletes it.
         }
     }
 }

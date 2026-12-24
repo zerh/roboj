@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/social-en.png" alt="RoboJ: iOS and Android apps, in Java" width="720">
+  <img src="docs/assets/social-en.png" alt="RoboJ: iOS and Android apps, in Java" width="800">
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@ You only need [JDK 25](https://adoptium.net).
 ```bash
 git clone https://github.com/zerh/roboj
 cd roboj
-./roboj dev examples/tienda     # Windows: roboj dev examples\tienda
+./roboj dev examples/shop     # Windows: roboj dev examples\shop
 ```
 
 Then create your own app:
@@ -64,7 +64,7 @@ Without a Mac, copy [the workflow](.github/workflows/roboj.yml): it builds both 
 
 ## Status
 
-Experimental. Every change is built for both platforms and opened in an Android emulator and an iPhone simulator; see the latest [screenshots](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real devices. The code comments and console messages are in Spanish.
+Experimental. Every change is built for both platforms and opened in an Android emulator and an iPhone simulator; see the latest [screenshots](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real devices.
 
 ## How it works
 
@@ -78,6 +78,7 @@ cli/        the roboj command
 phones/     Android and iOS implementations
 template/   what "roboj create" generates
 docs/       the website, built by tools/site/build.py
+tools/site/ its guide, and the samples whose screens are drawn by the simulator
 ```
 
 ```bash

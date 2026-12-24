@@ -1,13 +1,14 @@
 package roboj.device;
 
 import roboj.ui.Device;
+import roboj.ui.Words;
 
-/** Abre direcciones fuera de la app: {@code https:}, {@code tel:}, {@code mailto:}... */
+/** Opens addresses outside the app: {@code https:}, {@code tel:}, {@code mailto:}... */
 public interface Links {
-    /** Falso si nada en el teléfono puede abrirla. */
+    /** False if nothing on the phone can open it. */
     boolean launch(String url);
 
     static void open(String url) {
-        if (!Device.platform().links().launch(url)) Device.toast("No se pudo abrir " + url);
+        if (!Device.platform().links().launch(url)) Device.toast(Words.say("No se pudo abrir ", "Could not open ") + url);
     }
 }

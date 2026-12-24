@@ -1,9 +1,9 @@
-// La física de este archivo es una adaptación a Java de Flutter
+// The physics in this file is a Java adaptation of Flutter
 // (friction_simulation.dart, spring_simulation.dart, scroll_simulation.dart, scroll_physics.dart).
-// Copyright 2014 The Flutter Authors. Licencia BSD de 3 cláusulas: ver NOTICE.
+// Copyright 2014 The Flutter Authors. 3-clause BSD license: see NOTICE.
 package roboj.anim;
 
-/** Simulaciones de movimiento. El tiempo va en segundos y la posición en puntos. */
+/** Motion simulations. Time is in seconds and position in points. */
 public final class Physics {
     private Physics() {}
 
@@ -65,7 +65,7 @@ public final class Physics {
             this.velTolerance = velTolerance;
         }
 
-        /** El resorte que usa el scroll al pasarse del borde. */
+        /** The spring that scrolling uses past the edge. */
         public static Spring scroll(double start, double end, double velocity) {
             double mass = 0.5, stiffness = 100, ratio = 1.1;
             return new Spring(mass, stiffness, ratio * 2 * Math.sqrt(mass * stiffness), start, end, velocity, 0.3, 5);
@@ -104,7 +104,7 @@ public final class Physics {
         }
     }
 
-    /** Scroll de iOS: frena por fricción y rebota en los bordes. */
+    /** iOS scrolling: friction slows it down and it bounces at the edges. */
     public static final class Bouncing implements Simulation {
         private Friction friction;
         private Spring spring;
@@ -153,7 +153,7 @@ public final class Physics {
         }
     }
 
-    /** Scroll de Android: se detiene en seco al llegar al borde. */
+    /** Android scrolling: stops dead at the edge. */
     public static final class Clamping implements Simulation {
         private static final double RATE = Math.log(0.78) / Math.log(0.9), INFLEXION = 0.35;
         private static final double COEFF = 9.80665 * 39.37 * 160.0 * 0.84, FRICTION = 0.015;
@@ -190,7 +190,7 @@ public final class Physics {
         }
     }
 
-    /** Resistencia al arrastrar más allá del borde, como en iOS. */
+    /** Resistance when dragging past the edge, as on iOS. */
     public static double rubberBand(double overscroll, double delta, double viewport, boolean easing) {
         double fraction = easing ? (overscroll - Math.abs(delta)) / viewport : overscroll / viewport;
         double gamma = 0.52 * Math.pow(1 - Math.max(0, Math.min(1, fraction)), 2);

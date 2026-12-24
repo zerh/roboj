@@ -11,29 +11,28 @@ import roboj.device.Storage;
 import roboj.device.Vibration;
 
 /**
- * Todo lo que RoboJ necesita de un sistema. Hay una implementación para Android, otra para iOS,
- * otra para el escritorio y una de mentira para pruebas. El resto de RoboJ solo conoce esta
- * interfaz.
+ * Everything RoboJ needs from a system. There is one implementation for Android, one for iOS, one
+ * for the desktop and a fake one for tests. The rest of RoboJ only knows this interface.
  */
 public interface Platform {
     enum Kind { DESKTOP, ANDROID, IOS }
 
     Kind kind();
 
-    /** Si es verdadero, el scroll rebota y las pantallas se deslizan como en iOS. */
+    /** If true, scrolling bounces and screens slide as on iOS. */
     boolean cupertino();
 
-    /** Abre los ajustes de la app, para cambiar permisos. */
+    /** Opens the app's settings, to change permissions. */
     void openSettings();
 
-    // Interfaz
+    // Interface
     Window window();
     Texts texts();
     Images images();
     Resources resources();
     TextInput textInput();
 
-    // Teléfono
+    // Phone
     Camera camera();
     Gallery gallery();
     Notifications notifications();

@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import roboj.platform.Window;
 
-/** Trabajo en segundo plano. El resultado vuelve al hilo de la interfaz. */
+/** Background work. The result comes back on the UI thread. */
 public final class Tasks {
     private Tasks() {}
 
@@ -30,16 +30,16 @@ public final class Tasks {
         });
     }
 
-    /** Si queda trabajo en segundo plano. */
+    /** Whether there is background work left. */
     public static boolean busy() {
         return RUNNING.get() > 0;
     }
 
-    /** Bloquea hasta que termine el trabajo en segundo plano. Solo para pruebas. */
+    /** Blocks until the background work finishes. Only for tests. */
     public static void awaitIdle() {
         long limit = System.currentTimeMillis() + 10_000;
         while (busy()) {
-            if (System.currentTimeMillis() > limit) throw new IllegalStateException("El trabajo en segundo plano no termina");
+            if (System.currentTimeMillis() > limit) throw new IllegalStateException("The background work does not finish");
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {

@@ -8,7 +8,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-/** Lista observable. {@link #get()} devuelve una copia inmutable del momento. */
+/** Observable list. {@link #get()} returns an immutable copy of the moment. */
 public final class ListSignal<T> extends Reactive.Source implements Supplier<List<T>> {
     private List<T> items = Collections.emptyList();
 
@@ -63,7 +63,7 @@ public final class ListSignal<T> extends Reactive.Source implements Supplier<Lis
         if (next.removeIf(test)) set(next);
     }
 
-    /** Cambia un elemento por otro en la misma posición. */
+    /** Swaps one element for another in the same position. */
     public void replace(T old, T replacement) {
         int i = items.indexOf(old);
         if (i < 0) return;

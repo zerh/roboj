@@ -1,6 +1,6 @@
 import module java.base;
 
-/** Ejercita el lenguaje de Java 25. Su salida debe ser igual antes y después de convertirlo. */
+/** Exercises the Java 25 language. Its output must be the same before and after converting it. */
 public class Java25 {
     record Point(int x, int y) {}
     record All(boolean z, byte b, short s, char c, int i, long l, float f, double d, String t, int[] a, List<String> list) {}
@@ -18,17 +18,17 @@ public class Java25 {
     record Circle(double r) implements Shape {}
     record Square(double side) implements Shape {}
     record Pair(Shape a, Shape b) implements Shape {}
-    enum Color { RED, GREEN { @Override String es() { return "verde"; } }, BLUE; String es() { return name().toLowerCase(); } }
+    enum Color { RED, GREEN { @Override String es() { return "green"; } }, BLUE; String es() { return name().toLowerCase(); } }
     sealed interface Token permits Op, Num {}
     enum Op implements Token { ADD, SUB }
     record Num(int n) implements Token {}
-    interface WithSwitch { default String kind(Object o) { return switch (o) { case String s when s.length() > 2 -> "largo"; case String _ -> "corto"; default -> "otro"; }; } }
+    interface WithSwitch { default String kind(Object o) { return switch (o) { case String s when s.length() > 2 -> "long"; case String _ -> "short"; default -> "other"; }; } }
 
     static class Base { final String log; Base(String s) { log = s; } }
     static class Flexible extends Base {
         final int size;
         Flexible(String raw) {
-            if (raw.isBlank()) throw new IllegalArgumentException("vacío");
+            if (raw.isBlank()) throw new IllegalArgumentException("empty");
             this.size = raw.length();
             super(raw.trim());
         }
@@ -46,15 +46,15 @@ public class Java25 {
 
     static String describe(Object o) {
         return switch (o) {
-            case null -> "nulo";
-            case Integer i when i > 10 -> "grande " + i;
-            case Integer i -> "entero " + i;
-            case Color c when c == Color.RED -> "rojo!";
+            case null -> "null!";
+            case Integer i when i > 10 -> "big " + i;
+            case Integer i -> "int " + i;
+            case Color c when c == Color.RED -> "red!";
             case Color c -> "color " + c.es();
-            case int[] a -> "arreglo " + a.length;
-            case Box<?>(String s) -> "caja de texto " + s;
-            case Box<?>(var v) -> "caja " + v;
-            case CharSequence cs -> "texto " + cs.length();
+            case int[] a -> "array " + a.length;
+            case Box<?>(String s) -> "text box " + s;
+            case Box<?>(var v) -> "box " + v;
+            case CharSequence cs -> "text " + cs.length();
             default -> o.getClass().getSimpleName();
         };
     }
@@ -73,15 +73,15 @@ public class Java25 {
     }
 
     static String word(String s) {
-        return switch (s) { case "uno", "dos" -> "n"; case String x when x.startsWith("t") -> "t"; case "cinco" -> "5"; default -> "?"; };
+        return switch (s) { case "uno", "dos" -> "n"; case String x when x.startsWith("t") -> "t"; case "five" -> "5"; default -> "?"; };
     }
 
     static String number(Integer n) {
-        return switch (n) { case 1 -> "uno"; case Integer i when i > 99 -> "cien"; case 2 -> "dos"; case Integer _ -> "?"; };
+        return switch (n) { case 1 -> "uno"; case Integer i when i > 99 -> "hundred"; case 2 -> "dos"; case Integer _ -> "?"; };
     }
 
     static String letter(Character c) {
-        return switch (c) { case 'a' -> "A"; case Character x when x > 'm' -> "tarde"; case 'b' -> "B"; default -> "?"; };
+        return switch (c) { case 'a' -> "A"; case Character x when x > 'm' -> "late"; case 'b' -> "B"; default -> "?"; };
     }
 
     public static void main(String[] args) {
@@ -96,7 +96,7 @@ public class Java25 {
         for (Object o : new Object[] {null, 5, 50, Color.RED, Color.GREEN, new int[3], new Box<>("x"), new Box<>(9), "hola", new StringBuilder("ab"), 2.5}) System.out.println(describe(o));
         for (Token t : new Token[] {Op.ADD, Op.SUB, new Num(4), new Num(-4)}) System.out.print(token(t) + " ");
         for (Color c : Color.values()) System.out.print(color(c, true) + color(c, false) + " ");
-        for (String s : new String[] {"uno", "tres", "cinco", "x"}) System.out.print(word(s) + " ");
+        for (String s : new String[] {"uno", "three", "five", "x"}) System.out.print(word(s) + " ");
         for (int n : new int[] {1, 2, 3, 100}) System.out.print(number(n) + " ");
         for (char c : "abz".toCharArray()) System.out.print(letter(c) + " ");
         System.out.println();
@@ -107,9 +107,9 @@ public class Java25 {
         try { area(null); } catch (NullPointerException e) { System.out.println("NPE"); }
         if (new Box<>(new Point(7, 8)) instanceof Box<Point>(Point(var x, _))) System.out.println(x);
         System.out.println("""
-            bloque \
-            de "texto"
-              con sangría""");
+            block \
+            of "text"
+              indented""");
         var list = new ArrayList<>(List.of(4, 5, 6));
         list.addFirst(3); list.addLast(7);
         List<Integer> view = list;
@@ -118,8 +118,8 @@ public class Java25 {
         System.out.println("ab".repeat(3) + "|" + " x ".stripLeading() + "|" + " x ".stripTrailing() + "|" + "%05d".formatted(42) + "|" + "a\nb\r\nc".lines().toList());
         System.out.println(Math.clamp(15L, 0, 10) + " " + Math.clamp(0.5, 1.0, 2.0) + " " + Optional.of("v").orElseThrow() + Optional.empty().isEmpty() + new StringBuilder().isEmpty());
         Optional.of("hay").ifPresentOrElse(System.out::println, () -> System.out.println("no"));
-        System.out.println(Optional.<String>empty().or(() -> Optional.of("otro")).stream().map(String::strip).toList());
-        try { new ArrayList<String>().getFirst(); } catch (NoSuchElementException e) { System.out.println("vacía"); }
+        System.out.println(Optional.<String>empty().or(() -> Optional.of("other")).stream().map(String::strip).toList());
+        try { new ArrayList<String>().getFirst(); } catch (NoSuchElementException e) { System.out.println("empty"); }
         System.out.println(Stream.of(3, 1, 2).sorted(Comparator.comparing(Function.<Integer>identity()).reversed()).map(String::valueOf).collect(Collectors.joining(",")));
     }
 }

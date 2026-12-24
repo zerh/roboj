@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Propiedades de CSS que RoboJ entiende. */
+/** CSS properties that RoboJ understands. */
 enum Prop {
     WIDTH(Kind.SIZE), HEIGHT(Kind.SIZE), MIN_WIDTH(Kind.LENGTH), MAX_WIDTH(Kind.LENGTH),
     MIN_HEIGHT(Kind.LENGTH), MAX_HEIGHT(Kind.LENGTH),

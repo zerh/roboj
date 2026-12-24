@@ -1,11 +1,11 @@
 package roboj.platform;
 
-/** Edición de texto con el control nativo, colocado sobre el campo dibujado. */
+/** Text editing with the native control, placed over the drawn field. */
 public interface TextInput {
-    /** Falso si la plataforma no tiene uno: RoboJ dibuja el cursor y recibe las teclas. */
+    /** False if the platform has none: RoboJ draws the caret and receives the keys. */
     boolean begin(Editable field);
 
-    /** El campo cambió de lugar o de contenido. */
+    /** The field moved or its content changed. */
     void update(Editable field);
 
     void end();

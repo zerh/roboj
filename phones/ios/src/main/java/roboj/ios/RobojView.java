@@ -29,7 +29,7 @@ import org.robovm.objc.block.VoidBlock1;
 import roboj.ui.App;
 import roboj.ui.UI;
 
-/** La superficie de la app en iOS: dibujo, toques y VoiceOver. Los servicios están en {@link IosPlatform}. */
+/** The app's surface on iOS: drawing, touch and VoiceOver. The services are in {@link IosPlatform}. */
 @CustomClass("RobojView")
 public class RobojView extends UIView {
     final UIViewController controller;
@@ -102,7 +102,7 @@ public class RobojView extends UIView {
         if (b.getWidth() > 0) ui.resize((float) b.getWidth(), (float) b.getHeight(), (float) safe.getTop(), (float) Math.max(safe.getBottom(), keyboard));
     }
 
-    // ---- dibujo ----
+    // ---- drawing ----
 
     private static double clock() {
         return System.nanoTime() / 1e6;
@@ -115,7 +115,7 @@ public class RobojView extends UIView {
         ui.frame(canvas, clock());
     }
 
-    // ---- toques ----
+    // ---- touch ----
 
     private void pointer(UI.Pointer type) {
         CGPoint p = finger.getLocationInView(this);
@@ -152,7 +152,7 @@ public class RobojView extends UIView {
 
     // ---- VoiceOver ----
 
-    /** VoiceOver pregunta qué hay en pantalla. Al activar un elemento, iOS simula un toque en su centro. */
+    /** VoiceOver asks what is on screen. When an element is activated, iOS simulates a tap on its center. */
     @Method(selector = "accessibilityElements")
     public NSArray<NSObject> accessibilityElements() {
         List<UI.Accessible> items = ui.accessibleElements();

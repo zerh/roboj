@@ -10,7 +10,7 @@ apply plugin: 'robovm'
 repositories { mavenCentral() }
 
 dependencies {
-    // Tu app y RoboJ, ya convertidos desde Java 25 por "roboj ios".
+    // Your app and RoboJ, already converted from Java 25 by "roboj run ios".
     implementation files('libs/app.jar')
     implementation "com.mobidevelop.robovm:robovm-rt:$robovmVersion"
     implementation "com.mobidevelop.robovm:robovm-cocoatouch:$robovmVersion"

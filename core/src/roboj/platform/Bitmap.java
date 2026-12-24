@@ -1,6 +1,6 @@
 package roboj.platform;
 
-/** Imagen ya decodificada por la plataforma. */
+/** Image already decoded by the platform. */
 public interface Bitmap {
     int width();
     int height();

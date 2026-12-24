@@ -1,13 +1,13 @@
 package roboj.device;
 
-/** Respuesta de un servicio del teléfono. Se puede llamar desde cualquier hilo, una sola vez. */
+/** Answer from a phone service. Can be called from any thread, only once. */
 public interface Answer<T> {
     void ok(T value);
 
-    /** El usuario no dio permiso. */
+    /** The user did not allow it. */
     void denied();
 
-    /** El usuario se arrepintió. No es un error. */
+    /** The user changed their mind. Not an error. */
     void cancelled();
 
     void failed(String reason);

@@ -23,7 +23,7 @@ import roboj.ui.Canvas;
 import roboj.ui.Font;
 import roboj.ui.Path;
 
-/** Dibujo de escritorio sobre Java2D. */
+/** Desktop drawing on Java2D. */
 final class AwtCanvas implements Canvas {
     private record State(AffineTransform transform, Shape clip, float alpha) {}
 

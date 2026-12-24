@@ -4,9 +4,9 @@ import java.util.function.Consumer;
 import roboj.platform.Editable;
 import roboj.signal.Signal;
 
-/** Lo común entre {@link TextField} y {@link TextArea}. */
+/** What {@link TextField} and {@link TextArea} have in common. */
 abstract class Field<S extends Field<S>> extends Component implements Editable {
-    /** Teclas de edición que manda la plataforma cuando no hay campo nativo. */
+    /** Editing keys sent by the platform when there is no native field. */
     public enum Key {
         LEFT, RIGHT, UP, DOWN, HOME, END, BACKSPACE, DELETE, WORD_LEFT, WORD_RIGHT, WORD_BACKSPACE, ENTER, SELECT_ALL, COPY, CUT, PASTE
     }
@@ -28,7 +28,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         return (S) this;
     }
 
-    /** Une el campo con un signal, en las dos direcciones. */
+    /** Binds the field to a signal, in both directions. */
     public S bind(Signal<String> signal) {
         change = signal::set;
         bind(() -> {
@@ -81,7 +81,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         else if (ui != null) ui.focus(null);
     }
 
-    // ---- edición propia ----
+    // ---- built-in editing ----
 
     private void replace(int from, int to, String with) {
         value = value.substring(0, from) + with + value.substring(to);
@@ -127,7 +127,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         touched();
     }
 
-    /** Posición del cursor una línea arriba o abajo. */
+    /** Caret position one line up or down. */
     abstract int vertical(int direction);
 
     abstract int indexAt(float px, float py);
@@ -187,7 +187,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         return ui.theme.color("--primary") & 0xFFFFFF | 0x50000000;
     }
 
-    // ---- toques ----
+    // ---- touch ----
 
     @Override
     boolean tappable() {

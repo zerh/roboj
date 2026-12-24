@@ -4,11 +4,11 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
-import android.os.Build;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -19,7 +19,7 @@ import java.util.List;
 import roboj.ui.App;
 import roboj.ui.UI;
 
-/** La superficie de la app en Android: dibujo, toques y TalkBack. Los servicios están en {@link AndroidPlatform}. */
+/** The app's surface on Android: drawing, touch and TalkBack. The services are in {@link AndroidPlatform}. */
 @SuppressLint("ViewConstructor")
 public final class RobojView extends FrameLayout {
     final Requests requests;
@@ -65,13 +65,13 @@ public final class RobojView extends FrameLayout {
         return ui.back();
     }
 
-    // ---- tamaño ----
+    // ---- size ----
 
     @Override
     @SuppressWarnings("deprecation")
     public WindowInsets onApplyWindowInsets(WindowInsets insets) {
         insetTop = insets.getSystemWindowInsetTop();
-        insetBottom = insets.getSystemWindowInsetBottom(); // Incluye el teclado cuando está abierto.
+        insetBottom = insets.getSystemWindowInsetBottom(); // Includes the keyboard when it is open.
         resize();
         return insets;
     }
@@ -85,7 +85,7 @@ public final class RobojView extends FrameLayout {
         if (getWidth() > 0) ui.resize(getWidth() / density, getHeight() / density, insetTop / density, insetBottom / density);
     }
 
-    // ---- dibujo ----
+    // ---- drawing ----
 
     private static double clock() {
         return SystemClock.uptimeMillis();

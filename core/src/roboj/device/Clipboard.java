@@ -2,9 +2,9 @@ package roboj.device;
 
 import roboj.ui.Device;
 
-/** Portapapeles del sistema. */
+/** System clipboard. */
 public interface Clipboard {
-    /** Nulo si no hay texto. */
+    /** Null if there is no text. */
     String read();
 
     void write(String text);

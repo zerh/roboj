@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java test
-      - run: ./roboj test examples/tienda
+      - run: ./roboj test examples/shop
       - uses: actions/upload-artifact@v5
         with: { name: roboj, path: roboj.jar }
 
@@ -29,11 +29,11 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
-      - run: ./roboj prepare android examples/tienda
+      - run: ./roboj prepare android examples/shop
       - run: ./gradlew assembleDebug
-        working-directory: examples/tienda/android
+        working-directory: examples/shop/android
       - uses: actions/upload-artifact@v5
-        with: { name: tienda-android, path: examples/tienda/android/app/build/outputs/apk/debug/*.apk }
+        with: { name: shop-android, path: examples/shop/android/app/build/outputs/apk/debug/*.apk }
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,26 +56,20 @@ jobs:
   ios:
     needs: test
     permissions: { contents: write }
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-latest, arch: arm64-simulator }
-          - { os: macos-15-intel, arch: x86_64 }
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
-      - run: ./roboj prepare ios examples/tienda
-      - run: ./gradlew robovmInstall -Probovm.archs=${{ matrix.arch }} -Probovm.iosSkipSigning=true --stacktrace
-        working-directory: examples/tienda/ios
+      - run: ./roboj prepare ios examples/shop
+      - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
+        working-directory: examples/shop/ios
       - name: Open the app on an iPhone simulator
         run: bash tools/ci-ios.sh
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: 'screenshots-ios-${{ matrix.os }}', path: shots/ }
+        with: { name: screenshots-ios, path: shots/ }
       - name: Publish the screenshots
         if: always() && github.event_name == 'push'
         env: { URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }

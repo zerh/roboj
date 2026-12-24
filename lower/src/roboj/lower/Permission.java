@@ -11,19 +11,19 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Permisos que necesita una app. No se declaran: se deducen de los servicios que usa su código.
- * El motivo que ve el usuario se puede escribir en roboj.properties con el nombre del permiso.
+ * Permissions an app needs. They are not declared: they are deduced from the services its code
+ * uses. The reason shown to the user can be written in roboj.properties with the permission's name.
  */
 public enum Permission {
-    CAMERA("camera", "roboj/device/Camera", List.of(), "NSCameraUsageDescription", "tomar fotos"),
-    LOCATION("location", "roboj/device/Location", List.of("ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"), "NSLocationWhenInUseUsageDescription", "saber dónde estás"),
+    CAMERA("camera", "roboj/device/Camera", List.of(), "NSCameraUsageDescription", "take photos"),
+    LOCATION("location", "roboj/device/Location", List.of("ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"), "NSLocationWhenInUseUsageDescription", "know where you are"),
     NOTIFICATIONS("notifications", "roboj/device/Notifications", List.of("POST_NOTIFICATIONS"), null, null);
 
-    /** Nombre en roboj.properties. */
+    /** Name in roboj.properties. */
     public final String key;
     private final String service;
     public final List<String> android;
-    /** Clave de Info.plist, o nulo si iOS no pide un motivo. */
+    /** Info.plist key, or null if iOS does not ask for a reason. */
     public final String ios;
     private final String purpose;
 
@@ -36,7 +36,7 @@ public enum Permission {
     }
 
     public String defaultReason(String app) {
-        return app + " lo necesita para " + purpose + ".";
+        return app + " needs it to " + purpose + ".";
     }
 
     public static Set<Permission> usedBy(Path classes) throws IOException {

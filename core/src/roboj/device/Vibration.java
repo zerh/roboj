@@ -2,7 +2,7 @@ package roboj.device;
 
 import roboj.ui.Device;
 
-/** Vibración corta, para confirmar una acción. */
+/** Short vibration, to confirm an action. */
 public interface Vibration {
     void pulse();
 

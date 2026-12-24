@@ -3,7 +3,7 @@ package roboj.ios;
 import org.robovm.apple.uikit.UIImage;
 import roboj.platform.Bitmap;
 
-/** Imagen de iOS. Ya respeta el giro con que se tomó la foto. */
+/** iOS image. Already respects the rotation the photo was taken with. */
 final class IosBitmap implements Bitmap {
     final UIImage image;
     private final int width, height;

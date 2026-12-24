@@ -17,7 +17,7 @@ import roboj.ui.Canvas;
 import roboj.ui.Font;
 import roboj.ui.Path;
 
-/** Dibujo sobre Core Graphics. */
+/** Drawing on Core Graphics. */
 final class IosCanvas implements Canvas {
     private final CGColorSpace rgb = CGColorSpace.createDeviceRGB();
     private final List<Float> alphas = new ArrayList<>();
@@ -106,7 +106,7 @@ final class IosCanvas implements Canvas {
     @Override
     public void arc(float cx, float cy, float r, float start, float sweep, float width, int argb) {
         line(width, argb, true);
-        // En UIKit el eje Y va hacia abajo: 0 es el sentido de las agujas del reloj en pantalla.
+        // In UIKit the Y axis goes down: 0 is clockwise on screen.
         c.addArc(cx, cy, r, Math.toRadians(start), Math.toRadians(start + sweep), sweep >= 0 ? 0 : 1);
         c.strokePath();
     }

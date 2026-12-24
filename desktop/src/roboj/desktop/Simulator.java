@@ -24,7 +24,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 
-/** La ventana del simulador. Vigila los archivos de la app y la recarga al guardar. */
+/** The simulator window. Watches the app's files and reloads it on save. */
 public final class Simulator {
     private Simulator() {}
 
@@ -33,7 +33,7 @@ public final class Simulator {
     }
 
     public static void open(Project project) throws IOException {
-        if (GraphicsEnvironment.isHeadless()) throw new IOException("El simulador necesita una pantalla.");
+        if (GraphicsEnvironment.isHeadless()) throw new IOException("The simulator needs a display.");
         System.setProperty("apple.awt.application.name", project.name());
         SwingUtilities.invokeLater(() -> show(project));
     }
@@ -42,15 +42,15 @@ public final class Simulator {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
-            // Se queda con la apariencia por defecto de Java.
+            // Keep Java's default look.
         }
         JLabel status = new JLabel(" ");
         Phone phone = new Phone(project, status::setText);
 
         JFrame frame = new JFrame(project.name() + " · RoboJ");
         JComboBox<Device> devices = new JComboBox<>(Device.values());
-        JToggleButton dark = new JToggleButton("Oscuro");
-        JButton back = new JButton("Atrás"), restart = new JButton("Reiniciar");
+        JToggleButton dark = new JToggleButton("Dark");
+        JButton back = new JButton("Back"), restart = new JButton("Restart");
         devices.addActionListener(e -> {
             phone.setDevice((Device) devices.getSelectedItem());
             frame.pack();
@@ -59,7 +59,7 @@ public final class Simulator {
         dark.addActionListener(e -> phone.setDark(dark.isSelected()));
         back.addActionListener(e -> phone.goBack());
         restart.addActionListener(e -> phone.reload(false));
-        restart.setToolTipText("Vuelve a empezar, sin conservar el estado");
+        restart.setToolTipText("Starts over, without keeping state");
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 6));
         for (JComponent c : new JComponent[] {devices, dark, back, restart}) {
             bar.add(c);

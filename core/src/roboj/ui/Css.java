@@ -10,9 +10,9 @@ import roboj.anim.Curve;
 import roboj.anim.Physics;
 
 /**
- * Lector del subconjunto de CSS de RoboJ: selectores {@code .clase}, {@code Componente} y
- * {@code :active/:disabled/:focus/:checked}, variables en {@code :root} y
- * {@code @media (prefers-color-scheme: dark)}. Lo que no se soporta da error; nunca se ignora.
+ * Reader for RoboJ's CSS subset: {@code .class} and {@code Component} selectors,
+ * {@code :active/:disabled/:focus/:checked}, variables in {@code :root} and
+ * {@code @media (prefers-color-scheme: dark)}. Anything unsupported is an error, never ignored.
  */
 final class Css {
     record Decl(Prop prop, String value, String where) {}
@@ -48,7 +48,7 @@ final class Css {
         block(false, false);
     }
 
-    /** Lee {@code padding: 16; gap: 12}, como en {@code style("...")}. */
+    /** Reads {@code padding: 16; gap: 12}, as in {@code style("...")}. */
     static List<Decl> inline(String source) {
         Css css = new Css();
         css.src = source;
@@ -86,31 +86,31 @@ final class Css {
         while (true) {
             space();
             if (pos >= src.length()) {
-                if (nested) throw error(pos, "falta una llave de cierre }");
+                if (nested) throw error(pos, "missing a closing brace }");
                 return;
             }
             if (src.charAt(pos) == '}') {
-                if (!nested) throw error(pos, "sobra una llave de cierre }");
+                if (!nested) throw error(pos, "extra closing brace }");
                 pos++;
                 return;
             }
             int start = pos;
             int open = src.indexOf('{', pos);
-            if (open < 0) throw error(start, "se esperaba {");
+            if (open < 0) throw error(start, "expected {");
             String selector = src.substring(start, open).trim();
             pos = open + 1;
             if (selector.startsWith("@media")) {
                 String query = selector.replaceAll("\\s+", "");
                 if (!query.equals("@media(prefers-color-scheme:dark)")) {
-                    throw error(start, "solo se soporta @media (prefers-color-scheme: dark)");
+                    throw error(start, "only @media (prefers-color-scheme: dark) is supported");
                 }
                 block(true, true);
             } else if (selector.startsWith("@")) {
-                throw error(start, selector.split("\\s")[0] + " no está soportado");
+                throw error(start, selector.split("\\s")[0] + " is not supported");
             } else if (selector.equals(":root")) {
                 variables(darkMode ? dark : light);
             } else {
-                if (darkMode) throw error(start, "dentro de @media solo puedes redefinir variables en :root");
+                if (darkMode) throw error(start, "inside @media you can only redefine variables in :root");
                 List<Decl> decls = declarations(true);
                 for (String one : selector.split(",")) rules.add(rule(one.trim(), start, decls));
             }
@@ -119,7 +119,7 @@ final class Css {
 
     private Rule rule(String selector, int at, List<Decl> decls) {
         if (selector.matches(".*[\\s>+~].*")) {
-            throw error(at, "\"" + selector + "\": los selectores anidados no están soportados; usa una clase");
+            throw error(at, "\"" + selector + "\": nested selectors are not supported; use a class");
         }
         String rest = selector, state = null, type = null, cls = null;
         int colon = rest.indexOf(':');
@@ -127,7 +127,7 @@ final class Css {
             state = rest.substring(colon + 1);
             rest = rest.substring(0, colon);
             if (!STATES.contains(state)) {
-                throw error(at, ":" + state + " no está soportado. Usa :active, :disabled, :focus o :checked");
+                throw error(at, ":" + state + " is not supported. Use :active, :disabled, :focus or :checked");
             }
         }
         int dot = rest.indexOf('.');
@@ -137,14 +137,14 @@ final class Css {
         }
         if (!rest.isEmpty()) type = rest;
         if ((cls != null && !cls.matches("[\\w-]+")) || (type != null && !type.matches("[A-Z]\\w*")) || (cls == null && type == null)) {
-            throw error(at, "selector no soportado: \"" + selector + "\". Usa .clase o el nombre de un componente");
+            throw error(at, "unsupported selector: \"" + selector + "\". Use .class or the name of a component");
         }
         return new Rule(type, cls, state, decls);
     }
 
     private void variables(Map<String, String> into) {
         for (String[] d : pairs(true)) {
-            if (!d[0].startsWith("--")) throw new CssException(d[2] + "  en :root solo van variables, como --primary");
+            if (!d[0].startsWith("--")) throw new CssException(d[2] + "  :root only takes variables, such as --primary");
             into.put(d[0], d[1]);
         }
     }
@@ -154,7 +154,7 @@ final class Css {
         while (true) {
             space();
             if (pos >= src.length()) {
-                if (closed) throw error(pos, "falta una llave de cierre }");
+                if (closed) throw error(pos, "missing a closing brace }");
                 return out;
             }
             char c = src.charAt(pos);
@@ -170,7 +170,7 @@ final class Css {
             while (end < src.length() && src.charAt(end) != ';' && src.charAt(end) != '}') end++;
             String text = src.substring(start, end);
             int colon = text.indexOf(':');
-            if (colon < 0) throw error(start, "se esperaba \"propiedad: valor\" y encontré \"" + text.trim() + "\"");
+            if (colon < 0) throw error(start, "expected \"property: value\" but found \"" + text.trim() + "\"");
             out.add(new String[] {text.substring(0, colon).trim(), text.substring(colon + 1).trim(), where(start)});
             pos = end;
         }
@@ -181,7 +181,7 @@ final class Css {
         for (String[] d : pairs(closed)) {
             expand(d[0], d[1], d[2], out);
         }
-        // Valida ya lo que no dependa de variables, para dar el error con su línea.
+        // Validate now whatever does not depend on variables, to report the error with its line.
         for (Decl d : out) if (!d.value.contains("var(")) value(d, Map.of());
         return out;
     }
@@ -191,7 +191,7 @@ final class Css {
             case "background" -> out.add(new Decl(Prop.BACKGROUND_COLOR, value, where));
             case "padding", "margin" -> {
                 String[] v = value.split("\\s+");
-                if (v.length > 4 || value.isEmpty()) throw new CssException(where + "  " + name + " acepta de 1 a 4 valores");
+                if (v.length > 4 || value.isEmpty()) throw new CssException(where + "  " + name + " takes 1 to 4 values");
                 String top = v[0], right = v.length > 1 ? v[1] : top, bottom = v.length > 2 ? v[2] : top, left = v.length > 3 ? v[3] : right;
                 String prefix = name.toUpperCase(Locale.ROOT);
                 out.add(new Decl(Prop.valueOf(prefix + "_TOP"), top, where));
@@ -205,25 +205,25 @@ final class Css {
                     return;
                 }
                 String[] v = value.split("\\s+", 3);
-                if (v.length != 3 || !v[1].equals("solid")) throw new CssException(where + "  border se escribe \"1px solid color\"");
+                if (v.length != 3 || !v[1].equals("solid")) throw new CssException(where + "  border is written \"1px solid color\"");
                 out.add(new Decl(Prop.BORDER_WIDTH, v[0], where));
                 out.add(new Decl(Prop.BORDER_COLOR, v[2], where));
             }
             default -> {
                 Prop p = Prop.byCss(name);
-                if (p == null) throw new CssException(where + "  \"" + name + "\" no está soportado." + hint(name));
+                if (p == null) throw new CssException(where + "  \"" + name + "\" is not supported." + hint(name));
                 out.add(new Decl(p, value, where));
             }
         }
     }
 
     private static String hint(String name) {
-        if (name.equals("display") || name.startsWith("grid")) return " Usa Row, Column o flex-wrap.";
-        if (name.equals("float") || name.equals("position")) return " Usa Row y Column.";
+        if (name.equals("display") || name.startsWith("grid")) return " Use Row, Column or flex-wrap.";
+        if (name.equals("float") || name.equals("position")) return " Use Row and Column.";
         List<String> all = new ArrayList<>(List.of("background", "padding", "margin", "border"));
         for (Prop p : Prop.values()) all.add(p.css);
         String best = closest(name, all);
-        return best == null ? "" : " ¿Quisiste decir " + best + "?";
+        return best == null ? "" : " Did you mean " + best + "?";
     }
 
     static String closest(String name, Iterable<String> options) {
@@ -254,7 +254,7 @@ final class Css {
         return row[b.length()];
     }
 
-    // ---- valores ----
+    // ---- values ----
 
     static Object value(Decl d, Map<String, String> vars) {
         String v = resolve(d.value, vars, d.where, 0);
@@ -278,7 +278,7 @@ final class Css {
             };
         } catch (IllegalArgumentException e) {
             String detail = e.getMessage() == null || e instanceof NumberFormatException ? "" : " (" + e.getMessage() + ")";
-            throw new CssException(d.where + "  valor inválido para " + d.prop.css + ": \"" + v + "\"" + detail);
+            throw new CssException(d.where + "  invalid value for " + d.prop.css + ": \"" + v + "\"" + detail);
         }
     }
 
@@ -286,12 +286,12 @@ final class Css {
         int i = value.indexOf("var(");
         if (i < 0) return value;
         int end = value.indexOf(')', i);
-        if (end < 0 || depth > 20) throw new CssException(where + "  var() mal escrito: " + value);
+        if (end < 0 || depth > 20) throw new CssException(where + "  malformed var(): " + value);
         String name = value.substring(i + 4, end).trim();
         String found = vars.get(name);
         if (found == null) {
             String near = closest(name, vars.keySet());
-            throw new CssException(where + "  la variable " + name + " no existe." + (near == null ? "" : " ¿Quisiste decir " + near + "?"));
+            throw new CssException(where + "  the variable " + name + " does not exist." + (near == null ? "" : " Did you mean " + near + "?"));
         }
         return resolve(value.substring(0, i) + found + value.substring(end + 1), vars, where, depth + 1);
     }
@@ -312,7 +312,7 @@ final class Css {
 
     private static String keyword(Prop p, String v) {
         Set<String> valid = WORDS.get(p);
-        if (!valid.contains(v)) throw new IllegalArgumentException("usa " + String.join(", ", new java.util.TreeSet<>(valid)));
+        if (!valid.contains(v)) throw new IllegalArgumentException("use " + String.join(", ", new java.util.TreeSet<>(valid)));
         return v;
     }
 
@@ -336,10 +336,10 @@ final class Css {
                 return a << 24 | Integer.parseInt(p[0]) << 16 | Integer.parseInt(p[1]) << 8 | Integer.parseInt(p[2]);
             }
         }
-        throw new IllegalArgumentException("color desconocido");
+        throw new IllegalArgumentException("unknown color");
     }
 
-    /** Separa por el carácter indicado sin romper lo que va entre paréntesis. */
+    /** Splits by the given character without breaking what is inside parentheses. */
     private static List<String> split(String v, char separator) {
         List<String> out = new ArrayList<>();
         int depth = 0, start = 0;
@@ -360,7 +360,7 @@ final class Css {
     private static Style.Shadow shadow(String v) {
         if (v.equals("none")) return new Style.Shadow(0, 0, 0, 0);
         List<String> p = split(v, ' ');
-        if (p.size() != 4) throw new IllegalArgumentException("se escribe \"x y difuminado color\"");
+        if (p.size() != 4) throw new IllegalArgumentException("write it as \"x y blur color\"");
         return new Style.Shadow(length(p.get(0)), length(p.get(1)), length(p.get(2)), color(p.get(3)));
     }
 
@@ -369,7 +369,7 @@ final class Css {
         float x = 0, y = 0, scale = 1, rotate = 0;
         for (String f : split(v, ' ')) {
             int open = f.indexOf('(');
-            if (open < 0 || !f.endsWith(")")) throw new IllegalArgumentException("se esperaba una función");
+            if (open < 0 || !f.endsWith(")")) throw new IllegalArgumentException("expected a function");
             String[] a = f.substring(open + 1, f.length() - 1).split("\\s*,\\s*");
             switch (f.substring(0, open)) {
                 case "scale" -> scale = Float.parseFloat(a[0]);
@@ -380,7 +380,7 @@ final class Css {
                     x = length(a[0]);
                     y = a.length > 1 ? length(a[1]) : 0;
                 }
-                default -> throw new IllegalArgumentException("usa scale, rotate o translate");
+                default -> throw new IllegalArgumentException("use scale, rotate or translate");
             }
         }
         return new Transform(x, y, scale, rotate);
@@ -399,7 +399,7 @@ final class Css {
             if (!name.equals("all")) {
                 prop = Prop.byCss(name);
                 if (prop == null || !ANIMATABLE.contains(prop)) {
-                    throw new IllegalArgumentException(name + " no se puede animar; usa opacity, transform, background, color, border-color o border-radius");
+                    throw new IllegalArgumentException(name + " cannot be animated; use opacity, transform, background, color, border-color or border-radius");
                 }
             }
             double millis = 200, delay = 0;
@@ -429,7 +429,7 @@ final class Css {
                         case "ease-in" -> Curve.EASE_IN;
                         case "ease-out" -> Curve.EASE_OUT;
                         case "ease-in-out" -> Curve.EASE_IN_OUT;
-                        default -> throw new IllegalArgumentException("no entiendo \"" + w + "\"");
+                        default -> throw new IllegalArgumentException("cannot understand \"" + w + "\"");
                     };
                 }
             }

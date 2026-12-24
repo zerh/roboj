@@ -10,7 +10,7 @@ import roboj.platform.Bitmap;
 import roboj.ui.Canvas;
 import roboj.ui.Font;
 
-/** Dibujo sobre el Canvas de Android, que por dentro es Skia. */
+/** Drawing on Android's Canvas, which is Skia inside. */
 final class AndroidCanvas implements Canvas {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);

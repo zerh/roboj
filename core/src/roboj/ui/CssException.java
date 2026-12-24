@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Error de estilos con el lugar exacto. */
+/** Style error with its exact place. */
 @SuppressWarnings("serial")
 public final class CssException extends RuntimeException {
     public CssException(String message) {

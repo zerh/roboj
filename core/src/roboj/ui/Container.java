@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Caja flexible. {@link Row} y {@link Column} solo cambian la dirección. */
+/** Flex box. {@link Row} and {@link Column} only change the direction. */
 public abstract class Container extends Component {
     private record Line(List<Component> items, float main, float cross) {}
 
@@ -79,7 +79,7 @@ public abstract class Container extends Component {
                 used += main(c);
             }
         }
-        // Si no cabe a lo ancho, se encogen los textos y contenedores, que saben repartirse en líneas.
+        // If it does not fit in width, texts and containers shrink, since they can break into lines.
         if (row && used > mainAvail + 0.5f) {
             float over = used - mainAvail, shrinkable = 0;
             for (Component c : items) if (canShrink(c)) shrinkable += c.w;
@@ -103,7 +103,7 @@ public abstract class Container extends Component {
         }
         float crossMax = 0;
         for (Component c : items) crossMax = Math.max(crossMax, cross(c));
-        // Con el tamaño cruzado ya conocido, se estiran los que lo pidan.
+        // With the cross size known, stretch the ones that ask for it.
         if (!crossFill) {
             for (Component c : items) {
                 if (align(c).equals("stretch") && cross(c) < crossMax - 0.01f) {

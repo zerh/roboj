@@ -11,8 +11,8 @@ import java.util.function.Supplier;
 import roboj.signal.Reactive;
 
 /**
- * Lista larga: solo existen las filas visibles. {@code key} identifica cada elemento, para
- * conservar su fila cuando la lista cambia.
+ * Long list: only the visible rows exist. {@code key} identifies each element, to keep its row
+ * when the list changes.
  */
 public class ListView<T> extends Scroller {
     private static final float OVERSCAN = 160;
@@ -35,7 +35,7 @@ public class ListView<T> extends Scroller {
             items = List.copyOf(source.get());
             Set<Object> keys = new HashSet<>();
             for (T t : items) {
-                if (!keys.add(key.apply(t))) throw new IllegalStateException("ListView: la clave " + key.apply(t) + " está repetida");
+                if (!keys.add(key.apply(t))) throw new IllegalStateException("ListView: the key " + key.apply(t) + " is repeated");
             }
             heights.keySet().retainAll(keys);
             changed = !mounted.isEmpty();
@@ -48,7 +48,7 @@ public class ListView<T> extends Scroller {
         return "ListView";
     }
 
-    /** Lleva la lista hasta un elemento. */
+    /** Scrolls the list to an element. */
     public void scrollTo(int index) {
         stop();
         float at = 0;
@@ -90,7 +90,7 @@ public class ListView<T> extends Scroller {
         update();
     }
 
-    /** Monta las filas que se ven, mide las nuevas y desmonta las que quedaron lejos. */
+    /** Mounts the visible rows, measures new ones and unmounts those far away. */
     private void update() {
         float width = innerW();
         if (width != rowWidth) {
@@ -98,7 +98,7 @@ public class ListView<T> extends Scroller {
             estimated = false;
             rowWidth = width;
         }
-        // Tras un cambio en los datos, cada fila se desliza desde donde estaba y las nuevas aparecen.
+        // After a data change, each row slides from where it was and new ones fade in.
         boolean animate = changed;
         changed = false;
         Map<Object, Float> places = new HashMap<>();
@@ -115,7 +115,7 @@ public class ListView<T> extends Scroller {
                 view.applyStyle(false);
                 view.layout(width, true, INF, false);
                 Float before = heights.put(k, view.h);
-                // Si una fila de más arriba resultó de otro tamaño, se compensa para que nada salte.
+                // If a row above turned out a different size, compensate so nothing jumps.
                 if (top + rowH < offset && before == null) shift(view.h - rowH);
                 rowH = view.h;
                 view.x = insetX();
@@ -137,7 +137,7 @@ public class ListView<T> extends Scroller {
         }
         children.clear();
         children.addAll(visible);
-        // El alto supuesto se fija con las primeras filas reales: si cambiara después, la lista saltaría.
+        // The estimated height is fixed with the first real rows: if it changed later, the list would jump.
         if (!estimated && !visible.isEmpty()) {
             float sum = 0;
             for (Component c : visible) sum += c.h;

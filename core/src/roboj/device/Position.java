@@ -1,4 +1,4 @@
 package roboj.device;
 
-/** Lugar en grados. {@code accuracy} es el margen de error, en metros. */
+/** A place in degrees. {@code accuracy} is the margin of error, in meters. */
 public record Position(double latitude, double longitude, double accuracy) {}

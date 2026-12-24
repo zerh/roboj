@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publica las capturas de shots/ en la rama "screenshots", junto a las del otro teléfono.
+# Publishes the captures in shots/ to the "screenshots" branch, next to those of the other phone.
 set -e
 ls shots/* >/dev/null 2>&1 || exit 0
 git config --global user.name "github-actions[bot]"

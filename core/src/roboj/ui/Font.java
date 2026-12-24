@@ -1,4 +1,4 @@
 package roboj.ui;
 
-/** Tamaño en puntos y peso: 400 normal, 600 seminegrita, 700 negrita. */
+/** Size in points and weight: 400 regular, 600 semibold, 700 bold. */
 public record Font(float size, int weight) {}

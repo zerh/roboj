@@ -31,14 +31,14 @@ import roboj.platform.Window;
 import roboj.ui.Tasks;
 
 /**
- * Teléfono de mentira para probar apps sin pantalla. Cada letra mide la mitad del tamaño de la
- * fuente. Cambia sus campos para decidir qué responde y léelos para comprobar qué se le pidió.
+ * Fake phone to test apps without a screen. Each letter is half as wide as the font size. Change
+ * its fields to decide how it answers, and read them to check what it was asked.
  */
 public class FakePlatform implements Platform {
     public boolean ios = true;
-    /** Servicios cuyo permiso niega el usuario: "camera", "notifications" o "location". */
+    /** Services whose permission the user denies: "camera", "notifications" or "location". */
     public final Set<String> denied = new HashSet<>();
-    /** Lo que devuelven la cámara y la galería; nulo si el usuario cancela. */
+    /** What the camera and the gallery return; null if the user cancels. */
     public Photo nextPhoto = new Photo(new byte[] {1});
     public Position position = new Position(18.4861, -69.9312, 5);
     public final Map<String, byte[]> stored = new HashMap<>();
@@ -46,14 +46,14 @@ public class FakePlatform implements Platform {
     public final List<String> notifications = new ArrayList<>(), opened = new ArrayList<>(), shared = new ArrayList<>();
     public String clipboard;
     public int vibrations, settingsOpened, frames;
-    /** Campo que se edita con el control nativo, si {@link #nativeText} es verdadero. */
+    /** Field being edited with the native control, if {@link #nativeText} is true. */
     public Editable editing;
     public boolean nativeText;
 
     private final Thread owner = Thread.currentThread();
     private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
 
-    /** Espera el trabajo en segundo plano y atiende sus respuestas, en el hilo de la prueba. */
+    /** Waits for background work and handles its answers, on the test's thread. */
     public void finishBackgroundWork() {
         do {
             Tasks.awaitIdle();
@@ -75,7 +75,7 @@ public class FakePlatform implements Platform {
     @Override public Camera camera() { return a -> answer("camera", a, nextPhoto); }
     @Override public Gallery gallery() { return a -> answer("gallery", a, nextPhoto); }
     @Override public Location location() { return a -> answer("location", a, position); }
-    @Override public Share share() { return (text, photo) -> shared.add(text != null ? text : "foto"); }
+    @Override public Share share() { return (text, photo) -> shared.add(text != null ? text : "photo"); }
     @Override public Vibration vibration() { return () -> vibrations++; }
 
     @Override
@@ -96,7 +96,7 @@ public class FakePlatform implements Platform {
         };
     }
 
-    /** Los dos primeros bytes de los datos son el ancho y el alto. */
+    /** The first two bytes of the data are the width and the height. */
     @Override
     public Images images() {
         return (data, max) -> data.length < 2 ? null : new Bitmap() {
@@ -128,7 +128,7 @@ public class FakePlatform implements Platform {
                     a.denied();
                     return;
                 }
-                notifications.add(title + ": " + body + (delay > 0 ? " (en " + delay / 1000 + " s)" : ""));
+                notifications.add(title + ": " + body + (delay > 0 ? " (in " + delay / 1000 + " s)" : ""));
                 a.ok(null);
             }
 

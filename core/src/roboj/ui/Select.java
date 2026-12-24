@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 import roboj.signal.Signal;
 
-/** Campo para elegir una opción de una lista. */
+/** Field to choose one option from a list. */
 public class Select<T> extends Component {
     private final String placeholder;
     private Function<T, String> show = String::valueOf;
@@ -24,7 +24,7 @@ public class Select<T> extends Component {
         return this;
     }
 
-    /** Cómo se escribe cada opción: {@code show(Category::name)}. */
+    /** How each option is written: {@code show(Category::name)}. */
     public Select<T> show(Function<T, String> text) {
         show = text;
         return this;

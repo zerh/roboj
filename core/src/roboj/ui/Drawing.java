@@ -2,7 +2,7 @@ package roboj.ui;
 
 import java.util.function.Supplier;
 
-/** Espacio para dibujar a mano: gráficos, medidores, animaciones. */
+/** Space to draw by hand: charts, gauges, animations. */
 public class Drawing extends Component {
     private Painter painter;
 
@@ -10,7 +10,7 @@ public class Drawing extends Component {
         this.painter = painter;
     }
 
-    /** Vuelve a dibujar cuando cambian los signals que lee {@code painter}. */
+    /** Redraws when the signals read by {@code painter} change. */
     public Drawing(Supplier<Painter> painter) {
         bind(() -> {
             this.painter = painter.get();

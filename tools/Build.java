@@ -6,12 +6,12 @@ import java.util.jar.*;
 import java.util.stream.*;
 import javax.tools.ToolProvider;
 
-/** Compila RoboJ sin dependencias. Uso: java tools/Build.java [test] */
+/** Compiles RoboJ without dependencies. Usage: java tools/Build.java [test] */
 public class Build {
     static final Path OUT = Path.of("build/classes");
 
     public static void main(String[] args) throws Exception {
-        if (Runtime.version().feature() < 25) throw new IllegalStateException("Hace falta el JDK 25; este es el " + Runtime.version().feature());
+        if (Runtime.version().feature() < 25) throw new IllegalStateException("JDK 25 is needed; this is " + Runtime.version().feature());
         delete(OUT);
         Files.createDirectories(OUT);
         compile(OUT, null, "core/src", "lower/src", "desktop/src", "cli/src");
@@ -31,7 +31,7 @@ public class Build {
                 jar.closeEntry();
             }
         }
-        System.out.println("roboj.jar listo (" + Files.size(Path.of("roboj.jar")) / 1024 + " KB)");
+        System.out.println("roboj.jar ready (" + Files.size(Path.of("roboj.jar")) / 1024 + " KB)");
         if (args.length > 0 && args[0].equals("test")) {
             Path tests = Path.of("build/tests");
             delete(tests);

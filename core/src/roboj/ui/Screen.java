@@ -1,6 +1,6 @@
 package roboj.ui;
 
-/** Una pantalla completa. Extiende esta clase y agrega componentes en el constructor. */
+/** A full screen. Extend this class and add components in the constructor. */
 public abstract class Screen extends Column {
     private Header header;
 
@@ -9,7 +9,7 @@ public abstract class Screen extends Column {
         return "Screen";
     }
 
-    /** Muestra una barra superior con el título y el botón de volver. */
+    /** Shows a top bar with the title and the back button. */
     protected void title(String text) {
         if (header != null) removeChild(header);
         header = new Header(text);

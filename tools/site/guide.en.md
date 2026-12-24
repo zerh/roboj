@@ -5,7 +5,7 @@ You need [JDK 25](https://adoptium.net) and nothing else.
 ```bash
 git clone https://github.com/zerh/roboj
 cd roboj
-./roboj dev examples/tienda     # Windows: roboj dev examples\tienda
+./roboj dev examples/shop     # Windows: roboj dev examples\shop
 ```
 
 The first run builds RoboJ in a few seconds. To create your own app:
@@ -38,7 +38,7 @@ my-app/
   android/  ios/       generated the first time you build for each phone
 ```
 
-`android/` and `ios/` are yours to edit. RoboJ only rewrites the app code, the resources and the block marked `roboj:permisos`.
+`android/` and `ios/` are yours to edit. RoboJ only rewrites the app code, the resources and the block marked `roboj:permissions`.
 
 A square `res/icon.png` (1024 × 1024) becomes the icon on both platforms.
 
