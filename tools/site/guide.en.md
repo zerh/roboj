@@ -170,7 +170,7 @@ The line without a language is for everyone else, so write it in English. Save t
 
 For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes the ones each system needs.
 
-`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon and the block marked `roboj:permissions`.
+`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the block marked `roboj:permissions` and its own classes, in `java/roboj`. If you changed one of those, yours is left next to it with `.old` at the end.
 
 ### The res folder
 
@@ -380,7 +380,7 @@ The look of the app is in `res/styles.css`. This is the same Java, without that 
 labels
 ```
 
-Its code is in [the examples](../examples/#labels), with eleven more screens to copy. There are three ways to choose what to style:
+Its code is in [the examples](../examples/#labels), with twelve more screens to copy. There are three ways to choose what to style:
 
 ```css
 /* {Every button|Todos los botones} */
@@ -1006,6 +1006,62 @@ for (GeoJson.Feature f : GeoJson.read(text, json -> parseJson(json))) {
 
 The map does not rotate or tilt, and it does not calculate routes or search for addresses. For that, ask a service with `Http` and draw its answer.
 
+## Sound and music
+
+A short sound is one line. It does not stop the music the person was listening to, and it respects the silent switch:
+
+```java
+Audio.play("ding.mp3");
+```
+
+For something longer, `Audio.open` gives you a `Player`. Its state are signals, so the buttons and a `Slider` follow it by themselves:
+
+```sample
+player
+```
+
+| | |
+|---|---|
+| `play()` `pause()` `toggle()` | |
+| `seek(30)` | Goes to second 30 |
+| `volume(0.5)` | From 0 to 1 |
+| `playing()` | A signal with whether it is playing |
+| `progress()` | From 0 to 1. Changing it moves the sound, which is what the `Slider` does |
+| `position()` `duration()` | In seconds. The duration is 0 until it is known |
+| `onEnd(() -> ...)` | It reached the end |
+| `close()` | Frees it. Call it in `onUnmount` |
+
+The sound can be in `res/`, in `Files` or at an `https://` address. MP3, M4A and WAV work on both phones.
+
+**Outside of the app.** Normally the sound stops when the person leaves. With `background(new NowPlaying(title, artist))` it goes on, also with the phone locked, with its controls on the lock screen. RoboJ declares what each system asks for. If it stops because of a phone call, or because the headphones are unplugged, `playing()` finds out.
+
+In the simulator, Java only plays WAV. The rest advances in silence, as if it lasted three minutes.
+
+## Video
+
+```java
+new Video("https://example.com/intro.mp4");
+new Video("intro.mp4").autoplay().style("aspect-ratio: 1");
+```
+
+It is the player of each phone, with its controls, so it hardly adds to the size of the app. It takes all the width, in 16:9 unless you say otherwise. MP4 with H.264 works everywhere, and so do HLS broadcasts, which end in `.m3u8`. `video.player()` gives you the same `Player` as sound, while the video is on screen.
+
+The phone draws it over what RoboJ draws. That is why it hides by itself while there is a dialog or a menu open, and why you cannot put anything on top with `Stack`. In the simulator you see a black box, and a tap opens the video outside.
+
+YouTube does not give the file of its videos: open them with `Links.open`.
+
+## When the person leaves the app
+
+A phone stops what an app was doing shortly after it is closed. `Background.finish` asks for time to end something that had already started:
+
+```java
+Background.finish(() -> Http.send("POST", "https://api.example.com/orders", data),
+    answer -> toast("{Sent|Enviado}"),
+    error -> toast("{Could not send it|No se pudo enviar}"));
+```
+
+It is like [`Tasks.run`](#background-work), and it works the same on both phones: about 30 seconds on an iPhone and a minute on Android. It is not for long work or for something that repeats every so often, which RoboJ does not do yet. For music there is [`background`](#sound-and-music).
+
 ## Saving data
 
 There are three ways, and the first one is enough for many apps:
@@ -1335,6 +1391,7 @@ class ProductsTest {
 | `refresh()` | Pulls the list down to load it again |
 | `phone.nextPhoto`, `phone.position` | What the camera and the location will answer |
 | `phone.moveTo(latitude, longitude)` | The person moves, for `Location.watch` |
+| `phone.players`, `phone.sounds` | What it played, to move it with `at(seconds)` and `end()` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
@@ -1456,7 +1513,7 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 | `Layer` | Keeps on the GPU what is already drawn, on the systems that need it |
 | `Window`, `Texts`, `Images`, `Resources` | Surface, text measuring, pictures, files |
 | `TextInput` | Native text editing |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Phone services |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration`, `Media`, `Background` | Phone services |
 | `Disk`, `SqlEngine` | The app's folder and its SQLite, under `Storage`, `Files` and `Database` |
 
 | Implementation | Where |
@@ -1474,4 +1531,4 @@ What moves does not need to be drawn again either. Android already draws with th
 
 RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the [screenshots branch](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real phones, and the camera, location, notifications and sockets especially.
 
-Not there yet: adding libraries to an app, JSON, WebSocket, video, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
+Not there yet: adding libraries to an app, JSON, WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.

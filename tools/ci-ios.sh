@@ -26,6 +26,9 @@ cat shots/ios-out.txt shots/ios-err.txt || true
 du -sk "$APP" | awk '{print "SIZE of the app for the simulator: " $1 / 1024 " MB"}'
 grep 'walk: theme true true' shots/ios-err.txt
 grep 'DATA OK' shots/ios-out.txt shots/ios-err.txt
+grep -h 'MEDIA' shots/ios-out.txt shots/ios-err.txt || true
+grep -h 'MEDIA OK audio' shots/ios-out.txt shots/ios-err.txt
+grep -h 'MEDIA OK video' shots/ios-out.txt shots/ios-err.txt
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt | tail -1
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt > /dev/null
 if grep 'could not load the map' shots/ios-err.txt; then exit 1; fi

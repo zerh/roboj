@@ -42,6 +42,7 @@ import org.robovm.apple.usernotifications.UNUserNotificationCenter;
 import org.robovm.apple.usernotifications.UNUserNotificationCenterDelegateAdapter;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.device.Answer;
+import roboj.device.Background;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -54,6 +55,7 @@ import roboj.device.Vibration;
 import roboj.platform.Disk;
 import roboj.platform.FolderDisk;
 import roboj.platform.Images;
+import roboj.platform.Media;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
 import roboj.platform.SqlEngine;
@@ -70,6 +72,7 @@ final class IosPlatform implements Platform {
     /** iOS does not retain delegates: they must be kept while they work. */
     private NSObject pickerDelegate, notificationDelegate;
     private final Location location = new IosLocation();
+    private final Media media;
 
     /**
      * What background threads use from iOS. MobiVM 3.0.2 prepares each class the first time, and if two
@@ -91,6 +94,7 @@ final class IosPlatform implements Platform {
         this.view = view;
         this.fonts = fonts;
         this.editor = editor;
+        media = new IosMedia(view, new File(folder(), "files"));
     }
 
     @Override public Kind kind() { return Kind.IOS; }
@@ -229,6 +233,27 @@ final class IosPlatform implements Platform {
     }
 
     @Override public Location location() { return location; }
+    @Override public Media media() { return media; }
+
+    /** iOS gives about 30 seconds, and closes the app if it does not say that it finished. */
+    @Override
+    public Background background() {
+        return name -> {
+            UIApplication app = UIApplication.getSharedApplication();
+            long[] id = new long[1];
+            boolean[] ended = {false};
+            Runnable end = () -> {
+                synchronized (ended) {
+                    if (ended[0]) return;
+                    ended[0] = true;
+                }
+                app.endBackgroundTask(id[0]);
+            };
+            id[0] = app.beginBackgroundTask(name, end);
+            return end;
+        };
+    }
+
     @Override public Disk disk() { return new FolderDisk(folder()); }
     @Override public Disk cache() { return new FolderDisk(new File(NSPathUtilities.getHomeDirectory(), "Library/Caches/roboj")); }
     @Override public String appId() { return NSBundle.getMainBundle().getBundleIdentifier(); }

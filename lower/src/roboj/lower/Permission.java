@@ -16,7 +16,9 @@ import org.objectweb.asm.ClassReader;
 public enum Permission {
     CAMERA("camera", "roboj/device/Camera", List.of(), "NSCameraUsageDescription", "take photos"),
     LOCATION("location", "roboj/device/Location", List.of("ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"), "NSLocationWhenInUseUsageDescription", "know where you are"),
-    NOTIFICATIONS("notifications", "roboj/device/Notifications", List.of("POST_NOTIFICATIONS"), null, null);
+    NOTIFICATIONS("notifications", "roboj/device/Notifications", List.of("POST_NOTIFICATIONS"), null, null),
+    /** Sound that goes on outside of the app. iOS does not ask, but it has to be in Info.plist. */
+    PLAYBACK("playback", "roboj/device/NowPlaying", List.of("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK"), null, null);
 
     /** Tag of a class name in the constant pool of a .class file. */
     private static final int CLASS_CONSTANT = 7;

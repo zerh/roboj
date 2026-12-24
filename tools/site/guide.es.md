@@ -137,7 +137,7 @@ La línea sin idioma es para todos los demás, así que escríbela en inglés. G
 
 Para el icono, pon una imagen cuadrada de 1024 × 1024 en `res/icon.png`. RoboJ hace los que necesita cada sistema.
 
-`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado `roboj:permissions`.
+`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono, el bloque marcado `roboj:permissions` y sus propias clases, en `java/roboj`. Si habías cambiado una de ellas, la tuya queda al lado con `.old` al final.
 
 ### La carpeta res
 
@@ -281,7 +281,7 @@ El aspecto de la app está en `res/styles.css`. Este es el mismo Java, sin ese a
 ```=
 ```
 
-Su código está en [los ejemplos](../examples/#labels), con once pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
+Su código está en [los ejemplos](../examples/#labels), con doce pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
 
 ```=
 ```
@@ -726,6 +726,55 @@ GeoJSON es el formato habitual para rutas, barrios y listas de lugares. RoboJ lo
 
 El mapa no gira ni se inclina, y no calcula rutas ni busca direcciones. Para eso, pregúntale a un servicio con `Http` y dibuja su respuesta.
 
+## Sonido y música
+
+Un sonido corto es una línea. No detiene la música que la persona estaba oyendo, y respeta el interruptor de silencio:
+
+```=
+```
+
+Para algo más largo, `Audio.open` te da un `Player`. Su estado son signals, así que los botones y un `Slider` lo siguen solos:
+
+```=
+```
+
+| | |
+|---|---|
+| `play()` `pause()` `toggle()` | |
+| `seek(30)` | Va al segundo 30 |
+| `volume(0.5)` | De 0 a 1 |
+| `playing()` | Un signal que dice si está sonando |
+| `progress()` | De 0 a 1. Cambiarlo mueve el sonido, que es lo que hace el `Slider` |
+| `position()` `duration()` | En segundos. La duración es 0 hasta que se conoce |
+| `onEnd(() -> ...)` | Llegó al final |
+| `close()` | Lo libera. Llámalo en `onUnmount` |
+
+El sonido puede estar en `res/`, en `Files` o en una dirección `https://`. MP3, M4A y WAV funcionan en los dos teléfonos.
+
+**Fuera de la app.** Normalmente el sonido se detiene cuando la persona sale. Con `background(new NowPlaying(titulo, artista))` sigue, también con el teléfono bloqueado, con sus controles en la pantalla de bloqueo. RoboJ declara lo que pide cada sistema. Si se detiene por una llamada, o porque desconectaron los audífonos, `playing()` se entera.
+
+En el simulador, Java solo reproduce WAV. Lo demás avanza en silencio, como si durara tres minutos.
+
+## Video
+
+```=
+```
+
+Es el reproductor de cada teléfono, con sus controles, así que casi no aumenta el tamaño de la app. Toma todo el ancho, en 16:9 si no dices otra cosa. MP4 con H.264 funciona en todos lados, y también las transmisiones HLS, que terminan en `.m3u8`. `video.player()` te da el mismo `Player` que el sonido, mientras el video está en pantalla.
+
+El teléfono lo dibuja encima de lo que dibuja RoboJ. Por eso se esconde solo mientras hay un diálogo o un menú abierto, y por eso no puedes ponerle nada encima con `Stack`. En el simulador ves un recuadro negro, y un toque abre el video afuera.
+
+YouTube no da el archivo de sus videos: ábrelos con `Links.open`.
+
+## Cuando la persona sale de la app
+
+Un teléfono detiene lo que hacía una app poco después de cerrarla. `Background.finish` pide tiempo para terminar algo que ya había empezado:
+
+```=
+```
+
+Es como [`Tasks.run`](#trabajo-en-segundo-plano), y funciona igual en los dos teléfonos: unos 30 segundos en un iPhone y un minuto en Android. No es para un trabajo largo ni para algo que se repite cada cierto tiempo, que RoboJ todavía no hace. Para la música está [`background`](#sonido-y-musica).
+
 ## Guardar datos
 
 Hay tres formas, y la primera les basta a muchas apps:
@@ -929,6 +978,7 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 | `refresh()` | Tira de la lista hacia abajo para cargarla otra vez |
 | `phone.nextPhoto`, `phone.position` | Lo que responderán la cámara y la ubicación |
 | `phone.moveTo(latitud, longitud)` | La persona se mueve, para `Location.watch` |
+| `phone.players`, `phone.sounds` | Lo que reprodujo, para moverlo con `at(segundos)` y `end()` |
 | `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | Lo que hizo la app |
 
@@ -1046,7 +1096,7 @@ El núcleo tiene los componentes, el estado, la distribución, el CSS y los gest
 | `Layer` | Guarda en la GPU lo que ya está dibujado, en los sistemas que lo necesitan |
 | `Window`, `Texts`, `Images`, `Resources` | Superficie, medida del texto, imágenes, archivos |
 | `TextInput` | Edición de texto nativa |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Servicios del teléfono |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration`, `Media`, `Background` | Servicios del teléfono |
 | `Disk`, `SqlEngine` | La carpeta de la app y su SQLite, debajo de `Storage`, `Files` y `Database` |
 
 | Implementación | Dónde |
@@ -1064,4 +1114,4 @@ Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU
 
 RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.
 
-Aún no hay: librerías externas en una app, JSON, WebSocket, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.
+Aún no hay: librerías externas en una app, JSON, WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.

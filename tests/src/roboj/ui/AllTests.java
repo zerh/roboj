@@ -440,6 +440,7 @@ public final class AllTests {
         MapTests.all((name, body) -> test(name, body::run));
         LookTests.all((name, body) -> test(name, body::run));
         GestureTests.all((name, body) -> test(name, body::run));
+        MediaTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));
         LayerTests.all((name, check) -> test(name, check::run));
         test("grow survives a later style", () -> {

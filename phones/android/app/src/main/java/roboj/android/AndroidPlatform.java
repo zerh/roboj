@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import roboj.device.Answer;
+import roboj.device.Background;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -33,6 +34,7 @@ import roboj.device.Vibration;
 import roboj.platform.Disk;
 import roboj.platform.FolderDisk;
 import roboj.platform.Images;
+import roboj.platform.Media;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
 import roboj.platform.SqlEngine;
@@ -50,6 +52,7 @@ final class AndroidPlatform implements Platform {
     private final Fonts fonts;
     private final Requests requests;
     private final NativeEditor editor;
+    private final Media media;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     AndroidPlatform(Activity activity, RobojView view, Fonts fonts, Requests requests, NativeEditor editor) {
@@ -58,6 +61,7 @@ final class AndroidPlatform implements Platform {
         this.fonts = fonts;
         this.requests = requests;
         this.editor = editor;
+        media = new AndroidMedia(activity, view);
     }
 
     static byte[] readAll(InputStream in) throws IOException {
@@ -205,6 +209,8 @@ final class AndroidPlatform implements Platform {
 
     // ---- everything else ----
 
+    @Override public Media media() { return media; }
+    @Override public Background background() { return name -> WorkService.begin(activity.getApplicationContext()); }
     @Override public Location location() { return new AndroidLocation(activity, requests); }
     @Override public Disk disk() { return new FolderDisk(new File(activity.getFilesDir(), "roboj")); }
     @Override public Disk cache() { return new FolderDisk(new File(activity.getCacheDir(), "roboj")); }

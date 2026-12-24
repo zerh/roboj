@@ -38,6 +38,7 @@ public final class UI {
     float width, height, insetTop, insetBottom;
     private String css;
     private boolean styleDirty = true, layoutDirty = true, forceStyle, moving, lessMotion;
+    final List<Video> videos = new ArrayList<>();
     private int layoutPass;
     private double askAgain = Double.NEGATIVE_INFINITY;
 
@@ -292,6 +293,11 @@ public final class UI {
             }
         }
         if (nativeInput && focused instanceof Field<?> f) platform.textInput().update(f.editable);
+        if (!videos.isEmpty()) {
+            Component top = navigator.top();
+            boolean free = overlays.top() == null && !navigator.moving();
+            for (Video v : List.copyOf(videos)) v.follow(free && v.isInside(top));
+        }
     }
 
     // ---- focus and keyboard ----

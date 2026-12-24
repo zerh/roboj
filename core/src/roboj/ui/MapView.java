@@ -2,9 +2,6 @@ package roboj.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import roboj.anim.Curve;
@@ -15,6 +12,7 @@ import roboj.map.Viewport;
 import roboj.map.Shape;
 import roboj.map.TileBoard;
 import roboj.map.Tiles;
+import roboj.platform.Later;
 import roboj.platform.Words;
 import roboj.signal.Signal;
 
@@ -29,12 +27,6 @@ import roboj.signal.Signal;
  * </pre>
  */
 public class MapView extends Fluent<MapView> implements Movable {
-    private static final ScheduledExecutorService LATER = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "roboj-map");
-        t.setDaemon(true);
-        return t;
-    });
-
     private static final class Marker {
         final Component view;
         Position place;
@@ -392,11 +384,10 @@ public class MapView extends Fluent<MapView> implements Movable {
     private void retry() {
         if (retrying) return;
         retrying = true;
-        var window = ui.platform.window();
-        LATER.schedule(() -> window.run(() -> {
+        Later.run(boards.get(0).retryIn() + 100, () -> {
             retrying = false;
             repaint();
-        }), boards.get(0).retryIn() + 100, TimeUnit.MILLISECONDS);
+        });
     }
 
     @Override

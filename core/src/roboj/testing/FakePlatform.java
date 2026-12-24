@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import roboj.device.Answer;
+import roboj.device.Background;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -25,6 +26,9 @@ import roboj.jvm.JvmSqlEngine;
 import roboj.platform.Disk;
 import roboj.platform.Editable;
 import roboj.platform.Images;
+import roboj.platform.Media;
+import roboj.platform.Playback;
+import roboj.platform.VideoBox;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
 import roboj.platform.SqlEngine;
@@ -88,6 +92,51 @@ public class FakePlatform implements Platform {
     @Override public Camera camera() { return a -> answer("camera", a, nextPhoto); }
     @Override public Gallery gallery() { return a -> answer("gallery", a, nextPhoto); }
     @Override public Share share() { return (text, photo) -> shared.add(text != null ? text : "photo"); }
+    /** What the app opened to play, from first to last. */
+    public final List<FakePlayback> players = new ArrayList<>();
+    /** The short sounds. */
+    public final List<String> sounds = new ArrayList<>();
+    /** How many times it asked for time to finish something, and how many are still working. */
+    public int backgroundWork, stillWorking;
+
+    @Override
+    public Media media() {
+        return new Media() {
+            @Override
+            public Playback audio(String source, Playback.Listener listener) {
+                FakePlayback p = new FakePlayback(source, listener);
+                players.add(p);
+                return p;
+            }
+
+            @Override
+            public VideoBox video(String source, Playback.Listener listener) {
+                FakePlayback p = (FakePlayback) audio(source, listener);
+                return new VideoBox() {
+                    @Override public Playback playback() { return p; }
+                    @Override public void place(float x, float y, float w, float h, float left, float top, float right, float bottom) { p.visible = new float[] {left, top, right, bottom}; }
+                    @Override public void hide() { p.visible = null; }
+                    @Override public boolean embedded() { return true; }
+                    @Override public void openOutside() {}
+                };
+            }
+
+            @Override
+            public void sound(String source) {
+                sounds.add(source);
+            }
+        };
+    }
+
+    @Override
+    public Background background() {
+        return name -> {
+            backgroundWork++;
+            stillWorking++;
+            return () -> stillWorking--;
+        };
+    }
+
     @Override public Vibration vibration() { return () -> vibrations++; }
 
     @Override

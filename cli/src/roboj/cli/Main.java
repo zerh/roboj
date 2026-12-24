@@ -154,14 +154,18 @@ public final class Main {
         String slug = p.name().replaceAll("[^A-Za-z0-9]+", "");
         PhoneBuild.copyResources("roboj/templates/" + platform, dir, (name, bytes) -> {
             // What already exists is yours: you can change permissions, icons and versions without losing them.
-            if (Files.exists(dir.resolve(name))) return null;
+            if (Files.exists(dir.resolve(name)) && !name.contains("java/roboj/")) return null;
             if (name.endsWith(".jar")) return bytes;
             String text = new String(bytes, StandardCharsets.UTF_8);
             boolean properties = name.endsWith(".properties"), xml = name.endsWith(".xml");
             String shown = xml ? xml(p.name()) : properties ? escape(p.name()) : p.name();
-            return text.replace("@NAME@", shown).replace("@ID@", id).replace("@SLUG@", slug.isEmpty() ? "App" : slug).replace("@EXEC@", slug.isEmpty() ? "App" : slug)
-                    .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass()).getBytes(StandardCharsets.UTF_8);
+            String filled = text.replace("@NAME@", shown).replace("@ID@", id).replace("@SLUG@", slug.isEmpty() ? "App" : slug).replace("@EXEC@", slug.isEmpty() ? "App" : slug)
+                    .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass());
+            if (name.contains("java/roboj/")) keep(dir, name, filled);
+            return filled.getBytes(StandardCharsets.UTF_8);
         });
+        Files.writeString(dir.resolve(WRITTEN), WROTE.toString());
+        WROTE.setLength(0);
         declarePermissions(p, classes, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
         PhoneBuild.jar(classes, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
@@ -192,6 +196,35 @@ public final class Main {
         return dir;
     }
 
+    /** Which files RoboJ wrote and what they said, to know whether someone changed them. */
+    private static final String WRITTEN = ".roboj";
+    private static final StringBuilder WROTE = new StringBuilder();
+
+    /**
+     * The code that connects RoboJ with the phone has to be the one of this version, so it is written
+     * again. If someone had changed it, theirs is left next to it.
+     */
+    private static void keep(Path dir, String name, String next) {
+        try {
+            keepOld(dir, name, next);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static void keepOld(Path dir, String name, String next) throws IOException {
+        String mark = name + " " + Integer.toHexString(next.hashCode()) + "\n";
+        WROTE.append(mark);
+        Path file = dir.resolve(name);
+        if (!Files.exists(file)) return;
+        String now = Files.readString(file);
+        if (now.equals(next)) return;
+        String before = Files.exists(dir.resolve(WRITTEN)) ? Files.readString(dir.resolve(WRITTEN)) : "";
+        if (before.contains(name + " " + Integer.toHexString(now.hashCode()) + "\n")) return;
+        Files.writeString(file.resolveSibling(file.getFileName() + ".old"), now);
+        System.out.println("Updated " + name + ". What it said before is in " + file.getFileName() + ".old");
+    }
+
     private static final String FROM = "<!-- roboj:permissions -->", TO = "<!-- /roboj:permissions -->";
 
     /** Rewrites the marked block of the manifest; the rest of the file is left alone. */
@@ -209,6 +242,8 @@ public final class Main {
         for (Permission x : used) {
             if (android) {
                 for (String name : x.android) b.append(indent).append("<uses-permission android:name=\"android.permission.").append(name).append("\" />\n");
+            } else if (x == Permission.PLAYBACK) {
+                b.append(indent).append("<key>UIBackgroundModes</key>\n").append(indent).append("<array><string>audio</string></array>\n");
             } else if (x.ios != null) {
                 String reason = p.settings.getProperty(x.key);
                 if (reason == null) {
@@ -217,6 +252,9 @@ public final class Main {
                 }
                 b.append(indent).append("<key>").append(x.ios).append("</key>\n").append(indent).append("<string>").append(xml(reason)).append("</string>\n");
             }
+        }
+        if (android && used.contains(Permission.PLAYBACK) && !text.contains("roboj.android.PlayerService")) {
+            System.out.println("Tip: this project is from before 0.11. For the sound to go on outside of the app, copy the two <service> of a new project into AndroidManifest.xml.");
         }
         Files.writeString(file, text.substring(0, from) + b + indent + text.substring(to));
         if (!used.isEmpty()) System.out.println("Permissions found: " + used.stream().map(x -> x.key).collect(java.util.stream.Collectors.joining(", ")));

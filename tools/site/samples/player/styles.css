@@ -1,0 +1,11 @@
+.page  { padding: 12 28; gap: 4; }
+.cover { aspect-ratio: 1; border-radius: 28; background: #7c3aed; align-items: center; justify-content: center; margin: 0 0 24 0; box-shadow: 0 16 40 rgba(124, 58, 237, 0.4); }
+.note  { width: 96; height: 96; color: rgba(255, 255, 255, 0.9); }
+
+.song   { font-size: 24; font-weight: 700; }
+.artist { color: var(--muted); font-size: 17; margin: 0 0 14 0; }
+.time   { color: var(--muted); font-size: 13; }
+
+.controls { justify-content: center; gap: 26; margin: 10 0 0 0; }
+.play { width: 72; height: 72; border-radius: 36; padding: 0; font-size: 22; }
+.side { width: 52; height: 52; border-radius: 26; padding: 0; font-size: 20; background: transparent; color: var(--text); }

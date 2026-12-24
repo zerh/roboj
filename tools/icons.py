@@ -6,7 +6,7 @@ DOWN=chevron-down UP=chevron-up BACK=arrow-left FORWARD=arrow-right MENU=menu MO
 SAVE=save SHARE=share-2 DOWNLOAD=download UPLOAD=upload HEART=heart STAR=star PIN=map-pin MAP=map PHONE=phone MAIL=mail
 CHAT=message-circle CART=shopping-cart CARD=credit-card CHART=chart-column TASKS=list-checks FILE=file-text FOLDER=folder
 LOCK=lock EYE=eye EYE_OFF=eye-off INFO=info WARNING=triangle-alert HELP=circle-help LOGOUT=log-out REFRESH=refresh-cw
-FILTER=funnel TAG=tag TRUCK=truck STORE=store WALLET=wallet QR=qr-code LINK=link GLOBE=globe SUN=sun MOON=moon OFFLINE=wifi-off""".split()
+FILTER=funnel TAG=tag TRUCK=truck STORE=store WALLET=wallet QR=qr-code LINK=link GLOBE=globe SUN=sun MOON=moon PLAY=play PAUSE=pause PREVIOUS=skip-back NEXT=skip-forward VOLUME=volume-2 MUSIC=music OFFLINE=wifi-off""".split()
 def attrs(t): return dict(re.findall(r'([\w-]+)="([^"]*)"', t))
 def f(v): return ('%.3f' % float(v)).rstrip('0').rstrip('.')
 out = []

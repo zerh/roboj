@@ -40,6 +40,9 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
-        if (!view.back()) finish();
+        if (view.back()) return;
+        // The music goes on, and coming back finds the app as it was.
+        if (PlayerService.active()) moveTaskToBack(true);
+        else finish();
     }
 }

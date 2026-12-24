@@ -29,6 +29,11 @@ final class Navigator {
         return new ArrayList<>(stack);
     }
 
+    /** Whether a screen is entering or leaving. */
+    boolean moving() {
+        return change != null;
+    }
+
     Page top() {
         return stack.isEmpty() ? null : stack.get(stack.size() - 1);
     }

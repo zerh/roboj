@@ -2,6 +2,24 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- `Audio.play` for short sounds and `Audio.open` for music, with a `Player` whose state are signals.
+- `player.background(new NowPlaying(...))`: the sound goes on outside of the app, with controls on the lock screen.
+- `Video`, with the player of each phone inside the app.
+- `Background.finish` ends something that had started although the person leaves the app.
+- Icons `PLAY`, `PAUSE`, `PREVIOUS`, `NEXT`, `VOLUME` and `MUSIC`.
+
+### Fixed
+
+- After updating RoboJ, an app that already had its `android/` or `ios/` folder kept the classes of the previous version there, and stopped compiling. Now they are updated, and what you had changed is kept with `.old` at the end.
+
+### Changed
+
+- **Breaking:** if you implement `Platform` yourself, it has two new methods, `media` and `background`.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added

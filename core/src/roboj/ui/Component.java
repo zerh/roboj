@@ -203,6 +203,11 @@ public abstract class Component {
         ui = null;
     }
 
+    final boolean isInside(Component other) {
+        for (Component c = this; c != null; c = c.parent) if (c == other) return true;
+        return false;
+    }
+
     final void invalidate() {
         if (ui != null) ui.invalidateLayout();
     }

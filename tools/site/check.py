@@ -39,6 +39,7 @@ abstract class Context extends Screen {
     static final Database db = Shops.db;
     Computed<List<Product>> found;
     Signal<Integer> volume = signal(0), from = signal(0), to = signal(0); void search() {}
+    byte[] data;
     void like() {} MapView map; Map<?, ?> parseJson(String s) { return Map.of(); }
     String bigFile, text, address;
     void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
