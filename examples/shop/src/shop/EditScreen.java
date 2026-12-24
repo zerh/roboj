@@ -6,7 +6,6 @@ import java.util.List;
 import roboj.device.Camera;
 import roboj.device.Gallery;
 import roboj.device.Photo;
-import roboj.device.Storage;
 import roboj.signal.Signal;
 import roboj.ui.*;
 
@@ -23,8 +22,7 @@ public class EditScreen extends Screen {
             name.set(product.name());
             category.set(product.category());
             notes.set(product.notes());
-            byte[] saved = Storage.read(product.photoKey());
-            if (saved != null) photo.set(new Photo(saved));
+            photo.set(Store.photo(product));
         }
         Column form = new Column(
             new Image(photo, "Product photo").addClass("photo").visible(() -> photo.get() != null, Motion.FADE),
@@ -46,16 +44,15 @@ public class EditScreen extends Screen {
     }
 
     private void save(Product old) {
-        Product p = new Product(old == null ? Store.nextId() : old.id(), name.get().strip(), category.get(), old == null ? 1 : old.stock(), notes.get());
-        if (photo.get() != null) Storage.write(p.photoKey(), photo.get().data());
-        Store.save(p);
+        long id = old == null ? 0 : old.id();
+        int stock = old == null ? 1 : old.stock();
+        Store.save(new Product(id, name.get().strip(), category.get(), stock, notes.get()), photo.get());
         back();
     }
 
     private void delete(Product p) {
         Dialog.confirm("Delete " + p.name() + "?", () -> {
-            Store.products.remove(p);
-            Storage.remove(p.photoKey());
+            Store.delete(p);
             back();
         });
     }

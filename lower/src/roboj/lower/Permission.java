@@ -45,16 +45,20 @@ public enum Permission {
         Set<Permission> out = EnumSet.noneOf(Permission.class);
         try (Stream<Path> files = Files.walk(classes)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) {
-                ClassReader r = new ClassReader(Files.readAllBytes(p));
-                char[] buffer = new char[r.getMaxStringLength()];
-                for (int i = 1; i < r.getItemCount(); i++) {
-                    int at = r.getItem(i);
-                    if (at == 0 || r.readByte(at - 1) != CLASS_CONSTANT) continue;
-                    String name = r.readUTF8(at, buffer);
-                    for (Permission x : values()) if (name.equals(x.service)) out.add(x);
-                }
+                byte[] code = Files.readAllBytes(p);
+                for (Permission x : values()) if (mentions(code, x.service)) out.add(x);
             }
         }
         return out;
+    }
+
+    static boolean mentions(byte[] classFile, String type) {
+        ClassReader r = new ClassReader(classFile);
+        char[] buffer = new char[r.getMaxStringLength()];
+        for (int i = 1; i < r.getItemCount(); i++) {
+            int at = r.getItem(i);
+            if (at != 0 && r.readByte(at - 1) == CLASS_CONSTANT && type.equals(r.readUTF8(at, buffer))) return true;
+        }
+        return false;
     }
 }

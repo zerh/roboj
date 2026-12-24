@@ -33,6 +33,8 @@ public class Build {
         m.getMainAttributes().putValue("Manifest-Version", "1.0");
         m.getMainAttributes().putValue("Main-Class", "roboj.cli.Main");
         m.getMainAttributes().putValue("Implementation-Version", Files.readString(Path.of("VERSION")).strip());
+        // The simulator loads SQLite, which has a native part.
+        m.getMainAttributes().putValue("Enable-Native-Access", "ALL-UNNAMED");
         try (var jar = new JarOutputStream(Files.newOutputStream(Path.of("roboj.jar")), m)) {
             for (Path p : files(OUT, "")) {
                 jar.putNextEntry(new JarEntry(OUT.relativize(p).toString().replace('\\', '/')));
@@ -45,7 +47,7 @@ public class Build {
             Path tests = Path.of("build/tests");
             delete(tests);
             compile(tests, "roboj.jar", "tests/src");
-            var p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Djava.awt.headless=true", "-Dstdout.encoding=UTF-8", "-ea",
+            var p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Djava.awt.headless=true", "-Dstdout.encoding=UTF-8", "-ea", "--enable-native-access=ALL-UNNAMED",
                     "-cp", tests + File.pathSeparator + OUT, "roboj.ui.AllTests").inheritIO().start();
             System.exit(p.waitFor());
         }

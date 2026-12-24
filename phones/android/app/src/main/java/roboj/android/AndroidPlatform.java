@@ -34,11 +34,13 @@ import roboj.device.Notifications;
 import roboj.device.Photo;
 import roboj.device.Position;
 import roboj.device.Share;
-import roboj.device.Storage;
 import roboj.device.Vibration;
+import roboj.platform.Disk;
+import roboj.platform.FolderDisk;
 import roboj.platform.Images;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
+import roboj.platform.SqlEngine;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
@@ -104,6 +106,7 @@ final class AndroidPlatform implements Platform {
     @Override
     public Window window() {
         return new Window() {
+            @Override public boolean isUiThread() { return Looper.myLooper() == Looper.getMainLooper(); }
             @Override public void requestFrame() { view.postInvalidateOnAnimation(); }
             @Override public void run(Runnable task) { main.post(task); }
         };
@@ -274,46 +277,8 @@ final class AndroidPlatform implements Platform {
 
     // ---- everything else ----
 
-    @Override
-    public Storage storage() {
-        File dir = new File(activity.getFilesDir(), "roboj");
-        dir.mkdirs();
-        return new Storage() {
-            private File file(String name) {
-                try {
-                    return new File(dir, URLEncoder.encode(name, "UTF-8"));
-                } catch (IOException e) {
-                    throw new IllegalStateException(e);
-                }
-            }
-
-            @Override
-            public byte[] load(String name) {
-                try {
-                    return file(name).exists() ? readFile(file(name)) : null;
-                } catch (IOException e) {
-                    return null;
-                }
-            }
-
-            @Override
-            public void store(String name, byte[] data) {
-                File f = file(name);
-                if (data == null) {
-                    f.delete();
-                    return;
-                }
-                // Written aside and renamed: if the app dies halfway, the previous data remains.
-                File temporary = new File(dir, f.getName() + ".tmp");
-                try {
-                    writeFile(temporary, data);
-                    if (!temporary.renameTo(f)) throw new IOException("rename");
-                } catch (IOException e) {
-                    android.util.Log.e("RoboJ", "Could not save " + name, e);
-                }
-            }
-        };
-    }
+    @Override public Disk disk() { return new FolderDisk(new File(activity.getFilesDir(), "roboj")); }
+    @Override public SqlEngine databases() { return new AndroidSqlEngine(activity.getApplicationContext()); }
 
     @Override
     public Share share() {

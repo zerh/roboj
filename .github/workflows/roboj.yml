@@ -32,6 +32,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
+      - run: python3 tools/ci-data.py examples/shop
       - run: ./roboj prepare android examples/shop
       - run: ./gradlew assembleDebug
         working-directory: examples/shop/android
@@ -56,6 +57,33 @@ jobs:
         env: { PHONE: android, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh
 
+  # By hand, before a release: the oldest Android that RoboJ supports, and some in between.
+  android-versions:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix: { api: [26, 28, 30, 33] }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - run: java tools/Build.java
+      - run: python3 tools/ci-data.py examples/shop
+      - run: ./roboj prepare android examples/shop
+      - run: ./gradlew assembleDebug
+        working-directory: examples/shop/android
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          script: bash tools/ci-android.sh
+
   ios:
     needs: test
     permissions: { contents: write }
@@ -65,12 +93,16 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
+      - run: python3 tools/ci-data.py examples/shop
       - run: ./roboj prepare ios examples/shop
       - run: python3 tools/ci-ios-walk.py examples/shop/ios/src/main/java/roboj/ios/RobojView.java
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
         working-directory: examples/shop/ios
       - name: Open the app on an iPhone simulator
         run: bash tools/ci-ios.sh
+      - name: Check the data services on the other versions of iOS
+        if: github.event_name == 'workflow_dispatch'
+        run: bash tools/ci-ios-versions.sh
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: screenshots-ios, path: shots/ }

@@ -30,12 +30,15 @@ import roboj.device.Notifications;
 import roboj.device.Photo;
 import roboj.device.Position;
 import roboj.device.Share;
-import roboj.device.Storage;
 import roboj.device.Vibration;
 import roboj.platform.Editable;
+import roboj.jvm.JvmSqlEngine;
+import roboj.platform.Disk;
+import roboj.platform.FolderDisk;
 import roboj.platform.Images;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
+import roboj.platform.SqlEngine;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
@@ -204,33 +207,13 @@ final class DesktopPlatform implements Platform {
     }
 
     @Override
-    public Storage storage() {
-        Path dir = project.dir.resolve("build/data");
-        return new Storage() {
-            private Path file(String name) {
-                return dir.resolve(URLEncoder.encode(name, StandardCharsets.UTF_8));
-            }
+    public Disk disk() {
+        return new FolderDisk(project.dir.resolve("build/data").toFile());
+    }
 
-            @Override
-            public byte[] load(String name) {
-                try {
-                    return Files.exists(file(name)) ? Files.readAllBytes(file(name)) : null;
-                } catch (IOException e) {
-                    return null;
-                }
-            }
-
-            @Override
-            public void store(String name, byte[] data) {
-                try {
-                    Files.createDirectories(dir);
-                    if (data == null) Files.deleteIfExists(file(name));
-                    else Files.write(file(name), data);
-                } catch (IOException e) {
-                    System.err.println("Could not save " + name + ": " + e.getMessage());
-                }
-            }
-        };
+    @Override
+    public SqlEngine databases() {
+        return new JvmSqlEngine(project.dir.resolve("build/data/databases"));
     }
 
     @Override

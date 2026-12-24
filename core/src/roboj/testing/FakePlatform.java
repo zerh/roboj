@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import roboj.device.Answer;
 import roboj.device.Camera;
@@ -18,13 +19,15 @@ import roboj.device.Notifications;
 import roboj.device.Photo;
 import roboj.device.Position;
 import roboj.device.Share;
-import roboj.device.Storage;
 import roboj.device.Vibration;
 import roboj.platform.Bitmap;
+import roboj.jvm.JvmSqlEngine;
+import roboj.platform.Disk;
 import roboj.platform.Editable;
 import roboj.platform.Images;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
+import roboj.platform.SqlEngine;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
@@ -43,7 +46,8 @@ public class FakePlatform implements Platform {
     /** What the camera and the gallery return; null if the user cancels. */
     public Photo nextPhoto = new Photo(new byte[] {1});
     public Position position = new Position(18.4861, -69.9312, 5);
-    public final Map<String, byte[]> stored = new HashMap<>();
+    /** What the app saved, by path: {@code files/photo.jpg} or {@code storage/name}. */
+    public final Map<String, byte[]> stored = new TreeMap<>();
     public final Map<String, byte[]> files = new HashMap<>();
     public final List<String> notifications = new ArrayList<>(), opened = new ArrayList<>(), shared = new ArrayList<>();
     public String clipboard;
@@ -52,6 +56,8 @@ public class FakePlatform implements Platform {
     public Editable editing;
     public boolean nativeText;
 
+    private final Disk disk = new MemoryDisk(stored);
+    private final SqlEngine databases = new JvmSqlEngine(null);
     private final Thread owner = Thread.currentThread();
     private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
 
@@ -90,10 +96,11 @@ public class FakePlatform implements Platform {
     public Window window() {
         return new Window() {
             @Override public void requestFrame() { frames++; }
+            @Override public boolean isUiThread() { return Thread.currentThread() == owner; }
 
             @Override
             public void run(Runnable task) {
-                if (Thread.currentThread() == owner) task.run();
+                if (isUiThread()) task.run();
                 else waiting.add(task);
             }
         };
@@ -142,18 +149,8 @@ public class FakePlatform implements Platform {
         };
     }
 
-    @Override
-    public Storage storage() {
-        return new Storage() {
-            @Override public byte[] load(String name) { return stored.get(name); }
-
-            @Override
-            public void store(String name, byte[] data) {
-                if (data == null) stored.remove(name);
-                else stored.put(name, data);
-            }
-        };
-    }
+    @Override public Disk disk() { return disk; }
+    @Override public SqlEngine databases() { return databases; }
 
     @Override
     public Clipboard clipboard() {

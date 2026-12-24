@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import javax.tools.ToolProvider;
+import roboj.data.DataTests;
+import roboj.data.Storage;
 import roboj.anim.Physics;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Key;
@@ -434,6 +436,7 @@ public final class AllTests {
             r.run(400);
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
         });
+        DataTests.all((name, check) -> test(name, check::run));
         test("grow survives a later style", () -> {
             Component a = new Divider().grow().style("width: 10"), b = new Divider().grow().style("flex-grow: 0; height: 5");
             new Rig("", new TestScreen(a, b));
@@ -656,13 +659,13 @@ public final class AllTests {
             roboj.device.Notifications.show("c", "d");
             roboj.device.Notifications.cancelAll();
             eq(phone.notifications, List.of("c: d"));
-            var name = roboj.device.Storage.signal("nombre", "");
+            var name = Storage.signal("nombre", "");
             name.set("Ana");
-            eq(roboj.device.Storage.signal("nombre", "").get(), "Ana");
-            eq(roboj.device.Storage.signal("n", 3).get(), 3);
-            var list = roboj.device.Storage.list("lista", (String x) -> x, x -> x);
+            eq(Storage.signal("nombre", "").get(), "Ana");
+            eq(Storage.signal("n", 3).get(), 3);
+            var list = Storage.list("lista", (String x) -> x, x -> x);
             list.set(List.of("uno\ndos", "", "a\\n"));
-            eq(roboj.device.Storage.list("lista", (String x) -> x, x -> x).get(), List.of("uno\ndos", "", "a\\n"));
+            eq(Storage.list("lista", (String x) -> x, x -> x).get(), List.of("uno\ndos", "", "a\\n"));
         });
         test("AppLayout: tabs, fixed menu and preserved state", () -> {
             var text = signal("");

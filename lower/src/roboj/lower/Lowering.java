@@ -106,7 +106,8 @@ public final class Lowering {
         private final List<Switch> switches = new ArrayList<>();
         private final List<RecordMethod> recordMethods = new ArrayList<>();
         private String self;
-        private boolean isInterface;
+        private boolean isInterface, isRecord;
+        private final List<String> components = new ArrayList<>();
 
         Lowered(ClassVisitor out) {
             super(ASM, out);
@@ -116,11 +117,13 @@ public final class Lowering {
         public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
             self = name;
             isInterface = (access & ACC_INTERFACE) != 0;
-            super.visit(V11, access & ~ACC_RECORD, name, signature, RECORD.equals(superName) ? OBJECT : superName, interfaces);
+            isRecord = RECORD.equals(superName);
+            super.visit(V11, access & ~ACC_RECORD, name, signature, isRecord ? OBJECT : superName, interfaces);
         }
 
         @Override
         public RecordComponentVisitor visitRecordComponent(String name, String descriptor, String signature) {
+            components.add(name);
             return null;
         }
 
@@ -137,6 +140,7 @@ public final class Lowering {
         public void visitEnd() {
             for (Switch s : switches) switchMethod(s);
             for (RecordMethod m : recordMethods) recordMethod(m);
+            if (isRecord) listComponents();
             super.visitEnd();
         }
 
@@ -224,6 +228,14 @@ public final class Lowering {
         }
 
         // ---- records ----
+
+        /** So that {@code roboj.data} can create records: phones do not keep the order of the fields. */
+        private void listComponents() {
+            MethodVisitor m = helper("$record$components", "()Ljava/lang/String;");
+            m.visitLdcInsn(String.join(",", components));
+            m.visitInsn(ARETURN);
+            end(m);
+        }
 
         private void recordMethod(RecordMethod r) {
             MethodVisitor m = helper(r.name, r.type);

@@ -22,6 +22,7 @@ xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
+grep 'DATA OK' shots/ios-out.txt shots/ios-err.txt
 if grep 'did not find' shots/ios-err.txt; then exit 1; fi
 if ! xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"; then
   sleep 20

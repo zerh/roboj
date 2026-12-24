@@ -1,48 +1,53 @@
-package roboj.device;
+package roboj.data;
 
+import java.io.UncheckedIOException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import roboj.platform.Services;
+import roboj.platform.Words;
 import roboj.signal.Effect;
 import roboj.signal.ListSignal;
 import roboj.signal.Signal;
-import roboj.platform.Services;
 
 /**
- * Data that survives closing the app. It is private to the app but not encrypted: do not store
- * passwords.
+ * Small values that survive closing the app, such as its settings. They are private to it but not
+ * encrypted: do not store passwords. For documents and photos there is {@link Files}, and for many
+ * records, {@link Database}.
  *
  * <pre>Signal&lt;String&gt; name = Storage.signal("name", "");</pre>
  */
-public interface Storage {
-    /** Null if it does not exist. */
-    byte[] load(String name);
-
-    /** With null {@code data}, deletes it. */
-    void store(String name, byte[] data);
+public final class Storage {
+    private Storage() {}
 
     // ---- direct use ----
 
-    static byte[] read(String name) {
-        return Services.platform().storage().load(name);
-    }
-
-    static void write(String name, byte[] data) {
-        Services.platform().storage().store(name, data);
-    }
-
-    static void remove(String name) {
-        write(name, null);
-    }
-
-    static String get(String name, String fallback) {
-        byte[] data = read(name);
+    public static String get(String name, String fallback) {
+        byte[] data = Services.platform().disk().read(path(name));
         return data == null ? fallback : new String(data, StandardCharsets.UTF_8);
     }
 
-    static void put(String name, String value) {
-        write(name, value.getBytes(StandardCharsets.UTF_8));
+    public static void put(String name, String value) {
+        try {
+            Services.platform().disk().write(path(name), value.getBytes(StandardCharsets.UTF_8));
+        } catch (UncheckedIOException e) {
+            // It happens while a signal changes, where nobody could catch it.
+            Services.toast(Words.say("No se pudo guardar. ¿Queda espacio en el teléfono?", "Could not save. Is the phone out of space?"));
+        }
+    }
+
+    public static void remove(String name) {
+        Services.platform().disk().delete(path(name));
+    }
+
+    private static String path(String name) {
+        try {
+            return "storage/" + URLEncoder.encode(name, "UTF-8").replace("*", "%2A").replace(".", "%2E");
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // ---- signals that save themselves ----
@@ -59,24 +64,24 @@ public interface Storage {
         return s;
     }
 
-    static Signal<String> signal(String name, String fallback) {
+    public static Signal<String> signal(String name, String fallback) {
         return saved(name, fallback, t -> t);
     }
 
-    static Signal<Integer> signal(String name, int fallback) {
+    public static Signal<Integer> signal(String name, int fallback) {
         return saved(name, fallback, Integer::valueOf);
     }
 
-    static Signal<Double> signal(String name, double fallback) {
+    public static Signal<Double> signal(String name, double fallback) {
         return saved(name, fallback, Double::valueOf);
     }
 
-    static Signal<Boolean> signal(String name, boolean fallback) {
+    public static Signal<Boolean> signal(String name, boolean fallback) {
         return saved(name, fallback, Boolean::valueOf);
     }
 
     /** A list that saves itself. Each element is converted to text and back. */
-    static <T> ListSignal<T> list(String name, Function<T, String> encode, Function<String, T> decode) {
+    public static <T> ListSignal<T> list(String name, Function<T, String> encode, Function<String, T> decode) {
         ListSignal<T> list = Signal.listSignal();
         List<T> items = new ArrayList<>();
         for (String line : get(name, "").split("\n")) if (!line.isEmpty()) items.add(decode.apply(unescape(line.substring(1))));

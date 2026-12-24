@@ -24,7 +24,7 @@ public final class PhoneBuild {
     private PhoneBuild() {}
 
     /** Parts of RoboJ that go on the phone. */
-    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/");
+    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/", "roboj/data/");
 
     private static ClassLoader loader(Path classes) throws IOException {
         return new URLClassLoader(new URL[] {classes.toUri().toURL()}, PhoneBuild.class.getClassLoader());
@@ -34,6 +34,12 @@ public final class PhoneBuild {
         try (Stream<Path> s = Files.walk(root)) {
             return s.filter(p -> p.toString().endsWith(".class")).toList();
         }
+    }
+
+    /** Whether some class of the app mentions this one, written as {@code roboj/data/Database}. */
+    public static boolean uses(Path classes, String type) throws IOException {
+        for (Path p : classFiles(classes)) if (Permission.mentions(Files.readAllBytes(p), type)) return true;
+        return false;
     }
 
     /** What the app uses and phones do not have. */

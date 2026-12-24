@@ -1,7 +1,7 @@
 package shop;
 
+import roboj.data.Storage;
 import roboj.device.Links;
-import roboj.device.Storage;
 import roboj.device.Vibration;
 import roboj.signal.Signal;
 import roboj.ui.*;
@@ -21,7 +21,7 @@ public class SettingsScreen extends Screen {
             ).addClass("card-column"),
             new Button("Try vibration", Vibration::tap).addClass("secondary"),
             new Button(Icon.GLOBE, "RoboJ website", () -> Links.open("https://zerh.github.io/roboj/")).addClass("secondary"),
-            new Button("Clear data", () -> Dialog.confirm("Delete all products?", "This cannot be undone.", "Delete", () -> Store.products.clear())).addClass("danger")
+            new Button("Clear data", () -> Dialog.confirm("Delete all products?", "This cannot be undone.", "Delete", () -> Store.clear())).addClass("danger")
         ).addClass("page"));
     }
 }

@@ -7,7 +7,6 @@ import roboj.device.Links;
 import roboj.device.Location;
 import roboj.device.Notifications;
 import roboj.device.Share;
-import roboj.device.Storage;
 import roboj.device.Vibration;
 
 /**
@@ -35,12 +34,15 @@ public interface Platform {
     Resources resources();
     TextInput textInput();
 
+    // Data
+    Disk disk();
+    SqlEngine databases();
+
     // Phone
     Camera camera();
     Gallery gallery();
     Notifications notifications();
     Location location();
-    Storage storage();
     Share share();
     Links links();
     Clipboard clipboard();

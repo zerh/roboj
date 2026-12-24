@@ -19,4 +19,6 @@ tap 50 93; shot 4-orders
 adb shell cmd uimode night yes; sleep 3; shot 5-dark
 adb logcat -d > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt && exit 1
+grep "DATA " shots/logcat.txt
+grep -q "DATA OK" shots/logcat.txt
 adb shell pidof $ID

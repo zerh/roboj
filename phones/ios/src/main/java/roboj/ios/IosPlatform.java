@@ -23,6 +23,7 @@ import org.robovm.apple.foundation.NSError;
 import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSPathUtilities;
 import org.robovm.apple.foundation.NSString;
+import org.robovm.apple.foundation.NSThread;
 import org.robovm.apple.foundation.NSURL;
 import org.robovm.apple.uikit.UIAccessibilityGlobals;
 import org.robovm.apple.uikit.UIActivityViewController;
@@ -55,11 +56,13 @@ import roboj.device.Notifications;
 import roboj.device.Photo;
 import roboj.device.Position;
 import roboj.device.Share;
-import roboj.device.Storage;
 import roboj.device.Vibration;
+import roboj.platform.Disk;
+import roboj.platform.FolderDisk;
 import roboj.platform.Images;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
+import roboj.platform.SqlEngine;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
@@ -94,6 +97,7 @@ final class IosPlatform implements Platform {
     @Override
     public Window window() {
         return new Window() {
+            @Override public boolean isUiThread() { return NSThread.isCurrentThreadMainThread(); }
             @Override public void requestFrame() { view.requestFrame(); }
             @Override public void run(Runnable task) { DispatchQueue.getMainQueue().async(task); }
         };
@@ -252,45 +256,12 @@ final class IosPlatform implements Platform {
 
     // ---- everything else ----
 
-    @Override
-    public Storage storage() {
-        File dir = new File(NSPathUtilities.getHomeDirectory(), "Library/Application Support/roboj");
-        dir.mkdirs();
-        return new Storage() {
-            private Path file(String name) {
-                try {
-                    return new File(dir, URLEncoder.encode(name, "UTF-8")).toPath();
-                } catch (IOException e) {
-                    throw new IllegalStateException(e);
-                }
-            }
-
-            @Override
-            public byte[] load(String name) {
-                try {
-                    return Files.exists(file(name)) ? Files.readAllBytes(file(name)) : null;
-                } catch (IOException e) {
-                    return null;
-                }
-            }
-
-            @Override
-            public void store(String name, byte[] data) {
-                try {
-                    if (data == null) {
-                        Files.deleteIfExists(file(name));
-                        return;
-                    }
-                    // Written aside and renamed: if the app dies halfway, the previous data remains.
-                    Path temporary = new File(dir, file(name).getFileName() + ".tmp").toPath();
-                    Files.write(temporary, data);
-                    Files.move(temporary, file(name), StandardCopyOption.REPLACE_EXISTING);
-                } catch (IOException e) {
-                    System.err.println("RoboJ: could not save " + name + ": " + e.getMessage());
-                }
-            }
-        };
+    private static File folder() {
+        return new File(NSPathUtilities.getHomeDirectory(), "Library/Application Support/roboj");
     }
+
+    @Override public Disk disk() { return new FolderDisk(folder()); }
+    @Override public SqlEngine databases() { return new IosSqlEngine(new File(folder(), "databases")); }
 
     @Override
     public Share share() {

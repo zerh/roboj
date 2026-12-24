@@ -27,6 +27,7 @@ import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import roboj.jvm.SqliteLibrary;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Window;
 import roboj.platform.Key;
@@ -136,6 +137,10 @@ final class Phone extends JComponent implements Window {
         long begin = System.nanoTime();
         try {
             Path classes = project.compile();
+            if (!SqliteLibrary.ready() && PhoneBuild.uses(classes, "roboj/data/Database")) {
+                download(keepState);
+                return;
+            }
             ClassLoader fresh = project.load(classes);
             Class<?> main = Class.forName(project.mainClass(), true, fresh);
             Constructor<?> make = main.getDeclaredConstructor();
@@ -162,6 +167,27 @@ final class Phone extends JComponent implements Window {
             fail(describe(e), "The app failed to start");
         }
         requestFrame();
+    }
+
+    /** Gets SQLite without freezing the window, and tries again. */
+    private void download(boolean keepState) {
+        status.accept("Downloading SQLite for the simulator (12 MB), only this once...");
+        Thread t = new Thread(() -> {
+            String problem = null;
+            try {
+                SqliteLibrary.download();
+            } catch (IOException e) {
+                problem = e.getMessage();
+            }
+            String failed = problem;
+            SwingUtilities.invokeLater(() -> {
+                if (failed == null) reload(keepState);
+                else fail(failed, "SQLite is missing");
+                requestFrame();
+            });
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     private void copyStatics(Path classes, ClassLoader fresh) throws IOException {
@@ -407,6 +433,11 @@ final class Phone extends JComponent implements Window {
     @Override
     public void requestFrame() {
         frameRequested = true;
+    }
+
+    @Override
+    public boolean isUiThread() {
+        return SwingUtilities.isEventDispatchThread();
     }
 
     @Override

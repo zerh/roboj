@@ -1,5 +1,7 @@
 package roboj.platform;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import roboj.device.Answer;
 
@@ -15,17 +17,31 @@ public final class Services {
 
     private static Platform platform;
     private static Feedback feedback;
+    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
     private Services() {}
 
     public static void install(Platform p, Feedback f) {
         platform = p;
         feedback = f;
+        for (Runnable r : LISTENERS) r.run();
     }
 
     public static Platform platform() {
         if (platform == null) throw new IllegalStateException("RoboJ has not started yet");
         return platform;
+    }
+
+    /** Runs {@code action} each time another platform takes over. */
+    public static void onInstall(Runnable action) {
+        LISTENERS.add(action);
+    }
+
+    /** Runs on the UI thread: now if this is it, or as soon as possible. */
+    public static void onUi(Runnable action) {
+        Window window = platform().window();
+        if (window.isUiThread()) action.run();
+        else window.run(action);
     }
 
     /** Shows a message, from any thread. */
