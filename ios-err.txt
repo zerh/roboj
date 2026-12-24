@@ -1,4 +1,4 @@
-2026-12-24 02:26:03.645 Shop[10301:35070] walk: tap Add product (ticks 0, draws 1)
-2026-12-24 02:26:12.033 Shop[10301:35070] walk: did not find Name (ticks 0, draws 1)
-2026-12-24 02:26:30.908 Shop[10301:35070] walk: did not find Back (ticks 0, draws 1)
-2026-12-24 02:26:39.284 Shop[10301:35070] walk: did not find Orders (ticks 0, draws 1)
+2026-12-24 02:36:11.165 Shop[6553:24050] walk: tap Add product (ticks 2, draws 3, clocks [0, 0, 380, 0])
+2026-12-24 02:36:19.569 Shop[6553:24050] walk: tap Name (ticks 12, draws 13, clocks [0, 0, 857, 0])
+2026-12-24 02:36:36.856 Shop[6553:24050] walk: tap Back (ticks 18, draws 19, clocks [0, 0, 1760, 0])
+2026-12-24 02:36:46.878 Shop[6553:24050] walk: tap Orders (ticks 23, draws 24, clocks [0, 0, 2325, 0])
