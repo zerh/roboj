@@ -27,7 +27,7 @@ jobs:
     permissions: { contents: write }
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26, macos-15] }
+      matrix: { mac: [macos-26] }
     runs-on: ${{ matrix.mac }}
     steps:
       - uses: actions/checkout@v5

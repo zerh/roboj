@@ -14,6 +14,10 @@ RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor 
 - On iPhone, frames follow the refresh of the screen instead of a timer.
 - On iPhone, a component with `opacity` keeps its own layer, like those that move.
 
+### Fixed
+
+- On iPhone, the app could freeze on a black screen at startup if it loaded an image while drawing the first frame.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

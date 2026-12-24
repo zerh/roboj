@@ -77,7 +77,23 @@ final class IosPlatform implements Platform {
     private NSObject pickerDelegate, notificationDelegate, locationDelegate;
     private CLLocationManager locationManager;
 
+    /**
+     * What background threads use from iOS. MobiVM 3.0.2 prepares each class the first time, and if two
+     * threads get there together, each one waits for the other forever. So it is done here, while
+     * there is only one.
+     */
+    private static final Class<?>[] SHARED = {NSObject.class, NSString.class, NSData.class, NSBundle.class, NSThread.class, UIImage.class};
+
+    private static void prepareShared() {
+        try {
+            for (Class<?> c : SHARED) Class.forName(c.getName(), true, IosPlatform.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     IosPlatform(RobojView view, Fonts fonts, TextInput editor) {
+        prepareShared();
         this.view = view;
         this.fonts = fonts;
         this.editor = editor;
