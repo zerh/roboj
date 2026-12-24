@@ -2,14 +2,13 @@ package roboj.ios;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import org.robovm.apple.coreanimation.CADisplayLink;
+import java.util.concurrent.TimeUnit;
 import org.robovm.apple.coregraphics.CGPoint;
 import org.robovm.apple.coregraphics.CGRect;
+import org.robovm.apple.dispatch.DispatchQueue;
 import org.robovm.apple.foundation.NSArray;
 import org.robovm.apple.foundation.NSMutableArray;
 import org.robovm.apple.foundation.NSObject;
-import org.robovm.apple.foundation.NSRunLoop;
-import org.robovm.apple.foundation.NSRunLoopMode;
 import org.robovm.apple.foundation.NSSet;
 import org.robovm.apple.uikit.UIAccessibilityElement;
 import org.robovm.apple.uikit.UIAccessibilityTraits;
@@ -23,7 +22,6 @@ import org.robovm.apple.uikit.UIUserInterfaceStyle;
 import org.robovm.apple.uikit.UIView;
 import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
-import org.robovm.objc.Selector;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.ui.App;
@@ -33,9 +31,11 @@ import roboj.ui.UI;
 // Without @CustomClass on purpose: with it, MobiVM 3.0.2 intercepts initWithFrame: and UIKit never
 // finishes creating a view that was made from Java.
 public class RobojView extends UIView {
+    private static final long FRAME = 8;
+
     final UIViewController controller;
     private final IosCanvas canvas;
-    private final CADisplayLink link;
+    private boolean frameRequested;
     private UI ui;
     private UITouch finger;
     private double keyboard;
@@ -44,8 +44,6 @@ public class RobojView extends UIView {
         this.controller = controller;
         Fonts fonts = new Fonts();
         canvas = new IosCanvas(fonts);
-        link = new CADisplayLink(this, Selector.register("nextFrame:"));
-        link.addToRunLoop(NSRunLoop.getMain(), NSRunLoopMode.Common);
         UIWindow.Notifications.observeKeyboardWillShow(new VoidBlock1<UIKeyboardAnimation>() {
             @Override
             public void invoke(UIKeyboardAnimation a) {
@@ -67,15 +65,14 @@ public class RobojView extends UIView {
         ui.start(app);
     }
 
+    /** Draws again as soon as possible, at most once per refresh of the screen. */
     void requestFrame() {
-        link.setPaused(false);
-    }
-
-    /** The screen is about to refresh and someone asked for a frame. */
-    @Method(selector = "nextFrame:")
-    private void nextFrame(CADisplayLink l) {
-        link.setPaused(true);
-        setNeedsDisplay();
+        if (frameRequested) return;
+        frameRequested = true;
+        DispatchQueue.getMainQueue().after(FRAME, TimeUnit.MILLISECONDS, () -> {
+            frameRequested = false;
+            setNeedsDisplay();
+        });
     }
 
     private boolean isDark() {

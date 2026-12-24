@@ -15,13 +15,14 @@ xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl launch --stdout="$PWD/shots/ios-out.txt" --stderr="$PWD/shots/ios-err.txt" "$DEVICE" $ID
 # The app walks through itself (tools/ci-ios-walk.py); take a picture every few seconds.
 for i in 1 2 3 4 5 6 7 8; do
-  sleep 4
+  sleep 3
   xcrun simctl io "$DEVICE" screenshot shots/ios-$i.png
 done
 xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
+if grep 'did not find' shots/ios-err.txt; then exit 1; fi
 if ! xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"; then
   sleep 20
   python3 tools/ci-crash.py | tee shots/ios-crash.txt
