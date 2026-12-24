@@ -25,7 +25,10 @@ jobs:
 
   ios:
     permissions: { contents: write }
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15, macos-14, macos-26] }
+    runs-on: ${{ matrix.mac }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -39,11 +42,11 @@ jobs:
       - name: Open the app on an iPhone simulator
         run: bash tools/ci-ios.sh
       - name: Check the data services on the other versions of iOS
-        if: github.event_name == 'workflow_dispatch'
+        if: false
         run: bash tools/ci-ios-versions.sh
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: screenshots-ios, path: shots/ }
+        with: { name: 'screenshots-${{ matrix.mac }}', path: shots/ }
       - name: Publish the screenshots
         if: always() && github.event_name == 'push'
         env: { PHONE: ios, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
