@@ -189,12 +189,7 @@ final class Phone extends JComponent implements Window {
             }
             if (!fresh.get(i).getClass().getName().equals(before.getClass().getName())) return;
             StateTransfer.copy(before, fresh.get(i));
-            if (before instanceof AppLayout was && fresh.get(i) instanceof AppLayout now) {
-                for (int p = 0; p < Math.min(was.pages().size(), now.pages().size()); p++) {
-                    if (was.pages().get(p) != null) StateTransfer.copy(was.pages().get(p), now.page(p));
-                }
-                now.select(was.selected());
-            }
+            if (before instanceof AppLayout was && fresh.get(i) instanceof AppLayout now) UI.restoreTabs(was, now, StateTransfer::copy);
         }
     }
 

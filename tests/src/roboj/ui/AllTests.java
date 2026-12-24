@@ -520,31 +520,43 @@ public final class AllTests {
         });
         test("AppLayout: tabs, fixed menu and preserved state", () -> {
             var text = signal("");
-            class Main extends AppLayout {
-                Main() {
+            Tab one = new Tab("One", Icon.HOME, () -> new TestScreen(new TextField("field").bind(text)));
+            Tab two = new Tab("Two", Icon.USER, () -> new TestScreen(new Text("second"))).badge(() -> 4);
+            AppLayout m = new AppLayout() {
+                {
                     title("App");
-                    item("Uno", Icon.HOME, () -> new TestScreen(new TextField("campo").bind(text)));
-                    item("Dos", Icon.USER, () -> new TestScreen(new Text("segunda")), () -> 4);
+                    addTabs(one, two);
                 }
-            }
-            Main m = new Main();
+            };
             Rig r = new Rig("", m);
             var tabs = r.ui.accessibleElements().stream().filter(e -> e.role.equals("tab")).toList();
-            eq(tabs.stream().map(e -> e.text.split(",")[0]).toList(), List.of("Uno", "Dos"));
-            eq(m.pages().get(1) == null, true);
-            Screen first = m.page(0);
+            eq(tabs.stream().map(e -> e.text.split(",")[0]).toList(), List.of("One", "Two"));
+            eq(two.opened(), false);
+            Screen first = one.screen();
             r.tap(300, 785);
-            eq(m.selected(), 1);
-            eq(r.ui.accessibleElements().stream().anyMatch(e -> e.text.equals("segunda")), true);
+            eq(m.selected() == two, true);
+            eq(r.ui.accessibleElements().stream().anyMatch(e -> e.text.equals("second")), true);
             r.tap(100, 785);
-            eq(m.page(0) == first, true);
+            eq(one.screen() == first, true);
             r.ui.resize(900, 700, 0, 0);
             r.run(20);
             eq(r.ui.accessibleElements().stream().noneMatch(e -> e.role.equals("tab")), true);
             eq(first.x, 250f);
             eq(first.w, 650f);
             r.tap(100, 130);
-            eq(m.selected(), 1);
+            eq(m.selected() == two, true);
+            m.select(one);
+            eq(m.selected() == one, true);
+            AppLayout next = new AppLayout() {
+                {
+                    addTabs(new Tab("One", Icon.HOME, () -> new TestScreen()), new Tab("Two", Icon.USER, () -> new TestScreen()));
+                }
+            };
+            m.select(two);
+            List<Screen> copied = new ArrayList<>();
+            UI.restoreTabs(m, next, (from, to) -> copied.add(from));
+            eq(copied, List.of(first, two.screen()));
+            eq(next.selected().text, "Two");
         });
         test("SVG icons", () -> {
             for (Icon i : Icon.values()) {

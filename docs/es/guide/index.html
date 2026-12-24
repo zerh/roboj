@@ -115,12 +115,14 @@ cd mi-app
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
     <span class="kw">public</span> <span class="type">MainLayout</span>() {
         title(<span class="str">"Mi shop"</span>);
-        item(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>, <span class="type">Store</span>::lowStock);  <span class="note">// con contador</span>
-        item(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>);
-        item(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>);
+        addTabs(
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>).badge(<span class="type">Store</span>::lowStock),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>)
+        );
     }
 }</code></pre></div>
-<p>Cada sección se crea al abrirla por primera vez y conserva su estado. Llama a <code>drawer()</code> para usar el menú lateral también en teléfonos.</p></section><section id="componentes"><h2>Componentes</h2><table>
+<p>Cada <code>Tab</code> crea su pantalla al abrirla por primera vez y conserva su estado. <code>badge</code> muestra un número sobre el icono. Llama a <code>useDrawer()</code> para usar el menú lateral también en teléfonos, y a <code>select(tab)</code> para cambiar de sección desde el código.</p></section><section id="componentes"><h2>Componentes</h2><table>
 <thead>
 <tr>
 <th></th>

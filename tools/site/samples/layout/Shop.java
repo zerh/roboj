@@ -1,9 +1,11 @@
 public class Shop extends AppLayout {
     public Shop() {
         title("{My shop|Mi tienda}");
-        item("{Products|Productos}", Icon.BOX, Products::new);
-        item("{Orders|Pedidos}", Icon.CART, Orders::new);
-        item("{Settings|Ajustes}", Icon.SETTINGS, Settings::new);
+        addTabs(
+            new Tab("{Products|Productos}", Icon.BOX, Products::new),
+            new Tab("{Orders|Pedidos}", Icon.CART, Orders::new),
+            new Tab("{Settings|Ajustes}", Icon.SETTINGS, Settings::new)
+        );
     }
 }
 

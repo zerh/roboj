@@ -135,6 +135,11 @@ public final class UI {
         return new ArrayList<>(stack);
     }
 
+    /** Used by the simulator's reload: opens in {@code to} the same sections that were open in {@code from}. */
+    public static void restoreTabs(AppLayout from, AppLayout to, java.util.function.BiConsumer<Screen, Screen> copy) {
+        to.restore(from, copy);
+    }
+
     /** Replaces all the screens, without animation. Used by the simulator's reload. */
     public void restore(List<Screen> screens) {
         for (Screen s : screens) push(s, false);

@@ -89,14 +89,16 @@ La estructura principal de la app. Pestañas abajo en el teléfono, menú fijo e
 public class MainLayout extends AppLayout {
     public MainLayout() {
         title("Mi shop");
-        item("Productos", Icon.BOX, ProductsScreen::new, Store::lowStock);  // con contador
-        item("Pedidos", Icon.CART, OrdersScreen::new);
-        item("Ajustes", Icon.SETTINGS, SettingsScreen::new);
+        addTabs(
+            new Tab("Productos", Icon.BOX, ProductsScreen::new).badge(Store::lowStock),
+            new Tab("Pedidos", Icon.CART, OrdersScreen::new),
+            new Tab("Ajustes", Icon.SETTINGS, SettingsScreen::new)
+        );
     }
 }
 ```
 
-Cada sección se crea al abrirla por primera vez y conserva su estado. Llama a `drawer()` para usar el menú lateral también en teléfonos.
+Cada `Tab` crea su pantalla al abrirla por primera vez y conserva su estado. `badge` muestra un número sobre el icono. Llama a `useDrawer()` para usar el menú lateral también en teléfonos, y a `select(tab)` para cambiar de sección desde el código.
 
 ## Componentes
 

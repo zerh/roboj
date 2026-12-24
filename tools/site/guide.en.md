@@ -89,14 +89,16 @@ The main structure of an app. Tabs at the bottom on a phone, a fixed side menu o
 public class MainLayout extends AppLayout {
     public MainLayout() {
         title("My shop");
-        item("Products", Icon.BOX, ProductsScreen::new, Store::lowStock);  // with a badge
-        item("Orders", Icon.CART, OrdersScreen::new);
-        item("Settings", Icon.SETTINGS, SettingsScreen::new);
+        addTabs(
+            new Tab("Products", Icon.BOX, ProductsScreen::new).badge(Store::lowStock),
+            new Tab("Orders", Icon.CART, OrdersScreen::new),
+            new Tab("Settings", Icon.SETTINGS, SettingsScreen::new)
+        );
     }
 }
 ```
 
-Each section is created when first opened and keeps its state. Call `drawer()` to use the side menu on phones too.
+Each `Tab` creates its screen when first opened and keeps its state. `badge` shows a number over the icon. Call `useDrawer()` to use the side menu on phones too, and `select(tab)` to change section from code.
 
 ## Components
 

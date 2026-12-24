@@ -2,7 +2,7 @@ package roboj.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.BiConsumer;
 import roboj.signal.Signal;
 
 /**
@@ -13,8 +13,10 @@ import roboj.signal.Signal;
  * public class MainLayout extends AppLayout {
  *     public MainLayout() {
  *         title("My shop");
- *         item("Products", Icon.BOX, ProductsScreen::new);
- *         item("Settings", Icon.SETTINGS, SettingsScreen::new);
+ *         addTabs(
+ *             new Tab("Products", Icon.BOX, ProductsScreen::new).badge(Store::lowStock),
+ *             new Tab("Settings", Icon.SETTINGS, SettingsScreen::new)
+ *         );
  *     }
  * }
  * </pre>
@@ -22,23 +24,9 @@ import roboj.signal.Signal;
 public abstract class AppLayout extends Screen {
     private static final float WIDE = 700, SIDE = 250;
 
-    private static final class Item {
-        final String text;
-        final Icon icon;
-        final Supplier<Screen> make;
-        Supplier<Integer> badge = () -> 0;
-        Screen screen;
-
-        Item(String text, Icon icon, Supplier<Screen> make) {
-            this.text = text;
-            this.icon = icon;
-            this.make = make;
-        }
-    }
-
-    private final List<Item> items = new ArrayList<>();
+    private final List<Tab> tabs = new ArrayList<>();
     private final Signal<Integer> selected = Signal.signal(0);
-    private final Menu side = new Menu(), tabs = new Menu();
+    private final Menu side = new Menu(), bar = new Menu();
     private Component content;
     private String name = "";
     private boolean drawer, wide;
@@ -46,10 +34,10 @@ public abstract class AppLayout extends Screen {
     protected AppLayout() {
         style("gap: 0");
         side.addClass("side-menu");
-        tabs.addClass("tab-bar");
+        bar.addClass("tab-bar");
         addChild(0, side);
-        addChild(1, tabs);
-        bind(() -> showItem(selected.get()));
+        addChild(1, bar);
+        bind(() -> show(selected.get()));
     }
 
     /** Name of the app, at the top of the side menu. */
@@ -59,67 +47,59 @@ public abstract class AppLayout extends Screen {
         rebuild();
     }
 
-    protected final void item(String text, Icon icon, Supplier<Screen> screen) {
-        items.add(new Item(text, icon, screen));
+    /** Adds sections, in order. The first one is shown at the start. */
+    protected final void addTabs(Tab... items) {
+        tabs.addAll(List.of(items));
         rebuild();
     }
 
-    /** With a number over the icon; zero is not shown. */
-    protected final void item(String text, Icon icon, Supplier<Screen> screen, Supplier<Integer> badge) {
-        Item item = new Item(text, icon, screen);
-        item.badge = badge;
-        items.add(item);
-        rebuild();
-    }
-
-    /** Uses a side menu on phones too, instead of tabs. */
-    protected final void drawer() {
+    /** Uses a side menu on phones too, instead of tabs at the bottom. */
+    protected final void useDrawer() {
         drawer = true;
     }
 
-    /** Switches section. */
-    public final void select(int index) {
-        if (index >= 0 && index < items.size()) selected.set(index);
+    /** Goes to another section. */
+    public final void select(Tab tab) {
+        select(tabs.indexOf(tab));
     }
 
-    public final int selected() {
-        return selected.peek();
+    /** The section on screen. */
+    public final Tab selected() {
+        return tabs.get(selected.peek());
     }
 
-    /** Screen of each section; null if it has not been opened yet. */
-    public final List<Screen> pages() {
-        List<Screen> out = new ArrayList<>();
-        for (Item i : items) out.add(i.screen);
-        return out;
+    final void select(int index) {
+        if (index >= 0 && index < tabs.size()) selected.set(index);
     }
 
-    /** The screen of a section, created if needed. */
-    public final Screen page(int index) {
-        Item i = items.get(index);
-        if (i.screen == null) i.screen = i.make.get();
-        return i.screen;
+    /** Leaves this layout as {@code old} was, with {@code copy} for each section already opened. */
+    final void restore(AppLayout old, BiConsumer<Screen, Screen> copy) {
+        for (int i = 0; i < Math.min(tabs.size(), old.tabs.size()); i++) {
+            if (old.tabs.get(i).opened()) copy.accept(old.tabs.get(i).screen(), tabs.get(i).screen());
+        }
+        select(old.selected.peek());
     }
 
     private boolean usesDrawer() {
-        return drawer || items.size() > 5;
+        return drawer || tabs.size() > 5;
     }
 
     private void rebuild() {
         side.removeAll();
-        tabs.removeAll();
+        bar.removeAll();
         fill(side);
-        for (int i = 0; i < items.size(); i++) tabs.add(new Tab(i));
+        for (int i = 0; i < tabs.size(); i++) bar.add(new TabButton(tabs.get(i), i));
     }
 
     private void fill(Menu menu) {
         if (!name.isEmpty()) menu.add(new Text(name).addClass("menu-title"));
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; i < tabs.size(); i++) {
             int index = i;
-            Item item = items.get(i);
+            Tab tab = tabs.get(i);
             menu.add(new Row(
-                    new IconView(item.icon).addClass("menu-icon").addClass("menu-on", () -> selected.get() == index),
-                    new Text(item.text).addClass("menu-text").addClass("menu-on", () -> selected.get() == index).grow(),
-                    new Text(() -> "" + item.badge.get()).addClass("menu-badge").visible(() -> item.badge.get() > 0)
+                    new IconView(tab.icon).addClass("menu-icon").addClass("menu-on", () -> selected.get() == index),
+                    new Text(tab.text).addClass("menu-text").addClass("menu-on", () -> selected.get() == index).grow(),
+                    new Text(() -> "" + tab.count()).addClass("menu-badge").visible(() -> tab.count() > 0)
             ).addClass("menu-item").addClass("menu-item-on", () -> selected.get() == index).onTap(() -> {
                 ui.close(menu);
                 select(index);
@@ -127,9 +107,9 @@ public abstract class AppLayout extends Screen {
         }
     }
 
-    private void showItem(int index) {
-        if (items.isEmpty()) return;
-        Screen next = roboj.signal.Reactive.untracked(() -> page(index));
+    private void show(int index) {
+        if (tabs.isEmpty()) return;
+        Screen next = roboj.signal.Reactive.untracked(tabs.get(index)::screen);
         if (next == content) return;
         if (content != null) {
             ui.focus(null);
@@ -155,16 +135,16 @@ public abstract class AppLayout extends Screen {
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
         wide = availW >= WIDE;
         side.appear(wide);
-        tabs.appear(!wide && !usesDrawer());
+        bar.appear(!wide && !usesDrawer());
         float left = 0, bottom = 0;
         if (side.shown) {
             side.layout(SIDE, true, availH, true);
             left = SIDE;
         }
-        if (tabs.shown) {
-            tabs.layout(availW, true, INF, false);
-            bottom = tabs.h;
-            tabs.y = availH - tabs.h;
+        if (bar.shown) {
+            bar.layout(availW, true, INF, false);
+            bottom = bar.h;
+            bar.y = availH - bar.h;
         }
         if (content != null) {
             content.layout(availW - left, true, availH - bottom, true);
@@ -183,8 +163,8 @@ public abstract class AppLayout extends Screen {
             super(false);
         }
 
-        private boolean isTabs() {
-            return this == tabs;
+        private boolean isBar() {
+            return this == bar;
         }
 
         @Override
@@ -194,7 +174,7 @@ public abstract class AppLayout extends Screen {
 
         @Override
         void measure(float availW, boolean fillW, float availH, boolean fillH) {
-            if (!isTabs()) {
+            if (!isBar()) {
                 super.measure(availW, fillW, availH, fillH);
                 return;
             }
@@ -210,7 +190,7 @@ public abstract class AppLayout extends Screen {
 
         @Override
         void arrange() {
-            if (!isTabs()) {
+            if (!isBar()) {
                 super.arrange();
                 return;
             }
@@ -224,7 +204,7 @@ public abstract class AppLayout extends Screen {
         void paintContent(Canvas c) {
             int bg = visual(Prop.BACKGROUND_COLOR, 0), line = ui.theme.color("--border");
             float top = ui.insetTop(), bottom = ui.insetBottom();
-            if (isTabs()) {
+            if (isBar()) {
                 c.fillRect(0, h, w, bottom, bg);
                 c.fillRect(0, 0, w, 1, line);
             } else {
@@ -235,15 +215,17 @@ public abstract class AppLayout extends Screen {
         }
     }
 
-    /** Bottom tab. */
-    private final class Tab extends Component {
+    /** A tab drawn in the bottom bar. */
+    private final class TabButton extends Component {
+        private final Tab tab;
         private final int index;
 
-        Tab(int index) {
+        TabButton(Tab tab, int index) {
+            this.tab = tab;
             this.index = index;
             addClass("tab-on", () -> selected.get() == index);
             bind(() -> {
-                items.get(index).badge.get();
+                tab.count();
                 repaint();
             });
             onTap(() -> select(index));
@@ -262,13 +244,12 @@ public abstract class AppLayout extends Screen {
 
         @Override
         void paintContent(Canvas c) {
-            Item item = items.get(index);
             int color = visual(Prop.COLOR, 0);
-            IconView.draw(c, item.icon, w / 2 - 12, insetY() + 3, 24, color);
+            IconView.draw(c, tab.icon, w / 2 - 12, insetY() + 3, 24, color);
             Font f = style.font();
-            String text = Text.breakLines(ui.platform.texts(), item.text, f, w - 6, 1).get(0);
+            String text = Text.breakLines(ui.platform.texts(), tab.text, f, w - 6, 1).get(0);
             c.text(text, (w - ui.textWidth(text, f)) / 2, insetY() + 41, f, color);
-            int n = item.badge.get();
+            int n = tab.count();
             if (n > 0) {
                 String label = n > 99 ? "99+" : "" + n;
                 Font small = new Font(11, 700);
@@ -285,8 +266,8 @@ public abstract class AppLayout extends Screen {
 
         @Override
         String accessibleText() {
-            int n = items.get(index).badge.get();
-            return items.get(index).text + (n > 0 ? ", " + n : "") + (selected.peek() == index ? Words.say(", seleccionada", ", selected") : "");
+            int n = tab.count();
+            return tab.text + (n > 0 ? ", " + n : "") + (selected.peek() == index ? Words.say(", seleccionada", ", selected") : "");
         }
     }
 }

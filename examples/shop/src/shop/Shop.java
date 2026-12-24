@@ -4,6 +4,7 @@ import roboj.ui.App;
 import roboj.ui.AppLayout;
 import roboj.ui.Icon;
 import roboj.ui.Screen;
+import roboj.ui.Tab;
 
 public class Shop extends App {
     @Override
@@ -14,9 +15,11 @@ public class Shop extends App {
     static class MainLayout extends AppLayout {
         MainLayout() {
             title("My shop");
-            item("Products", Icon.BOX, ProductsScreen::new, Store::lowStock);
-            item("Orders", Icon.CART, OrdersScreen::new);
-            item("Settings", Icon.SETTINGS, SettingsScreen::new);
+            addTabs(
+                new Tab("Products", Icon.BOX, ProductsScreen::new).badge(Store::lowStock),
+                new Tab("Orders", Icon.CART, OrdersScreen::new),
+                new Tab("Settings", Icon.SETTINGS, SettingsScreen::new)
+            );
         }
     }
 }

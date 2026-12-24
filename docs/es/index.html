@@ -53,9 +53,11 @@
   <div class="pane" role="tabpanel" id="p-layout" aria-labelledby="t-layout"><div><div class="files"><div class="names" role="tablist"><button role="tab" id="layout-t0" aria-controls="layout-f0" aria-selected="true" tabindex="0">Shop.java</button><button role="tab" id="layout-t1" aria-controls="layout-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="layout-f0" aria-labelledby="layout-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Shop</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
     <span class="kw">public</span> <span class="type">Shop</span>() {
         title(<span class="str">"Mi tienda"</span>);
-        item(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">Products</span>::<span class="kw">new</span>);
-        item(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">Orders</span>::<span class="kw">new</span>);
-        item(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">Settings</span>::<span class="kw">new</span>);
+        addTabs(
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">Products</span>::<span class="kw">new</span>),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">Orders</span>::<span class="kw">new</span>),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">Settings</span>::<span class="kw">new</span>)
+        );
     }
 }
 

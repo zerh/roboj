@@ -115,12 +115,14 @@ cd my-app
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
     <span class="kw">public</span> <span class="type">MainLayout</span>() {
         title(<span class="str">"My shop"</span>);
-        item(<span class="str">"Products"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>, <span class="type">Store</span>::lowStock);  <span class="note">// with a badge</span>
-        item(<span class="str">"Orders"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>);
-        item(<span class="str">"Settings"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>);
+        addTabs(
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Products"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>).badge(<span class="type">Store</span>::lowStock),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Orders"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Settings"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>)
+        );
     }
 }</code></pre></div>
-<p>Each section is created when first opened and keeps its state. Call <code>drawer()</code> to use the side menu on phones too.</p></section><section id="components"><h2>Components</h2><table>
+<p>Each <code>Tab</code> creates its screen when first opened and keeps its state. <code>badge</code> shows a number over the icon. Call <code>useDrawer()</code> to use the side menu on phones too, and <code>select(tab)</code> to change section from code.</p></section><section id="components"><h2>Components</h2><table>
 <thead>
 <tr>
 <th></th>
