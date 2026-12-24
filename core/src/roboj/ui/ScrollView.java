@@ -20,7 +20,7 @@ public class ScrollView extends Scroller<ScrollView> {
         content.layout(availW, fillW, INF, false);
         content.x = insetX();
         content.y = insetY();
-        contentHeight = content.h;
+        length = content.h;
         contentW = content.w;
         contentH = content.h;
     }

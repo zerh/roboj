@@ -35,6 +35,12 @@ public class Button extends Fluent<Button> {
         return "Button";
     }
 
+    Button icon(Icon next) {
+        icon = next;
+        repaint();
+        return this;
+    }
+
     private float iconSize() {
         return icon == null ? 0 : style.num(Prop.FONT_SIZE, 16) * 1.3f;
     }

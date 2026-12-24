@@ -18,7 +18,10 @@ final class Touch {
     private int samples;
     private float downX, downY, lastX, lastY, slop = (float) Physics.TOUCH_SLOP;
     private Component pressed;
-    private Scroller<?> candidate, dragged;
+    private Scroller<?> candidate, sideCandidate, dragged;
+    /** What moves to the sides under the finger, and whether it is already moving. */
+    private Component slider;
+    private boolean sliding;
     private boolean down, edge, swiping, moved, precise;
     private Component pressTimer;
     private Overlay outside;
@@ -121,6 +124,9 @@ final class Touch {
         downY = lastY = py;
         edge = ui.platform.cupertino() && px < 24 && ui.depth() > 1 && ui.overlays.top() == null;
         candidate = null;
+        sideCandidate = null;
+        slider = null;
+        sliding = false;
         dragged = null;
         pressed = null;
         movable = null;
@@ -129,11 +135,13 @@ final class Touch {
         outside = target == null ? ui.overlays.top() : null;
         boolean wasMoving = false;
         for (Component c = target; c != null; c = c.parent) {
-            if (c instanceof Scroller<?> s && candidate == null && movable == null) {
-                candidate = s;
-                wasMoving = s.moving();
+            if (c instanceof Scroller<?> s && (s.sideways() ? sideCandidate : candidate) == null && movable == null) {
+                if (s.sideways()) sideCandidate = s;
+                else candidate = s;
+                wasMoving |= s.moving();
                 s.stop();
             }
+            if (c instanceof Sliding && slider == null && movable == null && sideCandidate == null && !c.disabled()) slider = c;
             if (c instanceof Movable m && candidate == null && movable == null) {
                 movable = c;
                 m.grab();
@@ -143,7 +151,7 @@ final class Touch {
         // Touching a moving list only stops it.
         if (wasMoving || (pressed != null && pressed.disabled())) pressed = null;
         if (pressed != null) {
-            if (candidate != null) {
+            if (candidate != null || sideCandidate != null) {
                 pressTimer = pressed;
                 pressAt = t + 100;
                 ui.requestFrame();
@@ -152,7 +160,8 @@ final class Touch {
             }
         }
         if (precise && pressed instanceof Field<?> f && f == ui.focused) f.placeCaret(px - f.windowPosition()[0], py - f.windowPosition()[1]);
-        if (candidate != null && (candidate.offset < 0 || candidate.offset > candidate.maxOffset())) dragged = candidate;
+        if (candidate != null && candidate.outside()) dragged = candidate;
+        else if (sideCandidate != null && sideCandidate.outside()) dragged = sideCandidate;
     }
 
     /** The press of something inside a list is shown a moment later, in case it is a drag. */
@@ -186,6 +195,14 @@ final class Touch {
                 carrying = true;
                 lastX = px - Math.signum(dx) * Math.min(Math.abs(dx), slop);
                 lastY = py - Math.signum(dy) * Math.min(Math.abs(dy), slop);
+            } else if (slider != null && Math.abs(dx) > Math.abs(dy)) {
+                release();
+                sliding = true;
+                ((Sliding) slider).grab(downX - slider.windowPosition()[0], dx > 0);
+            } else if (sideCandidate != null && Math.abs(dx) > Math.abs(dy)) {
+                release();
+                dragged = sideCandidate;
+                lastX = px - Math.signum(dx) * (Math.abs(dx) - slop);
             } else if (candidate != null && Math.abs(dy) >= Math.abs(dx)) {
                 release();
                 dragged = candidate;
@@ -194,10 +211,13 @@ final class Touch {
         }
         if (swiping) {
             ui.navigator.swipe(dx);
+        } else if (sliding) {
+            ((Sliding) slider).slide(px - slider.windowPosition()[0]);
         } else if (carrying) {
             ((Movable) movable).drag(px - lastX, py - lastY);
         } else if (dragged != null) {
-            if (py != lastY) dragged.drag(py - lastY);
+            float by = dragged.sideways() ? px - lastX : py - lastY;
+            if (by != 0) dragged.drag(by);
         } else if (precise && moved && pressed instanceof Field<?> f && f == ui.focused) {
             f.selectTo(px - f.windowPosition()[0], py - f.windowPosition()[1]);
         } else if (pressed != null) {
@@ -225,6 +245,11 @@ final class Touch {
             ui.navigator.endSwipe(velocity(t, sx));
             return;
         }
+        if (sliding) {
+            sliding = false;
+            ((Sliding) slider).letGo();
+            return;
+        }
         if (carrying) {
             carrying = false;
             ((Movable) movable).release(velocity(t, sx), velocity(t, sy));
@@ -233,7 +258,7 @@ final class Touch {
         if (dragged != null) {
             Scroller<?> s = dragged;
             dragged = null;
-            s.fling(velocity(t, sy));
+            s.fling(velocity(t, s.sideways() ? sx : sy));
             return;
         }
         if (movable != null && !moved && (pressed == null || pressed == movable) && twice(px, py, t)) {
@@ -259,7 +284,7 @@ final class Touch {
             ui.animate(90, 0, Curve.LINEAR, v -> {}, () -> target.state("active", false));
         }
         if (inside && !selecting && target.ui != null) {
-            if (!(target instanceof Field) && ui.focused != null && candidate != null) ui.focus(null);
+            if (!(target instanceof Field) && target.parent != ui.focused && ui.focused != null && candidate != null) ui.focus(null);
             target.tapped(px - p[0], py - p[1]);
         }
     }
@@ -277,6 +302,10 @@ final class Touch {
     private void cancel() {
         down = false;
         second = NONE;
+        if (sliding) {
+            sliding = false;
+            ((Sliding) slider).letGo();
+        }
         if (carrying) {
             carrying = false;
             ((Movable) movable).release(0, 0);
@@ -303,15 +332,15 @@ final class Touch {
         return dt <= 0 ? 0 : (float) ((axis[last % SAMPLES] - axis[first % SAMPLES]) / dt * 1000);
     }
 
-    void wheel(float px, float py, float dy) {
+    void wheel(float px, float py, float dx, float dy) {
         for (Component c = hit(px, py); c != null; c = c.parent) {
             if (c instanceof Movable m) {
                 float[] p = c.windowPosition();
                 m.wheel(px - p[0], py - p[1], dy);
                 return;
             }
-            if (c instanceof Scroller<?> s && s.maxOffset() > 0) {
-                s.wheel(dy);
+            if (c instanceof Scroller<?> s && s.maxOffset() > 0 && s.sideways() == (dx != 0)) {
+                s.wheel(dx != 0 ? dx : dy);
                 return;
             }
         }

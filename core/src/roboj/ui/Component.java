@@ -298,7 +298,7 @@ public abstract class Component {
         for (Component p = parent; p != null; p = p.parent) {
             left += p.childOffsetX();
             top += p.childOffsetY();
-            if (p instanceof Scroller && (top + h <= 0 || top >= p.h)) return false;
+            if (p instanceof Scroller && (top + h <= 0 || top >= p.h || left + w <= 0 || left >= p.w)) return false;
             left += p.x;
             top += p.y;
         }

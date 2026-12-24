@@ -2,6 +2,22 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.10.0] - 2026-12-24
+
+### Added
+
+- `ScrollRow` scrolls sideways, and `snap()` makes it stop with one of its contents at the edge.
+- `onRefresh` in `ListView` and `ScrollView`: pull down to load again. `app.refresh()` in tests.
+- `actions(...)` puts buttons at the right of a screen's title.
+- `Slider`, for a number or, with two signals, a range.
+- `TimePicker`, with 12 or 24 hours like the phone.
+- Password fields have an eye to see what was typed.
+- In the simulator, Shift and the wheel, or two fingers to the sides on a trackpad, scroll sideways.
+
+### Changed
+
+- A title that does not fit is cut with an ellipsis instead of taking two lines.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

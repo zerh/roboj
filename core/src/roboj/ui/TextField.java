@@ -1,17 +1,46 @@
 package roboj.ui;
 
+import roboj.platform.Words;
+
 /** Single-line text field. On the phone it is edited with the native control. */
 public class TextField extends Field<TextField> {
-    private boolean password;
+    private static final float EYE = 44;
+
+    private boolean password, visible;
+    private Button eye;
     private float scroll;
 
     public TextField(String placeholder) {
         super(placeholder);
     }
 
+    /** Hides what is typed, with an eye at the right to see it. */
     public TextField password() {
+        if (password) return this;
         password = true;
+        eye = new Button(Icon.EYE, this::look).addClass("password-eye").label(Words.say("Ver la clave", "Show password"));
+        addChild(0, eye);
         return this;
+    }
+
+    private void look() {
+        visible = !visible;
+        eye.icon(visible ? Icon.EYE_OFF : Icon.EYE).label(visible ? Words.say("Ocultar la clave", "Hide password") : Words.say("Ver la clave", "Show password"));
+        repaint();
+        invalidate(); // The native field also has to find out.
+    }
+
+    @Override
+    float textW() {
+        return Math.max(0, innerW() - (password ? EYE - style.num(Prop.PADDING_RIGHT, 0) : 0));
+    }
+
+    @Override
+    void arrange() {
+        if (!password) return;
+        eye.layout(EYE, true, h, true);
+        eye.x = w - EYE;
+        eye.y = 0;
     }
 
     /** On Enter or the keyboard's submit button. */
@@ -20,7 +49,7 @@ public class TextField extends Field<TextField> {
         return this;
     }
 
-    @Override boolean isPassword() { return password; }
+    @Override boolean isPassword() { return password && !visible; }
     @Override boolean isMultiline() { return false; }
 
     @Override
@@ -29,7 +58,7 @@ public class TextField extends Field<TextField> {
     }
 
     private String shownText() {
-        return password ? "•".repeat(value.length()) : value;
+        return isPassword() ? "•".repeat(value.length()) : value;
     }
 
     @Override
@@ -64,7 +93,7 @@ public class TextField extends Field<TextField> {
         boolean focused = ui.focused == this;
         if (focused && ui.nativeInput) return;
         Font f = style.font();
-        float base = h / 2 + f.size() * 0.355f, width = innerW();
+        float base = h / 2 + f.size() * 0.355f, width = textW();
         String s = shownText();
         c.save();
         c.clipRoundRect(insetX() - 1, 0, width + 2, h, 0);

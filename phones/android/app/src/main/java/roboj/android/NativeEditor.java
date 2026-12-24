@@ -21,7 +21,7 @@ final class NativeEditor implements TextInput {
     private final float density;
     private final EditText edit;
     private roboj.platform.Editable field;
-    private boolean updating;
+    private boolean updating, hidden;
 
     NativeEditor(RobojView root, Fonts fonts, float density) {
         this.root = root;
@@ -70,6 +70,7 @@ final class NativeEditor implements TextInput {
         field = null;
         edit.setSingleLine(!f.isMultiline());
         edit.setInputType(inputType(f));
+        hidden = f.isPassword();
         edit.setGravity(f.isMultiline() ? Gravity.TOP | Gravity.START : Gravity.CENTER_VERTICAL | Gravity.START);
         edit.setTypeface(fonts.typeface(400));
         edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, f.fontSize() * density);
@@ -91,6 +92,15 @@ final class NativeEditor implements TextInput {
 
     @Override
     public void update(roboj.platform.Editable f) {
+        if (f.isPassword() != hidden) {
+            hidden = f.isPassword();
+            int from = edit.getSelectionStart(), to = edit.getSelectionEnd();
+            updating = true;
+            edit.setInputType(hidden ? inputType(f) : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            edit.setTypeface(fonts.typeface(400)); // Changing the type also changes the letter.
+            edit.setSelection(from, to);
+            updating = false;
+        }
         if (!edit.getText().toString().equals(f.value())) {
             updating = true;
             edit.setText(f.value());

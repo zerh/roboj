@@ -196,6 +196,15 @@ La pantalla de abajo sigue viva, con su estado, hasta que vuelves. `toast("Guard
 
 Una pantalla no se desplaza sola. Si su contenido puede ser más alto que el teléfono, ponlo en un `ScrollView`, o usa un `ListView`, que ya se desplaza.
 
+### Botones en el título
+
+`actions` los pone a la derecha del título:
+
+```=
+```
+
+Uno o dos con icono quedan bien. Ponles siempre un `label`, porque un lector de pantalla no ve el icono.
+
 ## Estado
 
 Un `Signal` es una caja con un valor que sabe quién lo está leyendo. Cuando el valor cambia, esos lectores se actualizan.
@@ -272,7 +281,7 @@ El aspecto de la app está en `res/styles.css`. Este es el mismo Java, sin ese a
 ```=
 ```
 
-Su código está en [los ejemplos](../examples/#labels), con nueve pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
+Su código está en [los ejemplos](../examples/#labels), con once pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
 
 ```=
 ```
@@ -446,12 +455,15 @@ Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` signifi
 | `Row(...)`, `Column(...)` | Uno al lado del otro, o apilados |
 | `Stack(base)` | Pone otros encima con `.over(componente, Place.CENTER)` |
 | `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
+| `ScrollRow(...)` | Se desplaza hacia los lados |
 | `ListView(datos, clave, fila)` | Listas largas |
 | `Image(origen, descripción)` | Un archivo de `res/`, una URL o una foto |
 | `IconView(Icon.HEART)` | Uno de los iconos incluidos |
 | `TextField(pista)`, `TextArea(pista)` | Una línea, o varias |
 | `Select(pista, opciones)` | Elegir de una lista |
 | `DatePicker(pista)` | Calendario |
+| `TimePicker(pista)` | Hora y minutos |
+| `Slider(min, max)` | Un número, o un rango |
 | `Checkbox(texto)`, `Switch(texto)` | Encendido o apagado |
 | `ProgressBar(() -> 0.4)`, `Spinner()` | Progreso, y espera |
 | `Dynamic(() -> componente)` | Cambia su contenido cuando cambia un signal |
@@ -487,6 +499,22 @@ Una fila solo se crea de nuevo cuando cambia su elemento. Si algo en ella depend
 
 Para una lista vacía, agrega un mensaje con `visible(() -> products.get().isEmpty())`, como en [tu primera app](#tu-primera-app).
 
+### Hacia los lados
+
+`ScrollRow` es una fila que se desplaza hacia los lados: categorías, fotos de un producto o tarjetas.
+
+```=
+```
+
+Con `snap()` siempre se detiene al principio de uno. Un `width` de 80% deja ver un pedazo del siguiente, y así se sabe que hay más. Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un `ScrollView`: RoboJ mira hacia dónde va el dedo.
+
+### Deslizar para actualizar
+
+```=
+```
+
+Tirar hacia abajo desde el principio corre tu lambda, y el círculo gira hasta que llames a `done`. Llámalo también después de un error. Si se te olvida, se detiene solo a los 30 segundos y lo avisa en la consola. También funciona en un `ScrollView`, y en las pruebas es `app.refresh()`.
+
 ## Formularios
 
 `bind` conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.
@@ -502,11 +530,25 @@ El botón es un buen ejemplo de validación sin código extra: está activo mien
 Detalles útiles:
 
 - `keyboard(...)` elige el adecuado: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` o `URL`.
-- `password()` oculta lo que se escribe, y `onSubmit(...)` corre con el Enter del teclado.
+- `password()` oculta lo que se escribe y agrega un ojo para verlo, y `onSubmit(...)` corre con el Enter del teclado.
 - Si las opciones no son texto, dile a `Select` cómo escribirlas: `.show(Category::name)`.
 - Los campos siempre contienen texto. Para obtener un número, usa `Integer.parseInt(text)` y prepárate para algo que no sea un número.
 
 En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un `ScrollView`.
+
+### Números y horas
+
+`Slider` elige un número moviendo el dedo, y con dos signals elige un rango:
+
+```=
+```
+
+`bindWhole` es para un `Signal<Integer>`, y `bind` para un `Signal<Double>`. El signal cambia mientras el dedo se mueve, así que deja lo costoso, como preguntarle a un servidor, para `onRelease`.
+
+`TimePicker` es el `DatePicker` de las horas. Usa 12 o 24 horas como el teléfono, y `every(15)` dice qué minutos se pueden elegir:
+
+```=
+```
 
 ## Contenido que cambia
 
@@ -884,6 +926,7 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 | `tap(texto)` `type(texto)` `back()` | Lo que hace la persona |
 | `shows(texto)` `texts()` | Lo que se ve |
 | `settle(milis)` | Deja pasar el tiempo |
+| `refresh()` | Tira de la lista hacia abajo para cargarla otra vez |
 | `phone.nextPhoto`, `phone.position` | Lo que responderán la cámara y la ubicación |
 | `phone.moveTo(latitud, longitud)` | La persona se mueve, para `Location.watch` |
 | `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |

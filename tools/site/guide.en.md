@@ -258,6 +258,21 @@ The screen underneath stays alive, with its state, until you return. `toast("Sav
 
 A screen does not scroll by itself. If its content can be taller than the phone, put it in a `ScrollView`, or use a `ListView`, which already scrolls.
 
+### Buttons in the title
+
+`actions` puts them at the right of the title:
+
+```java
+class OrderScreen extends Screen {
+    OrderScreen() {
+        title("{Order|Pedido} 7");
+        actions(new Button(Icon.SHARE, () -> Share.text("{Order|Pedido} 7")).label("{Share|Compartir}"));
+    }
+}
+```
+
+One or two with an icon fit well. Always give them a `label`, because a screen reader cannot see the icon.
+
 ## State
 
 A `Signal` is a box with a value that knows who is reading it. When the value changes, those readers update.
@@ -365,7 +380,7 @@ The look of the app is in `res/styles.css`. This is the same Java, without that 
 labels
 ```
 
-Its code is in [the examples](../examples/#labels), with nine more screens to copy. There are three ways to choose what to style:
+Its code is in [the examples](../examples/#labels), with eleven more screens to copy. There are three ways to choose what to style:
 
 ```css
 /* {Every button|Todos los botones} */
@@ -598,12 +613,15 @@ gallery
 | `Row(...)`, `Column(...)` | Side by side, or stacked |
 | `Stack(base)` | Puts others on top with `.over(component, Place.CENTER)` |
 | `ScrollView(...)` | Scrolls when the content does not fit |
+| `ScrollRow(...)` | Scrolls to the sides |
 | `ListView(items, key, row)` | Long lists |
 | `Image(source, description)` | A file in `res/`, a URL, or a photo |
 | `IconView(Icon.HEART)` | One of the built-in icons |
 | `TextField(hint)`, `TextArea(hint)` | One line, or several |
 | `Select(hint, options)` | Choose from a list |
 | `DatePicker(hint)` | Calendar |
+| `TimePicker(hint)` | Hour and minutes |
+| `Slider(min, max)` | A number, or a range |
 | `Checkbox(label)`, `Switch(label)` | On or off |
 | `ProgressBar(() -> 0.4)`, `Spinner()` | Progress, and waiting |
 | `Dynamic(() -> component)` | Swaps its content when a signal changes |
@@ -659,6 +677,29 @@ A row is created again only when its item changes. If something in it depends on
 
 For an empty list, add a message with `visible(() -> products.get().isEmpty())`, as in [your first app](#your-first-app).
 
+### Sideways
+
+`ScrollRow` is a row that scrolls to the sides: categories, photos of a product or cards.
+
+```java
+new ScrollRow(new Image("one.jpg", "{Front|Frente}"), new Image("two.jpg", "{Back|Atrás}"))
+    .snap()
+    .style("gap: 12; padding: 0 16");
+```
+
+With `snap()` it always stops at the beginning of one. A `width` of 80% leaves a piece of the next one in sight, so people know that there is more. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ looks at which way the finger goes.
+
+### Pull to refresh
+
+```java
+new ListView<>(products, Product::id, p -> new Text(p.name()))
+    .onRefresh(done -> Http.get("https://api.example.com/products",
+        body -> { products.set(parse(body)); done.run(); },
+        error -> { toast("{No connection|Sin conexión}"); done.run(); }));
+```
+
+Pulling down from the top runs your lambda, and the circle turns until you run `done`. Run it after an error too. If you forget, it stops by itself after 30 seconds and says so in the console. It also works in a `ScrollView`, and in tests it is `app.refresh()`.
+
 ## Forms
 
 `bind` connects a field and a signal in both directions: typing changes the signal, and changing the signal changes the field.
@@ -677,11 +718,32 @@ new Text("{That email is not complete|Ese correo no está completo}").addClass("
 Useful details:
 
 - `keyboard(...)` chooses the right one: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` or `URL`.
-- `password()` hides what is typed, and `onSubmit(...)` runs with the keyboard's Enter.
+- `password()` hides what is typed and adds an eye to see it, and `onSubmit(...)` runs with the keyboard's Enter.
 - For options that are not text, tell `Select` how to write them: `.show(Category::name)`.
 - Fields always hold text. To get a number, use `Integer.parseInt(text)` and be ready for something that is not a number.
 
 On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a `ScrollView`.
+
+### Numbers and times
+
+`Slider` chooses a number by moving the finger, and with two signals it chooses a range:
+
+```java
+new Slider(0, 100).step(5).bindWhole(volume);
+
+new Slider(0, 500).step(10).bindWhole(from, to)
+    .show(v -> "$" + (int) v)          // {written over each thumb|escrito encima de cada punto}
+    .onRelease(() -> search());        // {when the finger leaves|cuando se levanta el dedo}
+```
+
+`bindWhole` is for a `Signal<Integer>`, and `bind` for a `Signal<Double>`. The signal changes while the finger moves, so leave what is expensive, such as asking a server, for `onRelease`.
+
+`TimePicker` is the `DatePicker` of hours. It uses 12 or 24 hours like the phone, and `every(15)` says which minutes can be chosen:
+
+```java
+Signal<LocalTime> at = signal(LocalTime.of(19, 30));
+Component time = new TimePicker("{Time|Hora}").every(15).bind(at);
+```
 
 ## Changing content
 
@@ -1270,6 +1332,7 @@ class ProductsTest {
 | `tap(text)` `type(text)` `back()` | What the person does |
 | `shows(text)` `texts()` | What is visible |
 | `settle(millis)` | Lets time pass |
+| `refresh()` | Pulls the list down to load it again |
 | `phone.nextPhoto`, `phone.position` | What the camera and the location will answer |
 | `phone.moveTo(latitude, longitude)` | The person moves, for `Location.watch` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |

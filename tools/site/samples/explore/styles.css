@@ -1,0 +1,17 @@
+.filters { padding: 4 16 12 16; }
+.filter  { padding: 8 16; border-radius: 20; background: var(--surface); border: 1px solid var(--border); font-size: 15; }
+.on      { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+/* {80% leaves a piece of the next one in sight, so people know there is more|80% deja ver un pedazo de la siguiente, así se sabe que hay más} */
+.places { padding: 0 16; gap: 14; }
+.place  { width: 80%; gap: 10; }
+.photo  { aspect-ratio: 4 / 3; border-radius: 22; align-items: center; justify-content: center; }
+.sea    { background: #0ea5e9; }
+.forest { background: #15803d; }
+.brick  { background: #c2410c; }
+.drawing { width: 64; height: 64; color: rgba(255, 255, 255, 0.9); }
+
+.price { margin: 14; padding: 5 12; border-radius: 14; background: white; color: #18273a; font-weight: 700; font-size: 15; }
+.save  { margin: 12; width: 42; height: 42; padding: 0; border-radius: 21; background: rgba(0, 0, 0, 0.3); color: white; }
+.name  { font-size: 17; font-weight: 600; }
+.hint  { color: var(--muted); font-size: 14; text-align: center; margin: 28 0; }

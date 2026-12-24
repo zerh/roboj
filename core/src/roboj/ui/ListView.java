@@ -67,9 +67,9 @@ public class ListView<T> extends Scroller<ListView<T>> {
 
     @Override
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
-        contentHeight = total();
+        length = total();
         contentW = availW;
-        contentH = contentHeight;
+        contentH = length;
     }
 
     private float total() {
@@ -145,7 +145,7 @@ public class ListView<T> extends Scroller<ListView<T>> {
             estimate = sum / visible.size();
             estimated = true;
         }
-        contentHeight = total();
+        length = total();
     }
 
     private Component view(Object k, T item) {

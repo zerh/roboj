@@ -144,11 +144,11 @@ final class StyleSheet {
             }
             TextArea:focus { border-color: var(--primary); }
             TextArea:disabled { opacity: 0.5; }
-            Select, DatePicker {
+            Select, DatePicker, TimePicker {
               background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 10;
               height: 44; padding: 0 14; font-size: 16;
             }
-            Select:disabled, DatePicker:disabled { opacity: 0.5; }
+            Select:disabled, DatePicker:disabled, TimePicker:disabled { opacity: 0.5; }
             IconView { color: var(--text); width: 24; height: 24; }
             ProgressBar { height: 8; border-radius: 4; background: var(--border); color: var(--primary); }
             Checkbox { color: var(--text); font-size: 16; min-height: 32; }
@@ -159,6 +159,17 @@ final class StyleSheet {
             Spinner { width: 28; height: 28; color: var(--primary); align-self: center; }
             Header { height: 52; gap: 4; align-items: center; padding: 0 8; }
             .header-menu { width: 44; height: 44; padding: 0; background: transparent; color: var(--text); }
+            .header-action { height: 44; min-width: 44; padding: 0 11; background: transparent; color: var(--primary); }
+            ScrollRow { gap: 8; }
+            Slider { color: var(--primary); font-size: 13; font-weight: 600; }
+            Slider:disabled { opacity: 0.4; }
+            .password-eye { width: 44; background: transparent; color: var(--muted); padding: 0; }
+            .clock { gap: 8; }
+            .clock-time { font-size: 34; font-weight: 700; text-align: center; }
+            .clock-name { font-size: 13; color: var(--muted); }
+            .clock-halves { gap: 4; }
+            .clock-choice { height: 40; padding: 0; background: var(--background); color: var(--text); font-weight: 400; border-radius: 10; }
+            .clock-chosen { background: var(--primary); color: var(--on-primary); font-weight: 700; }
             .menu-title { font-size: 20; font-weight: 700; margin: 8 12 14 12; }
             .side-menu { background: var(--surface); padding: 12; gap: 4; }
             .menu-item { padding: 11 12; border-radius: 10; gap: 12; transition: background 150ms; }

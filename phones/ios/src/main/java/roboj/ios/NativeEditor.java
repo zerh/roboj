@@ -90,6 +90,7 @@ final class NativeEditor implements TextInput {
             if (!f.value().equals(area.getText())) area.setText(f.value());
             area.setFrame(frame);
         } else {
+            if (line.isSecureTextEntry() != f.isPassword()) line.setSecureTextEntry(f.isPassword());
             if (!f.value().equals(line.getText())) line.setText(f.value());
             line.setFrame(frame);
         }

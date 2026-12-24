@@ -81,7 +81,9 @@ final class Phone extends JComponent implements Window {
             @Override
             public void mouseWheelMoved(MouseWheelEvent e) {
                 float[] p = toPhone(e);
-                guard(() -> ui.wheel(p[0], p[1], (float) e.getPreciseWheelRotation() * 48));
+                float by = (float) e.getPreciseWheelRotation() * 48;
+                // With Shift, or with two fingers to the sides on a trackpad.
+                guard(() -> ui.wheel(p[0], p[1], e.isShiftDown() ? by : 0, e.isShiftDown() ? 0 : by));
             }
         };
         addMouseListener(mouse);

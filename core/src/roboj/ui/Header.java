@@ -34,12 +34,20 @@ final class Header extends Box<Header> {
         put(
                 new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(Words.say("Menú", "Menu")),
                 new Back().visible(() -> ui != null && ui.depth() > 1),
-                new HeaderTitle(title).style("margin: 0 8"));
+                new HeaderTitle(title).maxLines(1).style("margin: 0 8").grow());
     }
 
     @Override
     String typeName() {
         return "Header";
+    }
+
+    void actions(Component... items) {
+        while (children.size() > 3) removeChild(children.get(3));
+        for (Component c : items) {
+            if (c instanceof Button) c.addClass("header-action");
+            put(c);
+        }
     }
 
     /** The AppLayout that contains this screen, or null. */

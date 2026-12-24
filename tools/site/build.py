@@ -19,7 +19,7 @@ T = {
     'en': dict(
         title='RoboJ: iOS and Android apps in Java',
         description='Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.',
-        guide='Guide', examples='Examples', exh='Ten screens to start from', exp='Tap one to see its Java and its CSS. Copy both, change the names, and it is yours. Every picture is drawn by the simulator from the code next to it.', learn='What to look at', exgo='See the examples', plain='Without styles', styled='With these', copy='Copy', copied='Copied', github='GitHub',
+        guide='Guide', examples='Examples', exh='Twelve screens to start from', exp='Tap one to see its Java and its CSS. Copy both, change the names, and it is yours. Every picture is drawn by the simulator from the code next to it.', learn='What to look at', exgo='See the examples', plain='Without styles', styled='With these', copy='Copy', copied='Copied', github='GitHub',
         h1='One Java app for iPhone and Android',
         lead='Write it once. See it on your desktop every time you save. Run it on both phones.',
         paste=dict(macOS='Paste it in Terminal', Linux='Paste it in your terminal', Windows='Paste it in PowerShell'),
@@ -49,7 +49,7 @@ T = {
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
-        guide='Guía', examples='Ejemplos', exh='Diez pantallas para empezar', exp='Toca una para ver su Java y su CSS. Copia los dos, cambia los nombres y es tuya. Cada imagen la dibuja el simulador con el código que tiene al lado.', learn='En qué fijarse', exgo='Ver los ejemplos', plain='Sin estilos', styled='Con estos', copy='Copiar', copied='Copiado', github='GitHub',
+        guide='Guía', examples='Ejemplos', exh='Doce pantallas para empezar', exp='Toca una para ver su Java y su CSS. Copia los dos, cambia los nombres y es tuya. Cada imagen la dibuja el simulador con el código que tiene al lado.', learn='En qué fijarse', exgo='Ver los ejemplos', plain='Sin estilos', styled='Con estos', copy='Copiar', copied='Copiado', github='GitHub',
         h1='Una app en Java para iPhone y Android',
         lead='Escríbela una vez. Mírala en tu escritorio cada vez que guardas. Córrela en ambos teléfonos.',
         paste=dict(macOS='Pégalo en Terminal', Linux='Pégalo en tu terminal', Windows='Pégalo en PowerShell'),
@@ -95,6 +95,10 @@ EXAMPLES = {
                    es=('Planes y precios', 'Toca uno para elegirlo, y el botón dice cuál.', '<code>addClass("chosen", () -> ...)</code> pone y quita la clase por su cuenta. <code>spring</code> le da un pequeño rebote.')),
     'summary': dict(en=('Summary of the day', 'One big number and four small ones.', 'The two cards of each row have <code>grow()</code>, so they share the width. The same color with 15% opacity makes the background of each icon.'),
                     es=('Resumen del día', 'Un número grande y cuatro pequeños.', 'Las dos tarjetas de cada fila tienen <code>grow()</code>, así que se reparten el ancho. El mismo color con 15% de opacidad hace el fondo de cada icono.')),
+    'explore': dict(en=('Explore', 'Categories and cards that move sideways, and pulling down to refresh.', '<code>ScrollRow</code> scrolls to the sides, and <code>snap()</code> stops with a card at the edge. <code>aspect-ratio</code> gives every photo the same shape.'),
+                    es=('Explorar', 'Categorías y tarjetas que se mueven de lado, y tirar hacia abajo para actualizar.', '<code>ScrollRow</code> se desplaza hacia los lados, y <code>snap()</code> se detiene con una tarjeta en el borde. <code>aspect-ratio</code> da a todas las fotos la misma forma.')),
+    'booking': dict(en=('Booking', 'Day, time, how many people and a price range.', 'Two signals make a <code>Slider</code> a range. The clock uses 12 or 24 hours like each phone.'),
+                    es=('Reserva', 'Día, hora, cuántas personas y un rango de precio.', 'Dos signals convierten un <code>Slider</code> en un rango. El reloj usa 12 o 24 horas, como cada teléfono.')),
     'floating': dict(en=('Floating button', 'Round buttons above, and one that stays over the list.', '<code>Stack</code> puts the button over the list, and <code>Place</code> says in which corner. The list has <code>padding</code> at the end, so the last note is never hidden.'),
                      es=('Botón flotante', 'Botones redondos arriba, y uno que se queda sobre la lista.', '<code>Stack</code> pone el botón sobre la lista, y <code>Place</code> dice en qué esquina. La lista tiene <code>padding</code> al final, así la última nota nunca queda tapada.')),
     'motion': dict(en=('Animations', 'A heartbeat, someone writing, syncing, a bell and content that is loading.', 'Each one is a <code>@keyframes</code> of one line. If the person asked for less motion on their phone, they do not play.'),

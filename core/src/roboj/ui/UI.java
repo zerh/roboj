@@ -321,7 +321,7 @@ public final class UI {
     private void revealFocused() {
         if (focused == null) return;
         for (Component c = focused.parent; c != null; c = c.parent) {
-            if (!(c instanceof Scroller<?> s)) continue;
+            if (!(c instanceof Scroller<?> s) || s.sideways()) continue;
             float top = focused.windowPosition()[1], from = s.windowPosition()[1] + 12, to = from + s.h - 24;
             float by = top + focused.h > to ? top + focused.h - to : top < from ? top - from : 0;
             if (by != 0) s.wheel(by);
@@ -363,7 +363,26 @@ public final class UI {
     }
 
     public void wheel(float px, float py, float dy) {
-        touch.wheel(px, py, dy);
+        wheel(px, py, 0, dy);
+    }
+
+    public void wheel(float px, float py, float dx, float dy) {
+        touch.wheel(px, py, dx, dy);
+    }
+
+    /** As if someone had pulled the first list down until it loads again. False if none does. */
+    public boolean refresh() {
+        return root() != null && refresh(root());
+    }
+
+    private static boolean refresh(Component c) {
+        if (!c.present()) return false;
+        if (c instanceof Scroller<?> s && s.refresh() != null) {
+            s.refresh().start();
+            return true;
+        }
+        for (Component child : c.children) if (refresh(child)) return true;
+        return false;
     }
 
     // ---- accessibility ----
@@ -404,7 +423,7 @@ public final class UI {
         if (c.role() != null && !c.accessibleText().isEmpty()) {
             float[] p = c.windowPosition();
             if (p[1] + c.h > 0 && p[1] < height) out.add(new Accessible(c, p));
-            if (c.tappable()) return;
+            if (c.tappable() && !(c instanceof Field)) return; // A password has its own button inside.
         }
         for (Component child : c.children) collect(child, out);
     }

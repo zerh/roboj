@@ -18,9 +18,10 @@ import roboj.device.*;
 import roboj.map.*;
 import roboj.signal.*;
 import roboj.ui.*;
+import roboj.ui.Stack;
 '''
 MAIN = {'hero': 'Home', 'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery', 'map': 'Delivery'}
-EXAMPLES = ['cards', 'labels', 'inbox', 'signin', 'profile', 'prices', 'summary', 'chat', 'floating', 'motion']
+EXAMPLES = ['cards', 'labels', 'inbox', 'signin', 'profile', 'prices', 'summary', 'chat', 'floating', 'motion', 'explore', 'booking']
 EXTRA = 'class Orders extends Screen { Orders() { title("Orders"); } }\nclass Settings extends Screen { Settings() { title("Settings"); } }\n'
 STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140'],
          'first3': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140', 'wait:300', 'type:{Coffee|Café}', 'tap:345,140', 'wait:300', 'type:{Bread|Pan}', 'tap:345,140', 'wait:300', 'tap:120,215', 'wait:500'],

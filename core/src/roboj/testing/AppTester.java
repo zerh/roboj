@@ -64,6 +64,12 @@ public final class AppTester {
         settle(600);
     }
 
+    /** Pulls the list down to load it again. */
+    public void refresh() {
+        if (!ui.refresh()) throw new AssertionError("Nothing on this screen has onRefresh");
+        settle(600);
+    }
+
     /** Types into the active field. Tap the field first. */
     public void type(String text) {
         if (!ui.editing()) throw new AssertionError("No field is active; tap it before typing");
