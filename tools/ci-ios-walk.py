@@ -71,24 +71,4 @@ change('\n    void requestFrame() {', METHOD)
 change('    private boolean frameRequested;\n', '    private boolean frameRequested;\n    private int pictures;\n    private Fonts fonts;\n    private org.robovm.apple.coreanimation.CALayer rootLayer;\n')
 change('        clock = new CADisplayLink', '        this.fonts = fonts;\n        rootLayer = root.layer;\n        clock = new CADisplayLink')
 change('        CATransaction.commit();\n', '        CATransaction.commit();\n        draws++;\n        pictures += compositor.drawn();\n')
-
-def trace(before, text):
-    change(before, f'        System.err.println("trace: {text}");\n' + before)
-
-
-trace('        clock = new CADisplayLink', 'before clock')
-trace('        UIWindow.Notifications.observeKeyboardWillShow', 'after clock')
-trace('        ui.start(app);', 'before start')
-change('        ui.start(app);\n', '        ui.start(app);\n        System.err.println("trace: started");\n')
-change('        CATransaction.begin();\n', '        if (draws < 5) System.err.println("trace: frame " + draws + " " + b.getWidth());\n        CATransaction.begin();\n')
-change('        draws++;\n', '        if (draws < 5) System.err.println("trace: shown " + compositor.drawn());\n        draws++;\n')
 open(path, 'w').write(source)
-layer = path.replace('RobojView', 'IosLayer')
-text = open(layer).read()
-for old, new in [('        UIGraphics.beginImageContext(', '        if (LOG-- > 0) System.err.println("trace: picture " + b);\n        UIGraphics.beginImageContext('),
-                 ('        frame(b, 0, 0);\n        layer.setBackgroundColor(null);\n', '        if (LOG > 0) System.err.println("trace: drawn");\n        frame(b, 0, 0);\n        layer.setBackgroundColor(null);\n        if (LOG > 0) System.err.println("trace: framed");\n'),
-                 ('        image.dispose();\n', '        if (LOG > 0) System.err.println("trace: contents");\n        image.dispose();\n        if (LOG > 0) System.err.println("trace: disposed");\n'),
-                 ('    final CALayer layer', '    private static int LOG = 40;\n    final CALayer layer')]:
-    assert text.count(old) == 1, old
-    text = text.replace(old, new)
-open(layer, 'w').write(text)

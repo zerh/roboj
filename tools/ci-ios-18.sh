@@ -1,23 +1,22 @@
 #!/bin/bash
+# Opens the app many times and photographs the threads of the one that gets stuck.
 ID=com.example.shop
 APP=examples/shop/ios/build/RoboJ.app
-xcrun simctl list runtimes
-xcodebuild -version
 xcrun simctl shutdown all
-if ! xcrun simctl list runtimes | grep -q "iOS 18"; then
-  xcodebuild -downloadPlatform iOS -buildVersion 18.6 2>&1 | tail -3
-  xcrun simctl list runtimes
-fi
-RT=$(xcrun simctl list runtimes | grep "iOS 18" | tail -1 | grep -o 'com.apple.*')
-TYPE=$(xcrun simctl list devicetypes | grep "iPhone 16 (" | grep -o 'com.apple[^)]*')
-for n in 1 2 3; do
-  D=$(xcrun simctl create "old$n" "$TYPE" "$RT")
+D=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+stuck=0
+for boot in 1 2 3 4; do
   xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b >/dev/null
   xcrun simctl install "$D" "$APP"
-  xcrun simctl launch --stdout="$PWD/out$n.txt" --stderr="$PWD/err$n.txt" "$D" $ID
-  sleep 25
-  echo "=== try $n"; grep -h "trace:\|walk:\|layers:\|DATA" "out$n.txt" "err$n.txt" | head -12
-  P=$(pgrep -f "RoboJ.app/" | head -1); sample "$P" 2 -file "s$n.txt" >/dev/null 2>&1; echo "=== sample"; grep -n "Call graph" -A 45 "s$n.txt" | cut -c1-190
-  xcrun simctl io "$D" screenshot "shots/old$n.png"
+  for n in 1 2 3 4 5 6; do
+    rm -f out.txt err.txt
+    P=$(xcrun simctl launch --terminate-running-process --stdout="$PWD/out.txt" --stderr="$PWD/err.txt" "$D" $ID | grep -oE '[0-9]+$')
+    for t in $(seq 1 20); do sleep 1; grep -q "layers:" err.txt && break; done
+    if grep -q "layers:" err.txt; then echo "=== $boot.$n fine: $(grep -h 'layers:' err.txt | head -1)"; continue; fi
+    stuck=$((stuck + 1)); echo "=== $boot.$n STUCK pid $P"; cat err.txt; ps -p "$P"
+    sample "$P" 2 -file s.txt >/dev/null 2>&1; grep -A 400 "Call graph" s.txt | cut -c1-200 | head -260
+    [ $stuck -ge 2 ] && exit 1
+  done
   xcrun simctl shutdown "$D"
 done
+echo "=== stuck $stuck"
