@@ -132,15 +132,26 @@ final class IosCanvas implements Canvas {
         ((IosBitmap) bitmap).image.draw(new CGRect(x, y, w, h));
     }
 
-    @Override
-    public void path(Path path, float width, int argb) {
-        line(width, argb, true);
+    private void outline(Path path) {
         path.replay(new Path.Sink() {
             @Override public void move(float x, float y) { c.moveToPoint(x, y); }
             @Override public void line(float x, float y) { c.addLineToPoint(x, y); }
             @Override public void cubic(float a, float b, float d, float e, float x, float y) { c.addCurveToPoint(a, b, d, e, x, y); }
             @Override public void close() { c.closePath(); }
         });
+    }
+
+    @Override
+    public void path(Path path, float width, int argb) {
+        line(width, argb, true);
+        outline(path);
         c.strokePath();
+    }
+
+    @Override
+    public void fillPath(Path path, int argb) {
+        c.setFillColor(color(argb));
+        outline(path);
+        c.evenOddFillPath();
     }
 }

@@ -105,14 +105,22 @@ public final class RobojView extends FrameLayout {
     public boolean onTouchEvent(MotionEvent e) {
         UI.Pointer type;
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: type = UI.Pointer.DOWN; break;
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN: type = UI.Pointer.DOWN; break;
             case MotionEvent.ACTION_MOVE: type = UI.Pointer.MOVE; break;
-            case MotionEvent.ACTION_UP: type = UI.Pointer.UP; break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_POINTER_UP: type = UI.Pointer.UP; break;
             case MotionEvent.ACTION_CANCEL: type = UI.Pointer.CANCEL; break;
             default: return true;
         }
-        ui.pointer(type, e.getX() / density, e.getY() / density, e.getEventTime(), false);
+        // A movement brings all the fingers; the rest, only the one that changed.
+        if (type == UI.Pointer.MOVE) for (int i = 0; i < e.getPointerCount(); i++) pointer(type, e, i);
+        else pointer(type, e, e.getActionIndex());
         return true;
+    }
+
+    private void pointer(UI.Pointer type, MotionEvent e, int index) {
+        ui.pointer(type, e.getPointerId(index), e.getX(index) / density, e.getY(index) / density, e.getEventTime(), false);
     }
 
     // ---- TalkBack ----

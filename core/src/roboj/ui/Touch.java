@@ -24,21 +24,86 @@ final class Touch {
     private Overlay outside;
     private double pressAt;
 
+    /** The fingers in use: the second one only matters on a {@link Movable}. */
+    private static final int NONE = -1;
+    private int first = NONE, second = NONE;
+    private float secondX, secondY;
+    private Component movable, tappedOn;
+    private boolean carrying;
+    private double tappedAt = Double.NEGATIVE_INFINITY;
+    private float tappedX, tappedY;
+
     boolean dragging(Scroller<?> s) {
         return dragged == s;
     }
 
-    void pointer(UI.Pointer type, float px, float py, double millis, boolean mouse) {
+    void pointer(UI.Pointer type, int finger, float px, float py, double millis, boolean mouse) {
         slop = mouse ? 5 : (float) Physics.TOUCH_SLOP;
         precise = mouse;
         Reactive.batch(() -> {
             switch (type) {
-                case DOWN -> down(px, py, millis);
-                case MOVE -> move(px, py, millis);
-                case UP -> up(px, py, millis);
+                case DOWN -> {
+                    if (down && finger != first) {
+                        if (movable != null && !swiping && second == NONE) join(finger, px, py);
+                    } else {
+                        first = finger;
+                        second = NONE;
+                        down(px, py, millis);
+                    }
+                }
+                case MOVE -> {
+                    if (second != NONE && (finger == first || finger == second)) pinch(finger, px, py);
+                    else if (finger == first) move(px, py, millis);
+                }
+                case UP -> {
+                    if (second != NONE && (finger == first || finger == second)) part(finger);
+                    else if (finger == first) up(px, py, millis);
+                }
                 case CANCEL -> cancel();
             }
         });
+    }
+
+    // ---- two fingers ----
+
+    private void join(int finger, float px, float py) {
+        release();
+        second = finger;
+        secondX = px;
+        secondY = py;
+        moved = carrying = true;
+        tappedAt = Double.NEGATIVE_INFINITY;
+    }
+
+    private void pinch(int finger, float px, float py) {
+        float midX = (lastX + secondX) / 2, midY = (lastY + secondY) / 2, before = distance();
+        if (finger == first) {
+            lastX = px;
+            lastY = py;
+        } else {
+            secondX = px;
+            secondY = py;
+        }
+        float nowX = (lastX + secondX) / 2, nowY = (lastY + secondY) / 2;
+        float[] p = movable.windowPosition();
+        ((Movable) movable).drag(nowX - midX, nowY - midY);
+        ((Movable) movable).pinch(distance() / before, nowX - p[0], nowY - p[1]);
+    }
+
+    /** Two fingers on the same point would be an infinite zoom. */
+    private float distance() {
+        return Math.max(20, (float) Math.hypot(secondX - lastX, secondY - lastY));
+    }
+
+    /** One finger left: the other one goes on, from where it is. */
+    private void part(int finger) {
+        if (finger == first) {
+            first = second;
+            lastX = secondX;
+            lastY = secondY;
+        }
+        second = NONE;
+        samples = 0;
     }
 
     private Component hit(float px, float py) {
@@ -58,14 +123,20 @@ final class Touch {
         candidate = null;
         dragged = null;
         pressed = null;
+        movable = null;
+        carrying = false;
         Component target = hit(px, py);
         outside = target == null ? ui.overlays.top() : null;
         boolean wasMoving = false;
         for (Component c = target; c != null; c = c.parent) {
-            if (c instanceof Scroller<?> s && candidate == null) {
+            if (c instanceof Scroller<?> s && candidate == null && movable == null) {
                 candidate = s;
                 wasMoving = s.moving();
                 s.stop();
+            }
+            if (c instanceof Movable m && candidate == null && movable == null) {
+                movable = c;
+                m.grab();
             }
             if (pressed == null && c.tappable()) pressed = c;
         }
@@ -110,6 +181,11 @@ final class Touch {
                 release();
                 swiping = true;
                 ui.navigator.startSwipe();
+            } else if (movable != null) {
+                release();
+                carrying = true;
+                lastX = px - Math.signum(dx) * Math.min(Math.abs(dx), slop);
+                lastY = py - Math.signum(dy) * Math.min(Math.abs(dy), slop);
             } else if (candidate != null && Math.abs(dy) >= Math.abs(dx)) {
                 release();
                 dragged = candidate;
@@ -118,6 +194,8 @@ final class Touch {
         }
         if (swiping) {
             ui.navigator.swipe(dx);
+        } else if (carrying) {
+            ((Movable) movable).drag(px - lastX, py - lastY);
         } else if (dragged != null) {
             if (py != lastY) dragged.drag(py - lastY);
         } else if (precise && moved && pressed instanceof Field<?> f && f == ui.focused) {
@@ -147,10 +225,21 @@ final class Touch {
             ui.navigator.endSwipe(velocity(t, sx));
             return;
         }
+        if (carrying) {
+            carrying = false;
+            ((Movable) movable).release(velocity(t, sx), velocity(t, sy));
+            return;
+        }
         if (dragged != null) {
             Scroller<?> s = dragged;
             dragged = null;
             s.fling(velocity(t, sy));
+            return;
+        }
+        if (movable != null && !moved && (pressed == null || pressed == movable) && twice(px, py, t)) {
+            release();
+            float[] p = movable.windowPosition();
+            ((Movable) movable).doubleTap(px - p[0], py - p[1]);
             return;
         }
         Component target = pressed;
@@ -175,8 +264,23 @@ final class Touch {
         }
     }
 
+    /** Whether this tap is the second one on the same place. */
+    private boolean twice(float px, float py, double t) {
+        boolean yes = tappedOn == movable && t - tappedAt < 300 && Math.hypot(px - tappedX, py - tappedY) < 40;
+        tappedOn = movable;
+        tappedAt = yes ? Double.NEGATIVE_INFINITY : t;
+        tappedX = px;
+        tappedY = py;
+        return yes;
+    }
+
     private void cancel() {
         down = false;
+        second = NONE;
+        if (carrying) {
+            carrying = false;
+            ((Movable) movable).release(0, 0);
+        }
         release();
         if (swiping) {
             swiping = false;
@@ -191,6 +295,7 @@ final class Touch {
 
     /** Velocity in points per second, over the last 100 ms. */
     private float velocity(double t, float[] axis) {
+        if (samples == 0) return 0;
         int last = samples - 1, first = last;
         if (t - st[last % SAMPLES] > 40) return 0;
         while (first > 0 && last - first < SAMPLES - 1 && st[last % SAMPLES] - st[(first - 1) % SAMPLES] < 100) first--;
@@ -200,6 +305,11 @@ final class Touch {
 
     void wheel(float px, float py, float dy) {
         for (Component c = hit(px, py); c != null; c = c.parent) {
+            if (c instanceof Movable m) {
+                float[] p = c.windowPosition();
+                m.wheel(px - p[0], py - p[1], dy);
+                return;
+            }
             if (c instanceof Scroller<?> s && s.maxOffset() > 0) {
                 s.wheel(dy);
                 return;

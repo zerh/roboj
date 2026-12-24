@@ -213,6 +213,22 @@ final class Recorder implements Canvas {
 
     @Override
     public void path(Path path, float width, int color) {
+        Box b = around(path);
+        if (b == null) return;
+        pen.picture().draw(Op.PATH, where(b.left(), b.top(), b.width(), b.height(), width), color, width);
+        pen.picture().object(path);
+    }
+
+    @Override
+    public void fillPath(Path path, int color) {
+        Box b = around(path);
+        if (b == null || color >>> 24 == 0) return;
+        pen.picture().draw(Op.AREA, where(b.left(), b.top(), b.width(), b.height(), 0), color);
+        pen.picture().object(path);
+    }
+
+    /** Null if it has no points. */
+    private static Box around(Path path) {
         Box[] b = new Box[1];
         path.replay(new Path.Sink() {
             @Override public void move(float x, float y) { b[0] = include(b[0], x, y); }
@@ -220,9 +236,7 @@ final class Recorder implements Canvas {
             @Override public void cubic(float x1, float y1, float x2, float y2, float x, float y) { b[0] = include(include(include(b[0], x1, y1), x2, y2), x, y); }
             @Override public void close() {}
         });
-        if (b[0] == null) return;
-        pen.picture().draw(Op.PATH, where(b[0].left(), b[0].top(), b[0].width(), b[0].height(), width), color, width);
-        pen.picture().object(path);
+        return b[0];
     }
 
     private static Box include(Box b, float x, float y) {

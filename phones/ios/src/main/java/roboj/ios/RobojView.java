@@ -39,11 +39,12 @@ public class RobojView extends UIView {
     private final CADisplayLink clock;
     private boolean frameRequested;
     private UI ui;
-    private UITouch finger;
+    private final UITouch[] fingers = new UITouch[2];
     private double keyboard;
 
     public RobojView(App app, UIViewController controller) {
         this.controller = controller;
+        setMultipleTouchEnabled(true);
         Fonts fonts = new Fonts();
         double density = UIScreen.getMainScreen().getScale();
         IosLayer root = new IosLayer(new IosCanvas(fonts), density);
@@ -143,21 +144,26 @@ public class RobojView extends UIView {
 
     // ---- touch ----
 
-    private void pointer(UI.Pointer type) {
-        CGPoint p = finger.getLocationInView(this);
-        ui.pointer(type, (float) p.getX(), (float) p.getY(), now(), false);
+    private void pointer(UI.Pointer type, int finger) {
+        CGPoint p = fingers[finger].getLocationInView(this);
+        ui.pointer(type, finger, (float) p.getX(), (float) p.getY(), now(), false);
     }
 
     @Override
     public void touchesBegan(NSSet<UITouch> touches, UIEvent event) {
-        if (finger != null) return;
-        finger = touches.any();
-        pointer(UI.Pointer.DOWN);
+        for (UITouch t : touches) {
+            for (int i = 0; i < fingers.length; i++) {
+                if (fingers[i] != null) continue;
+                fingers[i] = t;
+                pointer(UI.Pointer.DOWN, i);
+                break;
+            }
+        }
     }
 
     @Override
     public void touchesMoved(NSSet<UITouch> touches, UIEvent event) {
-        if (finger != null && touches.contains(finger)) pointer(UI.Pointer.MOVE);
+        for (int i = 0; i < fingers.length; i++) if (fingers[i] != null && touches.contains(fingers[i])) pointer(UI.Pointer.MOVE, i);
     }
 
     @Override
@@ -171,9 +177,11 @@ public class RobojView extends UIView {
     }
 
     private void end(NSSet<UITouch> touches, UI.Pointer type) {
-        if (finger == null || !touches.contains(finger)) return;
-        pointer(type);
-        finger = null;
+        for (int i = 0; i < fingers.length; i++) {
+            if (fingers[i] == null || !touches.contains(fingers[i])) continue;
+            pointer(type, i);
+            fingers[i] = null;
+        }
     }
 
     // ---- VoiceOver ----

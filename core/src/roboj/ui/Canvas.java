@@ -25,6 +25,8 @@ public interface Canvas {
     void image(Bitmap bitmap, float x, float y, float w, float h);
     /** Strokes the outline with round caps. */
     void path(Path path, float width, int color);
+    /** Fills the outline. What is inside twice is a hole. */
+    void fillPath(Path path, int color);
 
     /**
      * What is drawn until {@link #endLayer} moves as a whole, with the position and opacity set

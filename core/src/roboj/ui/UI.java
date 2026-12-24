@@ -296,9 +296,14 @@ public final class UI {
 
     /** {@code mouse} uses a smaller margin before treating it as a drag. */
     public void pointer(Pointer type, float px, float py, double millis, boolean mouse) {
+        pointer(type, 0, px, py, millis, mouse);
+    }
+
+    /** {@code finger} tells apart those that touch at the same time. */
+    public void pointer(Pointer type, int finger, float px, float py, double millis, boolean mouse) {
         current = this;
         animator.now(Math.max(now(), millis));
-        touch.pointer(type, px, py, millis, mouse);
+        touch.pointer(type, finger, px, py, millis, mouse);
     }
 
     public void wheel(float px, float py, float dy) {

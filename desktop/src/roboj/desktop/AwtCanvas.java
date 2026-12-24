@@ -204,15 +204,25 @@ final class AwtCanvas implements Canvas {
 
     @Override
     public void path(Path path, float width, int color) {
-        Path2D.Float p = new Path2D.Float();
+        g.setColor(new Color(color, true));
+        g.setStroke(round(width));
+        g.draw(outline(path));
+    }
+
+    @Override
+    public void fillPath(Path path, int color) {
+        g.setColor(new Color(color, true));
+        g.fill(outline(path));
+    }
+
+    private static Path2D outline(Path path) {
+        Path2D.Float p = new Path2D.Float(Path2D.WIND_EVEN_ODD);
         path.replay(new Path.Sink() {
             @Override public void move(float x, float y) { p.moveTo(x, y); }
             @Override public void line(float x, float y) { p.lineTo(x, y); }
             @Override public void cubic(float a, float b, float c, float d, float x, float y) { p.curveTo(a, b, c, d, x, y); }
             @Override public void close() { p.closePath(); }
         });
-        g.setColor(new Color(color, true));
-        g.setStroke(round(width));
-        g.draw(p);
+        return p;
     }
 }

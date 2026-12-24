@@ -8,7 +8,7 @@ import roboj.ui.Path;
 
 /** What was drawn, written down: it can be compared with that of another frame, and drawn later. */
 final class Picture {
-    enum Op { SAVE, RESTORE, TRANSLATE, SCALE, ROTATE, ALPHA, CLIP, FILL, STROKE, LINE, POLYLINE, ARC, SHADOW, TEXT, IMAGE, PATH }
+    enum Op { SAVE, RESTORE, TRANSLATE, SCALE, ROTATE, ALPHA, CLIP, FILL, STROKE, LINE, POLYLINE, ARC, SHADOW, TEXT, IMAGE, PATH, AREA }
 
     private static final Op[] OPS = Op.values();
 
@@ -106,6 +106,7 @@ final class Picture {
                     color++;
                 }
                 case PATH -> c.path((Path) objects[o++], v[n++], colors[color++]);
+                case AREA -> c.fillPath((Path) objects[o++], colors[color++]);
             }
         }
     }

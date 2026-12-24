@@ -119,8 +119,7 @@ final class AndroidCanvas implements Canvas {
         c.drawBitmap(((AndroidBitmap) bitmap).image, null, rect, picture);
     }
 
-    @Override
-    public void path(roboj.ui.Path shape, float width, int argb) {
+    private Path outline(roboj.ui.Path shape) {
         path.rewind();
         shape.replay(new roboj.ui.Path.Sink() {
             @Override public void move(float x, float y) { path.moveTo(x, y); }
@@ -128,6 +127,19 @@ final class AndroidCanvas implements Canvas {
             @Override public void cubic(float a, float b, float d, float e, float x, float y) { path.cubicTo(a, b, d, e, x, y); }
             @Override public void close() { path.close(); }
         });
-        c.drawPath(path, line(width, argb, true));
+        return path;
+    }
+
+    @Override
+    public void path(roboj.ui.Path shape, float width, int argb) {
+        c.drawPath(outline(shape), line(width, argb, true));
+    }
+
+    @Override
+    public void fillPath(roboj.ui.Path shape, int argb) {
+        outline(shape).setFillType(Path.FillType.EVEN_ODD);
+        fill.setColor(color(argb));
+        c.drawPath(path, fill);
+        path.setFillType(Path.FillType.WINDING);
     }
 }
