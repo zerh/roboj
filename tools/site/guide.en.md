@@ -1135,6 +1135,7 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 |---|---|
 | `Platform` | Gathers all the others |
 | `Canvas` | Draws shapes, text and images |
+| `Layer` | Keeps on the GPU what is already drawn, on the systems that need it |
 | `Window`, `Texts`, `Images`, `Resources` | Surface, text measuring, pictures, files |
 | `TextInput` | Native text editing |
 | `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Phone services |
@@ -1143,11 +1144,13 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 | Implementation | Where |
 |---|---|
 | Android | `phones/android`, on the system Canvas, which is Skia |
-| iOS | `phones/ios`, on Core Graphics through MobiVM |
+| iOS | `phones/ios`, on Core Graphics and Core Animation through MobiVM |
 | Desktop | `desktop/`, on Java2D |
 | Tests | `core/src/roboj/testing`, in memory |
 
 In each frame, RoboJ reads the touches, updates what changed, calculates the layout if needed, and draws. When nothing moves, it draws nothing.
+
+What moves does not need to be drawn again either. Android already draws with the GPU. On iOS, RoboJ separates each frame into layers: the rows of a list, a screen that slides in, a dialog, or whatever has a `transform`. Core Graphics draws each one once, and the GPU moves it. To know what changed, RoboJ compares what each layer draws with the previous frame, so you have nothing to configure.
 
 ## Project status
 

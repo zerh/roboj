@@ -26,13 +26,16 @@ final class Toast {
         List<String> lines = Text.breakLines(ui.platform.texts(), message, f, ui.width - 80, 3);
         float tw = 0;
         for (String l : lines) tw = Math.max(tw, ui.textWidth(l, f));
-        float w = tw + 32, h = lines.size() * 21 + 20, x = (ui.width - w) / 2, y = ui.height - ui.insetBottom - h - 20 + (1 - alpha) * 12;
+        float w = tw + 32, h = lines.size() * 21 + 20, x = (ui.width - w) / 2, y = ui.height - ui.insetBottom - h - 20;
         boolean dark = ui.theme.dark();
         c.save();
         c.alpha(alpha);
+        c.translate(0, (1 - alpha) * 12);
+        c.beginLayer(this);
         c.shadow(x, y + 3, w, h, 14, 14, 0x40000000);
         c.fillRoundRect(x, y, w, h, 14, dark ? 0xFFE5E7EB : 0xFF1F2937);
         for (int i = 0; i < lines.size(); i++) c.text(lines.get(i), x + 16, y + 26 + i * 21, f, dark ? 0xFF111827 : 0xFFFFFFFF);
+        c.endLayer();
         c.restore();
     }
 }

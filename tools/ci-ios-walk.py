@@ -9,24 +9,66 @@ for seconds, tap, text in STEPS:
     action = f'walkTap("{tap}")' if tap else f'ui.type("{text}")'
     code += f'        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after({seconds}, java.util.concurrent.TimeUnit.SECONDS, () -> {action});\n'
 METHOD = '''
-    private int ticks, draws;
+    private int draws;
 
     private void walkTap(String text) {
+        compare(text);
         for (UI.Accessible item : ui.accessibleElements()) {
             if (!item.text.startsWith(text)) continue;
-            System.err.println("walk: tap " + item.text + " (ticks " + ticks + ", draws " + draws + ")");
-            ui.pointer(UI.Pointer.DOWN, item.x + item.w / 2, item.y + item.h / 2, clock(), false);
-            ui.pointer(UI.Pointer.UP, item.x + item.w / 2, item.y + item.h / 2, clock() + 40, false);
+            System.err.println("walk: tap " + item.text + " (frames " + draws + ")");
+            ui.pointer(UI.Pointer.DOWN, item.x + item.w / 2, item.y + item.h / 2, now(), false);
+            ui.pointer(UI.Pointer.UP, item.x + item.w / 2, item.y + item.h / 2, now() + 40, false);
             return;
         }
-        System.err.println("walk: did not find " + text + " (ticks " + ticks + ", draws " + draws + ")");
+        System.err.println("walk: did not find " + text + " (frames " + draws + ")");
+    }
+
+    /** Draws the screen without layers, asks iOS for what the layers show, and counts the pixels that are different. */
+    private void compare(String when) {
+        CGRect b = getBounds();
+        int w = (int) b.getWidth(), h = (int) b.getHeight();
+        byte[] direct = pixels(w, h, () -> {
+            IosCanvas c = new IosCanvas(fonts);
+            c.begin(org.robovm.apple.uikit.UIGraphics.getCurrentContext());
+            ui.frame(c, now());
+        });
+        byte[] layers = pixels(w, h, () -> rootLayer.render(org.robovm.apple.uikit.UIGraphics.getCurrentContext()));
+        int different = 0;
+        for (int i = 0; i < direct.length; i += 4) {
+            int worst = 0;
+            for (int k = 0; k < 3; k++) worst = Math.max(worst, Math.abs((direct[i + k] & 255) - (layers[i + k] & 255)));
+            if (worst > 40) different++;
+        }
+        double percent = different * 400.0 / direct.length;
+        System.err.println("layers: " + (percent < 1 ? "same" : "DIFFERENT") + " before " + when + ", " + percent + "% (frames " + draws + ", pictures " + pictures + ")");
+    }
+
+    private static byte[] pixels(int w, int h, Runnable draw) {
+        byte[] data = new byte[w * h * 4];
+        org.robovm.apple.coregraphics.CGBitmapContext c = org.robovm.apple.coregraphics.CGBitmapContext.create(data, w, h, 8, w * 4,
+                org.robovm.apple.coregraphics.CGColorSpace.createDeviceRGB(), org.robovm.apple.coregraphics.CGImageAlphaInfo.PremultipliedLast);
+        c.translateCTM(0, h);
+        c.scaleCTM(1, -1);
+        org.robovm.apple.uikit.UIGraphics.pushContext(c);
+        draw.run();
+        org.robovm.apple.uikit.UIGraphics.popContext();
+        return data;
     }
 
     void requestFrame() {'''
 path = sys.argv[1]
 source = open(path).read()
-assert 'ui.start(app);' in source
-source = source.replace('ui.start(app);\n', 'ui.start(app);\n' + code, 1).replace('\n    void requestFrame() {', METHOD, 1)
-source = source.replace('            frameRequested = false;\n', '            frameRequested = false;\n            ticks++;\n').replace('        if (ui == null) return;\n        canvas', '        draws++;\n        if (ui == null) return;\n        canvas')
-assert 'ticks++' in source and 'draws++' in source
+
+
+def change(old, new):
+    global source
+    assert source.count(old) == 1, old
+    source = source.replace(old, new)
+
+
+change('ui.start(app);\n', 'ui.start(app);\n' + code)
+change('\n    void requestFrame() {', METHOD)
+change('    private boolean frameRequested;\n', '    private boolean frameRequested;\n    private int pictures;\n    private Fonts fonts;\n    private org.robovm.apple.coreanimation.CALayer rootLayer;\n')
+change('        clock = new CADisplayLink', '        this.fonts = fonts;\n        rootLayer = root.layer;\n        clock = new CADisplayLink')
+change('        CATransaction.commit();\n', '        CATransaction.commit();\n        draws++;\n        pictures += compositor.drawn();\n')
 open(path, 'w').write(source)

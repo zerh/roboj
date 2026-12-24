@@ -11,21 +11,19 @@ public class Build {
     static final Path OUT = Path.of("build/classes");
     /** Reads and writes .class files, to prepare them for phones. It ends up inside roboj.jar. */
     static final String ASM = "lower/lib/asm-9.8.jar";
+    /** The look of the simulator's window. */
+    static final String FLATLAF = "desktop/lib/flatlaf-3.8.jar";
 
     public static void main(String[] args) throws Exception {
         if (Runtime.version().feature() < 21) throw new IllegalStateException("JDK 21 or later is needed; this is " + Runtime.version().feature());
         delete(OUT);
         Files.createDirectories(OUT);
-        compile(OUT, ASM, "core/src", "lower/src", "desktop/src", "cli/src");
+        compile(OUT, ASM + File.pathSeparator + FLATLAF, "core/src", "lower/src", "desktop/src", "cli/src");
         copy(Path.of("core/res"), OUT);
         copy(Path.of("lower/res"), OUT);
-        try (FileSystem asm = FileSystems.newFileSystem(Path.of(ASM))) {
-            for (Path p : files(asm.getPath("/org"), ".class")) {
-                Path t = OUT.resolve(p.toString().substring(1));
-                Files.createDirectories(t.getParent());
-                Files.copy(p, t);
-            }
-        }
+        include(ASM, "/org", ".class");
+        include(FLATLAF, "/com", "");
+        include(FLATLAF, "/META-INF", "LICENSE-flatlaf");
         copy(Path.of("phones"), OUT.resolve("roboj/templates"));
         copy(Path.of("template"), OUT.resolve("roboj/templates/app"));
         for (String f : List.of("LICENSE", "NOTICE")) Files.copy(Path.of(f), OUT.resolve(f), StandardCopyOption.REPLACE_EXISTING);
@@ -58,6 +56,17 @@ public class Build {
         if (classpath != null) a.addAll(List.of("-cp", classpath));
         for (String r : roots) for (Path p : files(Path.of(r), ".java")) a.add(p.toString());
         if (ToolProvider.getSystemJavaCompiler().run(null, null, null, a.toArray(String[]::new)) != 0) System.exit(1);
+    }
+
+    /** Copies part of a library, which ends up inside roboj.jar. */
+    static void include(String library, String folder, String suffix) throws IOException {
+        try (FileSystem jar = FileSystems.newFileSystem(Path.of(library))) {
+            for (Path p : files(jar.getPath(folder), suffix)) {
+                Path t = OUT.resolve(p.toString().substring(1));
+                Files.createDirectories(t.getParent());
+                Files.copy(p, t, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
     }
 
     static List<Path> files(Path root, String suffix) throws IOException {

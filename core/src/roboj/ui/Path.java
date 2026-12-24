@@ -1,6 +1,7 @@
 package roboj.ui;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Outline made of lines and curves. */
@@ -33,6 +34,16 @@ public final class Path {
     public Path close() {
         parts.add(new float[0]);
         return this;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || o instanceof Path p && Arrays.deepEquals(parts.toArray(), p.parts.toArray());
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.deepHashCode(parts.toArray());
     }
 
     public void replay(Sink s) {

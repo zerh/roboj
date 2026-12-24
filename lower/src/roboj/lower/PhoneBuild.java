@@ -24,7 +24,7 @@ public final class PhoneBuild {
     private PhoneBuild() {}
 
     /** Parts of RoboJ that go on the phone. */
-    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/", "roboj/data/");
+    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/", "roboj/data/", "roboj/scene/");
 
     private static ClassLoader loader(Path classes) throws IOException {
         return new URLClassLoader(new URL[] {classes.toUri().toURL()}, PhoneBuild.class.getClassLoader());

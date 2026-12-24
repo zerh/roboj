@@ -12,6 +12,11 @@ public class Spinner extends Fluent<Spinner> {
     }
 
     @Override
+    boolean movesAlone() {
+        return true;
+    }
+
+    @Override
     String role() {
         return "text";
     }

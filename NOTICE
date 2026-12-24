@@ -114,3 +114,10 @@ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
 CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
 THE POSSIBILITY OF SUCH DAMAGE.
+
+----
+The simulator's window uses FlatLaf (https://github.com/JFormDesigner/FlatLaf), included in roboj.jar:
+
+Copyright FormDev Software GmbH. Licensed under the Apache License, Version 2.0.
+The full text is in META-INF/LICENSE-flatlaf, inside desktop/lib/flatlaf-3.8.jar and roboj.jar.
+It was compiled from its source without changes, leaving out its native libraries.

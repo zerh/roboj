@@ -4,6 +4,8 @@ import roboj.anim.Physics;
 
 /** Base of everything that scrolls vertically. */
 abstract class Scroller<S extends Scroller<S>> extends Fluent<S> {
+    private final Object bar = new Object();
+
     float offset;
     float contentHeight;
     private Physics.Simulation simulation;
@@ -121,8 +123,13 @@ abstract class Scroller<S extends Scroller<S>> extends Fluent<S> {
         if (left <= 0 || contentHeight <= h) return;
         float size = Math.max(36, h * h / contentHeight), max = maxOffset();
         float at = max == 0 ? 0 : Math.max(0, Math.min(1, offset / max)) * (h - size - 6) + 3;
-        int alpha = (int) (110 * Math.min(1, left / 250));
-        c.fillRoundRect(w - 6, at, 3, size, 1.5f, alpha << 24 | 0x808080);
+        c.save();
+        c.translate(w - 6, at);
+        c.alpha((float) Math.min(1, left / 250));
+        c.beginLayer(bar);
+        c.fillRoundRect(0, 0, 3, size, 1.5f, 0x6E808080);
+        c.endLayer();
+        c.restore();
         repaint();
     }
 

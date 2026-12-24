@@ -802,6 +802,7 @@ El núcleo tiene los componentes, el estado, la distribución, el CSS y los gest
 |---|---|
 | `Platform` | Reúne a todas las demás |
 | `Canvas` | Dibuja formas, texto e imágenes |
+| `Layer` | Guarda en la GPU lo que ya está dibujado, en los sistemas que lo necesitan |
 | `Window`, `Texts`, `Images`, `Resources` | Superficie, medida del texto, imágenes, archivos |
 | `TextInput` | Edición de texto nativa |
 | `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Servicios del teléfono |
@@ -810,11 +811,13 @@ El núcleo tiene los componentes, el estado, la distribución, el CSS y los gest
 | Implementación | Dónde |
 |---|---|
 | Android | `phones/android`, sobre el Canvas del sistema, que es Skia |
-| iOS | `phones/ios`, sobre Core Graphics por medio de MobiVM |
+| iOS | `phones/ios`, sobre Core Graphics y Core Animation por medio de MobiVM |
 | Escritorio | `desktop/`, sobre Java2D |
 | Pruebas | `core/src/roboj/testing`, en memoria |
 
 En cada cuadro, RoboJ lee los toques, actualiza lo que cambió, calcula la distribución si hace falta y dibuja. Cuando nada se mueve, no dibuja nada.
+
+Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU. En iOS, RoboJ separa cada cuadro en capas: las filas de una lista, una pantalla que entra, un diálogo o lo que tenga un `transform`. Core Graphics dibuja cada una una sola vez y la GPU la mueve. Para saber qué cambió, RoboJ compara lo que dibuja cada capa con el cuadro anterior, así que no tienes que configurar nada.
 
 ## Estado del proyecto
 

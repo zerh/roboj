@@ -469,11 +469,19 @@ public abstract class Component {
             c.translate(-w / 2, -h / 2);
         }
         if (opacity < 1) c.alpha(opacity);
+        boolean layer = opacity < 1 || t.x() != 0 || t.y() != 0 || scale != 1 || t.rotate() != 0 || movesAlone();
+        if (layer) c.beginLayer(this);
         paintBox(c);
         if (motion == Motion.SLIDE && presence < 1) c.clipRoundRect(0, 0, w, h, 0);
         paintContent(c);
         paintChildren(c);
+        if (layer) c.endLayer();
         c.restore();
+    }
+
+    /** Whether it moves, or changes all the time, while what surrounds it stays the same. */
+    boolean movesAlone() {
+        return !animated.isEmpty() || !playing.isEmpty() || nudge != 0 || parent instanceof Scroller;
     }
 
     private void paintBox(Canvas c) {

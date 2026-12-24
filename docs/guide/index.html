@@ -1334,6 +1334,10 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <td>Draws shapes, text and images</td>
 </tr>
 <tr>
+<td><code>Layer</code></td>
+<td>Keeps on the GPU what is already drawn, on the systems that need it</td>
+</tr>
+<tr>
 <td><code>Window</code>, <code>Texts</code>, <code>Images</code>, <code>Resources</code></td>
 <td>Surface, text measuring, pictures, files</td>
 </tr>
@@ -1365,7 +1369,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </tr>
 <tr>
 <td>iOS</td>
-<td><code>phones/ios</code>, on Core Graphics through MobiVM</td>
+<td><code>phones/ios</code>, on Core Graphics and Core Animation through MobiVM</td>
 </tr>
 <tr>
 <td>Desktop</td>
@@ -1377,7 +1381,8 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </tr>
 </tbody>
 </table>
-<p>In each frame, RoboJ reads the touches, updates what changed, calculates the layout if needed, and draws. When nothing moves, it draws nothing.</p></section><section id="project-status"><h2>Project status</h2><p>RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the <a href="https://github.com/zerh/roboj/tree/screenshots">screenshots branch</a>. It still needs testing on many real phones, and the camera, location, notifications and sockets especially.</p>
+<p>In each frame, RoboJ reads the touches, updates what changed, calculates the layout if needed, and draws. When nothing moves, it draws nothing.</p>
+<p>What moves does not need to be drawn again either. Android already draws with the GPU. On iOS, RoboJ separates each frame into layers: the rows of a list, a screen that slides in, a dialog, or whatever has a <code>transform</code>. Core Graphics draws each one once, and the GPU moves it. To know what changed, RoboJ compares what each layer draws with the previous frame, so you have nothing to configure.</p></section><section id="project-status"><h2>Project status</h2><p>RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the <a href="https://github.com/zerh/roboj/tree/screenshots">screenshots branch</a>. It still needs testing on many real phones, and the camera, location, notifications and sockets especially.</p>
 <p>Not there yet: adding libraries to an app, JSON, WebSocket, maps, video, web views, push notifications from a server, in-app purchases, rich text, and gestures with more than one finger.</p></section></article>
 </main>
 <footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>

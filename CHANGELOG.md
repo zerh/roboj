@@ -2,6 +2,18 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- On iPhone, the GPU moves what is already drawn: lists, changes of screen, dialogs, side menus, and CSS transforms, opacity and animations. Before, the processor drew the whole screen again in each frame. There is nothing to turn on.
+
+### Changed
+
+- The simulator's window has a new look, with [FlatLaf](https://github.com/JFormDesigner/FlatLaf). It follows the dark mode button. `roboj.jar` grows by 0.8 MB, and the apps do not.
+- On iPhone, frames follow the refresh of the screen instead of a timer.
+- On iPhone, a component with `opacity` keeps its own layer, like those that move.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

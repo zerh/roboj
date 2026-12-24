@@ -1,6 +1,5 @@
 package roboj.desktop;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -482,9 +481,5 @@ final class Phone extends JComponent implements Window {
         c.text(bannerBody, 74, y + 49, new Font(14, 400), ink & 0xFFFFFF | 0xB0000000);
         c.restore();
         requestFrame();
-    }
-
-    static Color background() {
-        return new Color(0xE9EBEF);
     }
 }

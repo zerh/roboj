@@ -2,20 +2,22 @@ package roboj.ios;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
+import org.robovm.apple.coreanimation.CADisplayLink;
+import org.robovm.apple.coreanimation.CATransaction;
 import org.robovm.apple.coregraphics.CGPoint;
 import org.robovm.apple.coregraphics.CGRect;
-import org.robovm.apple.dispatch.DispatchQueue;
 import org.robovm.apple.foundation.NSArray;
 import org.robovm.apple.foundation.NSMutableArray;
 import org.robovm.apple.foundation.NSObject;
+import org.robovm.apple.foundation.NSRunLoop;
+import org.robovm.apple.foundation.NSRunLoopMode;
 import org.robovm.apple.foundation.NSSet;
 import org.robovm.apple.uikit.UIAccessibilityElement;
 import org.robovm.apple.uikit.UIAccessibilityTraits;
 import org.robovm.apple.uikit.UIEdgeInsets;
 import org.robovm.apple.uikit.UIEvent;
-import org.robovm.apple.uikit.UIGraphics;
 import org.robovm.apple.uikit.UIKeyboardAnimation;
+import org.robovm.apple.uikit.UIScreen;
 import org.robovm.apple.uikit.UITouch;
 import org.robovm.apple.uikit.UITraitCollection;
 import org.robovm.apple.uikit.UIUserInterfaceStyle;
@@ -24,6 +26,7 @@ import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
+import roboj.scene.Compositor;
 import roboj.ui.App;
 import roboj.ui.UI;
 
@@ -31,10 +34,9 @@ import roboj.ui.UI;
 // Without @CustomClass on purpose: with it, MobiVM 3.0.2 intercepts initWithFrame: and UIKit never
 // finishes creating a view that was made from Java.
 public class RobojView extends UIView {
-    private static final long FRAME = 8;
-
     final UIViewController controller;
-    private final IosCanvas canvas;
+    private final Compositor compositor;
+    private final CADisplayLink clock;
     private boolean frameRequested;
     private UI ui;
     private UITouch finger;
@@ -43,7 +45,15 @@ public class RobojView extends UIView {
     public RobojView(App app, UIViewController controller) {
         this.controller = controller;
         Fonts fonts = new Fonts();
-        canvas = new IosCanvas(fonts);
+        double density = UIScreen.getMainScreen().getScale();
+        IosLayer root = new IosLayer(new IosCanvas(fonts), density);
+        // At the back, because the text field being edited is a view of the system on top.
+        getLayer().insertSublayerAt(root.layer, 0);
+        compositor = new Compositor(root, fonts::width, (float) density);
+        clock = new CADisplayLink(link -> frame());
+        // Separately: with MobiVM 3.0.2 it never fires in the common mode, which groups these two.
+        clock.addToRunLoop(NSRunLoop.getMain(), NSRunLoopMode.Default);
+        clock.addToRunLoop(NSRunLoop.getMain(), "UITrackingRunLoopMode");
         UIWindow.Notifications.observeKeyboardWillShow(new VoidBlock1<UIKeyboardAnimation>() {
             @Override
             public void invoke(UIKeyboardAnimation a) {
@@ -65,17 +75,26 @@ public class RobojView extends UIView {
         ui.start(app);
     }
 
-    /**
-     * Draws again as soon as possible. Not a CADisplayLink: with MobiVM 3.0.2 it never fires in the
-     * common run loop mode, and in the default one it stops while a native text view scrolls.
-     */
+    /** Another frame the next time the screen refreshes. */
     void requestFrame() {
-        if (frameRequested) return;
         frameRequested = true;
-        DispatchQueue.getMainQueue().after(FRAME, TimeUnit.MILLISECONDS, () -> {
-            frameRequested = false;
-            setNeedsDisplay();
-        });
+        clock.setPaused(false);
+    }
+
+    /** The screen is about to refresh. If nobody asked for anything, it does not call again. */
+    private void frame() {
+        if (!frameRequested || ui == null) {
+            clock.setPaused(true);
+            return;
+        }
+        frameRequested = false;
+        CGRect b = getBounds();
+        if (b.getWidth() <= 0) return;
+        // Without this, iOS would animate each change by itself.
+        CATransaction.begin();
+        CATransaction.setDisablesActions(true);
+        compositor.show((float) b.getWidth(), (float) b.getHeight(), c -> ui.frame(c, now()));
+        CATransaction.commit();
     }
 
     private boolean isDark() {
@@ -118,22 +137,15 @@ public class RobojView extends UIView {
 
     // ---- drawing ----
 
-    private static double clock() {
+    private static double now() {
         return System.nanoTime() / 1e6;
-    }
-
-    @Override
-    public void draw(CGRect rect) {
-        if (ui == null) return;
-        canvas.begin(UIGraphics.getCurrentContext());
-        ui.frame(canvas, clock());
     }
 
     // ---- touch ----
 
     private void pointer(UI.Pointer type) {
         CGPoint p = finger.getLocationInView(this);
-        ui.pointer(type, (float) p.getX(), (float) p.getY(), clock(), false);
+        ui.pointer(type, (float) p.getX(), (float) p.getY(), now(), false);
     }
 
     @Override

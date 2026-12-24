@@ -9,6 +9,8 @@ import roboj.signal.Reactive;
 final class Navigator {
     private record Change(Page from, Page to, boolean forward) {}
 
+    private static final Object DIM = "dim", SHADOW = "shadow";
+
     private final UI ui;
     private final List<Page> stack = new ArrayList<>();
     private Change change;
@@ -142,8 +144,10 @@ final class Navigator {
     private void paintPage(Canvas c, Page p, float dx) {
         c.save();
         c.translate(dx, 0);
+        c.beginLayer(p);
         c.fillRect(0, 0, ui.width, ui.height, p.visual(Prop.BACKGROUND_COLOR, 0));
         p.paint(c);
+        c.endLayer();
         c.restore();
     }
 
@@ -153,8 +157,18 @@ final class Navigator {
         float p = change.forward ? 1 - progress : progress, width = ui.width;
         if (ui.platform.cupertino()) {
             paintPage(c, under, -width * 0.3f * (1 - p));
-            c.fillRect(0, 0, width, ui.height, (int) (40 * (1 - p)) << 24);
-            c.shadow(width * p, 0, width, ui.height, 0, 24, 0x30000000);
+            c.save();
+            c.alpha(1 - p);
+            c.beginLayer(DIM);
+            c.fillRect(0, 0, width, ui.height, 0x28000000);
+            c.endLayer();
+            c.restore();
+            c.save();
+            c.translate(width * p, 0);
+            c.beginLayer(SHADOW);
+            c.shadow(0, 0, width, ui.height, 0, 24, 0x30000000);
+            c.endLayer();
+            c.restore();
             paintPage(c, over, width * p);
         } else {
             paintPage(c, under, 0);

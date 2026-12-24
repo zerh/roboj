@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import javax.tools.ToolProvider;
 import roboj.data.DataTests;
 import roboj.data.Storage;
+import roboj.desktop.LayerTests;
 import roboj.anim.Physics;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Key;
@@ -437,6 +438,7 @@ public final class AllTests {
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
         });
         DataTests.all((name, check) -> test(name, check::run));
+        LayerTests.all((name, check) -> test(name, check::run));
         test("grow survives a later style", () -> {
             Component a = new Divider().grow().style("width: 10"), b = new Divider().grow().style("flex-grow: 0; height: 5");
             new Rig("", new TestScreen(a, b));

@@ -87,7 +87,12 @@ final class Overlays {
     private void paint(Canvas c, Overlay o) {
         Component p = o.panel;
         float width = ui.width;
-        c.fillRect(0, 0, width, ui.height, Math.round(110 * o.progress) << 24);
+        c.save();
+        c.alpha(o.progress);
+        c.beginLayer(o);
+        c.fillRect(0, 0, width, ui.height, 0x6E000000);
+        c.endLayer();
+        c.restore();
         c.save();
         switch (o.kind) {
             case DIALOG -> {
@@ -96,15 +101,21 @@ final class Overlays {
                 c.translate(width / 2, p.y + p.h / 2);
                 c.scale(s);
                 c.translate(-width / 2, -p.y - p.h / 2);
+                c.beginLayer(p);
             }
             case SHEET -> {
                 c.translate(0, (p.h + ui.insetBottom) * (1 - o.progress));
+                c.beginLayer(p);
                 // The rounded background goes down to the window edge.
                 c.fillRoundRect(p.x, p.y, p.w, p.h + ui.insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
             }
-            case DRAWER -> c.translate(-p.w * (1 - o.progress), 0);
+            case DRAWER -> {
+                c.translate(-p.w * (1 - o.progress), 0);
+                c.beginLayer(p);
+            }
         }
         p.paint(c);
+        c.endLayer();
         c.restore();
     }
 

@@ -2,7 +2,6 @@ package roboj.desktop;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
@@ -12,6 +11,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeMap;
 import javax.swing.AbstractAction;
+import javax.swing.AbstractButton;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -19,10 +20,13 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
+import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
+import roboj.ui.Icon;
 
 /** The simulator window. Watches the app's files and reloads it on save. */
 public final class Simulator {
@@ -39,37 +43,40 @@ public final class Simulator {
     }
 
     private static void show(Project project) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            // Keep Java's default look.
-        }
+        Look.use(false);
         JLabel status = new JLabel(" ");
+        status.setForeground(UIManager.getColor("RoboJ.muted"));
         Phone phone = new Phone(project, status::setText);
 
         JFrame frame = new JFrame(project.name() + " · RoboJ");
         JComboBox<Device> devices = new JComboBox<>(Device.values());
-        JToggleButton dark = new JToggleButton("Dark");
-        JButton back = new JButton("Back"), restart = new JButton("Restart");
+        JToggleButton dark = tool(new JToggleButton(), Icon.MOON, "Dark mode", "D");
+        JButton back = tool(new JButton(), Icon.BACK, "Back", null), restart = tool(new JButton(), Icon.REFRESH, "Start over, without keeping state", "R");
         devices.addActionListener(e -> {
             phone.setDevice((Device) devices.getSelectedItem());
             frame.pack();
             phone.requestFocusInWindow();
         });
-        dark.addActionListener(e -> phone.setDark(dark.isSelected()));
+        dark.addActionListener(e -> {
+            phone.setDark(dark.isSelected());
+            Look.use(dark.isSelected());
+            status.setForeground(UIManager.getColor("RoboJ.muted"));
+        });
         back.addActionListener(e -> phone.goBack());
         restart.addActionListener(e -> phone.reload(false));
-        restart.setToolTipText("Starts over, without keeping state");
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 6));
-        for (JComponent c : new JComponent[] {devices, dark, back, restart}) {
-            bar.add(c);
-            c.setFocusable(c == devices);
-        }
-        JPanel foot = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
+
+        JToolBar bar = new JToolBar();
+        bar.setFloatable(false);
+        bar.setBorder(new EmptyBorder(6, 10, 6, 10));
+        devices.setMaximumSize(devices.getPreferredSize());
+        bar.add(devices);
+        bar.add(Box.createHorizontalGlue());
+        for (JComponent c : new JComponent[] {back, restart, dark}) bar.add(c);
+        JPanel foot = new JPanel(new BorderLayout());
+        foot.setBorder(new EmptyBorder(5, 14, 6, 14));
         foot.add(status);
 
         JPanel content = new JPanel(new BorderLayout());
-        for (JPanel p : new JPanel[] {bar, foot, content}) p.setBackground(Phone.background());
         content.add(bar, BorderLayout.NORTH);
         content.add(phone, BorderLayout.CENTER);
         content.add(foot, BorderLayout.SOUTH);
@@ -88,6 +95,15 @@ public final class Simulator {
         watch(project, phone);
     }
 
+    private static <B extends AbstractButton> B tool(B button, Icon icon, String what, String key) {
+        button.setIcon(new Look.Glyph(icon, 18));
+        String menu = System.getProperty("os.name").startsWith("Mac") ? "⌘" : "Ctrl+";
+        button.setToolTipText(key == null ? what + " (Esc)" : what + " (" + menu + key + ")");
+        button.getAccessibleContext().setAccessibleName(what);
+        button.setFocusable(false);
+        return button;
+    }
+
     private static void shortcut(JComponent root, int key, Runnable action) {
         KeyStroke stroke = KeyStroke.getKeyStroke(key, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
         root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(stroke, stroke);
@@ -102,7 +118,7 @@ public final class Simulator {
     }
 
     private static void watch(Project project, Phone phone) {
-        Thread.ofPlatform().daemon().name("roboj-archivos").start(() -> {
+        Thread.ofPlatform().daemon().name("roboj-files").start(() -> {
             TreeMap<Path, Long> before = project.snapshot();
             while (true) {
                 try {

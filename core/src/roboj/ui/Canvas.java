@@ -26,6 +26,19 @@ public interface Canvas {
     /** Strokes the outline with round caps. */
     void path(Path path, float width, int color);
 
+    /**
+     * What is drawn until {@link #endLayer} moves as a whole, with the position and opacity set
+     * before. {@code owner} is the same object in every frame. It looks the same either way: it lets
+     * a platform keep it on the GPU instead of drawing it in each frame.
+     */
+    default void beginLayer(Object owner) {
+        save();
+    }
+
+    default void endLayer() {
+        restore();
+    }
+
     default void fillRect(float x, float y, float w, float h, int color) {
         fillRoundRect(x, y, w, h, 0, color);
     }
