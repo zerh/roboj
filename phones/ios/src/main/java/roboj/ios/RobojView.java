@@ -65,7 +65,10 @@ public class RobojView extends UIView {
         ui.start(app);
     }
 
-    /** Draws again as soon as possible, at most once per refresh of the screen. */
+    /**
+     * Draws again as soon as possible. Not a CADisplayLink: with MobiVM 3.0.2 it never fires in the
+     * common run loop mode, and in the default one it stops while a native text view scrolls.
+     */
     void requestFrame() {
         if (frameRequested) return;
         frameRequested = true;
