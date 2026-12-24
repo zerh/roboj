@@ -59,6 +59,7 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 - **One interface.** Components, lists, dialogs, forms and an `AppLayout` that adapts from phone to tablet, styled with a strict subset of CSS.
 - **Phone services in one line.** Camera, gallery, notifications, location, sharing and more.
 - **Data without ceremony.** Signals that save themselves, files, and the SQLite of each phone with your own SQL.
+- **Maps.** Tiles from any provider or from a file inside the app, markers that are ordinary components, routes, areas and GeoJSON.
 - **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
 - **Tests without a phone.** `roboj test` runs your app against a phone in memory.
 

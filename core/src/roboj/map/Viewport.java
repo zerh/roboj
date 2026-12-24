@@ -4,14 +4,14 @@ import java.util.List;
 import roboj.device.Position;
 
 /** Which part of the world a map shows. Used by {@link roboj.ui.MapView}; apps do not need it. */
-public final class Camera {
+public final class Viewport {
     /** Side of a tile, in points. */
     static final int TILE = 256;
 
     private double x, y, zoom, min = 0, max = 20;
     private float width, height;
 
-    public Camera(Position center, double zoom) {
+    public Viewport(Position center, double zoom) {
         look(center, zoom);
     }
 

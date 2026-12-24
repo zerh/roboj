@@ -14,7 +14,7 @@ xcrun simctl bootstatus "$DEVICE" -b
 xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl launch --stdout="$PWD/shots/ios-out.txt" --stderr="$PWD/shots/ios-err.txt" "$DEVICE" $ID
 # The app walks through itself (tools/ci-ios-walk.py); take a picture every few seconds.
-for i in 1 2 3 4 5 6 7 8; do
+for i in $(seq 1 18); do
   sleep 3
   xcrun simctl io "$DEVICE" screenshot shots/ios-$i.png
 done
@@ -23,8 +23,11 @@ sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
 grep 'DATA OK' shots/ios-out.txt shots/ios-err.txt
+grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt | tail -1
+grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt > /dev/null
+if grep 'could not load the map' shots/ios-err.txt; then exit 1; fi
 if grep -E 'did not find|DIFFERENT' shots/ios-err.txt; then exit 1; fi
-test "$(grep -c 'layers: same' shots/ios-err.txt)" -ge 3
+test "$(grep -c 'layers: same' shots/ios-err.txt)" -ge 4
 if ! xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"; then
   sleep 20
   python3 tools/ci-crash.py | tee shots/ios-crash.txt

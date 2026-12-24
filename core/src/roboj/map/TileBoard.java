@@ -77,7 +77,7 @@ public final class TileBoard {
         return RETRY;
     }
 
-    public void paint(Canvas c, Camera camera, boolean dark) {
+    public void paint(Canvas c, Viewport view, boolean dark) {
         TileSource now = tiles.source(dark);
         if (now != source) {
             source = now;
@@ -87,12 +87,12 @@ public final class TileBoard {
             loading.clear();
             copies.clear();
         }
-        int z = Math.max(tiles.min(), Math.min(tiles.max(), (int) Math.round(camera.zoom())));
-        if (camera.zoom() < tiles.min() - 1) return; // It would take hundreds of tiles.
+        int z = Math.max(tiles.min(), Math.min(tiles.max(), (int) Math.round(view.zoom())));
+        if (view.zoom() < tiles.min() - 1) return; // It would take hundreds of tiles.
         int count = 1 << z;
-        double side = camera.scale() / count;
-        int left = (int) Math.floor(camera.left() / side), right = (int) Math.floor((camera.left() + camera.width()) / side);
-        int top = Math.max(0, (int) Math.floor(camera.top() / side)), bottom = Math.min(count - 1, (int) Math.floor((camera.top() + camera.height()) / side));
+        double side = view.scale() / count;
+        int left = (int) Math.floor(view.left() / side), right = (int) Math.floor((view.left() + view.width()) / side);
+        int top = Math.max(0, (int) Math.floor(view.top() / side)), bottom = Math.min(count - 1, (int) Math.floor((view.top() + view.height()) / side));
 
         List<Key> need = new ArrayList<>();
         Map<Integer, Set<Place>> levels = new java.util.TreeMap<>();
@@ -113,7 +113,7 @@ public final class TileBoard {
         // From the center outwards.
         need.sort((a, b) -> Double.compare(far(a, cx, cy, count), far(b, cx, cy, count)));
         wanted = need;
-        for (Set<Place> level : levels.values()) for (Place p : level) draw(c, camera, p);
+        for (Set<Place> level : levels.values()) for (Place p : level) draw(c, view, p);
         if (copies.size() > IN_MEMORY) copies.clear();
         load();
     }
@@ -139,15 +139,15 @@ public final class TileBoard {
         }
     }
 
-    private void draw(Canvas c, Camera camera, Place p) {
+    private void draw(Canvas c, Viewport view, Place p) {
         Key k = p.tile.key;
-        double side = camera.scale() / (1 << k.z);
+        double side = view.scale() / (1 << k.z);
         c.save();
-        c.translate((float) ((k.x + (double) p.world * (1 << k.z)) * side - camera.left()), (float) (k.y * side - camera.top()));
-        c.scale((float) (side / Camera.TILE));
+        c.translate((float) ((k.x + (double) p.world * (1 << k.z)) * side - view.left()), (float) (k.y * side - view.top()));
+        c.scale((float) (side / Viewport.TILE));
         c.beginLayer(p.world == 0 ? p.tile : copies.computeIfAbsent(p, x -> new Object()));
         // A little bigger, so that rounding does not leave a line between two.
-        c.image(p.tile.image, 0, 0, Camera.TILE + 0.5f, Camera.TILE + 0.5f);
+        c.image(p.tile.image, 0, 0, Viewport.TILE + 0.5f, Viewport.TILE + 0.5f);
         c.endLayer();
         c.restore();
     }

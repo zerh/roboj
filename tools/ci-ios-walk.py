@@ -2,12 +2,14 @@
 iPhone simulator has no command to tap the screen. Each step taps the element with that text."""
 import sys
 
-STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None)]
+STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None), (52, 'Settings', None)]
 
 code = ''
 for seconds, tap, text in STEPS:
     action = f'walkTap("{tap}")' if tap else f'ui.type("{text}")'
     code += f'        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after({seconds}, java.util.concurrent.TimeUnit.SECONDS, () -> {action});\n'
+# Two fingers on the map of the Orders screen (tools/ci-data.py puts it there).
+code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(46, java.util.concurrent.TimeUnit.SECONDS, () -> walkPinch());\n'
 METHOD = '''
     private int draws;
 
@@ -21,6 +23,16 @@ METHOD = '''
             return;
         }
         System.err.println("walk: did not find " + text + " (frames " + draws + ")");
+    }
+
+    private void walkPinch() {
+        float x = (float) getBounds().getWidth() / 2, y = 220;
+        ui.pointer(UI.Pointer.DOWN, 0, x - 40, y, now(), false);
+        ui.pointer(UI.Pointer.DOWN, 1, x + 40, y, now(), false);
+        for (int i = 1; i <= 20; i++) ui.pointer(UI.Pointer.MOVE, 1, x + 40 + i, y, now(), false);
+        ui.pointer(UI.Pointer.UP, 1, x + 60, y, now(), false);
+        ui.pointer(UI.Pointer.UP, 0, x - 40, y, now(), false);
+        System.err.println("walk: pinch");
     }
 
     /** Draws the screen without layers, asks iOS for what the layers show, and counts the pixels that are different. */

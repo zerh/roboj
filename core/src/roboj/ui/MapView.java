@@ -11,7 +11,7 @@ import roboj.anim.Curve;
 import roboj.anim.Physics;
 import roboj.device.Links;
 import roboj.device.Position;
-import roboj.map.Camera;
+import roboj.map.Viewport;
 import roboj.map.Shape;
 import roboj.map.TileBoard;
 import roboj.map.Tiles;
@@ -47,7 +47,7 @@ public class MapView extends Fluent<MapView> implements Movable {
         }
     }
 
-    private final Camera camera;
+    private final Viewport view;
     private final List<TileBoard> boards = new ArrayList<>();
     private final List<Shape> shapes = new ArrayList<>();
     private List<Shape> live = List.of();
@@ -62,7 +62,7 @@ public class MapView extends Fluent<MapView> implements Movable {
     private final Signal<Boolean> problem = Signal.signal(false);
 
     public MapView(Position center, double zoom) {
-        camera = new Camera(center, zoom);
+        view = new Viewport(center, zoom);
         addChild(0, credits);
         addChild(1, offline);
         offline.visible(problem::get);
@@ -145,44 +145,44 @@ public class MapView extends Fluent<MapView> implements Movable {
     // ---- where it looks ----
 
     public Position center() {
-        return camera.center();
+        return view.center();
     }
 
     public double zoom() {
-        return camera.zoom();
+        return view.zoom();
     }
 
     /** The least and the most that people can zoom. By default, 0 and 20. */
     public MapView zooms(double min, double max) {
-        camera.limits(min, max);
+        view.limits(min, max);
         return this;
     }
 
     /** Goes to a place without changing the zoom. */
     public MapView moveTo(Position place) {
-        return moveTo(place, camera.zoom());
+        return moveTo(place, view.zoom());
     }
 
     public MapView moveTo(Position place, double zoom) {
         if (w <= 0 || ui == null || ui.lessMotion()) {
             stop();
-            camera.look(place, zoom);
+            view.look(place, zoom);
             changed();
             return this;
         }
         stop();
-        double from = camera.zoom();
-        float[] away = camera.project(place);
+        double from = view.zoom();
+        float[] away = view.project(place);
         // Far away there is nothing to see on the way: it goes straight there.
         if (Math.hypot(away[0] - w / 2, away[1] - h / 2) > Math.max(w, h) * 4) {
-            camera.look(place, zoom);
+            view.look(place, zoom);
             changed();
             return this;
         }
         moving = ui.animate(420, 0, Curve.EASE_OUT, v -> {
             // Where the place should be at this moment: from where it was to the center.
-            camera.look(place, from + (zoom - from) * v);
-            camera.drag((float) ((away[0] - w / 2) * (1 - v)), (float) ((away[1] - h / 2) * (1 - v)));
+            view.look(place, from + (zoom - from) * v);
+            view.drag((float) ((away[0] - w / 2) * (1 - v)), (float) ((away[1] - h / 2) * (1 - v)));
             changed();
         }, () -> moving = null);
         return this;
@@ -191,10 +191,10 @@ public class MapView extends Fluent<MapView> implements Movable {
     /** Shows all the places at once. */
     public MapView fit(List<Position> places) {
         if (w <= 0) {
-            whenPlaced = () -> camera.look(Camera.middle(places), camera.zoomFor(places, 56));
+            whenPlaced = () -> view.look(Viewport.middle(places), view.zoomFor(places, 56));
             return this;
         }
-        return moveTo(Camera.middle(places), camera.zoomFor(places, 56));
+        return moveTo(Viewport.middle(places), view.zoomFor(places, 56));
     }
 
     /** Runs with the place that was tapped, unless a marker or a shape was there. */
@@ -229,13 +229,13 @@ public class MapView extends Fluent<MapView> implements Movable {
 
     @Override
     public void drag(float dx, float dy) {
-        camera.drag(dx, dy);
+        view.drag(dx, dy);
         changed();
     }
 
     @Override
     public void pinch(float factor, float px, float py) {
-        camera.zoomAt(camera.zoom() + Math.log(factor) / Math.log(2), px, py);
+        view.zoomAt(view.zoom() + Math.log(factor) / Math.log(2), px, py);
         changed();
     }
 
@@ -249,7 +249,7 @@ public class MapView extends Fluent<MapView> implements Movable {
         float[] last = {0, 0};
         moving = ui.animate(seconds * 1000, 0, Curve.LINEAR, v -> {
             float nx = (float) x.x(v * seconds), ny = (float) y.x(v * seconds);
-            camera.drag(nx - last[0], ny - last[1]);
+            view.drag(nx - last[0], ny - last[1]);
             last[0] = nx;
             last[1] = ny;
             changed();
@@ -259,9 +259,9 @@ public class MapView extends Fluent<MapView> implements Movable {
     @Override
     public void doubleTap(float px, float py) {
         stop();
-        double from = camera.zoom();
+        double from = view.zoom();
         moving = ui.animate(260, 0, Curve.EASE_OUT, v -> {
-            camera.zoomAt(from + v, px, py);
+            view.zoomAt(from + v, px, py);
             changed();
         }, () -> moving = null);
     }
@@ -269,7 +269,7 @@ public class MapView extends Fluent<MapView> implements Movable {
     @Override
     public void wheel(float px, float py, float dy) {
         stop();
-        camera.zoomAt(camera.zoom() - dy / 240, px, py);
+        view.zoomAt(view.zoom() - dy / 240, px, py);
         changed();
     }
 
@@ -283,12 +283,12 @@ public class MapView extends Fluent<MapView> implements Movable {
         List<Shape> all = all();
         for (int i = all.size() - 1; i >= 0; i--) {
             Shape s = all.get(i);
-            float[] o = s.origin(camera);
+            float[] o = s.origin(view);
             if (s.tap() == null || !s.touches(px - o[0], py - o[1])) continue;
             s.tap().run();
             return;
         }
-        if (tapped != null) tapped.accept(camera.at(px, py));
+        if (tapped != null) tapped.accept(view.at(px, py));
         super.tapped(px, py);
     }
 
@@ -311,7 +311,7 @@ public class MapView extends Fluent<MapView> implements Movable {
 
     @Override
     void arrange() {
-        camera.resize(w, h);
+        view.resize(w, h);
         if (whenPlaced != null && w > 0) {
             whenPlaced.run();
             whenPlaced = null;
@@ -326,7 +326,7 @@ public class MapView extends Fluent<MapView> implements Movable {
     private void arrangeMarkers() {
         for (Marker m : markers) {
             Component c = m.view;
-            float[] p = m.place == null ? null : camera.project(m.place);
+            float[] p = m.place == null ? null : view.project(m.place);
             // Without a place, far from where anyone can see or touch it.
             c.x = p == null ? -INF : p[0] - c.w / 2;
             c.y = p == null ? -INF : p[1] - (m.centered ? c.h / 2 : c.h);
@@ -351,7 +351,7 @@ public class MapView extends Fluent<MapView> implements Movable {
         c.clipRoundRect(0, 0, w, h, visual(Prop.BORDER_RADIUS, 0f));
         boolean missing = false;
         for (TileBoard b : boards) {
-            b.paint(c, camera, ui.theme.dark());
+            b.paint(c, view, ui.theme.dark());
             missing |= b.missing();
         }
         for (Shape s : all()) paint(c, s);
@@ -364,8 +364,8 @@ public class MapView extends Fluent<MapView> implements Movable {
     }
 
     private void paint(Canvas c, Shape s) {
-        Path path = s.path(camera);
-        float[] o = s.origin(camera);
+        Path path = s.path(view);
+        float[] o = s.origin(view);
         c.save();
         c.translate(o[0], o[1]);
         c.beginLayer(s);

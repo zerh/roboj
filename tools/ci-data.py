@@ -1,9 +1,46 @@
-"""Makes the example check files and the database when it opens on a phone. Usage: python3 tools/ci-data.py <project>"""
-import pathlib, shutil, sys
+"""Makes the example check files, databases and maps when it opens on a phone. Usage: python3 tools/ci-data.py <project>"""
+import math, pathlib, shutil, sqlite3, struct, sys, zlib
 
-src = pathlib.Path(sys.argv[1]) / 'src/shop'
+project = pathlib.Path(sys.argv[1])
+src = project / 'src/shop'
 shutil.copy(pathlib.Path(__file__).parent / 'ci/DataCheck.java', src)
-main = src / 'Shop.java'
-text = main.read_text()
-assert text.count('return new MainLayout();') == 1
-main.write_text(text.replace('return new MainLayout();', 'DataCheck.run();\n        return new MainLayout();'))
+
+
+def change(path, old, new):
+    text = path.read_text()
+    assert text.count(old) == 1, old
+    path.write_text(text.replace(old, new))
+
+
+change(src / 'Shop.java', 'return new MainLayout();', 'DataCheck.run();\n        return new MainLayout();')
+
+
+def png(r, g, b):
+    """A tile with a border, to notice the ones that are out of place."""
+    dark = bytes((r // 2, g // 2, b // 2))
+    rows = b''.join(b'\0' + (dark * 256 if y < 2 else dark * 2 + bytes((r, g, b)) * 254) for y in range(256))
+    chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 256, 256, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+
+
+# A map in one file, around Santo Domingo, with y from the south as the format says.
+file = project / 'res/check.mbtiles'
+file.unlink(missing_ok=True)
+db = sqlite3.connect(file)
+db.executescript('CREATE TABLE metadata (name TEXT, value TEXT); CREATE TABLE tiles (zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB)')
+db.execute("INSERT INTO metadata VALUES ('format', 'png')")
+for z in (13, 14):
+    n, s = 2 ** z, math.sin(math.radians(18.4861))
+    cx, cy = int((-69.9312 / 360 + .5) * n), int((.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n)
+    for x in range(cx - 4, cx + 5):
+        for y in range(cy - 4, cy + 5):
+            db.execute('INSERT INTO tiles VALUES (?, ?, ?, ?)', (z, x, n - 1 - y, png(200 + x * 13 % 50, 215 + y * 7 % 40, 190 + (x + y) * 11 % 60)))
+db.commit()
+db.close()
+change(src / 'OrdersScreen.java', '        add(new Column(\n', '''        roboj.device.Position center = new roboj.device.Position(18.4861, -69.9312), away = new roboj.device.Position(18.4990, -69.9100);
+        MapView map = new MapView(center, 13).add(new roboj.map.Tiles(new roboj.map.MbTiles("check.mbtiles"), "CI map").zooms(13, 14))
+            .add(roboj.map.Shape.circle(center, 900)).add(roboj.map.Shape.line(java.util.List.of(center, away)).stroke("red", 5))
+            .marker(center, new IconView(Icon.PIN).style("color: #006af5; width: 40; height: 40")).style("height: 220");
+        map.onMove(() -> System.out.println("MAP zoom " + map.zoom()));
+        add(map, new Column(
+''')

@@ -134,7 +134,7 @@ my-app/
   android/  ios/       generated the first time you build for each phone
 ```
 
-`roboj.properties` describes the app:
+`roboj.properties` describes the app. You need these four lines to start:
 
 ```properties
 name=Groceries
@@ -143,7 +143,30 @@ version=1.0
 main=app.Main
 ```
 
-The `id` identifies your app in both stores. Choose it before you publish, because it cannot change afterwards.
+This is everything it accepts:
+
+| | |
+|---|---|
+| `name` | The name under the icon |
+| `id` | Identifies your app in both stores. Choose it before you publish, because it cannot change afterwards |
+| `version` | The one people see. It is only used [the first time](#publish) |
+| `main` | The class that extends `App` |
+| `camera` | Why the app wants the camera. The iPhone shows it when it [asks for the permission](#permissions) |
+| `location` | Why it wants the location |
+| `simulator.photo` | The photo the camera returns in [the simulator](#the-simulator) |
+| `simulator.location` | Where the simulator is: latitude and longitude, with a comma |
+
+The names on the left are always in English, like code. `name`, `camera` and `location` are read by people, so you can write them in each language by adding its code:
+
+```properties
+name=My shop
+name.es=Mi tienda
+name.pt-BR=Minha loja
+location=To find the nearest store.
+location.es=Para encontrar la tienda más cercana.
+```
+
+The line without a language is for everyone else, so write it in English. Save the file as UTF-8.
 
 For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes the ones each system needs.
 
@@ -683,12 +706,127 @@ If the person closes the camera without taking a photo, your lambda does not run
 
 There is nothing to do. RoboJ looks at your code: if it uses `Camera`, it declares the permission on each system and asks for it the first time. If you stop using it, the permission disappears. When someone says no, RoboJ explains what it was for and offers to open the settings.
 
-The only thing you should write is the reason iOS shows, because Apple reviews it. It goes in `roboj.properties`:
+The only thing you should write is the reason iOS shows, because Apple reviews it. It goes in [`roboj.properties`](#your-project), and it can be in several languages:
 
 ```properties
 camera=To take pictures of your products.
 location=To find the nearest store.
+location.es=Para encontrar la tienda más cercana.
 ```
+
+## Location
+
+`Location.get` answers once. To follow someone who is moving, use `Location.watch`, which calls your lambda each time and gives you a `Watch` to stop it:
+
+```java
+class Trip extends Screen {
+    private final Signal<Position> here = signal(null);
+    private Location.Watch watch;
+
+    Trip() { add(new Text(() -> here.get() == null ? "{Looking for you...|Buscándote...}" : here.get().latitude() + ", " + here.get().longitude())); }
+
+    protected void onMount() { watch = Location.watch(here::set); }
+    protected void onUnmount() { watch.stop(); }
+}
+```
+
+Stop it when the screen leaves, because the GPS uses battery. A `Position` has `latitude()`, `longitude()` and `accuracy()`, the margin of error in meters.
+
+It works while the app is open. RoboJ does not follow the location in the background.
+
+## Maps
+
+`MapView` is a map that moves with one finger and zooms with two, or with two quick taps. You tell it where to look and where its images come from:
+
+```sample
+map
+```
+
+- A **marker** is any component. The middle of its bottom edge goes on the place, like the tip of a pin. It can have `onTap`, styles and animations, like everything else.
+- If you give the marker a lambda, it follows the signal: when `truck` changes, the truck moves.
+- A **shape** is `Shape.line`, `Shape.area` or `Shape.circle`, which is measured in meters. Colors are written as in `styles.css`, and `onTap` works here too.
+- `fit` moves the map so that all those places can be seen.
+
+Inside a list, dragging the map moves the map. Leave some space next to it, so people can scroll the list.
+
+### Where the images come from
+
+A map is made of square images called tiles. They come from an address where RoboJ writes the zoom and the position:
+
+```java
+Tiles streets = new Tiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors")
+    .link("https://www.openstreetmap.org/copyright");
+```
+
+The second text says who made the map. It is required and it is always on screen, because map licenses ask for it.
+
+OpenStreetMap's server is good for starting and for small apps. It is run by volunteers, and [its rules](https://operations.osmfoundation.org/policies/tiles/) allow neither heavy use nor downloading areas in advance. For an app with many people, hire a tile provider: you only change the address.
+
+If the address has `{r}`, RoboJ asks for the sharper images that some providers have. `dark(...)` takes the address of another map for dark mode, and `zooms(0, 18)` says which zooms exist. Closer than that, the last one is enlarged.
+
+What people have already seen is kept on the phone, up to 60 MB for each map, and it is what they see without connection. If something is missing, the map says there is no connection and tries again by itself.
+
+### Without connection
+
+An address that does not start with `https://` is a folder in `res/`, as in the example above. For a whole city, a single `.mbtiles` file is more convenient. Put it in `res/`, or let the app download it to `Files`:
+
+```java
+Tiles city = new Tiles(new MbTiles("santiago.mbtiles"), "© OpenStreetMap contributors").zooms(10, 16);
+```
+
+It has to be made of images. Vector ones, of type `pbf`, do not work. The file is read whole the first time, so keep it under about 50 MB. Check that the map's license lets you distribute it.
+
+If your tiles come from somewhere else, implement `TileSource`. It is a single method that receives the zoom, `x` and `y`, and returns the bytes of the image.
+
+### Where the person is
+
+`location` draws the blue dot with its margin of error. The place comes from [`Location.watch`](#location):
+
+```java
+class Nearby extends Screen {
+    private final Signal<Position> here = signal(null);
+    private final MapView map = new MapView(new Position(18.4861, -69.9312), 13)
+        .add(new Tiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors"))
+        .location(here::get);
+    private Location.Watch watch;
+
+    Nearby() {
+        title("{Nearby|Cerca de ti}");
+        add(map.grow(), new Button("{Where am I?|¿Dónde estoy?}", () -> { if (here.get() != null) map.moveTo(here.get(), 16); }));
+    }
+
+    protected void onMount() { watch = Location.watch(here::set); }
+    protected void onUnmount() { watch.stop(); }
+}
+```
+
+### GeoJSON
+
+GeoJSON is the usual format for routes, neighborhoods and lists of places. RoboJ understands it, but it does not read JSON by itself: you pass the function that turns the text into a `Map`.
+
+```java
+for (GeoJson.Feature f : GeoJson.read(text, json -> parseJson(json))) {
+    for (Shape s : f.shapes()) map.add(s.onTap(() -> toast(f.text("name"))));
+    for (Position p : f.points()) map.marker(p, new IconView(Icon.PIN));
+}
+```
+
+`f.text("name")` is a piece of that element's data.
+
+### The rest
+
+| | |
+|---|---|
+| `moveTo(place)` `moveTo(place, zoom)` | Goes there, with an animation |
+| `fit(places)` | Shows them all |
+| `center()` `zoom()` | Where it is looking |
+| `zooms(min, max)` | How far people can zoom |
+| `onTap(place -> ...)` | The map was tapped, but not a marker or a shape with `onTap` |
+| `onMove(() -> ...)` | It moved |
+| `shapes(() -> list)` | Shapes that change with your signals |
+| `remove(shape)` `removeMarker(component)` | Takes them away |
+
+The map does not rotate or tilt, and it does not calculate routes or search for addresses. For that, ask a service with `Http` and draw its answer.
 
 ## Saving data
 
@@ -1017,6 +1155,7 @@ class ProductsTest {
 | `shows(text)` `texts()` | What is visible |
 | `settle(millis)` | Lets time pass |
 | `phone.nextPhoto`, `phone.position` | What the camera and the location will answer |
+| `phone.moveTo(latitude, longitude)` | The person moves, for `Location.watch` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
@@ -1156,4 +1295,4 @@ What moves does not need to be drawn again either. Android already draws with th
 
 RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the [screenshots branch](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real phones, and the camera, location, notifications and sockets especially.
 
-Not there yet: adding libraries to an app, JSON, WebSocket, maps, video, web views, push notifications from a server, in-app purchases, rich text, and gestures with more than one finger.
+Not there yet: adding libraries to an app, JSON, WebSocket, video, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.

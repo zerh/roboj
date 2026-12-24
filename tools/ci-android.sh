@@ -16,9 +16,15 @@ tap 90 14; shot 2-new
 tap 40 21; adb shell input text "Rice"; sleep 2; shot 3-keyboard
 adb shell input keyevent BACK; sleep 2; tap 5 8
 tap 50 93; shot 4-orders
+# adb has no two fingers, but it can tap twice: the first tap and its echo arrive close enough.
+adb shell "input tap $((W / 2)) $((H * 22 / 100)) & input tap $((W / 2)) $((H * 22 / 100)); wait"; sleep 2
+adb shell input swipe $((W / 2)) $((H * 22 / 100)) $((W / 4)) $((H * 18 / 100)) 400; sleep 2; shot 4-map
 adb shell cmd uimode night yes; sleep 3; shot 5-dark
 adb logcat -d > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt && exit 1
 grep "DATA " shots/logcat.txt
 grep -q "DATA OK" shots/logcat.txt
+grep "MAP zoom" shots/logcat.txt | tail -1
+grep -q "MAP zoom" shots/logcat.txt
+if grep "could not load the map" shots/logcat.txt; then exit 1; fi
 adb shell pidof $ID

@@ -2,6 +2,20 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.8.0] - 2026-12-24
+
+### Added
+
+- `MapView`: a map that moves with one finger and zooms with two. Its tiles come from any provider, from `res/` or from an `.mbtiles` file, markers are ordinary components, and it draws lines, areas, circles and GeoJSON. It keeps what was already seen for when there is no connection, and always shows who made the map.
+- `Location.watch` follows the phone while it moves.
+- `roboj.properties` accepts `name`, `camera` and `location` in several languages, such as `name.es`.
+- In tests, `phone.moveTo(...)` moves the person.
+
+### Changed
+
+- **Breaking:** if you implement `Canvas`, `Platform`, `SqlEngine` or `Location` yourself, they have new methods.
+- New Android projects take the app's name from `roboj.properties` each time they are built. In existing ones, write `android:label="@string/app_name"` in `AndroidManifest.xml` to translate it.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

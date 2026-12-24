@@ -97,13 +97,13 @@ public final class Shape {
     public Runnable tap() { return tap; }
 
     /** Where its first place is on screen. */
-    public float[] origin(Camera camera) {
-        return camera.project(x, y);
+    public float[] origin(Viewport view) {
+        return view.project(x, y);
     }
 
     /** The outline at this zoom, measured from the origin. It is the same one while the map only moves. */
-    public Path path(Camera camera) {
-        double scale = camera.scale();
+    public Path path(Viewport view) {
+        double scale = view.scale();
         if (scale == drawnAt) return path;
         drawnAt = scale;
         path = new Path();

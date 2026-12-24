@@ -13,6 +13,7 @@ import java.util.*;
 import java.util.function.*;
 import roboj.data.*;
 import roboj.device.*;
+import roboj.map.*;
 import roboj.signal.*;
 import roboj.testing.*;
 import roboj.ui.*;
@@ -36,6 +37,7 @@ abstract class Context extends Screen {
     Product p;
     static final Database db = Shops.db;
     Computed<List<Product>> found;
+    MapView map; Map<?, ?> parseJson(String s) { return Map.of(); }
     String bigFile, text, address;
     void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
     List<Product> parse(String s) { return List.of(); } String summarize(String s) { return s; }

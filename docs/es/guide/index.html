@@ -23,7 +23,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#ubicacion">Ubicación</a><a href="#mapas">Mapas</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
 <p>Cuatro ideas explican casi todo:</p>
 <ul>
@@ -194,12 +194,61 @@ roboj dev</code></pre></div>
   res/                 styles.css, imágenes, icon.png
   lib/roboj.jar        RoboJ, para que el proyecto no necesite nada instalado
   android/  ios/       se generan la primera vez que compilas para cada teléfono</code></pre></div>
-<p><code>roboj.properties</code> describe la app:</p>
+<p><code>roboj.properties</code> describe la app. Para empezar necesitas estas cuatro líneas:</p>
 <div class="block"><pre tabindex="0"><code>name=Groceries
 id=com.mycompany.groceries
 version=1.0
 main=app.Main</code></pre></div>
-<p>El <code>id</code> identifica tu app en las dos tiendas. Elígelo antes de publicar, porque después no se puede cambiar.</p>
+<p>Esto es todo lo que acepta:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>El nombre debajo del icono</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>Identifica tu app en las dos tiendas. Elígelo antes de publicar, porque después no se puede cambiar</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>La que ve la gente. Solo se usa <a href="#publicar">la primera vez</a></td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>La clase que extiende <code>App</code></td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td>Para qué quiere la app la cámara. El iPhone lo muestra al <a href="#permisos">pedir el permiso</a></td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>Para qué quiere la ubicación</td>
+</tr>
+<tr>
+<td><code>simulator.photo</code></td>
+<td>La foto que devuelve la cámara en <a href="#el-simulador">el simulador</a></td>
+</tr>
+<tr>
+<td><code>simulator.location</code></td>
+<td>Dónde está el simulador: latitud y longitud, separadas por una coma</td>
+</tr>
+</tbody>
+</table>
+<p>Los nombres de la izquierda van siempre en inglés, como el código. <code>name</code>, <code>camera</code> y <code>location</code> los lee la gente, así que puedes escribirlos en cada idioma agregando su código:</p>
+<div class="block"><pre tabindex="0"><code>name=My shop
+name.es=Mi tienda
+name.pt-BR=Minha loja
+location=To find the nearest store.
+location.es=Para encontrar la tienda más cercana.</code></pre></div>
+<p>La línea sin idioma es para todos los demás, así que escríbela en inglés. Guarda el archivo en UTF-8.</p>
 <p>Para el icono, pon una imagen cuadrada de 1024 × 1024 en <code>res/icon.png</code>. RoboJ hace los que necesita cada sistema.</p>
 <p><code>android/</code> e <code>ios/</code> son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado <code>roboj:permissions</code>.</p></section><section id="el-simulador"><h2>El simulador</h2><p>Se abre con <code>roboj dev</code>. Cada vez que guardas, compila, recarga y conserva lo que estabas haciendo: la pantalla abierta, el texto que escribiste y tus signals. Si solo cambió <code>styles.css</code>, el aspecto nuevo aparece sin reiniciar nada.</p>
 <p>Si el código no compila, el error sale en el teléfono con su archivo y su línea, y debajo sigue la última versión que funcionaba.</p>
@@ -833,9 +882,133 @@ simulator.location=18.48,-69.93</code></pre></div>
 <span class="type">Vibration</span>.tap();</code></pre></div>
 <p>Si la persona cierra la cámara sin tomar una foto, tu lambda no corre. Si algo falla, RoboJ muestra un mensaje.</p>
 <p><code>Links.open</code> también abre <code>https:</code>, <code>mailto:</code> y direcciones de otras apps. <code>Notifications.after</code> funciona aunque la app esté cerrada.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Cuando alguien dice que no, RoboJ le explica para qué era y le ofrece abrir los ajustes.</p>
-<p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <code>roboj.properties</code>:</p>
-<div class="block"><pre tabindex="0"><code>camera=Para tomar fotos de tus productos.
-location=Para encontrar la tienda más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera les basta a muchas apps:</p>
+<p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <a href="#tu-proyecto"><code>roboj.properties</code></a>, y puede estar en varios idiomas:</p>
+<div class="block"><pre tabindex="0"><code>camera=To take pictures of your products.
+location=To find the nearest store.
+location.es=Para encontrar la tienda más cercana.</code></pre></div></section><section id="ubicacion"><h2>Ubicación</h2><p><code>Location.get</code> responde una vez. Para seguir a alguien que se mueve, usa <code>Location.watch</code>, que llama a tu lambda cada vez y te da un <code>Watch</code> para detenerlo:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Trip</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; here = signal(<span class="kw">null</span>);
+    <span class="kw">private</span> <span class="type">Location</span>.<span class="type">Watch</span> watch;
+
+    <span class="type">Trip</span>() { add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; here.get() == <span class="kw">null</span> ? <span class="str">"Buscándote..."</span> : here.get().latitude() + <span class="str">", "</span> + here.get().longitude())); }
+
+    <span class="kw">protected</span> <span class="kw">void</span> onMount() { watch = <span class="type">Location</span>.watch(here::set); }
+    <span class="kw">protected</span> <span class="kw">void</span> onUnmount() { watch.stop(); }
+}</code></pre></div>
+<p>Detenlo cuando la pantalla salga, porque el GPS gasta batería. Una <code>Position</code> tiene <code>latitude()</code>, <code>longitude()</code> y <code>accuracy()</code>, el margen de error en metros.</p>
+<p>Funciona mientras la app está abierta. RoboJ no sigue la ubicación en segundo plano.</p></section><section id="mapas"><h2>Mapas</h2><p><code>MapView</code> es un mapa que se mueve con un dedo y se acerca con dos, o con dos toques rápidos. Le dices adónde mirar y de dónde salen sus imágenes:</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="map-t0" aria-controls="map-f0" aria-selected="true" tabindex="0">Delivery.java</button><button role="tab" id="map-t1" aria-controls="map-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="map-f0" aria-labelledby="map-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Delivery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> store = <span class="kw">new</span> <span class="type">Position</span>(18.46107, -69.90123);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> home = <span class="kw">new</span> <span class="type">Position</span>(18.47948, -69.89582);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; truck = signal(<span class="kw">new</span> <span class="type">Position</span>(18.47054, -69.89705));
+
+    <span class="kw">public</span> <span class="type">Delivery</span>() {
+        title(<span class="str">"Tu pedido"</span>);
+        <span class="type">List</span>&lt;<span class="type">Position</span>&gt; route = <span class="type">List</span>.of(store,
+            <span class="kw">new</span> <span class="type">Position</span>(18.46215, -69.89533),
+            <span class="kw">new</span> <span class="type">Position</span>(18.47893, -69.89877), home);
+        add(<span class="kw">new</span> <span class="type">MapView</span>(store, 15)
+            .add(<span class="kw">new</span> <span class="type">Tiles</span>(<span class="str">"map/{z}/{x}/{y}.png"</span>,
+                <span class="str">"© Mapa de ejemplo"</span>).zooms(15, 15))
+            .add(<span class="type">Shape</span>.circle(home, 120).stroke(<span class="str">"var(--primary)"</span>, 1))
+            .add(<span class="type">Shape</span>.line(route).stroke(<span class="str">"var(--primary)"</span>, 5))
+            .marker(store, <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STORE</span>).addClass(<span class="str">"pin"</span>))
+            .marker(home, <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HOME</span>).addClass(<span class="str">"pin"</span>))
+            .marker(truck::get, <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">TRUCK</span>)
+                .addClass(<span class="str">"pin"</span>, <span class="str">"truck"</span>))
+            .fit(route)
+            .grow());
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="map-f1" aria-labelledby="map-t1" hidden><pre tabindex="0"><code><span class="type">.pin</span>   { background: var(<span class="kw">--surface</span>); color: var(<span class="kw">--primary</span>); width: 40; height: 40; padding: 8; border-radius: 20; box-shadow: 0 3 10 rgba(0, 0, 0, 0.3); }
+<span class="type">.truck</span> { background: var(<span class="kw">--primary</span>); color: var(<span class="kw">--on-primary</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/map-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/map-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<ul>
+<li>Un <strong>marcador</strong> es cualquier componente. El centro de su borde inferior queda sobre el lugar, como la punta de un alfiler. Puede tener <code>onTap</code>, estilos y animaciones, como todo lo demás.</li>
+<li>Si al marcador le das una lambda, sigue al signal: cuando <code>truck</code> cambia, el camión se mueve.</li>
+<li>Una <strong>figura</strong> es <code>Shape.line</code>, <code>Shape.area</code> o <code>Shape.circle</code>, que se mide en metros. Los colores se escriben como en <code>styles.css</code>, y <code>onTap</code> también funciona aquí.</li>
+<li><code>fit</code> mueve el mapa para que se vean todos esos lugares.</li>
+</ul>
+<p>Dentro de una lista, arrastrar sobre el mapa mueve el mapa. Deja algo de espacio al lado, para que la gente pueda desplazar la lista.</p>
+<h3 id="mapas-de-donde-salen-las-imagenes">De dónde salen las imágenes</h3>
+<p>Un mapa está hecho de imágenes cuadradas que se llaman tiles. Vienen de una dirección en la que RoboJ escribe el acercamiento y la posición:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Tiles</span> streets = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="str">"https://tile.openstreetmap.org/{z}/{x}/{y}.png"</span>, <span class="str">"© OpenStreetMap contributors"</span>)
+    .link(<span class="str">"https://www.openstreetmap.org/copyright"</span>);</code></pre></div>
+<p>El segundo texto dice quién hizo el mapa. Es obligatorio y siempre está en pantalla, porque las licencias de los mapas lo piden.</p>
+<p>El servidor de OpenStreetMap sirve para empezar y para apps pequeñas. Lo mantienen voluntarios, y <a href="https://operations.osmfoundation.org/policies/tiles/">sus reglas</a> no permiten ni un uso intenso ni descargar zonas por adelantado. Para una app con mucha gente, contrata un proveedor de tiles: solo cambias la dirección.</p>
+<p>Si la dirección tiene <code>{r}</code>, RoboJ pide las imágenes más nítidas que ofrecen algunos proveedores. <code>dark(...)</code> recibe la dirección de otro mapa para el modo oscuro, y <code>zooms(0, 18)</code> dice qué acercamientos existen. Más cerca que eso, se agranda el último.</p>
+<p>Lo que la persona ya vio se guarda en el teléfono, hasta 60 MB por mapa, y es lo que ve sin conexión. Si falta algo, el mapa avisa que no hay conexión y lo intenta otra vez solo.</p>
+<h3 id="mapas-sin-conexion">Sin conexión</h3>
+<p>Una dirección que no empieza con <code>https://</code> es una carpeta de <code>res/</code>, como en el ejemplo de arriba. Para una ciudad entera es más cómodo un solo archivo <code>.mbtiles</code>. Ponlo en <code>res/</code>, o deja que la app lo descargue en <code>Files</code>:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Tiles</span> city = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="kw">new</span> <span class="type">MbTiles</span>(<span class="str">"santiago.mbtiles"</span>), <span class="str">"© OpenStreetMap contributors"</span>).zooms(10, 16);</code></pre></div>
+<p>Tiene que estar hecho de imágenes. Los vectoriales, de tipo <code>pbf</code>, no funcionan. El archivo se lee entero la primera vez, así que mantenlo por debajo de unos 50 MB. Comprueba que la licencia del mapa te permita distribuirlo.</p>
+<p>Si tus tiles vienen de otro lugar, implementa <code>TileSource</code>. Es un solo método que recibe el acercamiento, <code>x</code> e <code>y</code>, y devuelve los bytes de la imagen.</p>
+<h3 id="mapas-donde-esta-la-persona">Dónde está la persona</h3>
+<p><code>location</code> dibuja el punto azul con su margen de error. El lugar viene de <a href="#ubicacion"><code>Location.watch</code></a>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Nearby</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; here = signal(<span class="kw">null</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">MapView</span> map = <span class="kw">new</span> <span class="type">MapView</span>(<span class="kw">new</span> <span class="type">Position</span>(18.4861, -69.9312), 13)
+        .add(<span class="kw">new</span> <span class="type">Tiles</span>(<span class="str">"https://tile.openstreetmap.org/{z}/{x}/{y}.png"</span>, <span class="str">"© OpenStreetMap contributors"</span>))
+        .location(here::get);
+    <span class="kw">private</span> <span class="type">Location</span>.<span class="type">Watch</span> watch;
+
+    <span class="type">Nearby</span>() {
+        title(<span class="str">"Cerca de ti"</span>);
+        add(map.grow(), <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"¿Dónde estoy?"</span>, () -&gt; { if (here.get() != <span class="kw">null</span>) map.moveTo(here.get(), 16); }));
+    }
+
+    <span class="kw">protected</span> <span class="kw">void</span> onMount() { watch = <span class="type">Location</span>.watch(here::set); }
+    <span class="kw">protected</span> <span class="kw">void</span> onUnmount() { watch.stop(); }
+}</code></pre></div>
+<h3 id="mapas-geojson">GeoJSON</h3>
+<p>GeoJSON es el formato habitual para rutas, barrios y listas de lugares. RoboJ lo entiende, pero no lee JSON por su cuenta: le pasas la función que convierte el texto en un <code>Map</code>.</p>
+<div class="block"><pre tabindex="0"><code>for (<span class="type">GeoJson</span>.<span class="type">Feature</span> f : <span class="type">GeoJson</span>.read(text, json -&gt; parseJson(json))) {
+    for (<span class="type">Shape</span> s : f.shapes()) map.add(s.onTap(() -&gt; toast(f.text(<span class="str">"name"</span>))));
+    for (<span class="type">Position</span> p : f.points()) map.marker(p, <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">PIN</span>));
+}</code></pre></div>
+<p><code>f.text("name")</code> es un dato de ese elemento.</p>
+<h3 id="mapas-lo-demas">Lo demás</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>moveTo(lugar)</code> <code>moveTo(lugar, zoom)</code></td>
+<td>Va hasta ahí, con una animación</td>
+</tr>
+<tr>
+<td><code>fit(lugares)</code></td>
+<td>Los muestra todos</td>
+</tr>
+<tr>
+<td><code>center()</code> <code>zoom()</code></td>
+<td>Adónde está mirando</td>
+</tr>
+<tr>
+<td><code>zooms(min, max)</code></td>
+<td>Cuánto se puede acercar y alejar</td>
+</tr>
+<tr>
+<td><code>onTap(lugar -&gt; ...)</code></td>
+<td>Tocaron el mapa, y no un marcador ni una figura con <code>onTap</code></td>
+</tr>
+<tr>
+<td><code>onMove(() -&gt; ...)</code></td>
+<td>Se movió</td>
+</tr>
+<tr>
+<td><code>shapes(() -&gt; lista)</code></td>
+<td>Figuras que cambian con tus signals</td>
+</tr>
+<tr>
+<td><code>remove(figura)</code> <code>removeMarker(componente)</code></td>
+<td>Los quita</td>
+</tr>
+</tbody>
+</table>
+<p>El mapa no gira ni se inclina, y no calcula rutas ni busca direcciones. Para eso, pregúntale a un servicio con <code>Http</code> y dibuja su respuesta.</p></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera les basta a muchas apps:</p>
 <table>
 <thead>
 <tr>
@@ -1213,6 +1386,10 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <td>Lo que responderán la cámara y la ubicación</td>
 </tr>
 <tr>
+<td><code>phone.moveTo(latitud, longitud)</code></td>
+<td>La persona se mueve, para <code>Location.watch</code></td>
+</tr>
+<tr>
 <td><code>phone.denied</code></td>
 <td>Permisos que se niegan: <code>"camera"</code>, <code>"location"</code>, <code>"notifications"</code></td>
 </tr>
@@ -1383,7 +1560,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </table>
 <p>En cada cuadro, RoboJ lee los toques, actualiza lo que cambió, calcula la distribución si hace falta y dibuja. Cuando nada se mueve, no dibuja nada.</p>
 <p>Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU. En iOS, RoboJ separa cada cuadro en capas: las filas de una lista, una pantalla que entra, un diálogo o lo que tenga un <code>transform</code>. Core Graphics dibuja cada una una sola vez y la GPU la mueve. Para saber qué cambió, RoboJ compara lo que dibuja cada capa con el cuadro anterior, así que no tienes que configurar nada.</p></section><section id="estado-del-proyecto"><h2>Estado del proyecto</h2><p>RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la <a href="https://github.com/zerh/roboj/tree/screenshots">rama screenshots</a>. Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.</p>
-<p>Aún no hay: librerías externas en una app, JSON, WebSocket, mapas, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos con más de un dedo.</p></section></article>
+<p>Aún no hay: librerías externas en una app, JSON, WebSocket, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.</p></section></article>
 </main>
 <footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
 <script src="../../assets/site.js" defer></script>

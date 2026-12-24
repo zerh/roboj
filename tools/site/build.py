@@ -7,7 +7,7 @@ DOCS = HERE.parent.parent / 'docs'
 REPO = 'https://github.com/zerh/roboj'
 MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>'
 
-MAIN = {'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery'}
+MAIN = {'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery', 'map': 'Delivery'}
 
 INSTALL = {
     'macOS': 'curl -fsSL https://zerh.github.io/roboj/install.sh | sh',
@@ -40,7 +40,7 @@ T = {
         java='Up to Java 25, on both phones', javap='Records, sealed types and pattern matching work on iOS and Android. If you use something phones do not have, RoboJ gives you the line and an alternative.',
         box='Everything a first version needs',
         lists=[('Interface', ['Lists for thousands of rows', 'Forms, dialogs and calendar', 'Tabs, side menu and navigation', '62 icons and your own drawings']),
-               ('Phone', ['Camera and gallery', 'Notifications and reminders', 'Location, sharing and vibration', 'SQLite, files and web requests']),
+               ('Phone', ['Camera and gallery', 'Notifications and reminders', 'Maps and live location', 'SQLite, files and web requests']),
                ('Look', ['A strict subset of CSS', 'Automatic dark mode', 'Animations and transitions', 'Native keyboard and screen readers'])],
         end='Make your first app', endp='Four lines from here to a phone on your screen.', full='Read the guide',
         status='RoboJ is experimental: every change is opened on an iPhone simulator and an Android emulator, but it still needs testing on many real phones.',
@@ -70,7 +70,7 @@ T = {
         java='Hasta Java 25, en ambos teléfonos', javap='Records, tipos sellados y patrones funcionan en iOS y Android. Si usas algo que los teléfonos no tienen, RoboJ te da la línea y una alternativa.',
         box='Todo lo que pide una primera versión',
         lists=[('Interfaz', ['Listas de miles de filas', 'Formularios, diálogos y calendario', 'Pestañas, menú lateral y navegación', '62 iconos y tus propios dibujos']),
-               ('Teléfono', ['Cámara y galería', 'Notificaciones y recordatorios', 'Ubicación, compartir y vibración', 'SQLite, archivos y peticiones web']),
+               ('Teléfono', ['Cámara y galería', 'Notificaciones y recordatorios', 'Mapas y ubicación en vivo', 'SQLite, archivos y peticiones web']),
                ('Aspecto', ['Un subconjunto estricto de CSS', 'Modo oscuro automático', 'Animaciones y transiciones', 'Teclado nativo y lectores de pantalla'])],
         end='Haz tu primera app', endp='Cuatro líneas entre tú y un teléfono en tu pantalla.', full='Leer la guía',
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
