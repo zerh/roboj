@@ -1,5 +1,1 @@
-2026-12-24 07:49:27.847 Shop[9179:31878] DATA OK SQLite 3.43.2
-2026-12-24 07:49:36.225 Shop[9179:31878] walk: tap Add product (ticks 2, draws 3)
-2026-12-24 07:49:44.629 Shop[9179:31878] walk: tap Name (ticks 8, draws 9)
-2026-12-24 07:50:01.975 Shop[9179:31878] walk: tap Back (ticks 12, draws 13)
-2026-12-24 07:50:11.956 Shop[9179:31878] walk: tap Orders (ticks 20, draws 21)
+2026-12-24 14:29:34.305 Shop[9991:38418] DATA OK SQLite 3.43.2
