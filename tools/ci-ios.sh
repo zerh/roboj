@@ -3,7 +3,15 @@
 set -ex
 mkdir -p shots
 ID=com.ejemplo.tienda
-APP=$(find examples/tienda/ios/build -name '*.app' -type d | head -1)
+BUILD=examples/tienda/ios/build
+find $BUILD -maxdepth 3 | head -40
+# robovmInstall deja el contenido de la app en una carpeta; el simulador la quiere terminada en .app
+APP=$(find $BUILD -name '*.app' -type d | head -1)
+if [ -z "$APP" ]; then
+  APP=$BUILD/RoboJ.app
+  cp -R "$(dirname "$(find $BUILD -name Info.plist | head -1)")" "$APP"
+fi
+test -f "$APP/Info.plist"
 DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b

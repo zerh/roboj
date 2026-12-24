@@ -1,6 +1,7 @@
 #!/bin/bash
 # Publica las capturas de shots/ en la rama "screenshots", junto a las del otro teléfono.
 set -e
+ls shots/* >/dev/null 2>&1 || exit 0
 git config --global user.name "github-actions[bot]"
 git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 for attempt in 1 2 3; do

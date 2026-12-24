@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
+import android.os.Build;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -39,6 +40,7 @@ public final class RobojView extends FrameLayout {
         setSystemUiVisibility(SYSTEM_UI_FLAG_LAYOUT_STABLE | SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         activity.getWindow().setStatusBarColor(Color.TRANSPARENT);
         activity.getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) activity.getWindow().setNavigationBarContrastEnforced(false);
 
         AndroidPlatform platform = new AndroidPlatform(activity, this, fonts, requests, new NativeEditor(this, fonts, density));
         byte[] css = platform.resources().read("styles.css");
@@ -50,8 +52,9 @@ public final class RobojView extends FrameLayout {
     @SuppressWarnings("deprecation")
     void dark(boolean on) {
         ui.dark(on);
-        int flags = getSystemUiVisibility() & ~SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        setSystemUiVisibility(on ? flags : flags | SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        int light = SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int flags = getSystemUiVisibility() & ~light;
+        setSystemUiVisibility(on ? flags : flags | light);
     }
 
     boolean back() {
