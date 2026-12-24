@@ -50,7 +50,7 @@ jobs:
         with: { name: screenshots-android, path: shots/ }
       - name: Publish the screenshots
         if: always() && github.event_name == 'push'
-        env: { URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+        env: { PHONE: android, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh
 
   ios:
@@ -63,6 +63,7 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
       - run: ./roboj prepare ios examples/shop
+      - run: python3 tools/ci-ios-walk.py examples/shop/ios/src/main/java/roboj/ios/RobojView.java
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
         working-directory: examples/shop/ios
       - name: Open the app on an iPhone simulator
@@ -72,5 +73,5 @@ jobs:
         with: { name: screenshots-ios, path: shots/ }
       - name: Publish the screenshots
         if: always() && github.event_name == 'push'
-        env: { URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+        env: { PHONE: ios, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh

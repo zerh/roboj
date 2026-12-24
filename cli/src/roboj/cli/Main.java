@@ -159,7 +159,6 @@ public final class Main {
                     .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass()).getBytes(StandardCharsets.UTF_8);
         });
         declarePermissions(p, classes, dir, android);
-        icon(p, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
         PhoneBuild.jar(classes, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
         Path assets = dir.resolve(android ? "app/src/main/assets" : "resources");
@@ -175,6 +174,7 @@ public final class Main {
                 }
             }
         }
+        icon(p, dir, android); // Last: on iOS it lives inside the resources, which were just rewritten.
         return dir;
     }
 

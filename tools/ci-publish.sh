@@ -7,6 +7,7 @@ git config --global user.email "41898282+github-actions[bot]@users.noreply.githu
 for attempt in 1 2 3; do
   rm -rf /tmp/screenshots
   git clone -q --depth 1 -b screenshots "$URL" /tmp/screenshots || { git init -q -b screenshots /tmp/screenshots; git -C /tmp/screenshots remote add origin "$URL"; }
+  rm -f /tmp/screenshots/$PHONE-*
   cp shots/* /tmp/screenshots/
   cd /tmp/screenshots
   git add -A

@@ -74,7 +74,16 @@ public class RobojView extends UIView {
     }
 
     private boolean isDark() {
-        return getTraitCollection().getUserInterfaceStyle() == UIUserInterfaceStyle.Dark;
+        // Until the view is in a window it has no traits of its own.
+        UITraitCollection traits = getTraitCollection();
+        if (traits == null) traits = UITraitCollection.getCurrentTraitCollection();
+        return traits != null && traits.getUserInterfaceStyle() == UIUserInterfaceStyle.Dark;
+    }
+
+    @Override
+    public void didMoveToWindow() {
+        super.didMoveToWindow();
+        if (ui != null) ui.dark(isDark());
     }
 
     @Override

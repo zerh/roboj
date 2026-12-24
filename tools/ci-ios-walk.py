@@ -1,0 +1,28 @@
+"""Only for the automatic build: makes the generated iOS project use the app by itself, because the
+iPhone simulator has no command to tap the screen. Each step taps the element with that text."""
+import sys
+
+STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None)]
+
+code = ''
+for seconds, tap, text in STEPS:
+    action = f'walkTap("{tap}")' if tap else f'ui.type("{text}")'
+    code += f'        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after({seconds}, java.util.concurrent.TimeUnit.SECONDS, () -> {action});\n'
+METHOD = '''
+    private void walkTap(String text) {
+        for (UI.Accessible item : ui.accessibleElements()) {
+            if (!item.text.startsWith(text)) continue;
+            System.err.println("walk: tap " + item.text);
+            ui.pointer(UI.Pointer.DOWN, item.x + item.w / 2, item.y + item.h / 2, clock(), false);
+            ui.pointer(UI.Pointer.UP, item.x + item.w / 2, item.y + item.h / 2, clock() + 40, false);
+            return;
+        }
+        System.err.println("walk: did not find " + text);
+    }
+
+    void requestFrame() {'''
+path = sys.argv[1]
+source = open(path).read()
+assert 'ui.start(app);' in source
+source = source.replace('ui.start(app);\n', 'ui.start(app);\n' + code, 1).replace('\n    void requestFrame() {', METHOD, 1)
+open(path, 'w').write(source)

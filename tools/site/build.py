@@ -23,17 +23,7 @@ T = {
                    state='The total and the buttons follow the signals. Nothing to refresh by hand.',
                    camera='This is after tapping Take photo. RoboJ declares the permission and asks for it.',
                    dates='This is after tapping the date field. The calendar speaks the language of the phone.'),
-        light='Light', dark='Dark',
-        real='Same app, real systems', realp='The example shop, captured by the automatic build on each platform.',
-        android='Android emulator', ios='iPhone simulator', desk='RoboJ simulator',
-        nots='What you skip',
-        list=[('Android Studio to see your app', 'The simulator reloads in under a second and keeps your place.'),
-              ('Permission files', 'Use the camera and RoboJ declares the permission and asks for it.'),
-              ('A second language', 'Records, sealed types and pattern matching from Java 25, on both phones.'),
-              ('Guessing at style errors', 'Unsupported CSS tells you the line and suggests a fix.'),
-              ('Two versions of each screen', 'The same components draw on iOS, Android and your desktop.')],
-        try_='Try it now', tryp='All you need is JDK 25.',
-        status='RoboJ is experimental. Every change is built for both platforms and opened in their simulators.',
+        try_='Try it', tryp='All you need is JDK 25. RoboJ is still experimental.',
         foot='MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.',
         guideh='Guide', search='Search'),
     'es': dict(
@@ -49,17 +39,7 @@ T = {
                    state='El total y los botones siguen a los signals. No hay que refrescar nada a mano.',
                    camera='Así queda después de tocar Tomar foto. RoboJ declara el permiso y lo pide.',
                    dates='Así queda después de tocar la fecha. El calendario habla el idioma del teléfono.'),
-        light='Claro', dark='Oscuro',
-        real='La misma app, en sistemas reales', realp='La tienda de ejemplo, capturada por la compilación automática en cada plataforma.',
-        android='Emulador de Android', ios='Simulador de iPhone', desk='Simulador de RoboJ',
-        nots='Lo que te ahorras',
-        list=[('Android Studio para ver tu app', 'El simulador se recarga en menos de un segundo y conserva dónde estabas.'),
-              ('Archivos de permisos', 'Usas la cámara, y RoboJ declara el permiso y lo pide.'),
-              ('Un segundo lenguaje', 'Records, tipos sellados y patrones de Java 25, en ambos teléfonos.'),
-              ('Adivinar errores de estilo', 'El CSS que no se soporta dice en qué línea está y sugiere cómo corregirlo.'),
-              ('Dos versiones de cada pantalla', 'Los mismos componentes se dibujan en iOS, en Android y en tu escritorio.')],
-        try_='Pruébalo ahora', tryp='Solo necesitas el JDK 25.',
-        status='RoboJ es experimental. Cada cambio se compila para ambas plataformas y se abre en sus simuladores.',
+        try_='Pruébalo', tryp='Solo necesitas el JDK 25. RoboJ todavía es experimental.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
         guideh='Guía', search='Buscar'),
 }
@@ -161,11 +141,8 @@ def home(lang):
     panes = ''.join(
         f'<div class="pane" role="tabpanel" id="p-{k}" aria-labelledby="t-{k}"{"" if i == 0 else " hidden"}>'
         f'<div>{files(k, MAIN[k], lang)}<p class="about">{t["about"][k]}</p></div>'
-        f'<div class="screen">{shot(f"{k}-{lang}", v, "light")}{shot(f"{k}-{lang}-dark", v, "dark")}</div></div>'
+        f'<div class="screen"><picture><source srcset="{up}assets/shots/{k}-{lang}-dark.webp" media="(prefers-color-scheme: dark)">{shot(f"{k}-{lang}", v)}</picture></div></div>'
         for i, (k, v) in enumerate(t['tabs'].items()))
-    real = ''.join(f'<figure><div class="device {k}"><img src="{up}assets/shots/real-{k}.webp" alt="{t[k]}" loading="lazy"></div><figcaption>{t[k]}</figcaption></figure>'
-                   for k in ('ios', 'android', 'desk') if (DOCS / f'assets/shots/real-{k}.webp').exists())
-    nots = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in t['list'])
     app = 'mi-app' if lang == 'es' else 'my-app'
     example = f'git clone https://github.com/zerh/roboj\ncd roboj\n./roboj create {app}\ncd {app}\n./roboj dev'
     return f'''<main>
@@ -183,23 +160,13 @@ def home(lang):
 <section class="wrap section tour">
   <h2>{t['tour']}</h2>
   <p class="sub">{t['tourp']}</p>
-  <div class="controls"><div role="tablist" class="tabs">{tabs}</div>
-  <div class="mode" role="group"><button type="button" aria-pressed="false">{t['light']}</button><button type="button" aria-pressed="false">{t['dark']}</button></div></div>
+  <div role="tablist" class="tabs">{tabs}</div>
   {panes}
 </section>
-{f'''<section class="wrap section">
-  <h2>{t["real"]}</h2>
-  <p class="sub">{t["realp"]}</p>
-  <div class="real">{real}</div>
-</section>''' if real else ''}
-<section class="wrap section skip">
-  <h2>{t['nots']}</h2>
-  <dl>{nots}</dl>
-</section>
-<section class="wrap"><div class="try">
-  <div><h2>{t['try_']}</h2><p>{t['tryp']}</p><a class="button" href="guide/">{t['guide']}</a></div>
+<section class="wrap section try">
+  <div><h2>{t['try_']}</h2><p>{t['tryp']}</p></div>
   {block(example, 'bash')}
-</div><p class="fine">{t['status']}</p></section>
+</section>
 </main>'''
 
 

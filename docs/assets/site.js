@@ -32,18 +32,6 @@ document.querySelectorAll('.block').forEach(block => {
   block.append(b);
 });
 
-// Light and dark screens
-const tour = document.querySelector('.tour');
-if (tour) {
-  const buttons = [...tour.querySelectorAll('.mode button')];
-  const mode = night => {
-    tour.classList.toggle('night', night);
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', night === (i === 1)));
-  };
-  buttons.forEach((b, i) => { b.onclick = () => mode(i === 1); });
-  mode(matchMedia('(prefers-color-scheme: dark)').matches);
-}
-
 // Home: type each line, then show what the simulator drew with the code so far
 const stage = document.querySelector('.stage');
 if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
