@@ -189,8 +189,8 @@ public final class MapTests {
             Text a = new Text("a"), b = new Text("b");
             m.marker(santiago, a).marker(punta, b);
             new Rig(m);
-            near(a.x + a.w / 2, 40, 1);
-            near(b.x + b.w / 2, 360, 1);
+            near(a.x + a.w / 2, 56, 1);
+            near(b.x + b.w / 2, 344, 1);
             m.fit(List.of(santiago));
             check(m.zoom() <= 17, m.zoom());
         });

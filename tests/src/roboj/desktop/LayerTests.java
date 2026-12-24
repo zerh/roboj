@@ -17,6 +17,9 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import roboj.data.DataTests;
+import roboj.device.Position;
+import roboj.map.Shape;
+import roboj.map.Tiles;
 import roboj.platform.Texts;
 import roboj.scene.Box;
 import roboj.scene.Compositor;
@@ -33,6 +36,7 @@ import roboj.ui.Divider;
 import roboj.ui.Icon;
 import roboj.ui.IconView;
 import roboj.ui.ListView;
+import roboj.ui.MapView;
 import roboj.ui.Page;
 import roboj.ui.Row;
 import roboj.ui.Screen;
@@ -160,6 +164,11 @@ public final class LayerTests {
                 public Texts texts() {
                     return real;
                 }
+
+                @Override
+                public roboj.platform.Images images() {
+                    return AwtBitmap::decode;
+                }
             };
             phone.ios = ios;
             ui = new UI(phone, css, false);
@@ -177,6 +186,14 @@ public final class LayerTests {
         void frame(double millis) {
             now += millis;
             compositor.show(W, H, c -> ui.frame(c, now));
+        }
+
+        /** Until everything that was loading has arrived. */
+        void settle() {
+            for (int i = 0; i < 15; i++) {
+                phone.finishBackgroundWork();
+                frame(16);
+            }
         }
 
         /** Percentage of pixels that are clearly different. */
@@ -341,5 +358,53 @@ public final class LayerTests {
             // The button is changing color, so it has its own layer, moved to exact pixels.
             b.same("dark", 0.2);
         });
+        on.test("layers: a map looks the same while it moves, and is not drawn again", () -> {
+            Position center = new Position(18.4861, -69.9312);
+            MapView map = new MapView(center, 14).add(new Tiles(LayerTests::tile, "Test").zooms(0, 16))
+                    .add(Shape.circle(center, 700)).add(Shape.line(List.of(center, new Position(18.5, -69.92), new Position(18.49, -69.9))).stroke("red", 6))
+                    .marker(center, new IconView(Icon.PIN).style("color: #006af5; width: 40; height: 40")).grow();
+            Both b = new Both(true, CSS, new Screen() {{
+                title("Map");
+                add(map);
+            }});
+            b.settle();
+            b.same("map", 0.6);
+            b.ui.pointer(UI.Pointer.DOWN, 200, 400, b.now, false);
+            for (int i = 1; i < 10; i++) {
+                b.ui.pointer(UI.Pointer.MOVE, 200 + i * 7.3f, 400 + i * 3.1f, b.now, false);
+                b.frame(16);
+            }
+            b.settle();
+            int drawn = 0;
+            for (int i = 10; i < 20; i++) {
+                b.ui.pointer(UI.Pointer.MOVE, 200 + i * 1.3f, 400 + i * 1.1f, b.now, false);
+                b.frame(16);
+                drawn += b.compositor.drawn();
+            }
+            b.same("map-moved", 0.6);
+            if (drawn > 12) throw new AssertionError(drawn + " pictures in 10 frames");
+            // Between two zooms, the tiles are resampled in both ways and differ a little in their edges.
+            b.ui.pointer(UI.Pointer.DOWN, 1, 300, 400, b.now, false);
+            for (int i = 1; i < 12; i++) {
+                b.ui.pointer(UI.Pointer.MOVE, 1, 300 + i * 3, 400, b.now, false);
+                b.frame(16);
+            }
+            b.settle();
+            b.same("map-zoomed", 2);
+        });
+    }
+
+    /** A square with its border and its numbers, to notice if one is out of place. */
+    private static byte[] tile(int z, int x, int y) throws java.io.IOException {
+        BufferedImage i = new BufferedImage(256, 256, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = i.createGraphics();
+        g.setColor(new Color(210 + (x * 7 + y * 13) % 40, 225, 200 + (x * 11 + y * 5) % 50));
+        g.fillRect(0, 0, 256, 256);
+        g.setColor(Color.GRAY);
+        g.drawRect(0, 0, 255, 255);
+        g.drawString(z + "/" + x + "/" + y, 90, 130);
+        var out = new java.io.ByteArrayOutputStream();
+        ImageIO.write(i, "png", out);
+        return out.toByteArray();
     }
 }

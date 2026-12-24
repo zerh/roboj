@@ -191,10 +191,10 @@ public class MapView extends Fluent<MapView> implements Movable {
     /** Shows all the places at once. */
     public MapView fit(List<Position> places) {
         if (w <= 0) {
-            whenPlaced = () -> camera.look(Camera.middle(places), camera.zoomFor(places, 40));
+            whenPlaced = () -> camera.look(Camera.middle(places), camera.zoomFor(places, 56));
             return this;
         }
-        return moveTo(Camera.middle(places), camera.zoomFor(places, 40));
+        return moveTo(Camera.middle(places), camera.zoomFor(places, 56));
     }
 
     /** Runs with the place that was tapped, unless a marker or a shape was there. */
