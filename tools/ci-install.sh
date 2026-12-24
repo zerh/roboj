@@ -1,11 +1,9 @@
 #!/bin/bash
-# Installs RoboJ as a person without Java would, creates an app and opens the simulator.
+# Installs RoboJ, creates an app and opens the simulator.
 set -ex
 mkdir -p shots
 export ROBOJ_JAR="$PWD/roboj.jar" HOME="$(mktemp -d)" SHELL=/bin/zsh
-unset JAVA_HOME
-if [ "$(uname)" = Linux ]; then export SHELL=/bin/bash; sudo mv /usr/lib/jvm /usr/lib/jvm-hidden || true; fi
-PATH="$(echo "$PATH" | tr ':' '\n' | grep -vi 'java\|jdk' | paste -sd: -)"
+[ "$(uname)" = Linux ] && export SHELL=/bin/bash
 sh < docs/install.sh
 ls "$HOME/.roboj"
 eval "$(grep -h roboj "$HOME/.zshrc" "$HOME/.bashrc" 2>/dev/null)"

@@ -1,9 +1,9 @@
 name: Install
 on:
-  push: { branches: [main], paths: [docs/install.*, .github/workflows/install.yml, tools/ci-install.*, desktop/**] }
+  push: { branches: [main], paths: [docs/install.*, .github/workflows/install.yml, tools/ci-install.*, desktop/**, template/**] }
   workflow_dispatch:
 
-# Installs RoboJ from scratch on the three systems, creates an app, tests it and opens the simulator.
+# With Java 21, the oldest supported: installs RoboJ on the three systems, creates an app, tests it and opens the simulator.
 jobs:
   install:
     strategy:
@@ -14,8 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '25' }
-      - run: java tools/Build.java
+        with: { distribution: temurin, java-version: '21' }
+      - name: ASM is the one published by its authors
+        shell: bash
+        run: test "$(curl -fsSL https://repo1.maven.org/maven2/org/ow2/asm/asm/9.8/asm-9.8.jar.sha1 | cut -c1-40)" = "$(openssl sha1 -r lower/lib/asm-9.8.jar | cut -c1-40)"
+      - run: java tools/Build.java test
       - name: Install on macOS and Linux
         if: runner.os != 'Windows'
         run: bash tools/ci-install.sh

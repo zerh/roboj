@@ -3,8 +3,8 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 VERSION="$("$JAVA" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)"
-if [ "${VERSION:-0}" -lt 25 ]; then
-  echo "RoboJ needs JDK 25 (found: ${VERSION:-none}). Get it from https://adoptium.net" >&2
+if [ "${VERSION:-0}" -lt 21 ]; then
+  echo "RoboJ needs JDK 21 or later (found: ${VERSION:-none}). Get it from https://adoptium.net" >&2
   exit 1
 fi
 if [ ! -f "$HERE/roboj.jar" ]; then

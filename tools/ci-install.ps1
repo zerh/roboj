@@ -1,11 +1,9 @@
-# Installs RoboJ as a person without Java would, creates an app and opens the simulator.
+# Installs RoboJ, creates an app and opens the simulator.
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force shots | Out-Null
 $shots = (Resolve-Path shots).Path
 $env:ROBOJ_JAR = (Resolve-Path roboj.jar).Path
 $env:ROBOJ_HOME = Join-Path $env:RUNNER_TEMP ("Jos" + [char]0xE9 + " " + $PSVersionTable.PSVersion.Major)
-$env:JAVA_HOME = $null
-$env:Path = ($env:Path -split ';' | Where-Object { $_ -notmatch 'java|jdk' }) -join ';'
 Get-Content docs/install.ps1 -Raw | Invoke-Expression
 Get-ChildItem $env:ROBOJ_HOME
 $work = Join-Path $env:RUNNER_TEMP ([Guid]::NewGuid()); New-Item -ItemType Directory $work | Out-Null; Set-Location $work

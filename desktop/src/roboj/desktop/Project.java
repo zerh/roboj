@@ -32,6 +32,9 @@ public final class Project {
         }
     }
 
+    /** The newest Java that can be converted for phones. */
+    private static final int LATEST = 25;
+
     public final Path dir;
     public final Properties settings = new Properties();
 
@@ -96,26 +99,26 @@ public final class Project {
 
     /** Compiles into a new folder and returns it. */
     public Path compile() throws IOException, CompileError {
-        Path build = dir.resolve("build"), out = build.resolve("classes-" + System.nanoTime());
+        Path build = dir.resolve("build"), out = build.resolve("classes-" + System.currentTimeMillis());
         compile(sources(), out, frameworkPath());
-        // Only the latest builds are kept: the previous one may still be in use.
-        try (Stream<Path> old = Files.list(build)) {
-            List<Path> all = old.filter(p -> p.getFileName().toString().startsWith("classes-"))
-                    .sorted(Comparator.comparing((Path p) -> p.getFileName().toString().length()).thenComparing(Comparator.naturalOrder())).toList();
-            for (int i = 0; i < all.size() - 2; i++) delete(all.get(i));
+        // Only the previous build is kept, because it may still be in use.
+        try (Stream<Path> all = Files.list(build)) {
+            List<Path> old = all.filter(p -> p.getFileName().toString().startsWith("classes-") && !p.equals(out))
+                    .sorted(Comparator.comparingLong((Path p) -> p.toFile().lastModified()).reversed()).toList();
+            for (Path p : old.subList(Math.min(1, old.size()), old.size())) delete(p);
         }
         return out;
     }
 
     private static void compile(Path root, Path out, String classpath) throws IOException, CompileError {
         JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
-        if (javac == null) throw new IOException("A JDK 25 is needed, not just a JRE.");
+        if (javac == null) throw new IOException("A JDK is needed, not just a JRE.");
         List<Path> sources = files(root, ".java");
         if (sources.isEmpty()) throw new CompileError("No .java files in " + root);
         Files.createDirectories(out);
         var problems = new DiagnosticCollector<JavaFileObject>();
         try (var manager = javac.getStandardFileManager(problems, Locale.getDefault(), StandardCharsets.UTF_8)) {
-            List<String> options = List.of("--release", "25", "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", classpath);
+            List<String> options = List.of("--release", "" + Math.min(LATEST, Runtime.version().feature()), "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", classpath);
             boolean ok = javac.getTask(new StringWriter(), manager, problems, options, null, manager.getJavaFileObjectsFromPaths(sources)).call();
             if (!ok) {
                 delete(out);

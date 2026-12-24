@@ -1,14 +1,13 @@
 package roboj.lower;
 
 import java.io.IOException;
-import java.lang.classfile.ClassFile;
-import java.lang.classfile.constantpool.ClassEntry;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.objectweb.asm.ClassReader;
 
 /**
  * Permissions an app needs. They are not declared: they are deduced from the services its code
@@ -18,6 +17,9 @@ public enum Permission {
     CAMERA("camera", "roboj/device/Camera", List.of(), "NSCameraUsageDescription", "take photos"),
     LOCATION("location", "roboj/device/Location", List.of("ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"), "NSLocationWhenInUseUsageDescription", "know where you are"),
     NOTIFICATIONS("notifications", "roboj/device/Notifications", List.of("POST_NOTIFICATIONS"), null, null);
+
+    /** Tag of a class name in the constant pool of a .class file. */
+    private static final int CLASS_CONSTANT = 7;
 
     /** Name in roboj.properties. */
     public final String key;
@@ -43,9 +45,13 @@ public enum Permission {
         Set<Permission> out = EnumSet.noneOf(Permission.class);
         try (Stream<Path> files = Files.walk(classes)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) {
-                for (var entry : ClassFile.of().parse(p).constantPool()) {
-                    if (!(entry instanceof ClassEntry c)) continue;
-                    for (Permission x : values()) if (c.asInternalName().equals(x.service)) out.add(x);
+                ClassReader r = new ClassReader(Files.readAllBytes(p));
+                char[] buffer = new char[r.getMaxStringLength()];
+                for (int i = 1; i < r.getItemCount(); i++) {
+                    int at = r.getItem(i);
+                    if (at == 0 || r.readByte(at - 1) != CLASS_CONSTANT) continue;
+                    String name = r.readUTF8(at, buffer);
+                    for (Permission x : values()) if (name.equals(x.service)) out.add(x);
                 }
             }
         }

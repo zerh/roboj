@@ -4,17 +4,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
-import java.lang.classfile.ClassFile;
-import java.lang.classfile.ClassModel;
-import java.lang.classfile.CodeElement;
-import java.lang.classfile.CodeModel;
-import java.lang.classfile.MethodModel;
-import java.lang.classfile.attribute.SourceFileAttribute;
-import java.lang.classfile.Attributes;
-import java.lang.classfile.instruction.FieldInstruction;
-import java.lang.classfile.instruction.InvokeInstruction;
-import java.lang.classfile.instruction.LineNumber;
-import java.lang.classfile.instruction.NewObjectInstruction;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,15 +11,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.zip.GZIPInputStream;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Handle;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 /**
  * Warns when the app uses something from Java that exists on the desktop but not on phones. The
  * list comes from the runtime of MobiVM 3.0.2 (Android 12's libcore).
  */
 public final class ApiCheck {
-    private record Type(String[] supers, Set<String> members) {}
+    private record Entry(String[] supers, Set<String> members) {}
 
-    private static final Map<String, Type> TYPES = load();
+    private static final Map<String, Entry> TYPES = load();
 
     private static final Map<String, String> HINTS = Map.ofEntries(
             Map.entry("java/lang/Thread.ofVirtual", "use Tasks.run(...)"),
@@ -41,19 +37,19 @@ public final class ApiCheck {
             Map.entry("java/util/List.reversed", "use Collections.reverse on a copy"),
             Map.entry("java/net/http/HttpClient", "use Http.get(...)"));
 
-    private static Map<String, Type> load() {
-        Map<String, Type> out = new HashMap<>();
+    private static Map<String, Entry> load() {
+        Map<String, Entry> out = new HashMap<>();
         try (var in = new BufferedReader(new InputStreamReader(new GZIPInputStream(ApiCheck.class.getResourceAsStream("/roboj/api.txt.gz")), StandardCharsets.UTF_8))) {
             for (String line; (line = in.readLine()) != null; ) {
                 String[] p = line.split("\\|", -1);
                 String supers = p[1].trim();
-                out.put(p[0], new Type(supers.isEmpty() ? new String[0] : supers.replace('.', '/').split(" "), new HashSet<>(java.util.Arrays.asList(p[2].split(" ")))));
+                out.put(p[0], new Entry(supers.isEmpty() ? new String[0] : supers.replace('.', '/').split(" "), new HashSet<>(java.util.Arrays.asList(p[2].split(" ")))));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         // The index assumes a bare name is from the same package; if it does not exist there, it is from java.lang.
-        for (Type t : out.values()) {
+        for (Entry t : out.values()) {
             for (int i = 0; i < t.supers.length; i++) {
                 String lang = "java/lang/" + t.supers[i].substring(t.supers[i].lastIndexOf('/') + 1);
                 if (!out.containsKey(t.supers[i]) && out.containsKey(lang)) t.supers[i] = lang;
@@ -68,26 +64,61 @@ public final class ApiCheck {
     /** Returns the problems of a class, one per line. */
     public static Set<String> check(byte[] classFile) {
         ApiCheck c = new ApiCheck();
-        c.scan(ClassFile.of().parse(classFile));
+        new ClassReader(classFile).accept(c.new Scan(), ClassReader.SKIP_FRAMES);
         return c.problems;
     }
 
-    private void scan(ClassModel model) {
-        String file = model.findAttribute(Attributes.sourceFile()).map(SourceFileAttribute::sourceFile).map(Object::toString).orElse(model.thisClass().asInternalName());
-        for (MethodModel m : model.methods()) {
-            place = file;
-            for (CodeModel code : m.code().stream().toList()) {
-                for (CodeElement e : code) {
-                    switch (e) {
-                        case LineNumber n -> place = file + ":" + n.line();
-                        case InvokeInstruction i -> member(i.owner().asInternalName(), i.name().stringValue(), i.name().stringValue() + "/" + i.typeSymbol().parameterCount());
-                        case FieldInstruction f -> member(f.owner().asInternalName(), f.name().stringValue(), f.name().stringValue());
-                        case NewObjectInstruction n -> type(n.className().asInternalName());
-                        default -> {}
-                    }
-                }
-            }
+    private final class Scan extends ClassVisitor {
+        private String file;
+
+        Scan() {
+            super(Opcodes.ASM9);
         }
+
+        @Override
+        public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+            file = name;
+        }
+
+        @Override
+        public void visitSource(String source, String debug) {
+            if (source != null) file = source;
+        }
+
+        @Override
+        public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+            place = file;
+            return new MethodVisitor(Opcodes.ASM9) {
+                @Override
+                public void visitLineNumber(int line, Label start) {
+                    place = file + ":" + line;
+                }
+
+                @Override
+                public void visitMethodInsn(int opcode, String owner, String name, String type, boolean ofInterface) {
+                    method(owner, name, type);
+                }
+
+                @Override
+                public void visitFieldInsn(int opcode, String owner, String name, String type) {
+                    member(owner, name, name);
+                }
+
+                @Override
+                public void visitTypeInsn(int opcode, String type) {
+                    if (opcode == Opcodes.NEW) type(type);
+                }
+
+                @Override
+                public void visitInvokeDynamicInsn(String name, String type, Handle bootstrap, Object... args) {
+                    for (Object a : args) if (a instanceof Handle h && h.getDesc().startsWith("(")) method(h.getOwner(), h.getName(), h.getDesc());
+                }
+            };
+        }
+    }
+
+    private void method(String owner, String name, String type) {
+        member(owner, name, name + "/" + Type.getArgumentTypes(type).length);
     }
 
     private static boolean platform(String name) {
@@ -114,7 +145,7 @@ public final class ApiCheck {
     /** Null if it cannot be known, because information about a supertype is missing. */
     private static Boolean find(String type, String key, Set<String> seen) {
         if (!seen.add(type)) return false;
-        Type t = TYPES.get(type);
+        Entry t = TYPES.get(type);
         if (t == null) return null;
         if (t.members.contains(key)) return true;
         boolean unknown = false;

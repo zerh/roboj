@@ -583,7 +583,7 @@ public final class AllTests {
             eq(roboj.lower.Permission.usedBy(dir.resolve("out")).toString(), "[CAMERA]");
         });
 
-        test("converted Java 25 behaves the same", AllTests::java25);
+        if (Runtime.version().feature() >= 25) test("converted Java 25 behaves the same", AllTests::java25);
         test("the checker finds what phones do not have", () -> {
             Path dir = Files.createTempDirectory("roboj");
             Path src = dir.resolve("Bad.java");

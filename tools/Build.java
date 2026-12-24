@@ -9,14 +9,23 @@ import javax.tools.ToolProvider;
 /** Compiles RoboJ without dependencies. Usage: java tools/Build.java [test] */
 public class Build {
     static final Path OUT = Path.of("build/classes");
+    /** Reads and writes .class files, to prepare them for phones. It ends up inside roboj.jar. */
+    static final String ASM = "lower/lib/asm-9.8.jar";
 
     public static void main(String[] args) throws Exception {
-        if (Runtime.version().feature() < 25) throw new IllegalStateException("JDK 25 is needed; this is " + Runtime.version().feature());
+        if (Runtime.version().feature() < 21) throw new IllegalStateException("JDK 21 or later is needed; this is " + Runtime.version().feature());
         delete(OUT);
         Files.createDirectories(OUT);
-        compile(OUT, null, "core/src", "lower/src", "desktop/src", "cli/src");
+        compile(OUT, ASM, "core/src", "lower/src", "desktop/src", "cli/src");
         copy(Path.of("core/res"), OUT);
         copy(Path.of("lower/res"), OUT);
+        try (FileSystem asm = FileSystems.newFileSystem(Path.of(ASM))) {
+            for (Path p : files(asm.getPath("/org"), ".class")) {
+                Path t = OUT.resolve(p.toString().substring(1));
+                Files.createDirectories(t.getParent());
+                Files.copy(p, t);
+            }
+        }
         copy(Path.of("phones"), OUT.resolve("roboj/templates"));
         copy(Path.of("template"), OUT.resolve("roboj/templates/app"));
         for (String f : List.of("LICENSE", "NOTICE")) Files.copy(Path.of(f), OUT.resolve(f), StandardCopyOption.REPLACE_EXISTING);
@@ -43,7 +52,7 @@ public class Build {
     }
 
     static void compile(Path out, String classpath, String... roots) throws IOException {
-        List<String> a = new ArrayList<>(List.of("--release", "25", "-g", "-encoding", "UTF-8", "-Xlint:all,-this-escape,-serial", "-d", out.toString()));
+        List<String> a = new ArrayList<>(List.of("--release", "21", "-g", "-encoding", "UTF-8", "-Xlint:all,-this-escape,-serial", "-d", out.toString()));
         if (classpath != null) a.addAll(List.of("-cp", classpath));
         for (String r : roots) for (Path p : files(Path.of(r), ".java")) a.add(p.toString());
         if (ToolProvider.getSystemJavaCompiler().run(null, null, null, a.toArray(String[]::new)) != 0) System.exit(1);
