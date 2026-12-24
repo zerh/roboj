@@ -21,6 +21,13 @@ final class DataCheck {
     record Total(String name, long total) {}
 
     static void run() {
+        // Closed at once: Android used to end the app if the sound stopped before its notification was ready.
+        for (boolean pause : new boolean[] {false, true}) {
+            Player quick = Audio.open("clip.mp4").volume(0).background(new NowPlaying("Quick", "RoboJ"));
+            quick.play();
+            if (pause) quick.pause();
+            quick.close();
+        }
         media("audio", Audio.open("clip.mp4").volume(0.1).background(new NowPlaying("Check", "RoboJ")), true);
         Database old = Database.open("check").version(1, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, unit_price REAL)");
         try {
