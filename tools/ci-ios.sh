@@ -18,6 +18,8 @@ for i in 1 2 3 4 5 6 7 8; do
   sleep 3
   xcrun simctl io "$DEVICE" screenshot shots/ios-$i.png
 done
+PID=$(pgrep -f "RoboJ.app/" | head -1); ps aux | grep -i "RoboJ.app" | head; sample $PID 3 -file shots/sample.txt || sudo sample $PID 3 -file shots/sample.txt || true; head -150 shots/sample.txt || true
+xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "Shop"' --style compact | tail -60 || true
 xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
