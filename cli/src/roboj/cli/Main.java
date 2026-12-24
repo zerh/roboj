@@ -193,6 +193,8 @@ public final class Main {
             }
         } else {
             texts.writeIos(assets);
+            // The Java of the iPhone only has the dates and numbers of English. It takes the others from here.
+            PhoneBuild.copyResources("roboj/templates/languages", assets, (name, bytes) -> bytes);
         }
         icon(p, dir, android); // Last: on iOS it lives inside the resources, which were just rewritten.
         return dir;

@@ -4,3 +4,4 @@ roboj text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=lf
 *.jar binary
+*.dat binary

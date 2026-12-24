@@ -51,6 +51,7 @@ Tests and simulator:
 ### Fixed
 
 - After updating RoboJ, an app that already had its `android/` or `ios/` folder kept the classes of the previous version there, and stopped compiling. Now they are updated, and what you had changed is kept with `.old` at the end.
+- On an iPhone that is not in English, the calendar and the dates came out as "2026 M03 9", and the numbers and currencies in the English way. Now they are those of each language, also in your own `DateTimeFormatter` and `NumberFormat`. The app downloads about 2 MB more.
 
 ## [0.8.0] - 2026-12-24
 

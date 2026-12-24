@@ -25,7 +25,7 @@ xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
 du -sk "$APP" | awk '{print "SIZE of the app for the simulator: " $1 / 1024 " MB"}'
 grep 'walk: theme true true' shots/ios-err.txt
-grep 'walk: language es.* marzo ' shots/ios-err.txt
+grep 'walk: language es.* 9 de marzo de 2026, RD\$1,234.50' shots/ios-err.txt
 grep 'DATA OK' shots/ios-out.txt shots/ios-err.txt
 grep -h 'MEDIA' shots/ios-out.txt shots/ios-err.txt || true
 grep -h 'MEDIA OK audio' shots/ios-out.txt shots/ios-err.txt
