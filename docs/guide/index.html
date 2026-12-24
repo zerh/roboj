@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-person-leaves-the-app">When the person leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-person-leaves-the-app">When the person leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -257,6 +257,7 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <div class="block"><pre tabindex="0"><code>res/
   styles.css             the look of the app
   icon.png               the icon
+  texts.properties       the texts, if the app has several languages
   logo.png               new Image("logo.png", "Logo")
   photos/house.jpg       new Image("photos/house.jpg", "House")
   santiago.mbtiles       new MbTiles("santiago.mbtiles")</code></pre></div>
@@ -1093,7 +1094,77 @@ simulator.location=18.48,-69.93</code></pre></div>
 <td><code>IOS</code>, <code>ANDROID</code> or <code>DESKTOP</code>, for the rare case when you need to know</td>
 </tr>
 </tbody>
-</table></section><p class="part">Use the phone</p><section id="camera-and-more"><h2>Camera and more</h2><p>Each service is one line. When there is an answer, your lambda runs with it.</p>
+</table></section><section id="languages"><h2>Languages</h2><p>An app starts in the language of the phone, and the person can choose another one. For two languages, a method of your own is enough:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">CartScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">static</span> <span class="type">String</span> say(<span class="type">String</span> en, <span class="type">String</span> es) {
+        <span class="kw">return</span> <span class="type">Language</span>.is(<span class="str">"es"</span>) ? es : en;
+    }
+
+    <span class="type">CartScreen</span>() {
+        title(() -&gt; say(<span class="str">"Your cart"</span>, <span class="str">"Tu carrito"</span>));
+        add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; say(<span class="str">"It is empty"</span>, <span class="str">"Está vacío"</span>)),
+            <span class="kw">new</span> <span class="type">TextField</span>(() -&gt; say(<span class="str">"Search"</span>, <span class="str">"Buscar"</span>)),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"English"</span>, () -&gt; <span class="type">Language</span>.set(<span class="str">"en"</span>)),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Español"</span>, () -&gt; <span class="type">Language</span>.set(<span class="str">"es"</span>)));
+    }
+}</code></pre></div>
+<p><code>Language.set</code> changes everything that is written with a lambda at once, and it is remembered the next time the app opens. The dates, the calendar and RoboJ's own texts, such as "Cancel", change too. RoboJ has its own in English and Spanish, and uses English in the rest.</p>
+<p>What is written without a lambda, such as <code>new Text(say(...))</code>, stays as it was until the screen is opened again.</p>
+<h3 id="languages-more-languages">More languages</h3>
+<p>From three on, the texts are better in files. <code>res/texts.properties</code> has the ones for everyone, and next to it goes one for each language, with its code:</p>
+<div class="block"><pre tabindex="0"><code><span class="note"># res/texts.properties</span>
+cart.title=Your cart
+cart.items={0} products for {1}
+
+<span class="note"># res/texts.es.properties</span>
+cart.title=Tu carrito
+cart.items={0} productos por {1}
+
+<span class="note"># res/texts.fr.properties</span>
+cart.title=Votre panier
+cart.items={0} produits pour {1}</code></pre></div>
+<p>In Java you ask for them by name. <code>{0}</code> and <code>{1}</code> are the values that come after it:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">Language</span>.say(<span class="str">"cart.title"</span>));
+<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">Language</span>.say(<span class="str">"cart.items"</span>, cart.get().size(), <span class="str">"$40"</span>));</code></pre></div>
+<p>If a text is not translated, the one of <code>texts.properties</code> is used. <code>roboj check</code> tells you which ones are missing in each language. For what changes in one country there can be another file, such as <code>texts.pt-BR.properties</code>, with only the differences.</p>
+<p>This lets people choose:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; codes = <span class="type">List</span>.of(<span class="str">"en"</span>, <span class="str">"es"</span>, <span class="str">"fr"</span>);
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; names = <span class="type">List</span>.of(<span class="str">"English"</span>, <span class="str">"Español"</span>, <span class="str">"Français"</span>);
+
+<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">GLOBE</span>, () -&gt; <span class="type">Language</span>.say(<span class="str">"language"</span>), () -&gt;
+    <span class="type">Dialog</span>.choose(<span class="type">Language</span>.say(<span class="str">"language"</span>), names,
+        chosen -&gt; <span class="type">Language</span>.set(codes.get(names.indexOf(chosen)))));</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Language.set("es")</code></td>
+<td>Changes it and remembers it</td>
+</tr>
+<tr>
+<td><code>Language.followPhone()</code></td>
+<td>That of the phone again</td>
+</tr>
+<tr>
+<td><code>Language.is("es")</code></td>
+<td>Whether it is Spanish, of any country</td>
+</tr>
+<tr>
+<td><code>Language.current()</code></td>
+<td>Such as <code>es-DO</code></td>
+</tr>
+<tr>
+<td><code>Language.say(name, values...)</code></td>
+<td>A text of the files</td>
+</tr>
+</tbody>
+</table>
+<p>The name of the app and the reasons of the permissions are shown by the phone, always in its own language. They are translated in <a href="#your-project"><code>roboj.properties</code></a>.</p></section><p class="part">Use the phone</p><section id="camera-and-more"><h2>Camera and more</h2><p>Each service is one line. When there is an answer, your lambda runs with it.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Camera</span>.takePhoto(photo -&gt; picture.set(photo));
 <span class="type">Gallery</span>.pickPhoto(photo -&gt; picture.set(photo));
 

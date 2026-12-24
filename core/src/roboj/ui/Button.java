@@ -25,6 +25,12 @@ public class Button extends Fluent<Button> {
         this.icon = icon;
     }
 
+    /** With a text that changes with the signals it reads, such as the language. */
+    public Button(Icon icon, Supplier<String> text, Runnable onTap) {
+        this(text, onTap);
+        this.icon = icon;
+    }
+
     /** Only the icon. Describe it with {@code label("...")} for screen readers. */
     public Button(Icon icon, Runnable onTap) {
         this(icon, "", onTap);

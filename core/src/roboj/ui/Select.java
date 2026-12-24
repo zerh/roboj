@@ -2,17 +2,27 @@ package roboj.ui;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import roboj.signal.Signal;
 
 /** Field to choose one option from a list. */
 public class Select<T> extends Fluent<Select<T>> {
-    private final String placeholder;
+    private String placeholder;
     private Function<T, String> show = String::valueOf;
     private Signal<T> value = Signal.signal(null);
 
     public Select(String placeholder, List<T> options) {
         this.placeholder = placeholder;
-        tap = () -> Dialog.choose(placeholder, options, show, value.peek(), value::set);
+        tap = () -> Dialog.choose(this.placeholder, options, show, value.peek(), value::set);
+    }
+
+    /** A hint that changes with the signals it reads, such as the language. */
+    public Select(Supplier<String> placeholder, List<T> options) {
+        this("", options);
+        bind(() -> {
+            this.placeholder = placeholder.get();
+            repaint();
+        });
     }
 
     public Select<T> bind(Signal<T> signal) {

@@ -1,5 +1,7 @@
 package roboj.ui;
 
+import java.util.function.Supplier;
+
 /** Multi-line text field. Grows with its content; limit it with {@code max-height}. */
 public class TextArea extends Field<TextArea> {
     private Paragraph paragraph;
@@ -7,6 +9,11 @@ public class TextArea extends Field<TextArea> {
     private Font paragraphFont;
 
     public TextArea(String placeholder) {
+        super(placeholder);
+    }
+
+    /** A hint that changes with the signals it reads, such as the language. */
+    public TextArea(Supplier<String> placeholder) {
         super(placeholder);
     }
 

@@ -13,7 +13,6 @@ import roboj.map.Shape;
 import roboj.map.TileBoard;
 import roboj.map.Tiles;
 import roboj.platform.Later;
-import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /**
@@ -45,7 +44,7 @@ public class MapView extends Fluent<MapView> implements Movable {
     private List<Shape> live = List.of();
     private final List<Marker> markers = new ArrayList<>();
     private final Row credits = new Row().addClass("map-credits");
-    private final Text offline = new Text(Words.say("Sin conexión", "No connection")).addClass("map-offline");
+    private final Text offline = new Text(() -> Language.own("Sin conexión", "No connection")).addClass("map-offline");
     private Consumer<Position> tapped;
     private Runnable moved;
     private Animation moving;
@@ -108,7 +107,7 @@ public class MapView extends Fluent<MapView> implements Movable {
             Position p = place.get();
             return p == null || p.accuracy() <= 0 ? List.of() : List.of(Shape.circle(p, p.accuracy()).fill("rgba(0, 106, 245, 0.15)").stroke("rgba(0, 106, 245, 0.35)", 1));
         });
-        Component dot = new Row().addClass("map-location").label(Words.say("Tu ubicación", "Your location"));
+        Component dot = new Row().addClass("map-location").label(() -> Language.own("Tu ubicación", "Your location"));
         return follow(new Marker(dot, null, true), place);
     }
 

@@ -1,5 +1,7 @@
 package roboj.ui;
 
+import java.util.function.Supplier;
+
 /** A full screen. Extend this class and add components in the constructor. */
 public abstract class Screen extends Page {
     private Header header;
@@ -7,6 +9,11 @@ public abstract class Screen extends Page {
 
     /** Shows a top bar with the title and the back button. */
     protected void title(String text) {
+        title(() -> text);
+    }
+
+    /** A title that changes with the signals it reads, such as the language. */
+    protected void title(Supplier<String> text) {
         if (header != null) removeChild(header);
         header = new Header(text);
         header.actions(actions);

@@ -1,13 +1,14 @@
 package roboj.ui;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import roboj.platform.Editable;
 import roboj.platform.Key;
 import roboj.signal.Signal;
 
 /** What {@link TextField} and {@link TextArea} have in common. */
 abstract class Field<S extends Field<S>> extends Fluent<S> {
-    private final String placeholder;
+    private String placeholder;
     String value = "";
     int caret, anchor;
     private double blinkFrom;
@@ -17,6 +18,14 @@ abstract class Field<S extends Field<S>> extends Fluent<S> {
 
     Field(String placeholder) {
         this.placeholder = placeholder;
+    }
+
+    Field(Supplier<String> placeholder) {
+        this("");
+        bind(() -> {
+            this.placeholder = placeholder.get();
+            repaint();
+        });
     }
 
     /** Binds the field to a signal, in both directions. */

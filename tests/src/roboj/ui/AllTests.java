@@ -440,6 +440,7 @@ public final class AllTests {
         MapTests.all((name, body) -> test(name, body::run));
         LookTests.all((name, body) -> test(name, body::run));
         GestureTests.all((name, body) -> test(name, body::run));
+        LanguageTests.all((name, body) -> test(name, body::run));
         SwipeTests.all((name, body) -> test(name, body::run));
         MediaTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));
@@ -712,7 +713,7 @@ public final class AllTests {
             List<Screen> copied = new ArrayList<>();
             UI.restoreTabs(m, next, (from, to) -> copied.add(from));
             eq(copied, List.of(first, two.screen()));
-            eq(next.selected().text, "Two");
+            eq(next.selected().text(), "Two");
         });
         test("Composite: own style name, own margins and content nobody else reaches", () -> {
             class Badge extends Composite {

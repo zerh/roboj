@@ -11,7 +11,9 @@ for seconds, tap, text in STEPS:
 # Two fingers on the map of the Orders screen (tools/ci-data.py puts it there).
 code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(46, java.util.concurrent.TimeUnit.SECONDS, () -> walkPinch());\n'
 # The app turns dark by itself, with another color, and the pixels are compared again before the last tap.
-code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(57, java.util.concurrent.TimeUnit.SECONDS, () -> { roboj.ui.Theme.dark(true); roboj.ui.Theme.set("--primary", "#e11d62"); System.err.println("walk: theme " + roboj.ui.Theme.isDark() + " " + isDark()); });\n'
+code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(57, java.util.concurrent.TimeUnit.SECONDS, () -> { roboj.ui.Theme.dark(true); roboj.ui.Theme.set("--primary", "#e11d62"); });\n'
+# iOS takes a moment to tell the views.
+code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(60, java.util.concurrent.TimeUnit.SECONDS, () -> { System.err.println("walk: theme " + roboj.ui.Theme.isDark() + " " + isDark()); roboj.ui.Language.set("es"); System.err.println("walk: language " + roboj.ui.Language.current() + " " + java.time.LocalDate.of(2026, 3, 9).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG))); roboj.ui.Language.followPhone(); });\n'
 METHOD = '''
     private int draws;
 

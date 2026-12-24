@@ -369,7 +369,9 @@ def examples(lang):
 def guide(lang):
     t = T[lang]
     links, sections = [], []
-    for part in re.split(r'^(?=##? )', guide_source(lang), flags=re.M):
+    # A # that opens a line of code is not a title.
+    source = FENCE.sub(lambda m: re.sub(r'^#', '\0#', m.group(), flags=re.M), guide_source(lang))
+    for part in re.split(r'^(?=##? )', source, flags=re.M):
         if not part.strip():
             continue
         title, text = part.lstrip('# ').split('\n', 1)
@@ -380,7 +382,7 @@ def guide(lang):
         blocks = []
 
         def keep(m):
-            code = m.group(2).rstrip('\n')
+            code = m.group(2).rstrip('\n').replace('\0', '')
             blocks.append(sample(code, lang) if m.group(1) == 'sample' else before(code, lang) if m.group(1) == 'before' else block(code, m.group(1)))
             return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
         text = FENCE.sub(keep, text)

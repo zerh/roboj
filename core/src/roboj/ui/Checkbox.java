@@ -1,11 +1,18 @@
 package roboj.ui;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Checkbox. */
 public class Checkbox extends Toggle<Checkbox> {
     public Checkbox(String label) {
         super(label, false, null);
+    }
+
+    /** A label that changes with the signals it reads, such as the language. */
+    public Checkbox(Supplier<String> label) {
+        this("");
+        text(label);
     }
 
     public Checkbox(String label, boolean checked, Consumer<Boolean> onChange) {

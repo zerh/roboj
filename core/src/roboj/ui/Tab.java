@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 
 /** A section of an {@link AppLayout}: its name, its icon and the screen it opens. */
 public final class Tab {
-    final String text;
+    private final Supplier<String> text;
     final Icon icon;
     private final Supplier<Screen> make;
     private Supplier<Integer> badge = () -> 0;
@@ -12,6 +12,11 @@ public final class Tab {
 
     /** The screen is created the first time the tab is opened, and then kept. */
     public Tab(String text, Icon icon, Supplier<Screen> screen) {
+        this(() -> text, icon, screen);
+    }
+
+    /** With a name that changes with the language. */
+    public Tab(Supplier<String> text, Icon icon, Supplier<Screen> screen) {
         this.text = text;
         this.icon = icon;
         make = screen;
@@ -21,6 +26,10 @@ public final class Tab {
     public Tab badge(Supplier<Integer> count) {
         badge = count;
         return this;
+    }
+
+    String text() {
+        return text.get();
     }
 
     int count() {

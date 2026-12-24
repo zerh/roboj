@@ -2,6 +2,7 @@ package roboj.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.function.BiConsumer;
 import roboj.platform.Words;
 import roboj.signal.Signal;
@@ -29,7 +30,7 @@ public abstract class AppLayout extends Page {
     private final Signal<Integer> selected = Signal.signal(0);
     private final Menu side = new Menu(), bar = new Menu();
     private Component content;
-    private String name = "";
+    private Supplier<String> name;
     private boolean drawer, wide;
 
     protected AppLayout() {
@@ -43,6 +44,11 @@ public abstract class AppLayout extends Page {
 
     /** Name of the app, at the top of the side menu. */
     protected final void title(String text) {
+        title(() -> text);
+    }
+
+    /** A name that changes with the language. */
+    protected final void title(Supplier<String> text) {
         name = text;
         rebuild();
     }
@@ -92,13 +98,13 @@ public abstract class AppLayout extends Page {
     }
 
     private void fill(Menu menu) {
-        if (!name.isEmpty()) menu.add(new Text(name).addClass("menu-title"));
+        if (name != null) menu.add(new Text(name).addClass("menu-title"));
         for (int i = 0; i < tabs.size(); i++) {
             int index = i;
             Tab tab = tabs.get(i);
             menu.add(new Row(
                     new IconView(tab.icon).addClass("menu-icon").addClass("menu-on", () -> selected.get() == index),
-                    new Text(tab.text).addClass("menu-text").addClass("menu-on", () -> selected.get() == index).grow(),
+                    new Text(tab::text).addClass("menu-text").addClass("menu-on", () -> selected.get() == index).grow(),
                     new Text(() -> "" + tab.count()).addClass("menu-badge").visible(() -> tab.count() > 0)
             ).addClass("menu-item").addClass("menu-item-on", () -> selected.get() == index).onTap(() -> {
                 ui.close(menu);
@@ -247,7 +253,7 @@ public abstract class AppLayout extends Page {
             int color = visual(Prop.COLOR, 0);
             IconView.draw(c, tab.icon, w / 2 - 12, insetY() + 3, 24, color);
             Font f = style.font();
-            String text = Text.breakLines(ui.platform.texts(), tab.text, f, w - 6, 1).get(0);
+            String text = Text.breakLines(ui.platform.texts(), tab.text(), f, w - 6, 1).get(0);
             c.text(text, (w - ui.textWidth(text, f)) / 2, insetY() + 41, f, color);
             int n = tab.count();
             if (n > 0) {
@@ -267,7 +273,7 @@ public abstract class AppLayout extends Page {
         @Override
         String accessibleText() {
             int n = tab.count();
-            return tab.text + (n > 0 ? ", " + n : "") + (selected.peek() == index ? Words.say(", seleccionada", ", selected") : "");
+            return tab.text() + (n > 0 ? ", " + n : "") + (selected.peek() == index ? Words.say(", seleccionada", ", selected") : "");
         }
     }
 }

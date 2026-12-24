@@ -129,6 +129,12 @@ public abstract class Component {
         return this;
     }
 
+    /** A description that changes with the signals it reads, such as the language. */
+    public Component label(Supplier<String> text) {
+        bind(() -> label(text.get()));
+        return this;
+    }
+
     /** Opens another {@link Screen}, with its button to go back. */
     protected final void navigate(Page page) {
         requireUi().push(page);

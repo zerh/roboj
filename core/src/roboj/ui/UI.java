@@ -62,6 +62,7 @@ public final class UI {
                         Words.say("Abrir ajustes", "Open settings"), platform::openSettings);
             }
         });
+        Language.start();
     }
 
     static UI current() {
@@ -276,6 +277,7 @@ public final class UI {
 
     /** Advances animations and recalculates what is needed, without drawing. */
     public void advance(double millis) {
+        Language.keep();
         animator.now(millis);
         touch.tick(millis);
         animator.tick();

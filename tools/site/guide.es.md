@@ -147,6 +147,7 @@ Para el icono, pon una imagen cuadrada de 1024 × 1024 en `res/icon.png`. RoboJ 
 res/
   styles.css             el aspecto de la app
   icon.png               el icono
+  texts.properties       los textos, si la app tiene varios idiomas
   logo.png               new Image("logo.png", "Logo")
   photos/house.jpg       new Image("photos/house.jpg", "Casa")
   santiago.mbtiles       new MbTiles("santiago.mbtiles")
@@ -640,6 +641,46 @@ Las pantallas y tus propios componentes también tienen esto:
 | `bind(() -> ...)` | Corre ahora, y otra vez cuando cambia un signal que lee |
 | `navigate` `back` `toast` | Como en cualquier pantalla |
 | `platform()` | `IOS`, `ANDROID` o `DESKTOP`, para el raro caso en que necesites saberlo |
+
+## Idiomas
+
+Una app empieza en el idioma del teléfono, y la persona puede elegir otro. Para dos idiomas basta con un método tuyo:
+
+```=
+```
+
+`Language.set` cambia al momento todo lo que está escrito con una lambda, y se recuerda la próxima vez que se abre la app. También cambian las fechas, el calendario y los textos de RoboJ, como "Cancelar". RoboJ tiene los suyos en inglés y español, y usa el inglés en los demás.
+
+Lo que está escrito sin lambda, como `new Text(say(...))`, se queda como estaba hasta que la pantalla se abre otra vez.
+
+### Más idiomas
+
+A partir de tres, los textos están mejor en archivos. `res/texts.properties` tiene los de todos, y al lado va uno por cada idioma, con su código:
+
+```=
+```
+
+En Java los pides por su nombre. `{0}` y `{1}` son los valores que van después:
+
+```=
+```
+
+Si un texto no está traducido, se usa el de `texts.properties`. `roboj check` te dice cuáles faltan en cada idioma. Para lo que cambia en un solo país puede haber otro archivo, como `texts.pt-BR.properties`, solo con las diferencias.
+
+Esto deja que la gente elija:
+
+```=
+```
+
+| | |
+|---|---|
+| `Language.set("es")` | Lo cambia y lo recuerda |
+| `Language.followPhone()` | Otra vez el del teléfono |
+| `Language.is("es")` | Si es español, de cualquier país |
+| `Language.current()` | Por ejemplo `es-DO` |
+| `Language.say(nombre, valores...)` | Un texto de los archivos |
+
+El nombre de la app y los motivos de los permisos los muestra el teléfono, siempre en su propio idioma. Se traducen en [`roboj.properties`](#tu-proyecto).
 
 # Usa el teléfono
 

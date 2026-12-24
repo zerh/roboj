@@ -76,6 +76,12 @@ abstract class Fluent<S extends Fluent<S>> extends Component {
     }
 
     @Override
+    public S label(Supplier<String> text) {
+        super.label(text);
+        return self();
+    }
+
+    @Override
     public S label(String text) {
         super.label(text);
         return self();

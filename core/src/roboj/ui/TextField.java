@@ -1,5 +1,6 @@
 package roboj.ui;
 
+import java.util.function.Supplier;
 import roboj.platform.Words;
 
 /** Single-line text field. On the phone it is edited with the native control. */
@@ -14,11 +15,16 @@ public class TextField extends Field<TextField> {
         super(placeholder);
     }
 
+    /** A hint that changes with the signals it reads, such as the language. */
+    public TextField(Supplier<String> placeholder) {
+        super(placeholder);
+    }
+
     /** Hides what is typed, with an eye at the right to see it. */
     public TextField password() {
         if (password) return this;
         password = true;
-        eye = new Button(Icon.EYE, this::look).addClass("password-eye").label(Words.say("Ver la clave", "Show password"));
+        eye = new Button(Icon.EYE, this::look).addClass("password-eye").label(() -> visible ? Language.own("Ocultar la clave", "Hide password") : Language.own("Ver la clave", "Show password"));
         addChild(0, eye);
         return this;
     }

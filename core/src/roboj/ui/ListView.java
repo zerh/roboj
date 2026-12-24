@@ -59,6 +59,11 @@ public class ListView<T> extends Scroller<ListView<T>> {
      * Its color is {@code .swipe-left} in styles.css.
      */
     public ListView<T> onSwipeLeft(Icon icon, String text, Consumer<T> action) {
+        return onSwipeLeft(icon, () -> text, action);
+    }
+
+    /** With a text that changes with the language. */
+    public ListView<T> onSwipeLeft(Icon icon, Supplier<String> text, Consumer<T> action) {
         left = Swipe.of(icon, text, true, action);
         return this;
     }
@@ -71,6 +76,11 @@ public class ListView<T> extends Scroller<ListView<T>> {
 
     /** Like {@link #onSwipeLeft}, to the other side. Its color is {@code .swipe-right}. */
     public ListView<T> onSwipeRight(Icon icon, String text, Consumer<T> action) {
+        return onSwipeRight(icon, () -> text, action);
+    }
+
+    /** With a text that changes with the language. */
+    public ListView<T> onSwipeRight(Icon icon, Supplier<String> text, Consumer<T> action) {
         right = Swipe.of(icon, text, false, action);
         return this;
     }

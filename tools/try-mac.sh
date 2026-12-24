@@ -31,6 +31,6 @@ DEVICE=$(xcrun simctl create "RoboJ test" "$TYPE" "$RUNTIME") || fail "could not
 export DEVICE
 trap 'xcrun simctl shutdown "$DEVICE" 2>/dev/null; xcrun simctl delete "$DEVICE" 2>/dev/null' EXIT
 bash tools/ci-ios.sh > $OUT/walk.txt 2>&1; code=$?
-grep -hoE '(layers: |walk: theme|SIZE of|DATA |MEDIA |MAP zoom 13.32).*' shots/ios-err.txt shots/ios-out.txt $OUT/walk.txt 2>/dev/null | grep -v '"' | sort -u
+grep -hoE '(layers: |walk: theme|walk: language|SIZE of|DATA |MEDIA |MAP zoom 13.32).*' shots/ios-err.txt shots/ios-out.txt $OUT/walk.txt 2>/dev/null | grep -v '"' | sort -u
 echo
 if [ $code -eq 0 ]; then echo "RESULT on ${RUNTIME##*.}: all good"; else tail -8 $OUT/walk.txt; echo "RESULT on ${RUNTIME##*.}: FAILED. The details are in $OUT/walk.txt and in shots/"; fi

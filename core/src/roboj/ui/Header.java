@@ -1,6 +1,6 @@
 package roboj.ui;
 
-import roboj.platform.Words;
+import java.util.function.Supplier;
 
 /** Top bar of a screen, with the back button when needed. */
 final class Header extends Box<Header> {
@@ -8,7 +8,7 @@ final class Header extends Box<Header> {
         Back() {
             style("width: 40; height: 44; color: var(--primary)");
             onTap(() -> back());
-            label(Words.say("Volver", "Back"));
+            label(() -> Language.own("Volver", "Back"));
         }
 
         @Override
@@ -19,7 +19,7 @@ final class Header extends Box<Header> {
     }
 
     private static final class HeaderTitle extends Text {
-        HeaderTitle(String s) {
+        HeaderTitle(Supplier<String> s) {
             super(s);
         }
 
@@ -29,10 +29,10 @@ final class Header extends Box<Header> {
         }
     }
 
-    Header(String title) {
+    Header(Supplier<String> title) {
         super(true);
         put(
-                new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(Words.say("Menú", "Menu")),
+                new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(() -> Language.own("Menú", "Menu")),
                 new Back().visible(() -> ui != null && ui.depth() > 1),
                 new HeaderTitle(title).maxLines(1).style("margin: 0 8").grow());
     }

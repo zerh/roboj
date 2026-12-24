@@ -180,6 +180,7 @@ For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes 
 res/
   styles.css             the look of the app
   icon.png               the icon
+  texts.properties       the texts, if the app has several languages
   logo.png               new Image("logo.png", "Logo")
   photos/house.jpg       new Image("photos/house.jpg", "House")
   santiago.mbtiles       new MbTiles("santiago.mbtiles")
@@ -885,6 +886,78 @@ Screens and your own components also have these:
 | `bind(() -> ...)` | Runs now, and again when a signal it reads changes |
 | `navigate` `back` `toast` | As in any screen |
 | `platform()` | `IOS`, `ANDROID` or `DESKTOP`, for the rare case when you need to know |
+
+## Languages
+
+An app starts in the language of the phone, and the person can choose another one. For two languages, a method of your own is enough:
+
+```java
+class CartScreen extends Screen {
+    static String say(String en, String es) {
+        return Language.is("es") ? es : en;
+    }
+
+    CartScreen() {
+        title(() -> say("Your cart", "Tu carrito"));
+        add(new Text(() -> say("It is empty", "Está vacío")),
+            new TextField(() -> say("Search", "Buscar")),
+            new Button("English", () -> Language.set("en")),
+            new Button("Español", () -> Language.set("es")));
+    }
+}
+```
+
+`Language.set` changes everything that is written with a lambda at once, and it is remembered the next time the app opens. The dates, the calendar and RoboJ's own texts, such as "Cancel", change too. RoboJ has its own in English and Spanish, and uses English in the rest.
+
+What is written without a lambda, such as `new Text(say(...))`, stays as it was until the screen is opened again.
+
+### More languages
+
+From three on, the texts are better in files. `res/texts.properties` has the ones for everyone, and next to it goes one for each language, with its code:
+
+```properties
+# res/texts.properties
+cart.title=Your cart
+cart.items={0} products for {1}
+
+# res/texts.es.properties
+cart.title=Tu carrito
+cart.items={0} productos por {1}
+
+# res/texts.fr.properties
+cart.title=Votre panier
+cart.items={0} produits pour {1}
+```
+
+In Java you ask for them by name. `{0}` and `{1}` are the values that come after it:
+
+```java
+new Text(() -> Language.say("cart.title"));
+new Text(() -> Language.say("cart.items", cart.get().size(), "$40"));
+```
+
+If a text is not translated, the one of `texts.properties` is used. `roboj check` tells you which ones are missing in each language. For what changes in one country there can be another file, such as `texts.pt-BR.properties`, with only the differences.
+
+This lets people choose:
+
+```java
+List<String> codes = List.of("en", "es", "fr");
+List<String> names = List.of("English", "Español", "Français");
+
+new Button(Icon.GLOBE, () -> Language.say("language"), () ->
+    Dialog.choose(Language.say("language"), names,
+        chosen -> Language.set(codes.get(names.indexOf(chosen)))));
+```
+
+| | |
+|---|---|
+| `Language.set("es")` | Changes it and remembers it |
+| `Language.followPhone()` | That of the phone again |
+| `Language.is("es")` | Whether it is Spanish, of any country |
+| `Language.current()` | Such as `es-DO` |
+| `Language.say(name, values...)` | A text of the files |
+
+The name of the app and the reasons of the permissions are shown by the phone, always in its own language. They are translated in [`roboj.properties`](#your-project).
 
 # Use the phone
 

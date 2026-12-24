@@ -96,6 +96,8 @@ public final class Main {
         Set<String> warnings = PhoneBuild.warnings(classes);
         warnings.forEach(System.out::println);
         if (!warnings.isEmpty()) throw new Stop("\n" + warnings.size() + " problem(s) for phones.");
+        // The app works without them, so they do not stop anything.
+        for (String t : TextFiles.problems(project.resources())) System.out.println("Tip: " + t);
         System.out.println("All good: the app only uses what exists on Android and iOS.");
         return classes;
     }

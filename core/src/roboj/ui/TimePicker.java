@@ -3,18 +3,28 @@ package roboj.ui;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.function.Supplier;
 import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /** Time field. It uses 12 or 24 hours depending on the phone's language and country. */
 public class TimePicker extends Fluent<TimePicker> {
-    private final String placeholder;
+    private String placeholder;
     private Signal<LocalTime> value = Signal.signal(null);
     private int every = 5;
 
     public TimePicker(String placeholder) {
         this.placeholder = placeholder;
         tap = this::openClock;
+    }
+
+    /** A hint that changes with the signals it reads, such as the language. */
+    public TimePicker(Supplier<String> placeholder) {
+        this("");
+        bind(() -> {
+            this.placeholder = placeholder.get();
+            repaint();
+        });
     }
 
     public TimePicker bind(Signal<LocalTime> signal) {

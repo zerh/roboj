@@ -1,11 +1,18 @@
 package roboj.ui;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Sliding switch. */
 public class Switch extends Toggle<Switch> {
     public Switch(String label) {
         super(label, false, null);
+    }
+
+    /** A label that changes with the signals it reads, such as the language. */
+    public Switch(Supplier<String> label) {
+        this("");
+        text(label);
     }
 
     public Switch(String label, boolean on, Consumer<Boolean> onChange) {

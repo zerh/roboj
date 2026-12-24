@@ -25,6 +25,12 @@ Sound, video and background:
 - `Video`, with the player of each phone inside the app.
 - `Background.finish` ends something that had started although the person leaves the app.
 
+Languages:
+
+- `Language.set("es")` changes the language of the app while it runs and remembers it, with the dates and RoboJ's own texts. `Language.is("es")` tells which one is on.
+- `Language.say("cart.title")` takes the texts from `res/texts.properties` and `res/texts.es.properties`, and `roboj check` tells which ones are not translated.
+- Titles, hints, labels and tabs accept a lambda, so they can follow the language or any other signal.
+
 Look:
 
 - `Theme` changes the look of the whole app while it runs: `Theme.set("--primary", "#e11d62")`, and `Theme.dark(true)` for dark mode from the app's own settings. The status bar and the keyboard follow.
