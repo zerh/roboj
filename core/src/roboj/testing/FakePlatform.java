@@ -56,6 +56,7 @@ public class FakePlatform implements Platform {
     public Editable editing;
     public boolean nativeText;
 
+    private final List<Answer<Position>> following = new ArrayList<>();
     private final Disk disk = new MemoryDisk(stored);
     private final SqlEngine databases = new JvmSqlEngine(null);
     private final Thread owner = Thread.currentThread();
@@ -83,9 +84,36 @@ public class FakePlatform implements Platform {
     @Override public Resources resources() { return files::get; }
     @Override public Camera camera() { return a -> answer("camera", a, nextPhoto); }
     @Override public Gallery gallery() { return a -> answer("gallery", a, nextPhoto); }
-    @Override public Location location() { return a -> answer("location", a, position); }
     @Override public Share share() { return (text, photo) -> shared.add(text != null ? text : "photo"); }
     @Override public Vibration vibration() { return () -> vibrations++; }
+
+    @Override
+    public Location location() {
+        return new Location() {
+            @Override
+            public void locate(Answer<Position> a) {
+                answer("location", a, position);
+            }
+
+            @Override
+            public Watch follow(Answer<Position> a) {
+                if (!denied.contains("location")) following.add(a);
+                locate(a);
+                return () -> following.remove(a);
+            }
+        };
+    }
+
+    /** The person moves: whoever follows the location finds out. */
+    public void moveTo(double latitude, double longitude) {
+        position = new Position(latitude, longitude, 5);
+        for (Answer<Position> a : List.copyOf(following)) a.ok(position);
+    }
+
+    /** Whether the app is still using the GPS. */
+    public boolean followingLocation() {
+        return !following.isEmpty();
+    }
 
     @Override
     public Links links() {

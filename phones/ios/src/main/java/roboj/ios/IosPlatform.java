@@ -10,16 +10,11 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import org.robovm.apple.corelocation.CLAuthorizationStatus;
-import org.robovm.apple.corelocation.CLLocation;
-import org.robovm.apple.corelocation.CLLocationManager;
-import org.robovm.apple.corelocation.CLLocationManagerDelegateAdapter;
 import org.robovm.apple.coregraphics.CGRect;
 import org.robovm.apple.dispatch.DispatchQueue;
 import org.robovm.apple.foundation.NSArray;
 import org.robovm.apple.foundation.NSBundle;
 import org.robovm.apple.foundation.NSData;
-import org.robovm.apple.foundation.NSError;
 import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSPathUtilities;
 import org.robovm.apple.foundation.NSString;
@@ -54,7 +49,6 @@ import roboj.device.Links;
 import roboj.device.Location;
 import roboj.device.Notifications;
 import roboj.device.Photo;
-import roboj.device.Position;
 import roboj.device.Share;
 import roboj.device.Vibration;
 import roboj.platform.Disk;
@@ -74,8 +68,8 @@ final class IosPlatform implements Platform {
     private final Fonts fonts;
     private final TextInput editor;
     /** iOS does not retain delegates: they must be kept while they work. */
-    private NSObject pickerDelegate, notificationDelegate, locationDelegate;
-    private CLLocationManager locationManager;
+    private NSObject pickerDelegate, notificationDelegate;
+    private final Location location = new IosLocation();
 
     /**
      * What background threads use from iOS. MobiVM 3.0.2 prepares each class the first time, and if two
@@ -227,55 +221,13 @@ final class IosPlatform implements Platform {
         };
     }
 
-    // ---- location ----
-
-    @Override
-    public Location location() {
-        return answer -> {
-            locationManager = new CLLocationManager();
-            CLLocationManagerDelegateAdapter delegate = new CLLocationManagerDelegateAdapter() {
-                private boolean done, asked;
-
-                @Override
-                public void locationManagerDidChangeAuthorization(CLLocationManager m) {
-                    CLAuthorizationStatus s = CLLocationManager.getAuthorizationStatus();
-                    if (done || asked || s == CLAuthorizationStatus.NotDetermined) return;
-                    if (s == CLAuthorizationStatus.Denied || s == CLAuthorizationStatus.Restricted) {
-                        done = true;
-                        answer.denied();
-                    } else {
-                        asked = true;
-                        m.requestLocation();
-                    }
-                }
-
-                @Override
-                public void didUpdateLocations(CLLocationManager m, NSArray<CLLocation> found) {
-                    if (done || found.isEmpty()) return;
-                    done = true;
-                    CLLocation l = found.last();
-                    answer.ok(new Position(l.getCoordinate().getLatitude(), l.getCoordinate().getLongitude(), l.getHorizontalAccuracy()));
-                }
-
-                @Override
-                public void didFail(CLLocationManager m, NSError error) {
-                    if (done) return;
-                    done = true;
-                    answer.failed(Words.say("No pude obtener la ubicación", "Could not get the location"));
-                }
-            };
-            locationDelegate = delegate;
-            locationManager.setDelegate(delegate);
-            locationManager.requestWhenInUseAuthorization();
-        };
-    }
-
     // ---- everything else ----
 
     private static File folder() {
         return new File(NSPathUtilities.getHomeDirectory(), "Library/Application Support/roboj");
     }
 
+    @Override public Location location() { return location; }
     @Override public Disk disk() { return new FolderDisk(folder()); }
     @Override public SqlEngine databases() { return new IosSqlEngine(new File(folder(), "databases")); }
 

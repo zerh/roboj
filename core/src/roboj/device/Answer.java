@@ -1,6 +1,9 @@
 package roboj.device;
 
-/** Answer from a phone service. Can be called from any thread, only once. */
+/**
+ * Answer from a phone service. Can be called from any thread, and only once unless the
+ * service says otherwise.
+ */
 public interface Answer<T> {
     void ok(T value);
 

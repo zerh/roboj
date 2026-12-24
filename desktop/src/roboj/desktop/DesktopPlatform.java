@@ -195,15 +195,27 @@ final class DesktopPlatform implements Platform {
 
     @Override
     public Location location() {
-        // Change it in roboj.properties with simulator.location=latitude,longitude
-        return answer -> withPermission("your location", answer, () -> {
-            String[] p = project.settings.getProperty("simulator.location", "18.4861,-69.9312").split("\\s*,\\s*");
-            try {
-                answer.ok(new Position(Double.parseDouble(p[0]), Double.parseDouble(p[1]), 10));
-            } catch (RuntimeException e) {
-                answer.failed("simulator.location must be latitude,longitude");
+        return new Location() {
+            // Change it in roboj.properties with simulator.location=latitude,longitude
+            @Override
+            public void locate(Answer<Position> answer) {
+                withPermission("your location", answer, () -> {
+                    String[] p = project.settings.getProperty("simulator.location", "18.4861,-69.9312").split("\\s*,\\s*");
+                    try {
+                        answer.ok(new Position(Double.parseDouble(p[0]), Double.parseDouble(p[1]), 10));
+                    } catch (RuntimeException e) {
+                        answer.failed("simulator.location must be latitude,longitude");
+                    }
+                });
             }
-        });
+
+            /** The simulated phone does not move. */
+            @Override
+            public Watch follow(Answer<Position> answer) {
+                locate(answer);
+                return () -> {};
+            }
+        };
     }
 
     @Override
