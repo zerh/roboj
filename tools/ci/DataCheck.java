@@ -46,6 +46,7 @@ final class DataCheck {
             eq(live.get(), List.of(2));
             eq(db.run("DELETE FROM item WHERE id = ?", 1), 1);
             eq(live.get(), List.of(1));
+            eq(db.first(r -> r.getInt("id") + r.get("since", LocalDate.class).getYear(), "SELECT * FROM item"), 2028);
             String version = db.first(String.class, "SELECT sqlite_version()");
             Database.delete("check");
             System.out.println("DATA OK SQLite " + version);

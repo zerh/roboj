@@ -50,30 +50,21 @@ final class LocalDatabase implements Database {
     }
 
     @Override
-    public <T> List<T> query(Class<T> type, String sql, Object... args) {
+    public <T> List<T> query(RowMapper<T> mapper, String sql, Object... args) {
         Statement s = Statement.one(sql);
         Object[] values = s.arguments(args);
         Rows rows = file.exclusively(() -> {
             prepare();
             return file.query(s, values);
         });
-        RowReader<T> reader = RowReader.of(type, rows.columns());
-        List<T> out = new ArrayList<>(rows.values().size());
-        for (Object[] row : rows.values()) out.add(reader.read(row));
-        return out;
+        return SqlRow.map(rows, mapper);
     }
 
     @Override
-    public <T> T first(Class<T> type, String sql, Object... args) {
-        List<T> all = query(type, sql, args);
-        return all.isEmpty() ? null : all.get(0);
-    }
-
-    @Override
-    public <T> Computed<List<T>> live(Class<T> type, String sql, Object... args) {
+    public <T> Computed<List<T>> live(RowMapper<T> mapper, String sql, Object... args) {
         return Signal.computed(() -> {
             file.follow();
-            return query(type, sql, args);
+            return query(mapper, sql, args);
         });
     }
 

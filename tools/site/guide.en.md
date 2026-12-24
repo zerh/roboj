@@ -766,7 +766,17 @@ int total = db.first(Integer.class, "SELECT count(*) FROM product");
 
 **A record is the result of a query, not a table.** Each component takes the column with the same name, and `unitPrice` also takes `unit_price`. That is why it works the same for a `JOIN` or a sum: write a record with what you ask for. For a single column, use its type, as with the `count(*)`.
 
-The values can be text, numbers, `boolean`, `byte[]`, enums and the dates of `java.time`. If a column can be empty, use `Integer` instead of `int`.
+If it is not a record, or you want to decide what goes where, pass a function that receives each row:
+
+```java
+List<Label> labels = db.query(
+    row -> new Label(row.getString("name").toUpperCase(), row.getInt("price")),
+    "SELECT name, price FROM product");
+```
+
+It works the same in `first` and `live`. If you repeat it, keep it in a constant of type `RowMapper<Label>`. For dates, enums and columns that can be empty there is `row.get("since", LocalDate.class)`.
+
+The values can be text, numbers, `boolean`, `byte[]`, enums and the dates of `java.time`. If a column can be empty, use `Integer` instead of `int` in the record.
 
 In `live`, an argument can be a signal. This list searches while you type:
 

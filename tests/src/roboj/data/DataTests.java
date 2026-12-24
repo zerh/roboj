@@ -113,6 +113,18 @@ public final class DataTests {
             eq(Arrays.toString(db.first(byte[].class, "SELECT ?", new byte[] {1, 0, 2})), "[1, 0, 2]");
             eq(db.run("UPDATE item SET on_sale = ?", true), 2);
         });
+        on.test("rows are also mapped by hand", () -> {
+            phone();
+            Database db = Database.open("rows").version(1, ITEMS, "INSERT INTO item VALUES (1, 'Coffee', 4.5, 1, '2026-12-24', NULL), (2, NULL, NULL, 0, NULL, 'FOOD')");
+            RowMapper<String> all = r -> r.getInt("id") + r.getString("name") + r.get("unitPrice", Double.class) + r.getBoolean("on_sale") + r.get("since", LocalDate.class) + r.get("kind", Kind.class);
+            eq(db.query(all, "SELECT * FROM item ORDER BY id"), List.of("1Coffee4.5true2026-12-24null", "2nullnullfalsenullFOOD"));
+            eq(db.first(r -> r.columns(), "SELECT id, name FROM item"), List.of("id", "name"));
+            eq(db.first(r -> r.getLong("n") + r.getDouble("n"), "SELECT count(*) AS n FROM item WHERE id = ?", 1), 2.0);
+            eq(db.live(r -> r.getString("name"), "SELECT name FROM item WHERE id = 1").get(), List.of("Coffee"));
+            eq(error(() -> db.query(r -> r.getString("nme"), "SELECT name FROM item")), "The query has no column \"nme\". It returns: name");
+            // A record that does not fit is noticed even without rows.
+            eq(error(() -> db.query(Named.class, "SELECT id FROM item WHERE id = 9")).startsWith("The query has no column for \"name\""), true);
+        });
         on.test("database errors say what, where and how to fix it", () -> {
             phone();
             Database db = Database.open("errors").version(1, "CREATE TABLE t (name TEXT, price INTEGER); INSERT INTO t VALUES ('a', NULL)");

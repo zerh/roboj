@@ -544,7 +544,14 @@ Esta pantalla no tiene ninguna lista de gastos en memoria. `live` es una consult
 
 **Un record es el resultado de una consulta, no una tabla.** Cada componente toma la columna del mismo nombre, y `unitPrice` también toma `unit_price`. Por eso funciona igual para un `JOIN` o una suma: escribe un record con lo que pides. Para una sola columna, usa su tipo, como en el `count(*)`.
 
-Los valores pueden ser texto, números, `boolean`, `byte[]`, enums y las fechas de `java.time`. Si una columna puede estar vacía, usa `Integer` en vez de `int`.
+Si no es un record, o quieres decidir tú qué va en cada sitio, pasa una función que recibe cada fila:
+
+```=
+```
+
+Funciona igual en `first` y en `live`. Si la repites, guárdala en una constante de tipo `RowMapper<Label>`. Para fechas, enums y columnas que pueden estar vacías está `row.get("since", LocalDate.class)`.
+
+Los valores pueden ser texto, números, `boolean`, `byte[]`, enums y las fechas de `java.time`. Si una columna puede estar vacía, usa `Integer` en vez de `int` en el record.
 
 En `live`, un argumento puede ser un signal. Esta lista busca mientras escribes:
 

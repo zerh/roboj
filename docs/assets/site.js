@@ -104,10 +104,32 @@ if (search) {
     let current = 0;
     sections.forEach((s, i) => { if (!s.hidden && s.getBoundingClientRect().top < 140) current = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === current));
+    document.querySelector('.contents i').textContent = links[current].textContent;
     // The list is longer than the window: keep the current section in view.
     const toc = document.querySelector('.toc'), a = links[current].getBoundingClientRect(), box = toc.getBoundingClientRect();
     if (toc.scrollHeight > toc.clientHeight && (a.top < box.top || a.bottom > box.bottom)) toc.scrollTop += a.top - box.top - box.height / 2;
   };
   addEventListener('scroll', mark, { passive: true });
+
+  // On a phone, the contents are a panel that comes from the left
+  const root = document.documentElement, opener = document.querySelector('.contents'), panel = document.querySelector('.toc');
+  root.classList.add('js');
+  const show = open => {
+    if (open === root.classList.contains('panel')) return;
+    root.classList.toggle('panel', open);
+    opener.setAttribute('aria-expanded', open);
+    // Closing it gives the focus back, except when it goes to a section.
+    if (open) panel.querySelector('.on')?.scrollIntoView({ block: 'center' });
+    (open ? panel.querySelector('.shut') : opener).focus({ preventScroll: true });
+  };
+  opener.onclick = () => show(true);
+  // A result was chosen: bring back the rest of the guide around it.
+  panel.querySelector('nav').addEventListener('click', e => { if (search.value && root.classList.contains('panel') && e.target.closest('a')) { search.value = ''; search.oninput(); } });
+  document.addEventListener('click', e => { if (root.classList.contains('panel') && (e.target.closest('.shut, .toc a') || !e.target.closest('.toc, .contents'))) show(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
+  matchMedia('(max-width: 1100px)').addEventListener('change', () => show(false));
+  let touch = 0;
+  panel.addEventListener('touchstart', e => { touch = e.touches[0].clientX; }, { passive: true });
+  panel.addEventListener('touchend', e => { if (e.changedTouches[0].clientX < touch - 60) show(false); }, { passive: true });
   mark();
 }

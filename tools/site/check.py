@@ -20,6 +20,7 @@ import roboj.ui.*;
 # What the short examples take for granted.
 CONTEXT = '''
 record Item(long id, String name) { String encode() { return name; } static Item decode(String s) { return new Item(0, s); } }
+record Label(String text, int price) {}
 record User(String name, int points) {}
 record Product(int id, String name, int price, int stock) {}
 abstract class Context extends Screen {

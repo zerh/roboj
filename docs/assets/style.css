@@ -174,6 +174,11 @@ footer .wrap { padding: 28px 0 40px; }
 /* Guide */
 .docs { display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 72px; padding: 40px 0 40px; }
 .toc { position: sticky; top: 88px; max-height: calc(100vh - 112px); overflow-y: auto; font-size: 15px; padding: 3px; }
+.contents, .shut { display: none; }
+.contents svg, .shut svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+.contents { position: sticky; top: 60px; z-index: 4; align-items: center; gap: 10px; width: calc(100% + 40px); margin: 0 -20px; padding: 12px 20px; font-size: 15px; font-weight: 600; background: var(--bg); border-bottom: 1px solid var(--line); text-align: left; }
+.contents i { font-style: normal; font-weight: 400; color: var(--soft); margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shut { margin: 0 0 8px auto; padding: 10px; border-radius: 10px; }
 .toc input { width: 100%; font: inherit; font-size: 16px; color: inherit; background: var(--code); border: 1px solid transparent; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; }
 .toc input::placeholder { color: var(--soft); opacity: 1; }
 .toc a { display: block; color: var(--soft); text-decoration: none; padding: 5px 12px; border-radius: 8px; }
@@ -209,11 +214,16 @@ footer .wrap { padding: 28px 0 40px; }
   .pane { grid-template-columns: minmax(0, 1fr) 320px; }
   .screen { padding: 32px 40px; }
   .docs { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 16px; }
+  /* The contents become a panel on the left. Without JavaScript they stay as a list at the top. */
   .toc { position: static; max-height: none; }
-  .toc nav { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; }
-  .toc a { white-space: nowrap; }
-  .toc b { display: none; }
-  .docs h1 { margin-top: 40px; }
+  .docs h1 { margin-top: 24px; }
+  .js .contents { display: flex; }
+  .js .toc { position: fixed; z-index: 11; inset: 0 auto 0 0; width: min(320px, 86vw); padding: 14px 16px 32px; background: var(--bg); overscroll-behavior: contain; visibility: hidden; transform: translateX(-100%); transition: transform 220ms var(--out), visibility 220ms; }
+  .js .toc .shut { display: block; position: sticky; top: 0; background: var(--bg); }
+  .js .toc a { padding: 9px 12px; font-size: 16px; }
+  .panel .toc { visibility: visible; transform: none; box-shadow: var(--lift); }
+  .panel body { overflow: hidden; }
+  .panel body::after { content: ""; position: fixed; inset: 0; z-index: 10; background: rgb(6 14 30 / .5); }
   .sample { grid-template-columns: minmax(0, 1fr); }
   .sample .view { padding: 28px max(32px, 50% - 150px) 0; }
 }

@@ -5,7 +5,7 @@ mkdir -p shots
 ID=com.example.shop
 adb install -r examples/shop/android/app/build/outputs/apk/debug/app-debug.apk
 adb shell cmd uimode night no || true
-adb logcat -c
+adb logcat -c || true
 adb shell am start -W -n $ID/roboj.android.MainActivity
 sleep 6
 shot() { adb exec-out screencap -p > "shots/android-$1.png"; }

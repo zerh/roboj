@@ -6,7 +6,7 @@ RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor 
 
 ### Added
 
-- `Database`: the SQLite that each phone already has, with your own SQL. Rows arrive as records, `version(...)` brings old phones up to date, and `live(...)` is a query that repeats itself when the data changes.
+- `Database`: the SQLite that each phone already has, with your own SQL. Rows arrive as records, or as whatever your own function makes of them; `version(...)` brings old phones up to date, and `live(...)` is a query that repeats itself when the data changes.
 - `Files`: photos, documents and downloads in the app's private folder.
 - In tests, each `AppTester` has its own files and databases, in memory.
 - The simulator downloads SQLite the first time a project uses a database. It does not go into the app.

@@ -22,7 +22,8 @@
   <span class="lang"><a href="../guide/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../es/guide/" lang="es" hreflang="es">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -884,12 +885,12 @@ location=To find the nearest store.</code></pre></div></section><section id="sav
 
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; category = signal(<span class="str">""</span>);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; amount = signal(<span class="str">""</span>);
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Total</span>&gt;&gt; totals = db.live(<span class="type">Total</span>.<span class="kw">class</span>, <span class="str">""</span>"
-        <span class="type">SELECT</span> category, sum(amount) <span class="type">AS</span> amount
-        <span class="type">FROM</span> expense
-        <span class="type">GROUP</span> <span class="type">BY</span> category
-        <span class="type">ORDER</span> <span class="type">BY</span> sum(amount) <span class="type">DESC</span>
-        <span class="str">""</span>");
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Total</span>&gt;&gt; totals = db.live(<span class="type">Total</span>.<span class="kw">class</span>, <span class="str">"""
+        SELECT category, sum(amount) AS amount
+        FROM expense
+        GROUP BY category
+        ORDER BY sum(amount) DESC
+        """</span>);
 
     <span class="kw">public</span> <span class="type">Expenses</span>() {
         title(<span class="str">"Expenses"</span>);
@@ -935,7 +936,12 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <span class="kw">int</span> total = db.first(<span class="type">Integer</span>.<span class="kw">class</span>, <span class="str">"SELECT count(*) FROM product"</span>);</code></pre></div>
 <p><strong>Always pass values with <code>?</code></strong>, never by joining texts. That way a name with a quote does not break the SQL, and nobody can slip in their own.</p>
 <p><strong>A record is the result of a query, not a table.</strong> Each component takes the column with the same name, and <code>unitPrice</code> also takes <code>unit_price</code>. That is why it works the same for a <code>JOIN</code> or a sum: write a record with what you ask for. For a single column, use its type, as with the <code>count(*)</code>.</p>
-<p>The values can be text, numbers, <code>boolean</code>, <code>byte[]</code>, enums and the dates of <code>java.time</code>. If a column can be empty, use <code>Integer</code> instead of <code>int</code>.</p>
+<p>If it is not a record, or you want to decide what goes where, pass a function that receives each row:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">Label</span>&gt; labels = db.query(
+    row -&gt; <span class="kw">new</span> <span class="type">Label</span>(row.getString(<span class="str">"name"</span>).toUpperCase(), row.getInt(<span class="str">"price"</span>)),
+    <span class="str">"SELECT name, price FROM product"</span>);</code></pre></div>
+<p>It works the same in <code>first</code> and <code>live</code>. If you repeat it, keep it in a constant of type <code>RowMapper&lt;Label&gt;</code>. For dates, enums and columns that can be empty there is <code>row.get("since", LocalDate.class)</code>.</p>
+<p>The values can be text, numbers, <code>boolean</code>, <code>byte[]</code>, enums and the dates of <code>java.time</code>. If a column can be empty, use <code>Integer</code> instead of <code>int</code> in the record.</p>
 <p>In <code>live</code>, an argument can be a signal. This list searches while you type:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
 <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Product</span>&gt;&gt; found = db.live(<span class="type">Product</span>.<span class="kw">class</span>,

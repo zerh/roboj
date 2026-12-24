@@ -47,16 +47,32 @@ public interface Database {
      * {@code unitPrice} also matches {@code unit_price}. For one column, ask for its type:
      * {@code query(String.class, "SELECT name FROM product")}.
      */
-    <T> List<T> query(Class<T> type, String sql, Object... args);
+    default <T> List<T> query(Class<T> type, String sql, Object... args) {
+        return query(RowMapper.to(type), sql, args);
+    }
+
+    /** Returns what {@code mapper} makes of each row. For classes that are not records, or to decide it yourself. */
+    <T> List<T> query(RowMapper<T> mapper, String sql, Object... args);
 
     /** The first row, or null if there is none. */
-    <T> T first(Class<T> type, String sql, Object... args);
+    default <T> T first(Class<T> type, String sql, Object... args) {
+        return first(RowMapper.to(type), sql, args);
+    }
+
+    default <T> T first(RowMapper<T> mapper, String sql, Object... args) {
+        List<T> all = query(mapper, sql, args);
+        return all.isEmpty() ? null : all.get(0);
+    }
 
     /**
      * A query that repeats itself when this app changes the database. If an argument is a signal,
      * also when the signal changes.
      */
-    <T> Computed<List<T>> live(Class<T> type, String sql, Object... args);
+    default <T> Computed<List<T>> live(Class<T> type, String sql, Object... args) {
+        return live(RowMapper.to(type), sql, args);
+    }
+
+    <T> Computed<List<T>> live(RowMapper<T> mapper, String sql, Object... args);
 
     /** Runs everything or, if something fails, leaves the database as it was. */
     void transaction(Runnable work);

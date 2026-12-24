@@ -45,7 +45,7 @@ T = {
         end='Make your first app', endp='Four lines from here to a phone on your screen.', full='Read the guide',
         status='RoboJ is experimental: every change is opened on an iPhone simulator and an Android emulator, but it still needs testing on many real phones.',
         foot='MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.',
-        guideh='Guide', result='What this code shows', search='Search', app='my-app'),
+        guideh='Guide', contents='Contents', shut='Close', result='What this code shows', search='Search', app='my-app'),
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
@@ -75,7 +75,7 @@ T = {
         end='Haz tu primera app', endp='Cuatro líneas entre tú y un teléfono en tu pantalla.', full='Leer la guía',
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
-        guideh='Guía', result='Lo que muestra este código', search='Buscar', app='mi-app'),
+        guideh='Guía', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
 }
 
 PERMISSIONS = {
@@ -115,7 +115,7 @@ def paint(code, language):
     if language not in ('java', 'css', 'bash', 'properties', 'xml'):
         return html.escape(code, quote=False)
     if language == 'java':
-        rule = r'(?P<note>//[^\n]*)|(?P<str>"(?:\\.|[^"\\\n])*")|(?P<kw>\b(?:%s)\b)|(?P<type>\b[A-Z][A-Za-z]+\b)' % JAVA
+        rule = r'(?P<note>//[^\n]*)|(?P<str>"""(?:.*?)"""|"(?:\\.|[^"\\\n])*")|(?P<kw>\b(?:%s)\b)|(?P<type>\b[A-Z][A-Za-z]+\b)' % JAVA
     elif language == 'css':
         rule = r'(?P<note>/\*.*?\*/)|(?P<kw>--[\w-]+|@media|@keyframes)|(?P<type>[.:]?[A-Za-z][\w-]*(?=[^;{}]*\{))|(?P<str>#[0-9a-fA-F]{3,8}\b)'
     elif language == 'xml':
@@ -332,7 +332,8 @@ def guide(lang):
         links.append(f'<a href="#{slug(title)}">{title}</a>')
         sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{body}</section>')
     return f'''<main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="{t['search']}" aria-label="{t['search']}"><nav aria-label="{t['guideh']}">{''.join(links)}</nav></aside>
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>{t['contents']}</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="{t['shut']}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="{t['search']}" aria-label="{t['search']}"><nav aria-label="{t['guideh']}">{''.join(links)}</nav></aside>
 <article><h1>{t['guideh']}</h1>{''.join(sections)}</article>
 </main>'''
 

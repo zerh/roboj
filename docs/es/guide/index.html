@@ -22,7 +22,8 @@
   <span class="lang"><a href="../../guide/" lang="en" hreflang="en">EN</a><a href="../../es/guide/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
 <p>Cuatro ideas explican casi todo:</p>
 <ul>
@@ -884,12 +885,12 @@ location=Para encontrar la tienda más cercana.</code></pre></div></section><sec
 
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; category = signal(<span class="str">""</span>);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; amount = signal(<span class="str">""</span>);
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Total</span>&gt;&gt; totals = db.live(<span class="type">Total</span>.<span class="kw">class</span>, <span class="str">""</span>"
-        <span class="type">SELECT</span> category, sum(amount) <span class="type">AS</span> amount
-        <span class="type">FROM</span> expense
-        <span class="type">GROUP</span> <span class="type">BY</span> category
-        <span class="type">ORDER</span> <span class="type">BY</span> sum(amount) <span class="type">DESC</span>
-        <span class="str">""</span>");
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Total</span>&gt;&gt; totals = db.live(<span class="type">Total</span>.<span class="kw">class</span>, <span class="str">"""
+        SELECT category, sum(amount) AS amount
+        FROM expense
+        GROUP BY category
+        ORDER BY sum(amount) DESC
+        """</span>);
 
     <span class="kw">public</span> <span class="type">Expenses</span>() {
         title(<span class="str">"Gastos"</span>);
@@ -935,7 +936,12 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <span class="kw">int</span> total = db.first(<span class="type">Integer</span>.<span class="kw">class</span>, <span class="str">"SELECT count(*) FROM product"</span>);</code></pre></div>
 <p><strong>Pasa siempre los valores con <code>?</code></strong>, nunca pegando textos. Así un nombre con comillas no rompe el SQL y nadie puede colar el suyo.</p>
 <p><strong>Un record es el resultado de una consulta, no una tabla.</strong> Cada componente toma la columna del mismo nombre, y <code>unitPrice</code> también toma <code>unit_price</code>. Por eso funciona igual para un <code>JOIN</code> o una suma: escribe un record con lo que pides. Para una sola columna, usa su tipo, como en el <code>count(*)</code>.</p>
-<p>Los valores pueden ser texto, números, <code>boolean</code>, <code>byte[]</code>, enums y las fechas de <code>java.time</code>. Si una columna puede estar vacía, usa <code>Integer</code> en vez de <code>int</code>.</p>
+<p>Si no es un record, o quieres decidir tú qué va en cada sitio, pasa una función que recibe cada fila:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">Label</span>&gt; labels = db.query(
+    row -&gt; <span class="kw">new</span> <span class="type">Label</span>(row.getString(<span class="str">"name"</span>).toUpperCase(), row.getInt(<span class="str">"price"</span>)),
+    <span class="str">"SELECT name, price FROM product"</span>);</code></pre></div>
+<p>Funciona igual en <code>first</code> y en <code>live</code>. Si la repites, guárdala en una constante de tipo <code>RowMapper&lt;Label&gt;</code>. Para fechas, enums y columnas que pueden estar vacías está <code>row.get("since", LocalDate.class)</code>.</p>
+<p>Los valores pueden ser texto, números, <code>boolean</code>, <code>byte[]</code>, enums y las fechas de <code>java.time</code>. Si una columna puede estar vacía, usa <code>Integer</code> en vez de <code>int</code> en el record.</p>
 <p>En <code>live</code>, un argumento puede ser un signal. Esta lista busca mientras escribes:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
 <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Product</span>&gt;&gt; found = db.live(<span class="type">Product</span>.<span class="kw">class</span>,
