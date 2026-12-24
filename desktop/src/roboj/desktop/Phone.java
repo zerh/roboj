@@ -46,6 +46,7 @@ final class Phone extends JComponent implements Window {
     private final Consumer<String> status;
     Device device = Device.IPHONE;
     boolean dark, reduceMotion;
+    private Boolean forced;
     private final DesktopPlatform platform;
     private UI ui;
     private ClassLoader loader;
@@ -145,6 +146,7 @@ final class Phone extends JComponent implements Window {
             Constructor<?> make = main.getDeclaredConstructor();
             make.setAccessible(true);
             if (!(make.newInstance() instanceof App app)) throw new IOException(project.mainClass() + " must extend App");
+            forced = null;
             UI next = new UI(platform, project.css(), dark);
             applySize(next);
             if (keepState && ui != null) copyStatics(classes, fresh);
@@ -382,7 +384,7 @@ final class Phone extends JComponent implements Window {
         c.fillRoundRect(-BEZEL, -BEZEL, w + BEZEL * 2, h + BEZEL * 2, corner + BEZEL, 0xFF15171B);
         c.save();
         c.clipRoundRect(0, 0, w, h, corner);
-        c.fillRect(0, 0, w, h, dark ? 0xFF101721 : 0xFFF5F7FA);
+        c.fillRect(0, 0, w, h, night() ? 0xFF101721 : 0xFFF5F7FA);
         if (ui != null) guard(() -> ui.frame(new AwtCanvas((Graphics2D) g.create()), clock()));
         statusBar(c, w, h);
         paintBanner(c, w);
@@ -392,7 +394,7 @@ final class Phone extends JComponent implements Window {
     }
 
     private void statusBar(AwtCanvas c, float w, float h) {
-        int ink = dark ? 0xFFFFFFFF : 0xFF111827;
+        int ink = night() ? 0xFFFFFFFF : 0xFF111827;
         float mid = device.top / 2f + (device.top > 40 ? 4 : 0);
         Font f = new Font(device.top > 40 ? 15 : 12, 600);
         c.text(LocalTime.now().format(DateTimeFormatter.ofPattern("H:mm")), device.top > 40 ? 34 : 16, mid + f.size() * 0.36f, f, ink);
@@ -428,6 +430,17 @@ final class Phone extends JComponent implements Window {
     }
 
     // ---- Window ----
+
+    @Override
+    public void appearance(Boolean on) {
+        forced = on;
+        repaint();
+    }
+
+    /** Whether what surrounds the app, like the clock, goes over something dark. */
+    private boolean night() {
+        return forced != null ? forced : dark;
+    }
 
     @Override
     public void requestFrame() {
@@ -471,8 +484,8 @@ final class Phone extends JComponent implements Window {
         float in = (float) Math.min(1, Math.min(t / 260, (4200 - t) / 260));
         float y = -80 + in * (90 + device.top * 0.6f);
         c.shadow(12, y + 4, w - 24, 66, 20, 18, 0x50000000);
-        c.fillRoundRect(12, y, w - 24, 66, 20, dark ? 0xFF2A303A : 0xFFFFFFFF);
-        int ink = dark ? 0xFFF3F4F6 : 0xFF111827;
+        c.fillRoundRect(12, y, w - 24, 66, 20, night() ? 0xFF2A303A : 0xFFFFFFFF);
+        int ink = night() ? 0xFFF3F4F6 : 0xFF111827;
         c.fillRoundRect(24, y + 14, 38, 38, 10, 0xFF006AF5);
         c.text(project.name().substring(0, 1).toUpperCase(), 36, y + 40, new Font(20, 700), 0xFFFFFFFF);
         c.save();

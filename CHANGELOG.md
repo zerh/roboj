@@ -2,6 +2,19 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.9.0] - 2026-12-24
+
+### Added
+
+- `Theme` changes the look of the whole app while it runs: `Theme.set("--primary", "#e11d62")`, and `Theme.dark(true)` for dark mode from the app's own settings. The status bar and the keyboard follow.
+- `Stack` puts components on top of another, in a corner, in the center or covering it.
+- `aspect-ratio` in `styles.css`.
+
+### Changed
+
+- Placing a screen with many boxes inside others is several times faster. The result is the same.
+- **Breaking:** if you implement `Window` yourself, it has a new method, `appearance`.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added

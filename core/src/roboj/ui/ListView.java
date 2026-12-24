@@ -114,6 +114,7 @@ public class ListView<T> extends Scroller<ListView<T>> {
                 Component view = view(k, item);
                 view.applyStyle(false);
                 view.layout(width, true, INF, false);
+                view.settle();
                 Float before = heights.put(k, view.h);
                 // If a row above turned out a different size, compensate so nothing jumps.
                 if (top + rowH < offset && before == null) shift(view.h - rowH);

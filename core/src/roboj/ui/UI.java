@@ -1,7 +1,9 @@
 package roboj.ui;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleConsumer;
 import roboj.anim.Curve;
@@ -10,6 +12,7 @@ import roboj.platform.Platform;
 import roboj.platform.Services;
 import roboj.platform.Words;
 import roboj.signal.Reactive;
+import roboj.signal.Signal;
 
 /**
  * The app, as seen by the platform that hosts it: it receives the window's size, touches and keys,
@@ -26,16 +29,24 @@ public final class UI {
     private final Animator animator = new Animator(this::requestFrame);
     private final Toast toast = new Toast(this);
 
-    Theme theme;
+    StyleSheet theme;
+    private final Signal<Boolean> dark = Signal.signal(false);
+    private boolean phoneDark;
+    /** What the app decided, or null to follow the phone. */
+    private Boolean forcedDark;
+    private Map<String, String> inLight = Map.of(), inDark = Map.of();
     float width, height, insetTop, insetBottom;
     private String css;
     private boolean styleDirty = true, layoutDirty = true, forceStyle, moving, lessMotion;
+    private int layoutPass;
     private double askAgain = Double.NEGATIVE_INFINITY;
 
     public UI(Platform platform, String css, boolean dark) {
         this.platform = platform;
         this.css = css;
-        theme = new Theme(css, dark);
+        phoneDark = dark;
+        this.dark.set(dark);
+        theme = new StyleSheet(css, dark);
         current = this;
         Services.install(platform, new Services.Feedback() {
             @Override
@@ -105,20 +116,57 @@ public final class UI {
         invalidateLayout();
     }
 
+    /** What the phone says. The app can decide otherwise with {@link Theme#dark}. */
     public void dark(boolean on) {
-        if (theme.dark() != on) theme(new Theme(css, on));
+        phoneDark = on;
+        if (theme.dark() != wantsDark()) theme(sheet(css, inLight, inDark));
+    }
+
+    private boolean wantsDark() {
+        return forcedDark != null ? forcedDark : phoneDark;
+    }
+
+    boolean isDark() {
+        return dark.get();
+    }
+
+    void forceDark(Boolean on) {
+        forcedDark = on;
+        platform.window().appearance(on);
+        dark(phoneDark);
+    }
+
+    void variable(String name, String light, String dark) {
+        Map<String, String> a = new HashMap<>(inLight), b = new HashMap<>(inDark);
+        a.put(name, light);
+        b.put(name, dark);
+        // Both are tried, so that a mistake is noticed now and not when night falls.
+        new StyleSheet(css, !wantsDark(), wantsDark() ? a : b);
+        theme(sheet(css, a, b));
+        inLight = a;
+        inDark = b;
+    }
+
+    void resetVariables() {
+        inLight = inDark = Map.of();
+        theme(sheet(css, inLight, inDark));
+    }
+
+    private StyleSheet sheet(String source, Map<String, String> light, Map<String, String> dark) {
+        return new StyleSheet(source, wantsDark(), wantsDark() ? dark : light);
     }
 
     /** Changes the styles without restarting. Throws {@link CssException} and keeps the previous ones on error. */
     public void css(String source) {
-        Theme next = new Theme(source, theme.dark());
+        StyleSheet next = sheet(source, inLight, inDark);
         css = source;
         Image.clearCache();
         theme(next);
     }
 
-    private void theme(Theme next) {
+    private void theme(StyleSheet next) {
         theme = next;
+        dark.set(next.dark());
         forceStyle = true;
         invalidateStyle();
     }
@@ -175,6 +223,11 @@ public final class UI {
         return lessMotion;
     }
 
+    /** Different each time everything is placed again. */
+    int pass() {
+        return layoutPass;
+    }
+
     float textWidth(String text, Font font) {
         return platform.texts().width(text, font);
     }
@@ -227,8 +280,11 @@ public final class UI {
             forceStyle = false;
             styleDirty = false;
             layoutDirty = false;
+            layoutPass++;
             navigator.layout(restyle, force);
             overlays.layout(force);
+            navigator.settle();
+            overlays.settle();
             if (force) navigator.restyleHidden();
             if (reveal) {
                 reveal = false;

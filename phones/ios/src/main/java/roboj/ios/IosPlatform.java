@@ -108,6 +108,7 @@ final class IosPlatform implements Platform {
     public Window window() {
         return new Window() {
             @Override public boolean isUiThread() { return NSThread.isCurrentThreadMainThread(); }
+            @Override public void appearance(Boolean dark) { view.appearance(dark); }
             @Override public void requestFrame() { view.requestFrame(); }
             @Override public void run(Runnable task) { DispatchQueue.getMainQueue().async(task); }
         };

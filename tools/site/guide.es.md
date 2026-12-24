@@ -252,6 +252,19 @@ Para centrar algo en toda la pantalla:
 ```=
 ```
 
+### Una cosa encima de otra
+
+`Stack` pone componentes sobre el primero, que es el que decide el tamaño:
+
+```=
+```
+
+Los lugares son las cuatro esquinas, el centro de cada lado, `CENTER`, y `FILL`, que lo cubre todo. `margin` los separa del borde, y uno negativo los saca un poco, como el contador sobre un icono.
+
+También es la forma de hacer que un botón flote sobre una lista. Hay uno en [los ejemplos](../examples/#floating).
+
+Si un archivo también importa `java.util.*`, agrega `import roboj.ui.Stack;`, porque Java tiene otra clase con ese nombre.
+
 ## Estilos
 
 El aspecto de la app está en `res/styles.css`. Este es el mismo Java, sin ese archivo y con él:
@@ -289,6 +302,20 @@ Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. 
 
 `Button` tiene dos variantes listas: `.addClass("secondary")` y `.addClass("danger")`.
 
+### Cambiar el tema mientras corre
+
+`Theme` cambia una variable en toda la app a la vez. Sirve para el color que elige una persona, o para una misma app con la marca de varios clientes:
+
+```=
+```
+
+La variable tiene que existir, y un color mal escrito es un error que no cambia nada. `Theme.reset()` vuelve a los valores de `styles.css`, y `Theme.isDark()` dice cuál está puesto y se lee como un signal.
+
+Dura hasta que se cierra la app. Para recordarlo, guárdalo y ponlo otra vez al empezar:
+
+```=
+```
+
 ### Todas las propiedades
 
 Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` y `height` aceptan porcentajes, del espacio que da el padre. No hay `rem`, `em` ni `vh`.
@@ -300,6 +327,7 @@ Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` 
 | `padding` | `16`, o `8 16` para vertical y horizontal, o `8 16 12 16`: arriba, derecha, abajo, izquierda. También `padding-top` y los demás lados |
 | `margin` | Igual, y puede ser negativo para ponerse sobre un vecino. No hay `auto`: usa `align-self` |
 | `gap` | `12`, entre los contenidos de un `Row`, un `Column` o una lista |
+| `aspect-ratio` | `16 / 9` o `1`: si se conoce un lado, el otro lo sigue. Para fotos, videos y cuadrados |
 | `flex-grow` | `1` toma el espacio libre, igual que `grow()` |
 | `flex-wrap` | `wrap` o `nowrap` |
 | `justify-content` | `flex-start` `center` `flex-end` `space-between` `space-around` |
@@ -324,7 +352,7 @@ Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` 
 ### Si vienes de la web
 
 - **Nada se hereda.** Un `color` en un `Column` no llega a los textos que tiene dentro. Ponle la clase al `Text`.
-- No hay `display`, `position`, `float` ni `grid`. Todo es `Row` y `Column`, y un margen negativo cuando algo va encima de otra cosa.
+- No hay `display`, `position`, `float` ni `grid`. Todo es `Row` y `Column`, y [`Stack`](#distribucion-una-cosa-encima-de-otra) cuando algo va encima de otra cosa.
 - No hay `:hover`, porque los dedos no pasan por encima. Usa `:active`.
 - Los selectores no se combinan: `.card .title` y `.card.big` no existen. Dale a cada cosa su propia clase. Dos clases en el mismo componente sí funcionan: `addClass("label", "paid")`.
 - Todavía no hay degradados, desenfoque ni fuentes propias.
@@ -416,6 +444,7 @@ Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` signifi
 | `Text(texto)` | `maxLines(2)` corta con puntos suspensivos |
 | `Button(texto, acción)` | También `Button(Icon.PLUS, texto, acción)`, o solo el icono |
 | `Row(...)`, `Column(...)` | Uno al lado del otro, o apilados |
+| `Stack(base)` | Pone otros encima con `.over(componente, Place.CENTER)` |
 | `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
 | `ListView(datos, clave, fila)` | Listas largas |
 | `Image(origen, descripción)` | Un archivo de `res/`, una URL o una foto |

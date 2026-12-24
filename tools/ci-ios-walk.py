@@ -2,7 +2,7 @@
 iPhone simulator has no command to tap the screen. Each step taps the element with that text."""
 import sys
 
-STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None), (52, 'Settings', None)]
+STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None), (52, 'Settings', None), (64, 'Products', None)]
 
 code = ''
 for seconds, tap, text in STEPS:
@@ -10,6 +10,8 @@ for seconds, tap, text in STEPS:
     code += f'        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after({seconds}, java.util.concurrent.TimeUnit.SECONDS, () -> {action});\n'
 # Two fingers on the map of the Orders screen (tools/ci-data.py puts it there).
 code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(46, java.util.concurrent.TimeUnit.SECONDS, () -> walkPinch());\n'
+# The app turns dark by itself, with another color, and the pixels are compared again before the last tap.
+code += '        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after(57, java.util.concurrent.TimeUnit.SECONDS, () -> { roboj.ui.Theme.dark(true); roboj.ui.Theme.set("--primary", "#e11d62"); System.err.println("walk: theme " + roboj.ui.Theme.isDark() + " " + isDark()); });\n'
 METHOD = '''
     private int draws;
 

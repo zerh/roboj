@@ -336,8 +336,13 @@
     <span class="kw">public</span> <span class="type">Notes</span>() {
         title(<span class="str">"Notas"</span>);
         add(<span class="kw">new</span> <span class="type">Row</span>(round(<span class="type">Icon</span>.<span class="type">STAR</span>), round(<span class="type">Icon</span>.<span class="type">CLOCK</span>), round(<span class="type">Icon</span>.<span class="type">TAG</span>), round(<span class="type">Icon</span>.<span class="type">TRASH</span>)).addClass(<span class="str">"tools"</span>),
-            <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(notes, n -&gt; n, n -&gt; <span class="kw">new</span> <span class="type">Text</span>(n).addClass(<span class="str">"note"</span>)).grow(),
-            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; notes.add(0, <span class="str">"Nota "</span> + (notes.get().size() + 1))).label(<span class="str">"Nueva nota"</span>).addClass(<span class="str">"floating"</span>));
+            <span class="kw">new</span> <span class="type">Stack</span>(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(notes, n -&gt; n, n -&gt; <span class="kw">new</span> <span class="type">Text</span>(n).addClass(<span class="str">"note"</span>)))
+                .over(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, this::create).label(<span class="str">"Nueva nota"</span>).addClass(<span class="str">"floating"</span>), <span class="type">Place</span>.BOTTOM_RIGHT)
+                .grow());
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> create() {
+        notes.add(0, <span class="str">"Nota "</span> + (notes.get().size() + 1));
     }
 
     <span class="kw">private</span> <span class="type">Button</span> round(<span class="type">Icon</span> icon) {
@@ -349,12 +354,11 @@
 <span class="type">ListView</span> { padding: 0 16 96 16; gap: 10; }
 <span class="type">.note</span> { background: var(<span class="kw">--surface</span>); padding: 18 16; border-radius: 14; border: 1px solid var(<span class="kw">--border</span>); font-weight: 600; }
 
-<span class="note">/* La lista llena la pantalla, y el margen negativo sube el botón encima de ella */</span>
+<span class="note">/* El margen lo separa de la esquina */</span>
 <span class="type">.floating</span> {
-  width: 60; height: 60; padding: 0; border-radius: 30;
-  align-self: flex-end; margin: -76 20 16 0;
+  width: 60; height: 60; padding: 0; border-radius: 30; margin: 20;
   box-shadow: 0 8 20 rgba(0, 106, 245, 0.45);
-}</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/floating-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/floating-es.webp" width="866" height="1784" loading="lazy" alt="Botón flotante"></picture></div></div><p class="learn"><b>En qué fijarse:</b> En RoboJ no hay <code>position</code>: un margen negativo sube el botón. La lista tiene <code>padding</code> al final, así la última nota nunca queda tapada.</p></section><section id="motion"><h2>Animaciones</h2><p>Un latido, alguien escribiendo, sincronizar, una campana y contenido que está cargando.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="motion-t0" aria-controls="motion-f0" aria-selected="true" tabindex="0">Moving.java</button><button role="tab" id="motion-t1" aria-controls="motion-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="motion-f0" aria-labelledby="motion-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Moving</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+}</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/floating-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/floating-es.webp" width="866" height="1784" loading="lazy" alt="Botón flotante"></picture></div></div><p class="learn"><b>En qué fijarse:</b> <code>Stack</code> pone el botón sobre la lista, y <code>Place</code> dice en qué esquina. La lista tiene <code>padding</code> al final, así la última nota nunca queda tapada.</p></section><section id="motion"><h2>Animaciones</h2><p>Un latido, alguien escribiendo, sincronizar, una campana y contenido que está cargando.</p><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="motion-t0" aria-controls="motion-f0" aria-selected="true" tabindex="0">Moving.java</button><button role="tab" id="motion-t1" aria-controls="motion-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="motion-f0" aria-labelledby="motion-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Moving</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">Moving</span>() {
         title(<span class="str">"En movimiento"</span>);
         add(<span class="kw">new</span> <span class="type">Column</span>(

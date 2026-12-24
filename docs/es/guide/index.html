@@ -430,7 +430,15 @@ simulator.location=18.48,-69.93</code></pre></div>
 <p>Para centrar algo en toda la pantalla:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"No hay nada"</span>))
     .grow()
-    .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div></section><section id="estilos"><h2>Estilos</h2><p>El aspecto de la app está en <code>res/styles.css</code>. Este es el mismo Java, sin ese archivo y con él:</p>
+    .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div>
+<h3 id="distribucion-una-cosa-encima-de-otra">Una cosa encima de otra</h3>
+<p><code>Stack</code> pone componentes sobre el primero, que es el que decide el tamaño:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Stack</span>(<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"house.jpg"</span>, <span class="str">"La casa"</span>))
+    .over(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"En venta"</span>).addClass(<span class="str">"label"</span>), <span class="type">Place</span>.TOP_LEFT)
+    .over(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">HEART</span>, this::like).addClass(<span class="str">"round"</span>), <span class="type">Place</span>.BOTTOM_RIGHT);</code></pre></div>
+<p>Los lugares son las cuatro esquinas, el centro de cada lado, <code>CENTER</code>, y <code>FILL</code>, que lo cubre todo. <code>margin</code> los separa del borde, y uno negativo los saca un poco, como el contador sobre un icono.</p>
+<p>También es la forma de hacer que un botón flote sobre una lista. Hay uno en <a href="../examples/#floating">los ejemplos</a>.</p>
+<p>Si un archivo también importa <code>java.util.*</code>, agrega <code>import roboj.ui.Stack;</code>, porque Java tiene otra clase con ese nombre.</p></section><section id="estilos"><h2>Estilos</h2><p>El aspecto de la app está en <code>res/styles.css</code>. Este es el mismo Java, sin ese archivo y con él:</p>
 <div class="before"><figure><div class="view"><picture><source srcset="../../assets/shots/labels-plain-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/labels-plain-es.webp" width="866" height="1784" loading="lazy" alt=""></picture></div><figcaption>Sin estilos</figcaption></figure><figure><div class="view"><picture><source srcset="../../assets/shots/labels-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/labels-es.webp" width="866" height="1784" loading="lazy" alt=""></picture></div><figcaption>Con estos</figcaption></figure></div>
 <p>Su código está en <a href="../examples/#labels">los ejemplos</a>, con nueve pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:</p>
 <div class="block"><pre tabindex="0"><code><span class="note">/* Todos los botones */</span>
@@ -495,6 +503,22 @@ simulator.location=18.48,-69.93</code></pre></div>
 </table>
 <p>Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. También puedes crear las tuyas: <code>--sale: #f97316</code>.</p>
 <p><code>Button</code> tiene dos variantes listas: <code>.addClass("secondary")</code> y <code>.addClass("danger")</code>.</p>
+<h3 id="estilos-cambiar-el-tema-mientras-corre">Cambiar el tema mientras corre</h3>
+<p><code>Theme</code> cambia una variable en toda la app a la vez. Sirve para el color que elige una persona, o para una misma app con la marca de varios clientes:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Theme</span>.set(<span class="str">"--primary"</span>, <span class="str">"#e11d62"</span>);
+<span class="type">Theme</span>.set(<span class="str">"--surface"</span>, <span class="str">"#ffffff"</span>, <span class="str">"#1f2430"</span>);    <span class="note">// claro y oscuro</span>
+<span class="type">Theme</span>.dark(<span class="kw">true</span>);                                <span class="note">// oscuro, aunque el teléfono esté en claro</span>
+<span class="type">Theme</span>.followPhone();                             <span class="note">// otra vez como el teléfono</span></code></pre></div>
+<p>La variable tiene que existir, y un color mal escrito es un error que no cambia nada. <code>Theme.reset()</code> vuelve a los valores de <code>styles.css</code>, y <code>Theme.isDark()</code> dice cuál está puesto y se lee como un signal.</p>
+<p>Dura hasta que se cierra la app. Para recordarlo, guárdalo y ponlo otra vez al empezar:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Shop</span> <span class="kw">extends</span> <span class="type">App</span> {
+    <span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; night = <span class="type">Storage</span>.signal(<span class="str">"night"</span>, <span class="kw">false</span>);
+
+    <span class="kw">public</span> <span class="type">Page</span> start() {
+        if (night.get()) <span class="type">Theme</span>.dark(<span class="kw">true</span>);
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Groceries</span>();
+    }
+}</code></pre></div>
 <h3 id="estilos-todas-las-propiedades">Todas las propiedades</h3>
 <p>Los números son puntos, y <code>px</code> significa lo mismo: <code>16</code> y <code>16px</code>. Solo <code>width</code> y <code>height</code> aceptan porcentajes, del espacio que da el padre. No hay <code>rem</code>, <code>em</code> ni <code>vh</code>.</p>
 <table>
@@ -524,6 +548,10 @@ simulator.location=18.48,-69.93</code></pre></div>
 <tr>
 <td><code>gap</code></td>
 <td><code>12</code>, entre los contenidos de un <code>Row</code>, un <code>Column</code> o una lista</td>
+</tr>
+<tr>
+<td><code>aspect-ratio</code></td>
+<td><code>16 / 9</code> o <code>1</code>: si se conoce un lado, el otro lo sigue. Para fotos, videos y cuadrados</td>
 </tr>
 <tr>
 <td><code>flex-grow</code></td>
@@ -603,7 +631,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <h3 id="estilos-si-vienes-de-la-web">Si vienes de la web</h3>
 <ul>
 <li><strong>Nada se hereda.</strong> Un <code>color</code> en un <code>Column</code> no llega a los textos que tiene dentro. Ponle la clase al <code>Text</code>.</li>
-<li>No hay <code>display</code>, <code>position</code>, <code>float</code> ni <code>grid</code>. Todo es <code>Row</code> y <code>Column</code>, y un margen negativo cuando algo va encima de otra cosa.</li>
+<li>No hay <code>display</code>, <code>position</code>, <code>float</code> ni <code>grid</code>. Todo es <code>Row</code> y <code>Column</code>, y <a href="#distribucion-una-cosa-encima-de-otra"><code>Stack</code></a> cuando algo va encima de otra cosa.</li>
 <li>No hay <code>:hover</code>, porque los dedos no pasan por encima. Usa <code>:active</code>.</li>
 <li>Los selectores no se combinan: <code>.card .title</code> y <code>.card.big</code> no existen. Dale a cada cosa su propia clase. Dos clases en el mismo componente sí funcionan: <code>addClass("label", "paid")</code>.</li>
 <li>Todavía no hay degradados, desenfoque ni fuentes propias.</li>
@@ -786,6 +814,10 @@ simulator.location=18.48,-69.93</code></pre></div>
 <tr>
 <td><code>Row(...)</code>, <code>Column(...)</code></td>
 <td>Uno al lado del otro, o apilados</td>
+</tr>
+<tr>
+<td><code>Stack(base)</code></td>
+<td>Pone otros encima con <code>.over(componente, Place.CENTER)</code></td>
 </tr>
 <tr>
 <td><code>ScrollView(...)</code></td>

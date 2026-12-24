@@ -27,6 +27,8 @@ public final class RobojView extends FrameLayout {
     private final UI ui;
     private final float density;
     private int insetTop, insetBottom;
+    private boolean phoneDark;
+    private Boolean forcedDark;
 
     @SuppressWarnings("deprecation")
     public RobojView(Activity activity, App app, boolean dark) {
@@ -49,9 +51,21 @@ public final class RobojView extends FrameLayout {
         ui.start(app);
     }
 
-    @SuppressWarnings("deprecation")
     void dark(boolean on) {
+        phoneDark = on;
         ui.dark(on);
+        bars();
+    }
+
+    void appearance(Boolean dark) {
+        forcedDark = dark;
+        bars();
+    }
+
+    /** The clock and the battery, white or black depending on what is behind. */
+    @SuppressWarnings("deprecation")
+    private void bars() {
+        boolean on = forcedDark != null ? forcedDark : phoneDark;
         int light = SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         int flags = getSystemUiVisibility() & ~light;
         setSystemUiVisibility(on ? flags : flags | light);

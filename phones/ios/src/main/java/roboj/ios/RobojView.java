@@ -38,6 +38,7 @@ public class RobojView extends UIView {
     private final Compositor compositor;
     private final CADisplayLink clock;
     private boolean frameRequested;
+    private UIUserInterfaceStyle appearance = UIUserInterfaceStyle.Unspecified;
     private UI ui;
     private final UITouch[] fingers = new UITouch[2];
     private double keyboard;
@@ -105,9 +106,16 @@ public class RobojView extends UIView {
         return traits != null && traits.getUserInterfaceStyle() == UIUserInterfaceStyle.Dark;
     }
 
+    /** On the window, because the status bar, the keyboard and the system's dialogs take it from there. */
+    void appearance(Boolean dark) {
+        appearance = dark == null ? UIUserInterfaceStyle.Unspecified : dark ? UIUserInterfaceStyle.Dark : UIUserInterfaceStyle.Light;
+        if (getWindow() != null) getWindow().setOverrideUserInterfaceStyle(appearance);
+    }
+
     @Override
     public void didMoveToWindow() {
         super.didMoveToWindow();
+        appearance(appearance == UIUserInterfaceStyle.Unspecified ? null : (Boolean) (appearance == UIUserInterfaceStyle.Dark));
         if (ui != null) ui.dark(isDark());
     }
 

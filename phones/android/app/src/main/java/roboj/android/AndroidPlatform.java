@@ -102,6 +102,7 @@ final class AndroidPlatform implements Platform {
     public Window window() {
         return new Window() {
             @Override public boolean isUiThread() { return Looper.myLooper() == Looper.getMainLooper(); }
+            @Override public void appearance(Boolean dark) { view.appearance(dark); }
             @Override public void requestFrame() { view.postInvalidateOnAnimation(); }
             @Override public void run(Runnable task) { main.post(task); }
         };

@@ -341,6 +341,22 @@ new Column(new Text("{Nothing here|No hay nada}"))
     .style("justify-content: center; align-items: center");
 ```
 
+### One thing on top of another
+
+`Stack` puts components over the first one, which decides the size:
+
+```java
+new Stack(new Image("house.jpg", "{The house|La casa}"))
+    .over(new Text("{For sale|En venta}").addClass("label"), Place.TOP_LEFT)
+    .over(new Button(Icon.HEART, this::like).addClass("round"), Place.BOTTOM_RIGHT);
+```
+
+The places are the four corners, the middle of each side, `CENTER`, and `FILL`, which covers everything. `margin` separates them from the edge, and a negative one takes them out a little, like the counter on an icon.
+
+It is also how you make a button float over a list. There is one in [the examples](../examples/#floating).
+
+If a file also imports `java.util.*`, add `import roboj.ui.Stack;`, because Java has another class with that name.
+
 ## Styles
 
 The look of the app is in `res/styles.css`. This is the same Java, without that file and with it:
@@ -397,6 +413,32 @@ If you use these variables instead of fixed colors, dark mode comes for free. Yo
 
 `Button` has two ready-made variants: `.addClass("secondary")` and `.addClass("danger")`.
 
+### Changing the theme while it runs
+
+`Theme` changes a variable for the whole app at once. It is for the color that a person chooses, or for one app with the brand of several clients:
+
+```java
+Theme.set("--primary", "#e11d62");
+Theme.set("--surface", "#ffffff", "#1f2430");    // {light and dark|claro y oscuro}
+Theme.dark(true);                                // {dark, even if the phone is light|oscuro, aunque el teléfono esté en claro}
+Theme.followPhone();                             // {like the phone again|otra vez como el teléfono}
+```
+
+The variable has to exist, and a wrong color is an error that changes nothing. `Theme.reset()` returns to the values of `styles.css`, and `Theme.isDark()` tells which one is on and is read like a signal.
+
+It lasts until the app is closed. To remember it, save it and set it again when the app starts:
+
+```java
+class Shop extends App {
+    static final Signal<Boolean> night = Storage.signal("night", false);
+
+    public Page start() {
+        if (night.get()) Theme.dark(true);
+        return new Groceries();
+    }
+}
+```
+
 ### Every property
 
 Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `height` accept percentages, of the space the parent gives. There is no `rem`, `em` or `vh`.
@@ -408,6 +450,7 @@ Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `
 | `padding` | `16`, or `8 16` for vertical and horizontal, or `8 16 12 16`: top, right, bottom, left. Also `padding-top` and the other sides |
 | `margin` | The same, and it can be negative to go over a neighbor. There is no `auto`: use `align-self` |
 | `gap` | `12`, between the contents of a `Row`, `Column` or list |
+| `aspect-ratio` | `16 / 9` or `1`: with one side known, the other follows. For photos, videos and squares |
 | `flex-grow` | `1` takes the free space, same as `grow()` |
 | `flex-wrap` | `wrap` or `nowrap` |
 | `justify-content` | `flex-start` `center` `flex-end` `space-between` `space-around` |
@@ -432,7 +475,7 @@ Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `
 ### If you come from the web
 
 - **Nothing is inherited.** A `color` on a `Column` does not reach the texts inside. Give the class to the `Text`.
-- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and a negative margin when something goes over another thing.
+- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and [`Stack`](#layout-one-thing-on-top-of-another) when something goes over another thing.
 - There is no `:hover`, because fingers do not hover. Use `:active`.
 - Selectors are not combined: `.card .title` and `.card.big` do not exist. Give each thing its own class. Two classes on the same component do work: `addClass("label", "paid")`.
 - No gradients, blur or your own fonts yet.
@@ -553,6 +596,7 @@ gallery
 | `Text(text)` | `maxLines(2)` cuts with an ellipsis |
 | `Button(text, action)` | Also `Button(Icon.PLUS, text, action)`, or only the icon |
 | `Row(...)`, `Column(...)` | Side by side, or stacked |
+| `Stack(base)` | Puts others on top with `.over(component, Place.CENTER)` |
 | `ScrollView(...)` | Scrolls when the content does not fit |
 | `ListView(items, key, row)` | Long lists |
 | `Image(source, description)` | A file in `res/`, a URL, or a photo |

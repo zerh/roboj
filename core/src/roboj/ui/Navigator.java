@@ -122,6 +122,10 @@ final class Navigator {
 
     // ---- frame ----
 
+    void settle() {
+        for (Page p : visible()) p.settle();
+    }
+
     void layout(boolean restyle, boolean force) {
         for (Page p : visible()) {
             if (restyle || force) p.applyStyle(force);
