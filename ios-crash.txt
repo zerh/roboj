@@ -1,0 +1,53 @@
+Shop-2026-12-24-015816.ips
+Shop-2026-12-24-015824.ips
+Shop-2026-12-24-015837.ips
+Shop-2026-12-24-015851.ips
+Shop-2026-12-24-015909.ips
+{"codes": "0x0000000000000001, 0x0000000000000000", "rawCodes": [1, 0], "type": "EXC_BAD_ACCESS", "signal": "SIGSEGV", "subtype": "KERN_INVALID_ADDRESS at 0x0000000000000000"} null null
+last exception:
+crashed thread:
+   libobjc.A.dylib objc_setAssociatedObject 64
+   UIKitCore -[UIView(Internal) _addSubview:positioned:relativeTo:] 1784
+   Shop */NSObject;)V 192
+   Shop */NSObject;)V 92
+   Shop */NSObject;)V[clinit] 84
+   Shop */UIView;)V 44
+   Shop */UISceneConnectionOptions;)V 1876
+   Shop */UISceneConnectionOptions;)V 40
+   Shop */UISceneConnectionOptions;)V[callback] 284
+   UIKitCore +[UIScene _sceneForFBSScene:create:withSession:connectionOptions:] 1004
+   UIKitCore -[UIApplication _connectUISceneFromFBSScene:transitionContext:] 804
+   UIKitCore -[UIApplication workspace:didCreateScene:withTransitionContext:completion:] 320
+   UIKitCore -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:] 260
+   FrontBoardServices __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke 260
+   FrontBoardServices -[FBSScene _callOutQueue_coalesceClientSettingsUpdates:] 60
+   FrontBoardServices -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:] 408
+   FrontBoardServices __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.156 232
+   FrontBoardServices -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] 160
+   FrontBoardServices -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:] 392
+   libdispatch.dylib _dispatch_client_callout 12
+   libdispatch.dylib _dispatch_block_invoke_direct 376
+   FrontBoardServices __FBSSERIALQUEUE_IS_CALLING_OUT_TO_A_BLOCK__ 44
+   FrontBoardServices -[FBSMainRunLoopSerialQueue _targetQueue_performNextIfPossible] 196
+   FrontBoardServices -[FBSMainRunLoopSerialQueue _performNextFromRunLoopSource] 24
+   CoreFoundation __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ 24
+   CoreFoundation __CFRunLoopDoSource0 168
+   CoreFoundation __CFRunLoopDoSources0 312
+   CoreFoundation __CFRunLoopRun 780
+   CoreFoundation CFRunLoopRunSpecific 536
+   GraphicsServices GSEventRunModal 164
+   UIKitCore -[UIApplication _run] 796
+   UIKitCore UIApplicationMain 124
+   Shop */String;)I 212
+   Shop */Class;)V 632
+   Shop */Class;)V[clinit] 84
+   Shop */String;)V 308
+   Shop _call0 84
+   Shop callVoidMethod 104
+   Shop rvmCallVoidClassMethodA 268
+   Shop rvmCallVoidClassMethod 28
+   Shop rvmRun 252
+   Shop main 264
+   None 0x10bf193d4 
+   dyld start 6076
+crashed thread:

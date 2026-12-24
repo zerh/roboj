@@ -1,0 +1,15 @@
+2026-12-24 01:56:37.527 Shop[9985:34361] DEBUG draws before window: plain traits=true
+2026-12-24 01:56:37.530 Shop[9985:34361] DEBUG draws before window: empty traits=true
+2026-12-24 01:56:37.530 Shop[9985:34361] DEBUG draws before window: framed traits=true
+2026-12-24 01:56:37.531 Shop[9985:34361] DEBUG draws before window: draws traits=true
+2026-12-24 01:56:37.531 Shop[9985:34361] DEBUG draws before window: traits traits=true
+2026-12-24 01:56:37.532 Shop[9985:34361] DEBUG draws before window: layout traits=true
+2026-12-24 01:56:37.533 Shop[9985:34361] DEBUG draws before window: safe traits=true
+2026-12-24 01:56:37.534 Shop[9985:34361] DEBUG draws before window: access traits=true
+2026-12-24 01:56:37.537 Shop[9985:34361] DEBUG draws window traits=true
+2026-12-24 01:56:37.537 Shop[9985:34361] DEBUG draws in window: traits=true layout=true
+2026-12-24 01:56:37.550 Shop[9985:34361] DEBUG draws created traits=true handle=4459610960
+2026-12-24 01:56:37.560 Shop[9985:34361] DEBUG draws same view=true
+2026-12-24 01:56:37.562 Shop[9985:34361] DEBUG draws root set
+2026-12-24 01:56:37.571 Shop[9985:34361] DEBUG draws visible
+2026-12-24 01:56:40.656 Shop[9985:34361] DEBUG draws ALIVE

@@ -1,0 +1,15 @@
+2026-12-24 01:57:17.342 Shop[11452:38024] DEBUG safe before window: plain traits=true
+2026-12-24 01:57:17.343 Shop[11452:38024] DEBUG safe before window: empty traits=true
+2026-12-24 01:57:17.344 Shop[11452:38024] DEBUG safe before window: framed traits=true
+2026-12-24 01:57:17.345 Shop[11452:38024] DEBUG safe before window: draws traits=true
+2026-12-24 01:57:17.345 Shop[11452:38024] DEBUG safe before window: traits traits=true
+2026-12-24 01:57:17.347 Shop[11452:38024] DEBUG safe before window: layout traits=true
+2026-12-24 01:57:17.348 Shop[11452:38024] DEBUG safe before window: safe traits=true
+2026-12-24 01:57:17.350 Shop[11452:38024] DEBUG safe before window: access traits=true
+2026-12-24 01:57:17.355 Shop[11452:38024] DEBUG safe window traits=true
+2026-12-24 01:57:17.355 Shop[11452:38024] DEBUG safe in window: traits=true layout=true
+2026-12-24 01:57:17.368 Shop[11452:38024] DEBUG safe created traits=true handle=4422935072
+2026-12-24 01:57:17.376 Shop[11452:38024] DEBUG safe same view=true
+2026-12-24 01:57:17.378 Shop[11452:38024] DEBUG safe root set
+2026-12-24 01:57:17.392 Shop[11452:38024] DEBUG safe visible
+2026-12-24 01:57:20.522 Shop[11452:38024] DEBUG safe ALIVE

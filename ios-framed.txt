@@ -1,0 +1,15 @@
+2026-12-24 01:57:43.877 Shop[12877:41319] DEBUG framed before window: plain traits=true
+2026-12-24 01:57:43.878 Shop[12877:41319] DEBUG framed before window: empty traits=true
+2026-12-24 01:57:43.878 Shop[12877:41319] DEBUG framed before window: framed traits=true
+2026-12-24 01:57:43.879 Shop[12877:41319] DEBUG framed before window: draws traits=true
+2026-12-24 01:57:43.879 Shop[12877:41319] DEBUG framed before window: traits traits=true
+2026-12-24 01:57:43.880 Shop[12877:41319] DEBUG framed before window: layout traits=true
+2026-12-24 01:57:43.881 Shop[12877:41319] DEBUG framed before window: safe traits=true
+2026-12-24 01:57:43.882 Shop[12877:41319] DEBUG framed before window: access traits=true
+2026-12-24 01:57:43.888 Shop[12877:41319] DEBUG framed window traits=true
+2026-12-24 01:57:43.889 Shop[12877:41319] DEBUG framed in window: traits=true layout=true
+2026-12-24 01:57:43.901 Shop[12877:41319] DEBUG framed created traits=true handle=4424009600
+2026-12-24 01:57:43.909 Shop[12877:41319] DEBUG framed same view=true
+2026-12-24 01:57:43.912 Shop[12877:41319] DEBUG framed root set
+2026-12-24 01:57:43.922 Shop[12877:41319] DEBUG framed visible
+2026-12-24 01:57:47.055 Shop[12877:41319] DEBUG framed ALIVE
