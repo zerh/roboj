@@ -65,6 +65,11 @@ final class DesktopPlatform implements Platform {
         return phone.device.cupertino;
     }
 
+    @Override
+    public boolean reduceMotion() {
+        return phone.reduceMotion;
+    }
+
     /** On the desktop, "settings" asks for the permissions again. */
     @Override
     public void openSettings() {
@@ -200,7 +205,7 @@ final class DesktopPlatform implements Platform {
 
     @Override
     public Storage storage() {
-        Path dir = project.dir.resolve("build/datos");
+        Path dir = project.dir.resolve("build/data");
         return new Storage() {
             private Path file(String name) {
                 return dir.resolve(URLEncoder.encode(name, StandardCharsets.UTF_8));

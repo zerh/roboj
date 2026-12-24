@@ -12,7 +12,7 @@ public record Product(int id, String name, String category, int stock, String no
     }
 
     String photoKey() {
-        return "foto-" + id;
+        return "photo-" + id;
     }
 
     String encode() {

@@ -1,5 +1,7 @@
 package roboj.ui;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +14,7 @@ final class Theme {
     private final Css css;
     private final boolean dark;
     private final Map<String, String> vars;
+    private final Map<String, Map<Prop, List<Playback.Stop>>> tracks = new HashMap<>();
     private final Map<Key, Style> cache = new HashMap<>();
 
     Theme(String userCss, boolean dark) {
@@ -20,7 +23,44 @@ final class Theme {
         css.append("styles.css", userCss);
         vars = new HashMap<>(css.light);
         if (dark) vars.putAll(css.dark);
-        for (Css.Rule r : css.rules) for (Css.Decl d : r.decls()) Css.value(d, vars);
+        css.keyframes.forEach((name, k) -> tracks.put(name, tracks(k)));
+        for (Css.Rule r : css.rules) for (Css.Decl d : r.decls()) value(d);
+    }
+
+    private Object value(Css.Decl d) {
+        Object v = Css.value(d, vars);
+        if (d.prop() == Prop.ANIMATION) {
+            for (Object o : (List<?>) v) {
+                String name = ((Style.Play) o).name();
+                if (tracks.containsKey(name)) continue;
+                String near = Css.closest(name, tracks.keySet());
+                throw new CssException(d.where() + "  there is no @keyframes " + name + "." + (near == null ? "" : " Did you mean " + near + "?"));
+            }
+        }
+        return v;
+    }
+
+    /** The same keyframes seen from each property: which values it goes through. */
+    private Map<Prop, List<Playback.Stop>> tracks(Css.Keyframes k) {
+        Map<Prop, List<Playback.Stop>> out = new EnumMap<>(Prop.class);
+        for (Css.Frame f : k.frames()) {
+            for (Css.Decl d : f.decls()) {
+                List<Playback.Stop> stops = out.computeIfAbsent(d.prop(), p -> new ArrayList<>());
+                // Written twice for the same point: the last one counts, as in the rest of CSS.
+                stops.removeIf(s -> s.at() == f.at());
+                stops.add(new Playback.Stop(f.at(), Css.value(d, vars)));
+            }
+        }
+        return out;
+    }
+
+    Map<Prop, List<Playback.Stop>> tracks(String animation) {
+        return tracks.getOrDefault(animation, Map.of());
+    }
+
+    String source(String animation) {
+        Css.Keyframes k = css.keyframes.get(animation);
+        return k == null ? "" : k.source();
     }
 
     boolean dark() {
@@ -39,7 +79,7 @@ final class Theme {
                 for (Css.Rule r : css.rules) {
                     int order = (r.cls() != null ? 1 : 0) + (r.state() != null ? 2 : 0);
                     if (order == pass && r.matches(type, k.classes, k.states)) {
-                        for (Css.Decl d : r.decls()) s.put(d.prop(), Css.value(d, vars));
+                        for (Css.Decl d : r.decls()) s.put(d.prop(), value(d));
                     }
                 }
             }
@@ -47,7 +87,7 @@ final class Theme {
         });
         if (inline.isEmpty()) return base;
         Style s = base.copy();
-        for (Css.Decl d : inline) s.put(d.prop(), Css.value(d, vars));
+        for (Css.Decl d : inline) s.put(d.prop(), value(d));
         return s;
     }
 

@@ -24,6 +24,7 @@ import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSPathUtilities;
 import org.robovm.apple.foundation.NSString;
 import org.robovm.apple.foundation.NSURL;
+import org.robovm.apple.uikit.UIAccessibilityGlobals;
 import org.robovm.apple.uikit.UIActivityViewController;
 import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIImage;
@@ -81,6 +82,7 @@ final class IosPlatform implements Platform {
 
     @Override public Kind kind() { return Kind.IOS; }
     @Override public boolean cupertino() { return true; }
+    @Override public boolean reduceMotion() { return UIAccessibilityGlobals.isReduceMotionEnabled(); }
     @Override public Texts texts() { return fonts::width; }
     @Override public TextInput textInput() { return editor; }
 

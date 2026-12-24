@@ -3,7 +3,7 @@
   "configurations": [
     {
       "type": "java",
-      "name": "RoboJ: simulador",
+      "name": "RoboJ: simulator",
       "request": "launch",
       "mainClass": "roboj.cli.Main",
       "args": ["dev", "${workspaceFolder}"],

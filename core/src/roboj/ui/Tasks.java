@@ -13,7 +13,7 @@ public final class Tasks {
     private Tasks() {}
 
     private static final ExecutorService POOL = Executors.newFixedThreadPool(4, r -> {
-        Thread t = new Thread(r, "roboj-tarea");
+        Thread t = new Thread(r, "roboj-task");
         t.setDaemon(true);
         return t;
     });
@@ -50,6 +50,15 @@ public final class Tasks {
         }
     }
 
+    /**
+     * Runs {@code change} on the UI thread, where signals and components can be touched. For your
+     * own threads, such as one that reads a socket.
+     */
+    public static void ui(Runnable change) {
+        Services.platform().window().run(change);
+    }
+
+    /** Runs {@code work} on another thread and hands its result, or its error, to the UI thread. */
     public static <T> void run(Callable<T> work, Consumer<T> done, Consumer<Exception> failed) {
         Window window = Services.platform().window();
         background(() -> {

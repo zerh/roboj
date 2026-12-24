@@ -49,6 +49,18 @@ public final class AllTests {
         if (Math.abs(actual - expected) > tolerance) throw new AssertionError("expected about " + expected + " but got " + actual);
     }
 
+    private static float opacity(Component c) {
+        return c.<Float>visual(Prop.OPACITY, 1f);
+    }
+
+    private static float move(Component c) {
+        return c.<Transform>visual(Prop.TRANSFORM, Transform.NONE).x();
+    }
+
+    /** Draws nothing. */
+    private static final Canvas BLANK = (Canvas) java.lang.reflect.Proxy.newProxyInstance(
+            Canvas.class.getClassLoader(), new Class<?>[] {Canvas.class}, (p, m, a) -> null);
+
     private static String cssError(String css) {
         try {
             new Theme(css, false);
@@ -82,6 +94,19 @@ public final class AllTests {
 
         void run(double millis) {
             for (double end = t + millis; t < end; t += 10) ui.advance(t);
+        }
+
+        /** Jumps to a moment. */
+        void at(double millis) {
+            t = millis;
+            ui.advance(t);
+        }
+
+        /** Draws and tells whether something is still moving. */
+        boolean asksForFrame() {
+            host.frames = 0;
+            ui.frame(BLANK, t);
+            return host.frames > 0;
         }
 
         void tap(float x, float y) {
@@ -173,6 +198,17 @@ public final class AllTests {
             eq(cssError(".a { gap: lots }").contains("invalid value for gap"), true);
             eq(cssError(".a { gap: 1").contains("brace"), true);
             eq(cssError(".a { transition: width 1s }").contains("cannot be animated"), true);
+            String pulse = "@keyframes pulse { to { opacity: 0 } }\n";
+            eq(cssError(pulse + ".a { animation: pulze 1s }"), "styles.css:2  there is no @keyframes pulze. Did you mean pulse?");
+            eq(cssError(pulse + ".a { animation: pulse }").contains("needs a duration"), true);
+            eq(cssError(pulse + ".a { animation: 1s pulse }").contains("first"), true);
+            eq(cssError(pulse + ".a { animation-name: pulse }").contains("Write it all in animation"), true);
+            eq(cssError("@keyframes a {\n  to { width: 10 }\n}").startsWith("styles.css:2  width cannot be animated"), true);
+            eq(cssError("@keyframes a {\n  120% { opacity: 1 }\n}").startsWith("styles.css:2  expected from, to or a percentage"), true);
+            eq(cssError("@keyframes a { opacity: 1 }").contains("found \"opacity: 1\""), true);
+            eq(cssError("@keyframes a { to { opacity: 1 }").contains("closing brace"), true);
+            eq(cssError("@keyframes a { }").contains("is empty"), true);
+            eq(cssError("@keyframes { to { opacity: 1 } }").contains("needs a name"), true);
         });
         test("style order: type, class, state, direct", () -> {
             Text t = new Text("x");
@@ -397,6 +433,115 @@ public final class AllTests {
             near(a.<Float>visual(Prop.OPACITY, 0f), middle, 0.2);
             r.run(400);
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
+        });
+        test("grow survives a later style", () -> {
+            Component a = new Divider().grow().style("width: 10"), b = new Divider().grow().style("flex-grow: 0; height: 5");
+            new Rig("", new TestScreen(a, b));
+            eq(a.style.num(Prop.FLEX_GROW, 0), 1f);
+            eq(b.style.num(Prop.FLEX_GROW, 1), 0f);
+        });
+        test("Tasks.ui returns to the UI thread", () -> {
+            Rig r = new Rig("", new TestScreen());
+            Thread main = Thread.currentThread(), other;
+            Thread[] ran = new Thread[1];
+            (other = new Thread(() -> Tasks.ui(() -> ran[0] = Thread.currentThread()))).start();
+            other.join();
+            r.host.finishBackgroundWork();
+            eq(ran[0], main);
+        });
+        test("keyframes: percentages, own value and repetitions", () -> {
+            Component a = new Divider().style("height: 10; animation: pulse 100ms linear 2");
+            Rig r = new Rig("Divider { opacity: 0.8 } @keyframes pulse { 50% { opacity: 0.4 } }", new TestScreen(a));
+            double start = 0;
+            r.at(start + 25);
+            near(opacity(a), 0.6, 0.01);
+            r.at(start + 50);
+            near(opacity(a), 0.4, 0.01);
+            r.at(start + 175);
+            near(opacity(a), 0.6, 0.01);
+            r.at(start + 200);
+            eq(opacity(a), 0.8f);
+            eq(r.asksForFrame(), false);
+        });
+        test("keyframes: from, to, transform, alternate, delay and forwards", () -> {
+            Component a = new Divider().style("height: 10; animation: go 100ms linear 100ms both"),
+                    b = new Divider().style("height: 10; animation: go 100ms linear infinite alternate"),
+                    c = new Divider().style("height: 10; animation: go 100ms linear 100ms");
+            Rig r = new Rig("@keyframes go { from { transform: translateX(10); background: black } to { transform: translateX(20); background: white } }",
+                    new TestScreen(a, b, c));
+            r.at(50);
+            eq(move(a), 10f);
+            eq(move(b), 15f);
+            eq(move(c), 0f);
+            r.at(125);
+            near(move(a), 12.5, 0.01);
+            near(move(b), 17.5, 0.01);
+            near(move(c), 12.5, 0.01);
+            r.at(500);
+            eq(move(a), 20f);
+            eq(a.<Integer>visual(Prop.BACKGROUND_COLOR, 0), 0xFFFFFFFF);
+            eq(move(c), 0f);
+        });
+        test("keyframes start with the class, stop without it and go on through other changes", () -> {
+            Component a = new Divider().style("height: 10");
+            Rig r = new Rig("Divider { opacity: 1; transition: opacity 50ms linear } .on { animation: fade 200ms linear infinite } .other { gap: 1 }"
+                    + " @keyframes fade { from { opacity: 0.2 } to { opacity: 0.6 } }", new TestScreen(a));
+            r.at(1000);
+            eq(r.asksForFrame(), false);
+            a.addClass("on");
+            r.at(1000);
+            near(opacity(a), 0.2, 0.01);
+            r.at(1100);
+            near(opacity(a), 0.4, 0.01);
+            a.addClass("other").style("height: 10; opacity: 0");
+            r.at(1150);
+            near(opacity(a), 0.5, 0.01);
+            r.ui.dark(true);
+            r.at(1150);
+            near(opacity(a), 0.5, 0.01);
+            r.ui.css(".on { animation: fade 200ms linear infinite } @keyframes fade { from { opacity: 0 } to { opacity: 0.6 } }");
+            r.at(1150);
+            near(opacity(a), 0, 0.01);
+            eq(r.asksForFrame(), true);
+            a.removeClass("on").style("height: 10");
+            r.at(1300);
+            eq(opacity(a), 1f);
+            eq(r.asksForFrame(), false);
+        });
+        test("keyframes: a loop rests off screen, and play again on appearing", () -> {
+            Component a = new Divider().style("height: 10; animation: fade 100ms linear infinite");
+            var on = signal(true);
+            ScrollView s = new ScrollView(a, new Divider().style("height: 3000"));
+            Rig r = new Rig("@keyframes fade { from { opacity: 0 } to { opacity: 1 } } .once { animation: fade 100ms linear }", new TestScreen(s));
+            r.at(200);
+            eq(r.asksForFrame(), true);
+            s.wheel(500);
+            r.at(2000);
+            r.at(4000);
+            eq(r.asksForFrame(), false);
+
+            Component once = new Divider().style("height: 10").addClass("once").visible(on::get);
+            r = new Rig("@keyframes fade { from { opacity: 0 } to { opacity: 1 } } .once { animation: fade 100ms linear }", new TestScreen(once));
+            r.at(1000);
+            eq(opacity(once), 1f);
+            on.set(false);
+            r.at(1100);
+            on.set(true);
+            r.at(1200);
+            eq(opacity(once), 0f);
+            r.at(1250);
+            near(opacity(once), 0.5, 0.01);
+        });
+        test("keyframes respect the phone's reduce motion", () -> {
+            FakePlatform phone = new FakePlatform();
+            phone.reduceMotion = true;
+            Component loop = new Divider().style("height: 10; animation: fade 100ms infinite"),
+                    end = new Divider().style("height: 10; animation: fade 100ms forwards");
+            Rig r = new Rig("Divider { opacity: 0.5 } @keyframes fade { from { opacity: 0 } to { opacity: 0.9 } }", new TestScreen(loop, end), phone);
+            r.at(30);
+            eq(opacity(loop), 0.5f);
+            eq(opacity(end), 0.9f);
+            eq(r.asksForFrame(), false);
         });
         test("accessibility: roles and names", () -> {
             var on = signal(true);

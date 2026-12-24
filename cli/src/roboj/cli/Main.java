@@ -40,7 +40,7 @@ public final class Main {
     }
 
     private static final String HELP = """
-            RoboJ: iOS and Android apps in Java 25
+            RoboJ: iOS and Android apps in Java, up to 25
 
               roboj create <folder>           create a new app
               roboj dev [folder]              open the simulator and reload on save

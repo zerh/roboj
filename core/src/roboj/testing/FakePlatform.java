@@ -36,6 +36,8 @@ import roboj.ui.Tasks;
  */
 public class FakePlatform implements Platform {
     public boolean ios = true;
+    /** The person asked the phone for less motion. */
+    public boolean reduceMotion;
     /** Services whose permission the user denies: "camera", "notifications" or "location". */
     public final Set<String> denied = new HashSet<>();
     /** What the camera and the gallery return; null if the user cancels. */
@@ -69,6 +71,7 @@ public class FakePlatform implements Platform {
 
     @Override public Kind kind() { return Kind.DESKTOP; }
     @Override public boolean cupertino() { return ios; }
+    @Override public boolean reduceMotion() { return reduceMotion; }
     @Override public void openSettings() { settingsOpened++; }
     @Override public Texts texts() { return (t, f) -> t.length() * f.size() / 2; }
     @Override public Resources resources() { return files::get; }

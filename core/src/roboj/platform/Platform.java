@@ -22,6 +22,9 @@ public interface Platform {
     /** If true, scrolling bounces and screens slide as on iOS. */
     boolean cupertino();
 
+    /** If true, the person asked the system for less motion: CSS animations do not play. */
+    boolean reduceMotion();
+
     /** Opens the app's settings, to change permissions. */
     void openSettings();
 

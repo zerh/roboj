@@ -28,7 +28,10 @@ public abstract class Component {
 
     private final Set<String> classes = new HashSet<>();
     final Set<String> states = new HashSet<>();
+    private static final List<Css.Decl> GROW = Css.inline("flex-grow: 1");
+
     private List<Css.Decl> inline = List.of();
+    private boolean grows;
     private final List<Runnable> bindings = new ArrayList<>();
     private final List<Effect> effects = new ArrayList<>();
     private boolean styled;
@@ -45,6 +48,8 @@ public abstract class Component {
 
     private final Map<Prop, Object> animated = new EnumMap<>(Prop.class);
     private final Map<Prop, Running> running = new EnumMap<>(Prop.class);
+
+    private List<Playback> playing = List.of();
 
     // ---- common API ----
 
@@ -69,7 +74,8 @@ public abstract class Component {
 
     /** Direct CSS: {@code style("padding: 16; gap: 12")}. */
     public Component style(String css) {
-        inline = Css.inline(css);
+        inline = new ArrayList<>(grows ? GROW : List.of());
+        inline.addAll(Css.inline(css));
         restyle();
         return this;
     }
@@ -110,9 +116,9 @@ public abstract class Component {
 
     /** Takes the free space, same as {@code flex-grow: 1}. */
     public Component grow() {
-        List<Css.Decl> next = new ArrayList<>(inline);
-        next.addAll(Css.inline("flex-grow: 1"));
-        inline = next;
+        grows = true;
+        inline = new ArrayList<>(inline);
+        inline.addAll(GROW);
         restyle();
         return this;
     }
@@ -191,6 +197,7 @@ public abstract class Component {
         for (Running r : running.values()) r.anim.cancel();
         running.clear();
         animated.clear();
+        playing = List.of();
         states.remove("active");
         if (ui.focused == this) ui.focus(null);
         ui = null;
@@ -232,6 +239,7 @@ public abstract class Component {
             styled = true;
             style = next;
             if (!first) startTransitions(old, next);
+            startAnimations();
         }
         for (int i = 0; i < children.size(); i++) children.get(i).applyStyle(force);
     }
@@ -255,6 +263,48 @@ public abstract class Component {
         }
     }
 
+    /** What was already playing goes on; what is new, or changed in {@code styles.css}, starts now. */
+    private void startAnimations() {
+        List<Style.Play> wanted = style.get(Prop.ANIMATION, List.of());
+        if (wanted.isEmpty() && playing.isEmpty()) return;
+        List<Playback> next = new ArrayList<>();
+        for (Style.Play play : wanted) {
+            String source = ui.theme.source(play.name());
+            Playback same = null;
+            for (Playback b : playing) if (b.play.equals(play) && b.source.equals(source)) same = b;
+            next.add(same != null ? same : new Playback(play, source, ui.now()));
+        }
+        playing = next;
+    }
+
+    /** Plays the animations again, as when it appears for the first time. */
+    private void replay() {
+        playing = List.of();
+        styled = false;
+        for (Component c : children) c.replay();
+    }
+
+    /** Asks for the next frame while there is something to see. */
+    private void keepPlaying() {
+        for (Playback p : playing) {
+            if (p.over(ui.now(), ui.lessMotion()) || p.endless() && !onScreen()) continue;
+            ui.keepMoving();
+            return;
+        }
+    }
+
+    private boolean onScreen() {
+        float left = x, top = y;
+        for (Component p = parent; p != null; p = p.parent) {
+            left += p.childOffsetX();
+            top += p.childOffsetY();
+            if (p instanceof Scroller && (top + h <= 0 || top >= p.h)) return false;
+            left += p.x;
+            top += p.y;
+        }
+        return left + w > 0 && top + h > 0 && left < ui.width && top < ui.height;
+    }
+
     private static Object rest(Prop p) {
         return switch (p) {
             case OPACITY -> 1f;
@@ -264,7 +314,7 @@ public abstract class Component {
         };
     }
 
-    private static Object mix(Object from, Object to, double t) {
+    static Object mix(Object from, Object to, double t) {
         if (from instanceof Transform a && to instanceof Transform b) return a.mix(b, t);
         if (from instanceof Float a && to instanceof Float b) return Transform.lerp(a, b, t);
         return mixColor((Integer) from, (Integer) to, t);
@@ -285,7 +335,14 @@ public abstract class Component {
     @SuppressWarnings("unchecked")
     final <T> T visual(Prop p, T fallback) {
         Object v = animated.get(p);
-        return v != null ? (T) v : style.get(p, fallback);
+        T own = v != null ? (T) v : style.get(p, fallback);
+        // As in CSS, an animation wins over a transition and the last one over the others.
+        for (int i = playing.size() - 1; i >= 0; i--) {
+            Playback b = playing.get(i);
+            Object now = b.value(p, own, ui.theme.tracks(b.play.name()), ui.now(), ui.lessMotion());
+            if (now != null) return (T) now;
+        }
+        return own;
     }
 
     // ---- visibility ----
@@ -293,6 +350,10 @@ public abstract class Component {
     private void show(boolean on, boolean animate) {
         if (on == shown) return;
         shown = on;
+        if (on && ui != null) {
+            replay();
+            ui.invalidateStyle();
+        }
         if (presenceAnim != null) presenceAnim.cancel();
         if (!animate || motion == Motion.NONE) {
             presence = on ? 1 : 0;
@@ -393,6 +454,7 @@ public abstract class Component {
 
     final void paint(Canvas c) {
         if (!present() || w <= 0 || h <= 0) return;
+        if (!playing.isEmpty()) keepPlaying();
         float opacity = visual(Prop.OPACITY, 1f) * presence;
         if (opacity <= 0.002f) return;
         c.save();

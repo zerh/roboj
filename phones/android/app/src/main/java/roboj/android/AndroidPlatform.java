@@ -84,6 +84,13 @@ final class AndroidPlatform implements Platform {
 
     @Override public Kind kind() { return Kind.ANDROID; }
     @Override public boolean cupertino() { return false; }
+
+    /** "Remove animations", in the accessibility settings. */
+    @Override
+    public boolean reduceMotion() {
+        return Settings.Global.getFloat(activity.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0;
+    }
+
     @Override public Texts texts() { return (text, font) -> fonts.paint(font).measureText(text); }
     @Override public Images images() { return AndroidBitmap::decode; }
     @Override public TextInput textInput() { return editor; }

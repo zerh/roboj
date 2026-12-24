@@ -29,7 +29,8 @@ public final class UI {
     Theme theme;
     float width, height, insetTop, insetBottom;
     private String css;
-    private boolean styleDirty = true, layoutDirty = true, forceStyle;
+    private boolean styleDirty = true, layoutDirty = true, forceStyle, moving, lessMotion;
+    private double askAgain = Double.NEGATIVE_INFINITY;
 
     public UI(Platform platform, String css, boolean dark) {
         this.platform = platform;
@@ -160,6 +161,20 @@ public final class UI {
         return animator.now();
     }
 
+    /** The component being drawn needs another frame. */
+    void keepMoving() {
+        moving = true;
+    }
+
+    /** True if the person asked the phone for less motion. */
+    boolean lessMotion() {
+        if (now() >= askAgain) {
+            askAgain = now() + 1000;
+            lessMotion = platform.reduceMotion();
+        }
+        return lessMotion;
+    }
+
     float textWidth(String text, Font font) {
         return platform.texts().width(text, font);
     }
@@ -190,6 +205,7 @@ public final class UI {
     public void frame(Canvas c, double millis) {
         current = this;
         advance(millis);
+        moving = false;
         c.save();
         c.clipRoundRect(0, 0, width, height, 0);
         c.fillRect(0, 0, width, height, theme.color("--background"));
@@ -197,7 +213,7 @@ public final class UI {
         overlays.paint(c);
         toast.paint(c);
         c.restore();
-        if (animator.busy()) requestFrame();
+        if (animator.busy() || moving) requestFrame();
     }
 
     /** Advances animations and recalculates what is needed, without drawing. */

@@ -14,6 +14,20 @@ final class Style {
     /** Null {@code prop} means "all". With a {@code spring}, the duration comes from the spring. */
     record Transition(Prop prop, double millis, double delay, Curve curve) {}
 
+    /** One {@code animation}. {@code count} is infinite for a loop. Two written the same are the same. */
+    record Play(String name, double millis, double delay, double count, boolean alternate, boolean forwards,
+                boolean backwards, Curve curve, String text) {
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Play p && text.equals(p.text);
+        }
+
+        @Override
+        public int hashCode() {
+            return text.hashCode();
+        }
+    }
+
     final Object[] values = new Object[Prop.values().length];
 
     void put(Prop p, Object v) {

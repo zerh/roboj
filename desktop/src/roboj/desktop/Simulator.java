@@ -75,6 +75,7 @@ public final class Simulator {
         content.add(foot, BorderLayout.SOUTH);
         shortcut(content, KeyEvent.VK_R, () -> phone.reload(false));
         shortcut(content, KeyEvent.VK_D, dark::doClick);
+        shortcut(content, KeyEvent.VK_M, phone::toggleMotion);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setContentPane(content);

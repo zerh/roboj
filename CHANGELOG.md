@@ -2,6 +2,19 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.5.0] - 2026-12-24
+
+### Added
+
+- `@keyframes` and `animation` in `styles.css`, with percentages, delay, repetitions, `infinite`, `alternate` and `forwards`. Loops rest while they are off screen.
+- Animations respect the phone's "reduce motion" setting. In the simulator, `Ctrl/Cmd + M` turns it on.
+- `Tasks.ui(...)` returns to the UI thread from a thread of your own, such as one that reads a `java.net.Socket`.
+- The guide starts from zero, with a complete first app, and explains each part with examples whose Java is compiled on every change.
+
+### Fixed
+
+- `style("...")` after `grow()` no longer cancels it. It also made a `ListView` with its own style stop filling the screen.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

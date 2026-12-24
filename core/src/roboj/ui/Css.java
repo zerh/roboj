@@ -12,7 +12,7 @@ import roboj.anim.Physics;
 /**
  * Reader for RoboJ's CSS subset: {@code .class} and {@code Component} selectors,
  * {@code :active/:disabled/:focus/:checked}, variables in {@code :root} and
- * {@code @media (prefers-color-scheme: dark)}. Anything unsupported is an error, never ignored.
+ * {@code @media (prefers-color-scheme: dark)}, and {@code @keyframes}. Anything unsupported is an error, never ignored.
  */
 final class Css {
     record Decl(Prop prop, String value, String where) {}
@@ -25,11 +25,20 @@ final class Css {
         }
     }
 
+    /** What changes at a point of a {@code @keyframes}, from 0 to 1. */
+    record Frame(double at, List<Decl> decls) {}
+
+    /** A {@code @keyframes}. {@code source} is its text, to know if it changed. */
+    record Keyframes(List<Frame> frames, String source) {}
+
     final List<Rule> rules = new ArrayList<>();
     final Map<String, String> light = new HashMap<>();
     final Map<String, String> dark = new HashMap<>();
+    final Map<String, Keyframes> keyframes = new HashMap<>();
 
     private static final Set<String> STATES = Set.of("active", "disabled", "focus", "checked");
+
+    private static final String NAME = "[A-Za-z_-][\\w-]*";
 
     private String src;
     private String file;
@@ -105,6 +114,9 @@ final class Css {
                     throw error(start, "only @media (prefers-color-scheme: dark) is supported");
                 }
                 block(true, true);
+            } else if (selector.startsWith("@keyframes")) {
+                if (darkMode) throw error(start, "inside @media you can only redefine variables in :root");
+                keyframes(selector.substring(10).trim(), start);
             } else if (selector.startsWith("@")) {
                 throw error(start, selector.split("\\s")[0] + " is not supported");
             } else if (selector.equals(":root")) {
@@ -115,6 +127,38 @@ final class Css {
                 for (String one : selector.split(",")) rules.add(rule(one.trim(), start, decls));
             }
         }
+    }
+
+    private void keyframes(String name, int start) {
+        if (!name.matches(NAME)) throw error(start, "@keyframes needs a name: @keyframes pulse { ... }");
+        List<Frame> frames = new ArrayList<>();
+        while (true) {
+            space();
+            if (pos >= src.length()) throw error(start, "missing a closing brace } in @keyframes " + name);
+            if (src.charAt(pos) == '}') break;
+            int at = pos, end = pos;
+            while (end < src.length() && "{};".indexOf(src.charAt(end)) < 0) end++;
+            String points = src.substring(at, end).trim();
+            if (end >= src.length() || src.charAt(end) != '{') throw error(at, "expected from, to or a percentage, but found \"" + points + "\"");
+            pos = end + 1;
+            List<Decl> decls = declarations(true);
+            for (Decl d : decls) if (!ANIMATABLE.contains(d.prop)) throw new CssException(d.where + "  " + d.prop.css + CAN_MOVE);
+            for (String p : points.split(",")) frames.add(new Frame(point(p.trim(), at), decls));
+        }
+        pos++;
+        if (frames.isEmpty()) throw error(start, "@keyframes " + name + " is empty");
+        frames.sort(java.util.Comparator.comparingDouble(Frame::at));
+        keyframes.put(name, new Keyframes(frames, src.substring(start, pos).replaceAll("\\s+", " ")));
+    }
+
+    private double point(String p, int at) {
+        if (p.equals("from")) return 0;
+        if (p.equals("to")) return 1;
+        if (p.matches("\\d+(\\.\\d+)?%")) {
+            double v = Double.parseDouble(p.substring(0, p.length() - 1)) / 100;
+            if (v <= 1) return v;
+        }
+        throw error(at, "expected from, to or a percentage up to 100%, but found \"" + p + "\"");
     }
 
     private Rule rule(String selector, int at, List<Decl> decls) {
@@ -220,6 +264,8 @@ final class Css {
     private static String hint(String name) {
         if (name.equals("display") || name.startsWith("grid")) return " Use Row, Column or flex-wrap.";
         if (name.equals("float") || name.equals("position")) return " Use Row and Column.";
+        if (name.startsWith("animation-")) return " Write it all in animation: pulse 1s ease infinite.";
+        if (name.startsWith("transition-")) return " Write it all in transition: opacity 200ms ease.";
         List<String> all = new ArrayList<>(List.of("background", "padding", "margin", "border"));
         for (Prop p : Prop.values()) all.add(p.css);
         String best = closest(name, all);
@@ -275,6 +321,7 @@ final class Css {
                 case SHADOW -> shadow(v);
                 case TRANSFORM -> transform(v);
                 case TRANSITION -> transitions(v);
+                case ANIMATION -> animations(v);
             };
         } catch (IllegalArgumentException e) {
             String detail = e.getMessage() == null || e instanceof NumberFormatException ? "" : " (" + e.getMessage() + ")";
@@ -389,6 +436,8 @@ final class Css {
     private static final Set<Prop> ANIMATABLE =
             Set.of(Prop.OPACITY, Prop.TRANSFORM, Prop.BACKGROUND_COLOR, Prop.COLOR, Prop.BORDER_RADIUS, Prop.BORDER_COLOR);
 
+    private static final String CAN_MOVE = " cannot be animated; use opacity, transform, background, color, border-color or border-radius";
+
     private static List<Style.Transition> transitions(String v) {
         List<Style.Transition> out = new ArrayList<>();
         if (v.equals("none")) return out;
@@ -398,43 +447,90 @@ final class Css {
             String name = p.get(0).equals("background") ? "background-color" : p.get(0);
             if (!name.equals("all")) {
                 prop = Prop.byCss(name);
-                if (prop == null || !ANIMATABLE.contains(prop)) {
-                    throw new IllegalArgumentException(name + " cannot be animated; use opacity, transform, background, color, border-color or border-radius");
-                }
+                if (prop == null || !ANIMATABLE.contains(prop)) throw new IllegalArgumentException(name + CAN_MOVE);
             }
-            double millis = 200, delay = 0;
-            boolean seenTime = false;
-            Curve curve = Curve.EASE;
-            for (String w : p.subList(1, p.size())) {
-                if (w.startsWith("spring(")) {
-                    String[] a = w.substring(7, w.length() - 1).split("\\s*,\\s*");
-                    double stiffness = Double.parseDouble(a[0]), damping = a.length > 1 ? Double.parseDouble(a[1]) : 20;
-                    Physics.Spring s = new Physics.Spring(1, stiffness, damping, 0, 1, 0, 0.001, 0.01);
-                    double seconds = 0;
-                    while (seconds < 5 && !s.done(seconds)) seconds += 1 / 120.0;
-                    double total = seconds;
-                    millis = total * 1000;
-                    curve = t -> t >= 1 ? 1 : s.x(t * total);
-                } else if (w.startsWith("cubic-bezier(")) {
-                    String[] a = w.substring(13, w.length() - 1).split("\\s*,\\s*");
-                    curve = Curve.cubicBezier(Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]));
-                } else if (w.matches("[\\d.]+m?s")) {
-                    double t = w.endsWith("ms") ? Double.parseDouble(w.substring(0, w.length() - 2)) : Double.parseDouble(w.substring(0, w.length() - 1)) * 1000;
-                    if (seenTime) delay = t; else millis = t;
-                    seenTime = true;
-                } else {
-                    curve = switch (w) {
-                        case "linear" -> Curve.LINEAR;
-                        case "ease" -> Curve.EASE;
-                        case "ease-in" -> Curve.EASE_IN;
-                        case "ease-out" -> Curve.EASE_OUT;
-                        case "ease-in-out" -> Curve.EASE_IN_OUT;
-                        default -> throw new IllegalArgumentException("cannot understand \"" + w + "\"");
-                    };
-                }
-            }
-            out.add(new Style.Transition(prop, millis, delay, curve));
+            Timing t = new Timing();
+            for (String w : p.subList(1, p.size())) if (!t.read(w)) throw new IllegalArgumentException("cannot understand \"" + w + "\"");
+            out.add(new Style.Transition(prop, t.millis < 0 ? 200 : t.millis, t.delay, t.curve));
         }
         return out;
+    }
+
+    /** {@code name duration curve delay repetitions}, with the name first and the rest in any order. */
+    private static List<Style.Play> animations(String v) {
+        List<Style.Play> out = new ArrayList<>();
+        if (v.equals("none")) return out;
+        for (String one : split(v, ',')) {
+            List<String> p = split(one, ' ');
+            String name = p.get(0);
+            if (!name.matches(NAME) || new Timing().read(name)) throw new IllegalArgumentException("write the name of its @keyframes first");
+            Timing t = new Timing();
+            double count = 1;
+            boolean alternate = false, forwards = false, backwards = false;
+            for (String w : p.subList(1, p.size())) {
+                if (t.read(w)) continue;
+                if (w.matches("\\d+(\\.\\d+)?")) {
+                    count = Double.parseDouble(w);
+                    continue;
+                }
+                switch (w) {
+                    case "infinite" -> count = Double.POSITIVE_INFINITY;
+                    case "alternate" -> alternate = true;
+                    case "forwards" -> forwards = true;
+                    case "backwards" -> backwards = true;
+                    case "both" -> forwards = backwards = true;
+                    default -> throw new IllegalArgumentException("cannot understand \"" + w + "\"");
+                }
+            }
+            if (t.millis <= 0) throw new IllegalArgumentException("it needs a duration, such as 300ms");
+            out.add(new Style.Play(name, t.millis, t.delay, count, alternate, forwards, backwards, t.curve, String.join(" ", p)));
+        }
+        return out;
+    }
+
+    /** Duration, delay and curve, as {@code transition} and {@code animation} write them. */
+    private static final class Timing {
+        double millis = -1, delay;
+        Curve curve = Curve.EASE;
+
+        /** False if the word is something else. */
+        boolean read(String w) {
+            if (w.startsWith("spring(")) {
+                String[] a = w.substring(7, w.length() - 1).split("\\s*,\\s*");
+                double stiffness = Double.parseDouble(a[0]), damping = a.length > 1 ? Double.parseDouble(a[1]) : 20;
+                Physics.Spring s = new Physics.Spring(1, stiffness, damping, 0, 1, 0, 0.001, 0.01);
+                double seconds = 0;
+                while (seconds < 5 && !s.done(seconds)) seconds += 1 / 120.0;
+                double total = seconds;
+                millis = total * 1000;
+                curve = t -> t >= 1 ? 1 : s.x(t * total);
+                return true;
+            }
+            if (w.startsWith("cubic-bezier(")) {
+                String[] a = w.substring(13, w.length() - 1).split("\\s*,\\s*");
+                curve = Curve.cubicBezier(Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]));
+                return true;
+            }
+            if (w.matches("-?[\\d.]+m?s")) {
+                double t = w.endsWith("ms") ? Double.parseDouble(w.substring(0, w.length() - 2)) : Double.parseDouble(w.substring(0, w.length() - 1)) * 1000;
+                if (millis >= 0) {
+                    delay = t;
+                } else {
+                    if (t < 0) throw new IllegalArgumentException("a duration cannot be negative");
+                    millis = t;
+                }
+                return true;
+            }
+            Curve named = switch (w) {
+                case "linear" -> Curve.LINEAR;
+                case "ease" -> Curve.EASE;
+                case "ease-in" -> Curve.EASE_IN;
+                case "ease-out" -> Curve.EASE_OUT;
+                case "ease-in-out" -> Curve.EASE_IN_OUT;
+                default -> null;
+            };
+            if (named != null) curve = named;
+            return named != null;
+        }
     }
 }

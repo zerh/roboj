@@ -45,7 +45,7 @@ final class Phone extends JComponent implements Window {
     final Project project;
     private final Consumer<String> status;
     Device device = Device.IPHONE;
-    boolean dark;
+    boolean dark, reduceMotion;
     private final DesktopPlatform platform;
     private UI ui;
     private ClassLoader loader;
@@ -252,6 +252,13 @@ final class Phone extends JComponent implements Window {
     void setDark(boolean on) {
         dark = on;
         guard(() -> ui.dark(on));
+        repaint();
+    }
+
+    /** As if the person had asked the phone for less motion. */
+    void toggleMotion() {
+        reduceMotion = !reduceMotion;
+        note(reduceMotion ? "Less motion: animations do not play" : "Animations play again");
         repaint();
     }
 

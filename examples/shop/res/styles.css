@@ -12,7 +12,9 @@
 .thumb  { width: 48; height: 48; border-radius: 10; }
 .photo  { height: 190; border-radius: 12; }
 .no-photo      { background: var(--background); justify-content: center; }
-.no-photo-icon { color: var(--muted); width: 20; height: 20; }
+.no-photo-icon { color: var(--muted); width: 20; height: 20; animation: hint 1400ms ease-in-out 3; }
+
+@keyframes hint { 50% { opacity: 0.4; } }
 
 .card, .card-column {
   background: var(--surface);
