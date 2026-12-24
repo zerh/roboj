@@ -9,7 +9,7 @@ final class Overlay {
     final Runnable onClose;
     float progress;
     boolean closing;
-    UI.Animation anim;
+    Animation anim;
 
     Overlay(Kind kind, Component panel, Runnable onClose) {
         this.kind = kind;

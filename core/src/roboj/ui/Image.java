@@ -11,7 +11,7 @@ import roboj.platform.Bitmap;
  * Image from {@code res/}, the internet or the camera. With only {@code width} or {@code height}
  * it keeps its proportions; with both, {@code object-fit} decides whether to crop or fit.
  */
-public class Image extends Component {
+public class Image extends Fluent<Image> {
     private static final int MAX_SIDE = 1600;
     private static final Map<String, Bitmap> CACHE = new LinkedHashMap<>(32, 0.75f, true) {
         @Override

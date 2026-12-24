@@ -1,7 +1,7 @@
 package roboj.ui;
 
 /** Content that scrolls when it does not fit. Takes the free space. */
-public class ScrollView extends Scroller {
+public class ScrollView extends Scroller<ScrollView> {
     private final Component content;
 
     public ScrollView(Component... items) {

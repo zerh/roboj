@@ -2,6 +2,6 @@ package roboj.ui;
 
 /** Entry point of the app. */
 public abstract class App {
-    /** First screen. */
-    public abstract Screen start();
+    /** What the app shows first: a {@link Screen} or an {@link AppLayout}. */
+    public abstract Page start();
 }

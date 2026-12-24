@@ -3,6 +3,7 @@ package roboj.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /**
@@ -21,7 +22,7 @@ import roboj.signal.Signal;
  * }
  * </pre>
  */
-public abstract class AppLayout extends Screen {
+public abstract class AppLayout extends Page {
     private static final float WIDE = 700, SIDE = 250;
 
     private final List<Tab> tabs = new ArrayList<>();
@@ -41,8 +42,7 @@ public abstract class AppLayout extends Screen {
     }
 
     /** Name of the app, at the top of the side menu. */
-    @Override
-    protected void title(String text) {
+    protected final void title(String text) {
         name = text;
         rebuild();
     }
@@ -158,7 +158,7 @@ public abstract class AppLayout extends Screen {
     void arrange() {}
 
     /** Menu container. Its background reaches the window edges, behind the system bars. */
-    private final class Menu extends Container {
+    private final class Menu extends Container<Menu> {
         Menu() {
             super(false);
         }
@@ -203,7 +203,7 @@ public abstract class AppLayout extends Screen {
         @Override
         void paintContent(Canvas c) {
             int bg = visual(Prop.BACKGROUND_COLOR, 0), line = ui.theme.color("--border");
-            float top = ui.insetTop(), bottom = ui.insetBottom();
+            float top = ui.insetTop, bottom = ui.insetBottom;
             if (isBar()) {
                 c.fillRect(0, h, w, bottom, bg);
                 c.fillRect(0, 0, w, 1, line);
@@ -216,7 +216,7 @@ public abstract class AppLayout extends Screen {
     }
 
     /** A tab drawn in the bottom bar. */
-    private final class TabButton extends Component {
+    private final class TabButton extends Fluent<TabButton> {
         private final Tab tab;
         private final int index;
 

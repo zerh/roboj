@@ -22,7 +22,7 @@
   <span class="lang"><a href="../../guide/" lang="en" hreflang="en">EN</a><a href="../../es/guide/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><a href="#empezar">Empezar</a><a href="#tu-proyecto">Tu proyecto</a><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#applayout">AppLayout</a><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#estilos">Estilos</a><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#red-y-segundo-plano">Red y segundo plano</a><a href="#pruebas">Pruebas</a><a href="#en-el-telefono">En el teléfono</a><a href="#java-25-en-los-telefonos">Java 25 en los teléfonos</a><a href="#arquitectura">Arquitectura</a><a href="#vs-code">VS Code</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><a href="#empezar">Empezar</a><a href="#tu-proyecto">Tu proyecto</a><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#applayout">AppLayout</a><a href="#componentes">Componentes</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#estilos">Estilos</a><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#red-y-segundo-plano">Red y segundo plano</a><a href="#pruebas">Pruebas</a><a href="#en-el-telefono">En el teléfono</a><a href="#java-25-en-los-telefonos">Java 25 en los teléfonos</a><a href="#arquitectura">Arquitectura</a><a href="#vs-code">VS Code</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><section id="empezar"><h2>Empezar</h2><p>Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25.</p>
 <p>En macOS y Linux:</p>
 <div class="block"><pre tabindex="0"><code>curl -fsSL https://zerh.github.io/roboj/install.sh | sh</code></pre></div>
@@ -202,8 +202,21 @@ roboj dev</code></pre></div>
 .enabled(() -&gt; !name.get().isBlank())
 .onTap(() -&gt; ...)
 .grow()                                      <span class="note">// ocupa el espacio libre</span>
-.label(<span class="str">"Quitar producto"</span>)                    <span class="note">// para lectores de pantalla</span></code></pre></div>
-<p>Para hacer tu propio componente, extiende <code>Row</code> o <code>Column</code> y agrega lo que contiene.</p></section><section id="listas"><h2>Listas</h2><p><code>ListView</code> solo crea las filas que se ven, así que mil elementos se desplazan como diez. La clave dice qué fila es cuál; al cambiar la lista, las filas se deslizan a su lugar.</p>
+.label(<span class="str">"Quitar producto"</span>)                    <span class="note">// para lectores de pantalla</span></code></pre></div></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>.</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
+    <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
+        content(<span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Text</span>(name).grow(),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MINUS</span>, () -&gt; count.update(n -&gt; n - 1)),
+            <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">""</span> + count.get()),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; count.update(n -&gt; n + 1))
+        ));
+    }
+}
+
+<span class="kw">new</span> <span class="type">Counter</span>(<span class="str">"Café"</span>, coffees).addClass(<span class="str">"wide"</span>);</code></pre></div>
+<p>Por dentro es privado: quien usa <code>Counter</code> no puede agregarle nada ni desarmarlo, solo llamar los métodos que tú escribas. En <code>styles.css</code> tiene su propio nombre: <code>Counter { padding: 12 }</code>.</p>
+<p>Dentro también tienes <code>bind(() -&gt; ...)</code>, que se repite cuando cambia un signal que lee, <code>onMount()</code>, <code>onUnmount()</code>, <code>navigate</code>, <code>back</code> y <code>toast</code>.</p></section><section id="listas"><h2>Listas</h2><p><code>ListView</code> solo crea las filas que se ven, así que mil elementos se desplazan como diez. La clave dice qué fila es cuál; al cambiar la lista, las filas se deslizan a su lugar.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
     <span class="kw">new</span> <span class="type">Row</span>(
         <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
@@ -216,7 +229,7 @@ roboj dev</code></pre></div>
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; terms = signal(<span class="kw">false</span>);
 
 add(
-    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Correo"</span>).keyboard(<span class="type">TextField</span>.<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Correo"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Contraseña"</span>).password().bind(password),
     <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notas"</span>).bind(notes),
     <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>)).bind(size),

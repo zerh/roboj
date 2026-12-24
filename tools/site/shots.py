@@ -32,7 +32,7 @@ def run(name, java, css, lang, steps):
     (d / 'src').mkdir(parents=True)
     (d / 'res').mkdir()
     (d / 'src' / f'{MAIN[name]}.java').write_text(IMPORTS + java + (EXTRA if name == 'layout' else ''))
-    (d / 'src/Start.java').write_text(f'public class Start extends roboj.ui.App {{ public roboj.ui.Screen start() {{ return new {MAIN[name]}(); }} }}')
+    (d / 'src/Start.java').write_text(f'public class Start extends roboj.ui.App {{ public roboj.ui.Page start() {{ return new {MAIN[name]}(); }} }}')
     (d / 'res/styles.css').write_text(css)
     for png in (HERE / 'samples' / name).glob('*.png'):
         shutil.copy(png, d / 'res')

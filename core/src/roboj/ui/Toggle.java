@@ -2,15 +2,16 @@ package roboj.ui;
 
 import java.util.function.Consumer;
 import roboj.anim.Curve;
+import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /** Base of {@link Checkbox} and {@link Switch}: something on or off, with a label. */
-abstract class Toggle extends Component {
+abstract class Toggle<S extends Toggle<S>> extends Fluent<S> {
     final String text;
     boolean on;
     float progress;
     private Consumer<Boolean> change;
-    private UI.Animation anim;
+    private Animation anim;
 
     Toggle(String text, boolean on, Consumer<Boolean> change) {
         this.text = text;
@@ -24,9 +25,11 @@ abstract class Toggle extends Component {
         };
     }
 
-    final void link(Signal<Boolean> signal) {
+    /** Binds it to a signal, in both directions. */
+    public S bind(Signal<Boolean> signal) {
         change = signal::set;
         bind(() -> set(signal.get()));
+        return self();
     }
 
     private void set(boolean next) {

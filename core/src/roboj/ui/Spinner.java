@@ -1,7 +1,9 @@
 package roboj.ui;
 
+import roboj.platform.Words;
+
 /** Loading indicator. */
-public class Spinner extends Component {
+public class Spinner extends Fluent<Spinner> {
     @Override
     void paintContent(Canvas c) {
         float r = Math.min(w, h) / 2 - 2, start = (float) (ui.now() * 0.4 % 360);

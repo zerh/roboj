@@ -20,8 +20,8 @@ public class TextField extends Field<TextField> {
         return this;
     }
 
-    @Override public boolean isPassword() { return password; }
-    @Override public boolean isMultiline() { return false; }
+    @Override boolean isPassword() { return password; }
+    @Override boolean isMultiline() { return false; }
 
     @Override
     String typeName() {

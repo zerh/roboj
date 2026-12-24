@@ -22,7 +22,7 @@ public final class Shots {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             try {
-                phone = new Phone(new Project(Path.of(args[0])), s -> { if (!s.startsWith("Ready")) System.out.println(s); });
+                phone = new Phone(new Project(Path.of(args[0])), s -> { if (s.contains("compile")) System.exit(1); if (!s.startsWith("Ready")) System.out.println(s); });
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }

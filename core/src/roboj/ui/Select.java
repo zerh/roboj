@@ -5,7 +5,7 @@ import java.util.function.Function;
 import roboj.signal.Signal;
 
 /** Field to choose one option from a list. */
-public class Select<T> extends Component {
+public class Select<T> extends Fluent<Select<T>> {
     private final String placeholder;
     private Function<T, String> show = String::valueOf;
     private Signal<T> value = Signal.signal(null);

@@ -65,7 +65,7 @@ final class Theme {
             Screen { background: var(--background); }
             Text { color: var(--text); font-size: 16; line-height: 1.4; }
             Row { gap: 8; align-items: center; }
-            Column { gap: 8; }
+            Column, Dynamic { gap: 8; }
             Button {
               background: var(--primary); color: var(--on-primary); font-size: 16; font-weight: 600;
               padding: 0 18; height: 44; border-radius: 10; text-align: center;

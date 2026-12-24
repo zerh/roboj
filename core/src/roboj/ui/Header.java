@@ -1,8 +1,10 @@
 package roboj.ui;
 
+import roboj.platform.Words;
+
 /** Top bar of a screen, with the back button when needed. */
-final class Header extends Row {
-    private static final class Back extends Component {
+final class Header extends Box<Header> {
+    private static final class Back extends Fluent<Back> {
         Back() {
             style("width: 40; height: 44; color: var(--primary)");
             onTap(() -> back());
@@ -28,7 +30,16 @@ final class Header extends Row {
     }
 
     Header(String title) {
-        add(new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(Words.say("Menú", "Menu")), new Back().visible(() -> ui != null && ui.depth() > 1), new HeaderTitle(title).style("margin: 0 8"));
+        super(true);
+        put(
+                new Button(Icon.MENU, () -> layout().openDrawer()).addClass("header-menu").label(Words.say("Menú", "Menu")),
+                new Back().visible(() -> ui != null && ui.depth() > 1),
+                new HeaderTitle(title).style("margin: 0 8"));
+    }
+
+    @Override
+    String typeName() {
+        return "Header";
     }
 
     /** The AppLayout that contains this screen, or null. */

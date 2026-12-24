@@ -6,10 +6,11 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.time.format.TextStyle;
 import java.util.Locale;
+import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /** Date field with a calendar. */
-public class DatePicker extends Component {
+public class DatePicker extends Fluent<DatePicker> {
     private final String placeholder;
     private Signal<LocalDate> value = Signal.signal(null);
 

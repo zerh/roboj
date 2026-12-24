@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Supplier;
 
 /** Space to draw by hand: charts, gauges, animations. */
-public class Drawing extends Component {
+public class Drawing extends Fluent<Drawing> {
     private Painter painter;
 
     public Drawing(Painter painter) {

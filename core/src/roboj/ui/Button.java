@@ -3,7 +3,7 @@ package roboj.ui;
 import java.util.function.Supplier;
 
 /** Button with text, an icon or both. */
-public class Button extends Component {
+public class Button extends Fluent<Button> {
     private String text = "";
     private Icon icon;
 

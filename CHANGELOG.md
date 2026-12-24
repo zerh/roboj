@@ -1,0 +1,44 @@
+# Changelog
+
+RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
+
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- `Composite`, the base for your own components: it hides what it is made of and has its own name in `styles.css`.
+- `Page`, the common type of `Screen` and `AppLayout`. `App.start()` returns it and `navigate` accepts it.
+
+### Changed
+
+- **Breaking:** only a screen can add to itself. `add` and `remove` are now protected in `Screen`, and `add` in `Dialog`.
+- **Breaking:** `AppLayout` and `Dynamic` no longer have `add`, `remove` or `removeAll`. `AppLayout` is no longer a `Screen`, so it cannot be the content of a `Tab`.
+- **Breaking:** `TextField.Keyboard` is now `Keyboard`.
+- **Breaking:** `Component` can no longer be extended directly. Use `Composite`, or `Drawing` to paint.
+- `addClass`, `style`, `grow` and the other common methods return the component's own type, so they can be chained in any order: `new TextField("Name").addClass("wide").bind(name)`.
+- The message about a denied permission says which one it is, also in English.
+
+### Removed
+
+- **Breaking:** what only the platforms used is out of the way of apps: `Device`, `Words`, and the editing methods of `TextField` and `TextArea`.
+
+## [0.3.1] - 2026-12-24
+
+### Changed
+
+- Runs with Java 21 to 25. Before, it required 25.
+- Installers use the JDK already on the machine.
+- Error messages in the simulator break between words.
+
+### Fixed
+
+- After a reboot, the simulator could delete the newest build instead of the oldest.
+- On Windows, `roboj` works inside a project when Java is not in the `PATH`.
+
+## [0.3.0] - 2026-12-24
+
+First release with installers for macOS, Linux and Windows.
+
+[0.4.0]: https://github.com/zerh/roboj/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/zerh/roboj/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/zerh/roboj/releases/tag/v0.3.0

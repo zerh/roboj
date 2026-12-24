@@ -3,12 +3,12 @@ package shop;
 import roboj.ui.App;
 import roboj.ui.AppLayout;
 import roboj.ui.Icon;
-import roboj.ui.Screen;
+import roboj.ui.Page;
 import roboj.ui.Tab;
 
 public class Shop extends App {
     @Override
-    public Screen start() {
+    public Page start() {
         return new MainLayout();
     }
 

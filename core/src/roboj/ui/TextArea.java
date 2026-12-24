@@ -10,8 +10,7 @@ public class TextArea extends Field<TextArea> {
         super(placeholder);
     }
 
-    @Override public boolean isPassword() { return false; }
-    @Override public boolean isMultiline() { return true; }
+    @Override boolean isMultiline() { return true; }
 
     @Override
     String typeName() {

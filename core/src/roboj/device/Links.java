@@ -1,7 +1,7 @@
 package roboj.device;
 
-import roboj.ui.Device;
-import roboj.ui.Words;
+import roboj.platform.Services;
+import roboj.platform.Words;
 
 /** Opens addresses outside the app: {@code https:}, {@code tel:}, {@code mailto:}... */
 public interface Links {
@@ -9,6 +9,6 @@ public interface Links {
     boolean launch(String url);
 
     static void open(String url) {
-        if (!Device.platform().links().launch(url)) Device.toast(Words.say("No se pudo abrir ", "Could not open ") + url);
+        if (!Services.platform().links().launch(url)) Services.toast(Words.say("No se pudo abrir ", "Could not open ") + url);
     }
 }

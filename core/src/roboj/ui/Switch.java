@@ -1,21 +1,15 @@
 package roboj.ui;
 
 import java.util.function.Consumer;
-import roboj.signal.Signal;
 
 /** Sliding switch. */
-public class Switch extends Toggle {
+public class Switch extends Toggle<Switch> {
     public Switch(String label) {
         super(label, false, null);
     }
 
     public Switch(String label, boolean on, Consumer<Boolean> onChange) {
         super(label, on, onChange);
-    }
-
-    public Switch bind(Signal<Boolean> value) {
-        link(value);
-        return this;
     }
 
     @Override

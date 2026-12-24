@@ -1,9 +1,9 @@
 package roboj.platform;
 
+import roboj.ui.Keyboard;
+
 /** A RoboJ text field, as seen by the platform that edits it. */
 public interface Editable {
-    enum Keyboard { TEXT, NUMBER, EMAIL, PHONE, URL }
-
     String value();
     String placeholder();
     boolean isPassword();

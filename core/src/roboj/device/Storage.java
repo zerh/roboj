@@ -7,7 +7,7 @@ import java.util.function.Function;
 import roboj.signal.Effect;
 import roboj.signal.ListSignal;
 import roboj.signal.Signal;
-import roboj.ui.Device;
+import roboj.platform.Services;
 
 /**
  * Data that survives closing the app. It is private to the app but not encrypted: do not store
@@ -25,11 +25,11 @@ public interface Storage {
     // ---- direct use ----
 
     static byte[] read(String name) {
-        return Device.platform().storage().load(name);
+        return Services.platform().storage().load(name);
     }
 
     static void write(String name, byte[] data) {
-        Device.platform().storage().store(name, data);
+        Services.platform().storage().store(name, data);
     }
 
     static void remove(String name) {

@@ -1,6 +1,6 @@
 package roboj.device;
 
-import roboj.ui.Device;
+import roboj.platform.Services;
 
 /** The system share menu. */
 public interface Share {
@@ -8,10 +8,10 @@ public interface Share {
     void open(String text, Photo photo);
 
     static void text(String text) {
-        Device.platform().share().open(text, null);
+        Services.platform().share().open(text, null);
     }
 
     static void photo(Photo photo) {
-        Device.platform().share().open(null, photo);
+        Services.platform().share().open(null, photo);
     }
 }

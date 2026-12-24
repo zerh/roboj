@@ -8,7 +8,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 import roboj.ui.Tasks;
-import roboj.ui.Words;
+import roboj.platform.Words;
 
 /** Web requests in the background. The answer arrives on the UI thread. */
 public final class Http {

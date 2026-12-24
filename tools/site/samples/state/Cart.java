@@ -16,15 +16,14 @@ public class Cart extends Screen {
     }
 }
 
-class Line extends Row {
+class Line extends Composite {
     Line(String name, Signal<Integer> count) {
-        add(
+        content(new Row(
             new Text(name).grow(),
             new Button(Icon.MINUS, () -> count.update(n -> n - 1))
                 .addClass("step").enabled(() -> count.get() > 0),
             new Text(() -> "" + count.get()).addClass("count"),
             new Button(Icon.PLUS, () -> count.update(n -> n + 1)).addClass("step")
-        );
-        addClass("line");
+        ));
     }
 }

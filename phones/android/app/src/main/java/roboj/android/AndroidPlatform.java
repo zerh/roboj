@@ -42,7 +42,7 @@ import roboj.platform.Resources;
 import roboj.platform.TextInput;
 import roboj.platform.Texts;
 import roboj.platform.Window;
-import roboj.ui.Words;
+import roboj.platform.Words;
 
 /** {@link Platform} for Android. */
 final class AndroidPlatform implements Platform {

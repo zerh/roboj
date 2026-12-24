@@ -141,7 +141,28 @@ All of them accept:
 .label("Remove item")                        // for screen readers
 ```
 
-To make your own component, extend `Row` or `Column` and add what it contains.
+## Your own components
+
+Extend `Composite` and say what it shows with `content(...)`.
+
+```java
+public class Counter extends Composite {
+    public Counter(String name, Signal<Integer> count) {
+        content(new Row(
+            new Text(name).grow(),
+            new Button(Icon.MINUS, () -> count.update(n -> n - 1)),
+            new Text(() -> "" + count.get()),
+            new Button(Icon.PLUS, () -> count.update(n -> n + 1))
+        ));
+    }
+}
+
+new Counter("Coffee", coffees).addClass("wide");
+```
+
+The inside is private: whoever uses `Counter` cannot add to it or take it apart, only call the methods you write. In `styles.css` it has its own name: `Counter { padding: 12 }`.
+
+Inside it you also have `bind(() -> ...)`, which runs again when a signal it reads changes, `onMount()`, `onUnmount()`, `navigate`, `back` and `toast`.
 
 ## Lists
 
@@ -168,7 +189,7 @@ private final Signal<LocalDate> date = signal(null);
 private final Signal<Boolean> terms = signal(false);
 
 add(
-    new TextField("Email").keyboard(TextField.Keyboard.EMAIL).bind(email),
+    new TextField("Email").keyboard(Keyboard.EMAIL).bind(email),
     new TextField("Password").password().bind(password),
     new TextArea("Notes").bind(notes),
     new Select<>("Size", List.of("S", "M", "L")).bind(size),

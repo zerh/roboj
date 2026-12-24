@@ -29,12 +29,12 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Window;
+import roboj.platform.Key;
 import roboj.ui.App;
 import roboj.ui.AppLayout;
 import roboj.ui.CssException;
 import roboj.ui.Font;
-import roboj.ui.Screen;
-import roboj.ui.TextField;
+import roboj.ui.Page;
 import roboj.ui.UI;
 
 /** The simulated phone: loads the app, draws it and passes it mouse and keyboard. */
@@ -144,9 +144,9 @@ final class Phone extends JComponent implements Window {
             UI next = new UI(platform, project.css(), dark);
             applySize(next);
             if (keepState && ui != null) copyStatics(classes, fresh);
-            List<Screen> screens = new ArrayList<>();
+            List<Page> screens = new ArrayList<>();
             screens.add(app.start());
-            if (keepState && ui != null) restoreScreens(ui.screens(), screens, fresh);
+            if (keepState && ui != null) restoreScreens(ui.pages(), screens, fresh);
             if (ui != null) ui.dispose();
             ui = next;
             loader = fresh;
@@ -175,14 +175,14 @@ final class Phone extends JComponent implements Window {
         }
     }
 
-    private static void restoreScreens(List<Screen> old, List<Screen> fresh, ClassLoader loader) {
+    private static void restoreScreens(List<Page> old, List<Page> fresh, ClassLoader loader) {
         for (int i = 0; i < old.size(); i++) {
-            Screen before = old.get(i);
+            Page before = old.get(i);
             if (i > 0) {
                 try {
                     Constructor<?> make = Class.forName(before.getClass().getName(), true, loader).getDeclaredConstructor();
                     make.setAccessible(true);
-                    fresh.add((Screen) make.newInstance());
+                    fresh.add((Page) make.newInstance());
                 } catch (ReflectiveOperationException e) {
                     return; // Needs data to be created: go back to the previous screen.
                 }
@@ -308,20 +308,20 @@ final class Phone extends JComponent implements Window {
         boolean mac = System.getProperty("os.name").startsWith("Mac");
         boolean command = (e.getModifiersEx() & Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()) != 0;
         boolean word = mac ? (e.getModifiersEx() & InputEvent.ALT_DOWN_MASK) != 0 : e.isControlDown();
-        TextField.Key key = switch (e.getKeyCode()) {
-            case KeyEvent.VK_LEFT -> mac && command ? TextField.Key.HOME : word ? TextField.Key.WORD_LEFT : TextField.Key.LEFT;
-            case KeyEvent.VK_RIGHT -> mac && command ? TextField.Key.END : word ? TextField.Key.WORD_RIGHT : TextField.Key.RIGHT;
-            case KeyEvent.VK_UP -> TextField.Key.UP;
-            case KeyEvent.VK_DOWN -> TextField.Key.DOWN;
-            case KeyEvent.VK_HOME -> TextField.Key.HOME;
-            case KeyEvent.VK_END -> TextField.Key.END;
-            case KeyEvent.VK_BACK_SPACE -> word ? TextField.Key.WORD_BACKSPACE : TextField.Key.BACKSPACE;
-            case KeyEvent.VK_DELETE -> TextField.Key.DELETE;
-            case KeyEvent.VK_ENTER -> TextField.Key.ENTER;
-            case KeyEvent.VK_A -> command ? TextField.Key.SELECT_ALL : null;
-            case KeyEvent.VK_C -> command ? TextField.Key.COPY : null;
-            case KeyEvent.VK_X -> command ? TextField.Key.CUT : null;
-            case KeyEvent.VK_V -> command ? TextField.Key.PASTE : null;
+        Key key = switch (e.getKeyCode()) {
+            case KeyEvent.VK_LEFT -> mac && command ? Key.HOME : word ? Key.WORD_LEFT : Key.LEFT;
+            case KeyEvent.VK_RIGHT -> mac && command ? Key.END : word ? Key.WORD_RIGHT : Key.RIGHT;
+            case KeyEvent.VK_UP -> Key.UP;
+            case KeyEvent.VK_DOWN -> Key.DOWN;
+            case KeyEvent.VK_HOME -> Key.HOME;
+            case KeyEvent.VK_END -> Key.END;
+            case KeyEvent.VK_BACK_SPACE -> word ? Key.WORD_BACKSPACE : Key.BACKSPACE;
+            case KeyEvent.VK_DELETE -> Key.DELETE;
+            case KeyEvent.VK_ENTER -> Key.ENTER;
+            case KeyEvent.VK_A -> command ? Key.SELECT_ALL : null;
+            case KeyEvent.VK_C -> command ? Key.COPY : null;
+            case KeyEvent.VK_X -> command ? Key.CUT : null;
+            case KeyEvent.VK_V -> command ? Key.PASTE : null;
             default -> null;
         };
         if (key == null) return;

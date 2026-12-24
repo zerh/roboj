@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import javax.tools.ToolProvider;
 import roboj.anim.Physics;
 import roboj.lower.PhoneBuild;
+import roboj.platform.Key;
 import roboj.signal.Effect;
 import roboj.signal.Reactive;
 import roboj.testing.FakePlatform;
@@ -62,17 +63,17 @@ public final class AllTests {
         final UI ui;
         double t;
 
-        Rig(String css, Screen screen) {
+        Rig(String css, Page screen) {
             this(css, screen, new FakePlatform());
         }
 
-        Rig(String css, Screen screen, FakePlatform platform) {
+        Rig(String css, Page screen, FakePlatform platform) {
             host = platform;
             ui = new UI(host, css, false);
             ui.resize(400, 800, 0, 0);
             ui.start(new App() {
                 @Override
-                public Screen start() {
+                public Page start() {
                     return screen;
                 }
             });
@@ -255,19 +256,19 @@ public final class AllTests {
             Rig r = new Rig("", new TestScreen(f));
             r.tap(f);
             r.ui.type("hola mundo");
-            r.ui.key(TextField.Key.WORD_BACKSPACE, false);
+            r.ui.key(Key.WORD_BACKSPACE, false);
             eq(value.get(), "hola ");
-            r.ui.key(TextField.Key.BACKSPACE, false);
-            r.ui.key(TextField.Key.HOME, false);
-            r.ui.key(TextField.Key.RIGHT, true);
-            r.ui.key(TextField.Key.CUT, false);
+            r.ui.key(Key.BACKSPACE, false);
+            r.ui.key(Key.HOME, false);
+            r.ui.key(Key.RIGHT, true);
+            r.ui.key(Key.CUT, false);
             eq(value.get(), "ola");
             eq(r.host.clipboard, "h");
-            r.ui.key(TextField.Key.END, false);
-            r.ui.key(TextField.Key.PASTE, false);
+            r.ui.key(Key.END, false);
+            r.ui.key(Key.PASTE, false);
             r.ui.type("😀");
             eq(value.get(), "olah😀");
-            r.ui.key(TextField.Key.BACKSPACE, false);
+            r.ui.key(Key.BACKSPACE, false);
             eq(value.get(), "olah");
             value.set("nuevo");
             r.ui.type("!");
@@ -359,7 +360,7 @@ public final class AllTests {
             r.drag(5, 400, 300, 400, 10);
             r.lift(300, 400);
             r.run(600);
-            eq(r.ui.screens(), List.of(first));
+            eq(r.ui.pages(), List.of(first));
             eq(second.ui == null, true);
             r.ui.push(third);
             r.run(600);
@@ -413,14 +414,14 @@ public final class AllTests {
             r.ui.type("uno dos tres cuatro");
             r.run(20);
             eq(a.h, 30f);
-            r.ui.key(Field.Key.UP, false);
-            r.ui.key(Field.Key.HOME, false);
+            r.ui.key(Key.UP, false);
+            r.ui.key(Key.HOME, false);
             r.ui.type("X");
             eq(value.get(), "uno dos Xtres cuatro");
-            r.ui.key(Field.Key.ENTER, false);
+            r.ui.key(Key.ENTER, false);
             eq(value.get(), "uno dos X\ntres cuatro");
-            r.ui.key(Field.Key.DOWN, false);
-            r.ui.key(Field.Key.END, false);
+            r.ui.key(Key.DOWN, false);
+            r.ui.key(Key.END, false);
             r.ui.type("!");
             eq(value.get().endsWith("cuatro!"), true);
         });
@@ -431,7 +432,7 @@ public final class AllTests {
             TextField f = new TextField("x").bind(value);
             Rig r = new Rig("", new TestScreen(f), phone);
             r.tap(f);
-            eq(phone.editing == f, true);
+            eq(phone.editing == f.editable, true);
             phone.editing.nativeChange("abc");
             eq(value.get(), "abc");
             r.ui.blur();
@@ -558,6 +559,52 @@ public final class AllTests {
             eq(copied, List.of(first, two.screen()));
             eq(next.selected().text, "Two");
         });
+        test("Composite: own style name, own margins and content nobody else reaches", () -> {
+            class Badge extends Composite {
+                Badge(Component inside) {
+                    content(inside);
+                }
+            }
+            Component inside = new Divider().style("height: 20; margin: 5 10");
+            Badge badge = new Badge(inside).grow() instanceof Badge b ? b : null;
+            Component side = new Divider().style("width: 100; height: 10");
+            new Rig("Badge { padding: 3 } Row { gap: 0 }", new TestScreen(new Row(badge, side)));
+            eq(badge.w, 300f);
+            eq(badge.h, 36f);
+            eq(inside.x, 13f);
+            eq(inside.y, 8f);
+            eq(inside.w, 274f);
+            try {
+                badge.content(new Divider());
+            } catch (IllegalStateException e) {
+                return;
+            }
+            throw new AssertionError("should accept only one content");
+        });
+        test("encapsulation: what an app can and cannot write", () -> {
+            for (String code : List.of(
+                    "new TextField(\"a\").addClass(\"x\").style(\"gap: 1\").grow().bind(text)",
+                    "new Checkbox(\"a\").addClass(\"x\").bind(on)",
+                    "new Select<>(\"a\", java.util.List.of(\"b\")).grow().bind(text)",
+                    "new Row().addClass(\"x\").add(new Text(\"a\"))",
+                    "new TextField(\"a\").keyboard(Keyboard.EMAIL)",
+                    "new Mine().addClass(\"x\").visible(() -> true)")) {
+                if (!compiles(code)) throw new AssertionError("should compile: " + code);
+            }
+            for (String code : List.of(
+                    "layout.add(new Text(\"a\"))",
+                    "screen.add(new Text(\"a\"))",
+                    "new Dynamic(() -> null).add(new Text(\"a\"))",
+                    "new Mine().content(new Text(\"a\"))",
+                    "new Mine().add(new Text(\"a\"))",
+                    "new Button(\"a\", () -> {}).add(new Text(\"a\"))",
+                    "new TextField(\"a\").nativeChange(\"b\")",
+                    "new Tab(\"a\", Icon.BOX, () -> layout)",
+                    "new Component() {}",
+                    "new Row().x")) {
+                if (compiles(code)) throw new AssertionError("should not compile: " + code);
+            }
+        });
         test("SVG icons", () -> {
             for (Icon i : Icon.values()) {
                 float[] box = {99, 99, -99, -99};
@@ -596,6 +643,18 @@ public final class AllTests {
 
         System.out.println(passed + " tests passed" + (failed > 0 ? ", " + failed + " failed" : ""));
         System.exit(failed > 0 ? 1 : 0);
+    }
+
+    /** Compiles an expression as an app would, outside RoboJ's packages. */
+    private static boolean compiles(String expression) throws Exception {
+        Path dir = Files.createTempDirectory("roboj"), src = dir.resolve("Use.java");
+        Files.writeString(src, """
+                import roboj.signal.Signal;
+                import roboj.ui.*;
+                class Use {
+                    static class Mine extends Composite { Mine() { content(new Row()); } }
+                    Object use(Signal<String> text, Signal<Boolean> on, AppLayout layout, Screen screen) { return\s""" + expression + "; }\n}\n");
+        return ToolProvider.getSystemJavaCompiler().run(null, null, new ByteArrayOutputStream(), "-proc:none", "-cp", "build/classes", "-d", dir.toString(), src.toString()) == 0;
     }
 
     private static void java25() throws Exception {

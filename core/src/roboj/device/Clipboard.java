@@ -1,6 +1,6 @@
 package roboj.device;
 
-import roboj.ui.Device;
+import roboj.platform.Services;
 
 /** System clipboard. */
 public interface Clipboard {
@@ -10,10 +10,10 @@ public interface Clipboard {
     void write(String text);
 
     static void copy(String text) {
-        Device.platform().clipboard().write(text);
+        Services.platform().clipboard().write(text);
     }
 
     static String paste() {
-        return Device.platform().clipboard().read();
+        return Services.platform().clipboard().read();
     }
 }

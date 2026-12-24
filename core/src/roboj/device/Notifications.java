@@ -1,8 +1,8 @@
 package roboj.device;
 
 import java.time.Duration;
-import roboj.ui.Device;
-import roboj.ui.Words;
+import roboj.platform.Services;
+import roboj.platform.Words;
 
 /** Local notifications. The permission is requested by itself, the first time. */
 public interface Notifications {
@@ -18,10 +18,10 @@ public interface Notifications {
 
     /** Shows it later, even if the app is closed. */
     static void after(Duration delay, String title, String body) {
-        Device.platform().notifications().post(title, body, Math.max(0, delay.toMillis()), Device.answer(Words.say("las notificaciones", "notifications"), v -> {}));
+        Services.platform().notifications().post(title, body, Math.max(0, delay.toMillis()), Services.answer(Words.say("las notificaciones", "notifications"), v -> {}));
     }
 
     static void cancelAll() {
-        Device.platform().notifications().clearScheduled();
+        Services.platform().notifications().clearScheduled();
     }
 }

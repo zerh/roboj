@@ -1,8 +1,8 @@
 package roboj.device;
 
 import java.util.function.Consumer;
-import roboj.ui.Device;
-import roboj.ui.Words;
+import roboj.platform.Services;
+import roboj.platform.Words;
 
 /**
  * Camera. No permission to declare or request: RoboJ does it when you use it.
@@ -13,6 +13,6 @@ public interface Camera {
     void capture(Answer<Photo> answer);
 
     static void takePhoto(Consumer<Photo> done) {
-        Device.platform().camera().capture(Device.answer(Words.say("la cámara", "the camera"), done));
+        Services.platform().camera().capture(Services.answer(Words.say("la cámara", "the camera"), done));
     }
 }

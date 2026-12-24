@@ -4,9 +4,9 @@ import java.util.function.Supplier;
 import roboj.anim.Curve;
 
 /** Progress between 0 and 1. */
-public class ProgressBar extends Component {
+public class ProgressBar extends Fluent<ProgressBar> {
     private float shown;
-    private UI.Animation anim;
+    private Animation anim;
 
     public ProgressBar(Supplier<Double> value) {
         boolean[] first = {true};

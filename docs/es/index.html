@@ -107,18 +107,17 @@
     }
 }
 
-<span class="kw">class</span> <span class="type">Line</span> <span class="kw">extends</span> <span class="type">Row</span> {
+<span class="kw">class</span> <span class="type">Line</span> <span class="kw">extends</span> <span class="type">Composite</span> {
     <span class="type">Line</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
-        add(
+        content(<span class="kw">new</span> <span class="type">Row</span>(
             <span class="kw">new</span> <span class="type">Text</span>(name).grow(),
             <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MINUS</span>, () -&gt; count.update(n -&gt; n - 1))
                 .addClass(<span class="str">"step"</span>).enabled(() -&gt; count.get() &gt; 0),
             <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">""</span> + count.get()).addClass(<span class="str">"count"</span>),
             <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; count.update(n -&gt; n + 1)).addClass(<span class="str">"step"</span>)
-        );
-        addClass(<span class="str">"line"</span>);
+        ));
     }
-}</code></pre></div><div class="block" role="tabpanel" id="state-f1" aria-labelledby="state-t1" hidden><pre tabindex="0"><code><span class="type">.line</span>  { margin: 6 16; padding: 8 8 8 16; background: var(<span class="kw">--surface</span>); border-radius: 14; }
+}</code></pre></div><div class="block" role="tabpanel" id="state-f1" aria-labelledby="state-t1" hidden><pre tabindex="0"><code><span class="type">Line</span>   { margin: 6 16; padding: 8 8 8 16; background: var(<span class="kw">--surface</span>); border-radius: 14; }
 <span class="type">.count</span> { width: 28; text-align: center; font-weight: 600; }
 <span class="type">.step</span>  { width: 40; height: 40; padding: 0; margin: 0; background: var(<span class="kw">--background</span>); color: var(<span class="kw">--primary</span>); }
 

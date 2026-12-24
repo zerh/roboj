@@ -1,21 +1,15 @@
 package roboj.ui;
 
 import java.util.function.Consumer;
-import roboj.signal.Signal;
 
 /** Checkbox. */
-public class Checkbox extends Toggle {
+public class Checkbox extends Toggle<Checkbox> {
     public Checkbox(String label) {
         super(label, false, null);
     }
 
     public Checkbox(String label, boolean checked, Consumer<Boolean> onChange) {
         super(label, checked, onChange);
-    }
-
-    public Checkbox bind(Signal<Boolean> value) {
-        link(value);
-        return this;
     }
 
     @Override

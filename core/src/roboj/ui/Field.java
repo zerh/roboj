@@ -2,30 +2,21 @@ package roboj.ui;
 
 import java.util.function.Consumer;
 import roboj.platform.Editable;
+import roboj.platform.Key;
 import roboj.signal.Signal;
 
 /** What {@link TextField} and {@link TextArea} have in common. */
-abstract class Field<S extends Field<S>> extends Component implements Editable {
-    /** Editing keys sent by the platform when there is no native field. */
-    public enum Key {
-        LEFT, RIGHT, UP, DOWN, HOME, END, BACKSPACE, DELETE, WORD_LEFT, WORD_RIGHT, WORD_BACKSPACE, ENTER, SELECT_ALL, COPY, CUT, PASTE
-    }
-
+abstract class Field<S extends Field<S>> extends Fluent<S> {
     private final String placeholder;
     String value = "";
     int caret, anchor;
     private double blinkFrom;
-    private Editable.Keyboard keyboard = Editable.Keyboard.TEXT;
+    private Keyboard keyboard = Keyboard.TEXT;
     private Consumer<String> change;
     Runnable submit;
 
     Field(String placeholder) {
         this.placeholder = placeholder;
-    }
-
-    @SuppressWarnings("unchecked")
-    private S self() {
-        return (S) this;
     }
 
     /** Binds the field to a signal, in both directions. */
@@ -41,7 +32,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         return self();
     }
 
-    public S keyboard(Editable.Keyboard type) {
+    public S keyboard(Keyboard type) {
         keyboard = type;
         return self();
     }
@@ -50,36 +41,56 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
         repaint();
     }
 
-    // ---- Editable ----
-
-    @Override public String value() { return value; }
-    @Override public String placeholder() { return placeholder; }
-    @Override public boolean isPassword() { return false; }
-    @Override public Editable.Keyboard keyboardType() { return keyboard; }
-    @Override public float fontSize() { return style.num(Prop.FONT_SIZE, 16); }
-    @Override public float lineHeight() { return fontSize() * style.num(Prop.LINE_HEIGHT, 1.4f); }
-    @Override public int textColor() { return visual(Prop.COLOR, 0xFF000000); }
-
-    @Override
-    public float[] textBounds() {
-        float[] p = windowPosition();
-        return new float[] {p[0] + insetX(), p[1] + insetY(), innerW(), innerH()};
+    final String placeholder() {
+        return placeholder;
     }
 
-    @Override
-    public void nativeChange(String text) {
-        if (text.equals(value)) return;
-        value = text;
-        caret = anchor = text.length();
-        edited();
-        if (change != null) change.accept(text);
+    boolean isPassword() {
+        return false;
     }
 
-    @Override
-    public void submit() {
+    abstract boolean isMultiline();
+
+    final float lineHeight() {
+        return style.num(Prop.FONT_SIZE, 16) * style.num(Prop.LINE_HEIGHT, 1.4f);
+    }
+
+    final int textColor() {
+        return visual(Prop.COLOR, 0xFF000000);
+    }
+
+    private void submitted() {
         if (submit != null) submit.run();
         else if (ui != null) ui.focus(null);
     }
+
+    /** What the platform sees of this field while it edits it. */
+    final Editable editable = new Editable() {
+        @Override public String value() { return value; }
+        @Override public String placeholder() { return placeholder; }
+        @Override public boolean isPassword() { return Field.this.isPassword(); }
+        @Override public boolean isMultiline() { return Field.this.isMultiline(); }
+        @Override public Keyboard keyboardType() { return keyboard; }
+        @Override public float fontSize() { return style.num(Prop.FONT_SIZE, 16); }
+        @Override public float lineHeight() { return Field.this.lineHeight(); }
+        @Override public int textColor() { return Field.this.textColor(); }
+        @Override public void submit() { submitted(); }
+
+        @Override
+        public float[] textBounds() {
+            float[] p = windowPosition();
+            return new float[] {p[0] + insetX(), p[1] + insetY(), innerW(), innerH()};
+        }
+
+        @Override
+        public void nativeChange(String text) {
+            if (text.equals(value)) return;
+            value = text;
+            caret = anchor = text.length();
+            edited();
+            if (change != null) change.accept(text);
+        }
+    };
 
     // ---- built-in editing ----
 
@@ -159,7 +170,7 @@ abstract class Field<S extends Field<S>> extends Component implements Editable {
             }
             case ENTER -> {
                 if (isMultiline()) type("\n");
-                else submit();
+                else submitted();
             }
             case SELECT_ALL -> {
                 anchor = 0;

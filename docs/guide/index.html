@@ -22,7 +22,7 @@
   <span class="lang"><a href="../guide/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../es/guide/" lang="es" hreflang="es">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><a href="#start">Start</a><a href="#your-project">Your project</a><a href="#screens">Screens</a><a href="#state">State</a><a href="#applayout">AppLayout</a><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#styles">Styles</a><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#saving-data">Saving data</a><a href="#network-and-background-work">Network and background work</a><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#java-25-on-phones">Java 25 on phones</a><a href="#architecture">Architecture</a><a href="#vs-code">VS Code</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc"><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><a href="#start">Start</a><a href="#your-project">Your project</a><a href="#screens">Screens</a><a href="#state">State</a><a href="#applayout">AppLayout</a><a href="#components">Components</a><a href="#your-own-components">Your own components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#styles">Styles</a><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#saving-data">Saving data</a><a href="#network-and-background-work">Network and background work</a><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#java-25-on-phones">Java 25 on phones</a><a href="#architecture">Architecture</a><a href="#vs-code">VS Code</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><section id="start"><h2>Start</h2><p>You need a JDK, version 21 or later. RoboJ supports up to Java 25.</p>
 <p>On macOS and Linux:</p>
 <div class="block"><pre tabindex="0"><code>curl -fsSL https://zerh.github.io/roboj/install.sh | sh</code></pre></div>
@@ -202,8 +202,21 @@ roboj dev</code></pre></div>
 .enabled(() -&gt; !name.get().isBlank())
 .onTap(() -&gt; ...)
 .grow()                                      <span class="note">// takes the free space</span>
-.label(<span class="str">"Remove item"</span>)                        <span class="note">// for screen readers</span></code></pre></div>
-<p>To make your own component, extend <code>Row</code> or <code>Column</code> and add what it contains.</p></section><section id="lists"><h2>Lists</h2><p><code>ListView</code> only creates the rows you can see, so a thousand items scroll like ten. The key tells which row is which; rows slide into place when the list changes.</p>
+.label(<span class="str">"Remove item"</span>)                        <span class="note">// for screen readers</span></code></pre></div></section><section id="your-own-components"><h2>Your own components</h2><p>Extend <code>Composite</code> and say what it shows with <code>content(...)</code>.</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
+    <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
+        content(<span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Text</span>(name).grow(),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MINUS</span>, () -&gt; count.update(n -&gt; n - 1)),
+            <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">""</span> + count.get()),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; count.update(n -&gt; n + 1))
+        ));
+    }
+}
+
+<span class="kw">new</span> <span class="type">Counter</span>(<span class="str">"Coffee"</span>, coffees).addClass(<span class="str">"wide"</span>);</code></pre></div>
+<p>The inside is private: whoever uses <code>Counter</code> cannot add to it or take it apart, only call the methods you write. In <code>styles.css</code> it has its own name: <code>Counter { padding: 12 }</code>.</p>
+<p>Inside it you also have <code>bind(() -&gt; ...)</code>, which runs again when a signal it reads changes, <code>onMount()</code>, <code>onUnmount()</code>, <code>navigate</code>, <code>back</code> and <code>toast</code>.</p></section><section id="lists"><h2>Lists</h2><p><code>ListView</code> only creates the rows you can see, so a thousand items scroll like ten. The key tells which row is which; rows slide into place when the list changes.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
     <span class="kw">new</span> <span class="type">Row</span>(
         <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
@@ -216,7 +229,7 @@ roboj dev</code></pre></div>
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; terms = signal(<span class="kw">false</span>);
 
 add(
-    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Email"</span>).keyboard(<span class="type">TextField</span>.<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Email"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Password"</span>).password().bind(password),
     <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notes"</span>).bind(notes),
     <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Size"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>)).bind(size),

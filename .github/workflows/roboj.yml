@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: python3 tools/version.py check
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java test
@@ -78,7 +80,7 @@ jobs:
 
   # A new number in VERSION becomes a release, which is what the installers download.
   release:
-    needs: [test, android]
+    needs: [test, android, ios]
     if: github.event_name == 'push'
     permissions: { contents: write }
     runs-on: ubuntu-latest
@@ -89,4 +91,4 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           tag="v$(cat VERSION)"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" roboj.jar --target "$GITHUB_SHA" --title "RoboJ $(cat VERSION)" --notes "Install or update: https://zerh.github.io/roboj/"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" roboj.jar --target "$GITHUB_SHA" --title "RoboJ $(cat VERSION)" --notes "$(python3 tools/version.py notes)"

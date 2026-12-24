@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import roboj.platform.Texts;
 
 /** Text of one or several lines. */
-public class Text extends Component {
+public class Text extends Fluent<Text> {
     private String text = "";
     private int maxLines = Integer.MAX_VALUE;
     private List<String> lines = List.of();

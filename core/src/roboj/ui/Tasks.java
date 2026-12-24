@@ -5,6 +5,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import roboj.platform.Services;
 import roboj.platform.Window;
 
 /** Background work. The result comes back on the UI thread. */
@@ -50,7 +51,7 @@ public final class Tasks {
     }
 
     public static <T> void run(Callable<T> work, Consumer<T> done, Consumer<Exception> failed) {
-        Window window = Device.platform().window();
+        Window window = Services.platform().window();
         background(() -> {
             try {
                 T result = work.call();

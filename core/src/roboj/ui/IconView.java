@@ -1,7 +1,7 @@
 package roboj.ui;
 
 /** An icon. Its color and size come from {@code color}, {@code width} and {@code height}. */
-public class IconView extends Component {
+public class IconView extends Fluent<IconView> {
     private final Icon icon;
 
     public IconView(Icon icon) {

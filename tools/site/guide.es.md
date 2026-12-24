@@ -141,7 +141,28 @@ Todos aceptan:
 .label("Quitar producto")                    // para lectores de pantalla
 ```
 
-Para hacer tu propio componente, extiende `Row` o `Column` y agrega lo que contiene.
+## Tus propios componentes
+
+Extiende `Composite` y di qué muestra con `content(...)`.
+
+```java
+public class Counter extends Composite {
+    public Counter(String name, Signal<Integer> count) {
+        content(new Row(
+            new Text(name).grow(),
+            new Button(Icon.MINUS, () -> count.update(n -> n - 1)),
+            new Text(() -> "" + count.get()),
+            new Button(Icon.PLUS, () -> count.update(n -> n + 1))
+        ));
+    }
+}
+
+new Counter("Café", coffees).addClass("wide");
+```
+
+Por dentro es privado: quien usa `Counter` no puede agregarle nada ni desarmarlo, solo llamar los métodos que tú escribas. En `styles.css` tiene su propio nombre: `Counter { padding: 12 }`.
+
+Dentro también tienes `bind(() -> ...)`, que se repite cuando cambia un signal que lee, `onMount()`, `onUnmount()`, `navigate`, `back` y `toast`.
 
 ## Listas
 
@@ -168,7 +189,7 @@ private final Signal<LocalDate> date = signal(null);
 private final Signal<Boolean> terms = signal(false);
 
 add(
-    new TextField("Correo").keyboard(TextField.Keyboard.EMAIL).bind(email),
+    new TextField("Correo").keyboard(Keyboard.EMAIL).bind(email),
     new TextField("Contraseña").password().bind(password),
     new TextArea("Notas").bind(notes),
     new Select<>("Talla", List.of("S", "M", "L")).bind(size),

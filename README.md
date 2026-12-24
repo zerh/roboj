@@ -93,6 +93,8 @@ tools/site/ its guide, and the samples whose screens are drawn by the simulator
 java tools/Build.java test    # build roboj.jar and run the tests
 ```
 
+Changes are in the [changelog](CHANGELOG.md). A release is published when `VERSION` goes up.
+
 ## License
 
 [MIT](LICENSE). Scrolling is adapted from Flutter (BSD), icons are from Lucide (ISC), class files are read with ASM (BSD) and the bundled font is Inter (OFL); see [NOTICE](NOTICE). RoboJ is not affiliated with RoboVM, MobiVM, Vaadin, Flutter, Google or Apple.

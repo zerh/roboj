@@ -3,7 +3,7 @@ package roboj.ui;
 import roboj.anim.Physics;
 
 /** Base of everything that scrolls vertically. */
-abstract class Scroller extends Component {
+abstract class Scroller<S extends Scroller<S>> extends Fluent<S> {
     float offset;
     float contentHeight;
     private Physics.Simulation simulation;
@@ -72,7 +72,7 @@ abstract class Scroller extends Component {
         simulation = ui.platform.cupertino() ? new Physics.Bouncing(offset, v, 0, max) : new Physics.Clamping(offset, v, 0, max);
         simulationStart = ui.now();
         shifted = 0;
-        ui.activeScrollers.add(this);
+        ui.follow(this);
         repaint();
     }
 

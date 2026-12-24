@@ -1,11 +1,11 @@
 package app;
 
 import roboj.ui.App;
-import roboj.ui.Screen;
+import roboj.ui.Page;
 
 public class Main extends App {
     @Override
-    public Screen start() {
+    public Page start() {
         return new HomeScreen();
     }
 }

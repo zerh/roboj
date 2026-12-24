@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import roboj.platform.Platform;
 import roboj.signal.Effect;
 
 /** Base of everything seen on screen. */
@@ -15,6 +16,9 @@ public abstract class Component {
     public enum Motion { NONE, FADE, SCALE, SLIDE }
 
     static final float INF = 1e7f;
+
+    /** Only RoboJ draws components of its own. Yours extend {@link Composite}. */
+    Component() {}
 
     UI ui;
     Component parent;
@@ -35,9 +39,9 @@ public abstract class Component {
     boolean shown = true;
     private Motion motion = Motion.NONE;
     private float presence = 1;
-    private UI.Animation presenceAnim;
+    private Animation presenceAnim;
 
-    private record Running(Object from, Object to, UI.Animation anim) {}
+    private record Running(Object from, Object to, Animation anim) {}
 
     private final Map<Prop, Object> animated = new EnumMap<>(Prop.class);
     private final Map<Prop, Running> running = new EnumMap<>(Prop.class);
@@ -119,9 +123,9 @@ public abstract class Component {
         return this;
     }
 
-    /** Opens another screen. */
-    protected final void navigate(Screen screen) {
-        requireUi().push(screen);
+    /** Opens another {@link Screen}, with its button to go back. */
+    protected final void navigate(Page page) {
+        requireUi().push(page);
     }
 
     protected final void back() {
@@ -133,7 +137,7 @@ public abstract class Component {
         requireUi().toast(message);
     }
 
-    protected final roboj.platform.Platform.Kind platform() {
+    protected final Platform.Kind platform() {
         return requireUi().platform.kind();
     }
 
@@ -242,7 +246,7 @@ public abstract class Component {
                 if (before != null ? before.to.equals(to) : from.equals(to)) continue;
                 if (before != null) before.anim.cancel();
                 animated.put(p, from);
-                UI.Animation a = ui.animate(t.millis(), t.delay(), t.curve(), v -> animated.put(p, mix(from, to, v)), () -> {
+                Animation a = ui.animate(t.millis(), t.delay(), t.curve(), v -> animated.put(p, mix(from, to, v)), () -> {
                     animated.remove(p);
                     running.remove(p);
                 });
@@ -310,7 +314,7 @@ public abstract class Component {
 
     /** Visual offset that returns to zero by itself: this is how list rows move. */
     private float nudge;
-    private UI.Animation nudgeAnim;
+    private Animation nudgeAnim;
 
     final void slideFrom(float dy) {
         if (nudgeAnim != null) nudgeAnim.cancel();

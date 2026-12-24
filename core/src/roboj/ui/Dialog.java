@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import roboj.platform.Words;
 import roboj.signal.Signal;
 
 /**
@@ -13,12 +14,17 @@ import roboj.signal.Signal;
  *
  * For something custom: {@code new Dialog("Title", components...).open()}.
  */
-public class Dialog extends Column {
+public class Dialog extends Box<Dialog> {
     private Runnable onClose;
 
     public Dialog(String title, Component... items) {
+        super(false);
         if (title != null && !title.isEmpty()) add(new Text(title).addClass("dialog-title"));
         add(items);
+    }
+
+    protected final void add(Component... items) {
+        put(items);
     }
 
     @Override
@@ -40,7 +46,7 @@ public class Dialog extends Column {
         if (ui != null) ui.close(this);
     }
 
-    private Component buttons(String accept, Runnable action, boolean cancel) {
+    private Row buttons(String accept, Runnable action, boolean cancel) {
         Row row = new Row();
         if (cancel) row.add(new Button(Words.say("Cancelar", "Cancel"), this::close).addClass("secondary").grow());
         row.add(new Button(accept, () -> {

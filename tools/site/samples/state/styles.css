@@ -1,4 +1,4 @@
-.line  { margin: 6 16; padding: 8 8 8 16; background: var(--surface); border-radius: 14; }
+Line   { margin: 6 16; padding: 8 8 8 16; background: var(--surface); border-radius: 14; }
 .count { width: 28; text-align: center; font-weight: 600; }
 .step  { width: 40; height: 40; padding: 0; margin: 0; background: var(--background); color: var(--primary); }
 

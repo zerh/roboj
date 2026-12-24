@@ -14,7 +14,7 @@ import roboj.signal.Reactive;
  * Long list: only the visible rows exist. {@code key} identifies each element, to keep its row
  * when the list changes.
  */
-public class ListView<T> extends Scroller {
+public class ListView<T> extends Scroller<ListView<T>> {
     private static final float OVERSCAN = 160;
 
     private record Mounted<T>(T item, Component view) {}

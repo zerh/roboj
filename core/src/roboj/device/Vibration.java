@@ -1,12 +1,12 @@
 package roboj.device;
 
-import roboj.ui.Device;
+import roboj.platform.Services;
 
 /** Short vibration, to confirm an action. */
 public interface Vibration {
     void pulse();
 
     static void tap() {
-        Device.platform().vibration().pulse();
+        Services.platform().vibration().pulse();
     }
 }
