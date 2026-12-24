@@ -49,6 +49,8 @@ public final class Main {
               roboj run android [folder]      install the app on a phone or emulator
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
               roboj prepare android|ios       only generate the project, without building it
+              roboj update                    get the latest RoboJ
+              roboj version                   show the version
             """;
 
     public static void main(String[] args) {
@@ -76,6 +78,8 @@ public final class Main {
                 if (command.equals("run")) launch(project(args, 2), platform, dir);
                 else System.out.println("Project ready in " + dir);
             }
+            case "version", "--version", "-v" -> System.out.println("RoboJ " + Main.class.getPackage().getImplementationVersion());
+            case "update" -> throw new Stop("This copy of RoboJ belongs to the project. Install RoboJ to update it: https://zerh.github.io/roboj/");
             case "help", "--help", "-h" -> System.out.print(HELP);
             default -> throw new Stop("Unknown command \"" + command + "\".\n\n" + HELP);
         }
@@ -297,6 +301,6 @@ public final class Main {
         Files.copy(PhoneBuild.home(), dir.resolve("lib/roboj.jar"));
         Files.move(dir.resolve("gitignore"), dir.resolve(".gitignore"));
         dir.resolve("roboj").toFile().setExecutable(true);
-        System.out.println("App created in " + dir + "\n\n  cd " + args[1] + "\n  " + (windows() ? "roboj dev" : "./roboj dev"));
+        System.out.println("App created in " + dir + "\n\n  cd " + args[1] + "\n  " + (windows() || Boolean.getBoolean("roboj.installed") ? "roboj dev" : "./roboj dev"));
     }
 }

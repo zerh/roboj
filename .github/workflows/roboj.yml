@@ -75,3 +75,18 @@ jobs:
         if: always() && github.event_name == 'push'
         env: { PHONE: ios, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh
+
+  # A new number in VERSION becomes a release, which is what the installers download.
+  release:
+    needs: [test, android]
+    if: github.event_name == 'push'
+    permissions: { contents: write }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: roboj }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tag="v$(cat VERSION)"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" roboj.jar --target "$GITHUB_SHA" --title "RoboJ $(cat VERSION)" --notes "Install or update: https://zerh.github.io/roboj/"
