@@ -1,0 +1,4 @@
+2026-12-24 02:10:52.816 Shop[8688:30426] walk: tap Add product
+2026-12-24 02:11:01.239 Shop[8688:30426] walk: did not find Name
+2026-12-24 02:11:20.129 Shop[8688:30426] walk: did not find Back
+2026-12-24 02:11:28.530 Shop[8688:30426] walk: did not find Orders
