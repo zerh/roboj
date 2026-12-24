@@ -22,4 +22,8 @@ xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
-xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"
+if ! xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"; then
+  sleep 20
+  python3 tools/ci-crash.py | tee shots/ios-crash.txt
+  exit 1
+fi

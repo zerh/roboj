@@ -21,6 +21,7 @@ import org.robovm.apple.foundation.NSBundle;
 import org.robovm.apple.foundation.NSData;
 import org.robovm.apple.foundation.NSError;
 import org.robovm.apple.foundation.NSObject;
+import org.robovm.apple.foundation.NSPathUtilities;
 import org.robovm.apple.foundation.NSString;
 import org.robovm.apple.foundation.NSURL;
 import org.robovm.apple.uikit.UIActivityViewController;
@@ -251,7 +252,7 @@ final class IosPlatform implements Platform {
 
     @Override
     public Storage storage() {
-        File dir = new File(System.getProperty("user.home"), "Library/Application Support/roboj");
+        File dir = new File(NSPathUtilities.getHomeDirectory(), "Library/Application Support/roboj");
         dir.mkdirs();
         return new Storage() {
             private Path file(String name) {
