@@ -6,9 +6,11 @@ import android.database.sqlite.SQLiteCursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteProgram;
 import android.database.sqlite.SQLiteStatement;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import roboj.platform.FolderDisk;
 import roboj.platform.Rows;
 import roboj.platform.SqlConnection;
 import roboj.platform.SqlEngine;
@@ -24,6 +26,13 @@ final class AndroidSqlEngine implements SqlEngine {
     @Override
     public SqlConnection open(String name) {
         return new Connection(context.openOrCreateDatabase(name + ".db", Context.MODE_PRIVATE, null));
+    }
+
+    @Override
+    public void install(String name, byte[] file) {
+        delete(name);
+        File target = context.getDatabasePath(name + ".db");
+        new FolderDisk(target.getParentFile()).write(target.getName(), file);
     }
 
     @Override

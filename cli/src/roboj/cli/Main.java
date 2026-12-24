@@ -178,6 +178,16 @@ public final class Main {
                 }
             }
         }
+        AppTexts texts = new AppTexts(p.name(), p.settings);
+        if (android) {
+            texts.writeAndroid(dir.resolve("app/src/main/res"));
+            // Projects from before 0.8 have the name written in the manifest.
+            if (texts.translatesName() && !Files.readString(dir.resolve("app/src/main/AndroidManifest.xml")).contains("@string/app_name")) {
+                System.out.println("Tip: to translate the app's name, write android:label=\"@string/app_name\" in android/app/src/main/AndroidManifest.xml");
+            }
+        } else {
+            texts.writeIos(assets);
+        }
         icon(p, dir, android); // Last: on iOS it lives inside the resources, which were just rewritten.
         return dir;
     }

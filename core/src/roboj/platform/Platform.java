@@ -24,6 +24,9 @@ public interface Platform {
     /** If true, the person asked the system for less motion: CSS animations do not play. */
     boolean reduceMotion();
 
+    /** The name that identifies the app, such as {@code com.mycompany.myapp}. */
+    String appId();
+
     /** Opens the app's settings, to change permissions. */
     void openSettings();
 
@@ -36,6 +39,8 @@ public interface Platform {
 
     // Data
     Disk disk();
+    /** For what can be downloaded again: the system deletes it when it needs the space. */
+    Disk cache();
     SqlEngine databases();
 
     // Phone

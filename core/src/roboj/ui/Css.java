@@ -329,7 +329,7 @@ final class Css {
         }
     }
 
-    private static String resolve(String value, Map<String, String> vars, String where, int depth) {
+    static String resolve(String value, Map<String, String> vars, String where, int depth) {
         int i = value.indexOf("var(");
         if (i < 0) return value;
         int end = value.indexOf(')', i);

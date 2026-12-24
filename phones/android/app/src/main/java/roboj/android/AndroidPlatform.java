@@ -206,6 +206,8 @@ final class AndroidPlatform implements Platform {
 
     @Override public Location location() { return new AndroidLocation(activity, requests); }
     @Override public Disk disk() { return new FolderDisk(new File(activity.getFilesDir(), "roboj")); }
+    @Override public Disk cache() { return new FolderDisk(new File(activity.getCacheDir(), "roboj")); }
+    @Override public String appId() { return activity.getPackageName(); }
     @Override public SqlEngine databases() { return new AndroidSqlEngine(activity.getApplicationContext()); }
 
     @Override

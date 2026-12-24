@@ -58,6 +58,7 @@ public class FakePlatform implements Platform {
 
     private final List<Answer<Position>> following = new ArrayList<>();
     private final Disk disk = new MemoryDisk(stored);
+    private final Disk cache = new MemoryDisk(new HashMap<>());
     private final SqlEngine databases = new JvmSqlEngine(null);
     private final Thread owner = Thread.currentThread();
     private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
@@ -178,6 +179,8 @@ public class FakePlatform implements Platform {
     }
 
     @Override public Disk disk() { return disk; }
+    @Override public Disk cache() { return cache; }
+    @Override public String appId() { return "com.example.test"; }
     @Override public SqlEngine databases() { return databases; }
 
     @Override

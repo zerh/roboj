@@ -15,6 +15,7 @@ final class Theme {
     private final boolean dark;
     private final Map<String, String> vars;
     private final Map<String, Map<Prop, List<Playback.Stop>>> tracks = new HashMap<>();
+    private final Map<String, Integer> written = new HashMap<>();
     private final Map<Key, Style> cache = new HashMap<>();
 
     Theme(String userCss, boolean dark) {
@@ -69,6 +70,11 @@ final class Theme {
 
     int color(String variable) {
         return Css.color(vars.get(variable));
+    }
+
+    /** A color written as in CSS, variables included. */
+    int written(String css) {
+        return written.computeIfAbsent(css, c -> Css.color(Css.resolve(c, vars, "", 0)));
     }
 
     Style style(String type, Set<String> classes, Set<String> states, List<Css.Decl> inline) {
@@ -166,6 +172,11 @@ final class Theme {
             .calendar-day { height: 40; padding: 0; background: transparent; color: var(--text); font-weight: 400; border-radius: 20; }
             .calendar-today { color: var(--primary); font-weight: 700; }
             .calendar-chosen { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+            MapView { background: var(--border); }
+            .map-credits { background: rgba(255, 255, 255, 0.75); padding: 2 6; gap: 6; border-radius: 4; }
+            .map-credit { color: #334155; font-size: 11; line-height: 1.2; }
+            .map-offline { background: rgba(15, 23, 42, 0.8); color: #ffffff; font-size: 13; font-weight: 600; padding: 6 12; border-radius: 16; }
+            .map-location { width: 20; height: 20; border-radius: 10; background: #006af5; border: 3px solid #ffffff; box-shadow: 0 1 6 rgba(0, 0, 0, 0.4); }
             HeaderTitle { font-size: 18; font-weight: 700; color: var(--text); }
             """;
 }

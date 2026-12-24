@@ -481,7 +481,7 @@ public abstract class Component {
 
     /** Whether it moves, or changes all the time, while what surrounds it stays the same. */
     boolean movesAlone() {
-        return !animated.isEmpty() || !playing.isEmpty() || nudge != 0 || parent instanceof Scroller;
+        return !animated.isEmpty() || !playing.isEmpty() || nudge != 0 || parent instanceof Scroller || parent instanceof MapView;
     }
 
     private void paintBox(Canvas c) {

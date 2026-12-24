@@ -11,7 +11,9 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import roboj.platform.Rows;
 import roboj.platform.SqlConnection;
@@ -20,6 +22,8 @@ import roboj.platform.SqlEngine;
 /** SQLite on a computer, for the simulator and the tests. Java does not bring it: see {@link SqliteLibrary}. */
 public final class JvmSqlEngine implements SqlEngine {
     private final Path folder;
+    /** With no folder, where the files that were installed really are. */
+    private final Map<String, Path> installed = new HashMap<>();
 
     /** With null, the databases live in memory. */
     public JvmSqlEngine(Path folder) {
@@ -35,11 +39,28 @@ public final class JvmSqlEngine implements SqlEngine {
         try {
             if (folder != null) Files.createDirectories(folder);
             Driver driver = SqliteLibrary.driver();
-            return new JdbcConnection(driver.connect("jdbc:sqlite:" + (folder == null ? ":memory:" : file(name)), new Properties()));
+            return new JdbcConnection(driver.connect("jdbc:sqlite:" + (folder != null ? file(name) : installed.containsKey(name) ? installed.get(name) : ":memory:"), new Properties()));
         } catch (IOException e) {
             throw new UncheckedIOException(e.getMessage(), e);
         } catch (SQLException e) {
             throw failure(e);
+        }
+    }
+
+    @Override
+    public void install(String name, byte[] file) {
+        delete(name);
+        try {
+            if (folder == null) {
+                Path temporary = Files.createTempFile("roboj", ".db");
+                temporary.toFile().deleteOnExit();
+                installed.put(name, temporary);
+            } else {
+                Files.createDirectories(folder);
+            }
+            Files.write(folder == null ? installed.get(name) : file(name), file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

@@ -136,7 +136,7 @@ final class Phone extends JComponent implements Window {
         long begin = System.nanoTime();
         try {
             Path classes = project.compile();
-            if (!SqliteLibrary.ready() && PhoneBuild.uses(classes, "roboj/data/Database")) {
+            if (!SqliteLibrary.ready() && (PhoneBuild.uses(classes, "roboj/data/Database") || PhoneBuild.uses(classes, "roboj/map/MbTiles"))) {
                 download(keepState);
                 return;
             }

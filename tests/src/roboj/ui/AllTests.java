@@ -61,7 +61,7 @@ public final class AllTests {
     }
 
     /** Draws nothing. */
-    private static final Canvas BLANK = (Canvas) java.lang.reflect.Proxy.newProxyInstance(
+    static final Canvas BLANK = (Canvas) java.lang.reflect.Proxy.newProxyInstance(
             Canvas.class.getClassLoader(), new Class<?>[] {Canvas.class}, (p, m, a) -> null);
 
     private static String cssError(String css) {
@@ -437,6 +437,7 @@ public final class AllTests {
             r.run(400);
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
         });
+        MapTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));
         LayerTests.all((name, check) -> test(name, check::run));
         test("grow survives a later style", () -> {

@@ -224,6 +224,16 @@ final class DesktopPlatform implements Platform {
     }
 
     @Override
+    public Disk cache() {
+        return new FolderDisk(project.dir.resolve("build/cache").toFile());
+    }
+
+    @Override
+    public String appId() {
+        return project.settings.getProperty("id", "com.example.app");
+    }
+
+    @Override
     public SqlEngine databases() {
         return new JvmSqlEngine(project.dir.resolve("build/data/databases"));
     }

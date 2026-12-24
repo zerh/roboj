@@ -11,6 +11,7 @@ import org.robovm.rt.bro.annotation.Library;
 import org.robovm.rt.bro.annotation.Pointer;
 import org.robovm.rt.bro.ptr.BytePtr;
 import org.robovm.rt.bro.ptr.VoidPtr;
+import roboj.platform.FolderDisk;
 import roboj.platform.Rows;
 import roboj.platform.SqlConnection;
 import roboj.platform.SqlEngine;
@@ -39,6 +40,12 @@ final class IosSqlEngine implements SqlEngine {
             throw e;
         }
         return c;
+    }
+
+    @Override
+    public void install(String name, byte[] file) {
+        delete(name);
+        new FolderDisk(folder).write(file(name).getName(), file);
     }
 
     @Override

@@ -229,6 +229,8 @@ final class IosPlatform implements Platform {
 
     @Override public Location location() { return location; }
     @Override public Disk disk() { return new FolderDisk(folder()); }
+    @Override public Disk cache() { return new FolderDisk(new File(NSPathUtilities.getHomeDirectory(), "Library/Caches/roboj")); }
+    @Override public String appId() { return NSBundle.getMainBundle().getBundleIdentifier(); }
     @Override public SqlEngine databases() { return new IosSqlEngine(new File(folder(), "databases")); }
 
     @Override
