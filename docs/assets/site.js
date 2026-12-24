@@ -20,6 +20,18 @@ document.querySelectorAll('[role=tablist]').forEach(list => {
   });
 });
 
+// Installer: open the tab of the visitor's system
+const system = (navigator.userAgentData?.platform || navigator.platform || '') + navigator.userAgent;
+const os = /android|iphone|ipad/i.test(system) ? 'macOS' : /win/i.test(system) ? 'Windows' : /linux|x11/i.test(system) ? 'Linux' : 'macOS';
+document.querySelectorAll(`[data-os="${os}"]`).forEach(tab => tab.click());
+document.querySelectorAll('.take').forEach(b => {
+  const text = b.textContent;
+  b.onclick = () => navigator.clipboard.writeText(b.closest('.command').querySelector('code').textContent).then(() => {
+    b.textContent = b.dataset.done;
+    setTimeout(() => { b.textContent = text; }, 1600);
+  });
+});
+
 // Copy buttons
 document.querySelectorAll('.block').forEach(block => {
   const b = document.createElement('button');
@@ -69,7 +81,11 @@ if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   replay.onclick = play;
   stage.classList.add('playing');
   show(0);
-  Promise.all(frames.map(f => f.decode().catch(() => {}))).then(play);
+  new IntersectionObserver((seen, watcher) => {
+    if (!seen[0].isIntersecting) return;
+    watcher.disconnect();
+    Promise.all(frames.map(f => f.decode().catch(() => {}))).then(play);
+  }, { threshold: .35 }).observe(stage);
 }
 
 // Guide: search and highlight the visible section

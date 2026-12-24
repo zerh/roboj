@@ -1,11 +1,13 @@
 name: Install
 on:
   push: { branches: [main], paths: [docs/install.*, .github/workflows/install.yml, tools/ci-install.*, desktop/**, template/**] }
-  workflow_dispatch:
+  workflow_dispatch: # Tests the published page and release, with the exact lines people copy.
+  workflow_run: { workflows: [RoboJ], types: [completed], branches: [main] }
 
 # With Java 21, the oldest supported: installs RoboJ on the three systems, creates an app, tests it and opens the simulator.
 jobs:
   install:
+    if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] }
@@ -35,3 +37,25 @@ jobs:
         shell: bash
         env: { PHONE: "desktop-${{ runner.os }}", URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh
+
+  published:
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-15-intel, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://zerh.github.io/roboj/install.sh | sh
+          ~/.roboj/bin/roboj create my-app && cd my-app && ~/.roboj/bin/roboj test
+          ~/.roboj/bin/roboj update && ~/.roboj/bin/roboj version
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          irm https://zerh.github.io/roboj/install.ps1 | iex
+          roboj create my-app; cd my-app; roboj test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          roboj update; roboj version

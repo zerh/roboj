@@ -10,7 +10,7 @@
 
 [![Build](https://github.com/zerh/roboj/actions/workflows/roboj.yml/badge.svg)](https://github.com/zerh/roboj/actions/workflows/roboj.yml)
 
-RoboJ builds iOS and Android apps from one codebase in **Java 25**. You see the app in a phone on your desktop, and it reloads every time you save.
+RoboJ builds iOS and Android apps from one codebase in **Java**. You see the app in a phone on your desktop, and it reloads every time you save.
 
 ```java
 public class HomeScreen extends Screen {
@@ -27,27 +27,35 @@ public class HomeScreen extends Screen {
 }
 ```
 
-## Try it
+## Install
 
-You only need [JDK 25](https://adoptium.net).
+You need a JDK, version 21 or later. RoboJ supports up to Java 25.
+
+macOS and Linux:
 
 ```bash
-git clone https://github.com/zerh/roboj
-cd roboj
-./roboj dev examples/shop     # Windows: roboj dev examples\shop
+curl -fsSL https://zerh.github.io/roboj/install.sh | sh
 ```
 
-Then create your own app:
+Windows (PowerShell):
+
+```powershell
+irm https://zerh.github.io/roboj/install.ps1 | iex
+```
+
+Then create your app and open it:
 
 ```bash
-./roboj create my-app
+roboj create my-app
 cd my-app
-./roboj dev
+roboj dev
 ```
+
+To try the shop example, clone this repository and run `roboj dev examples/shop`.
 
 ## What you get
 
-- **Java 25 on both phones.** Records, sealed types and pattern matching are converted before the Android and iOS compilers run.
+- **Up to Java 25 on both phones.** Records, sealed types and pattern matching are converted before the Android and iOS compilers run.
 - **One interface.** Components, lists, dialogs, forms and an `AppLayout` that adapts from phone to tablet, styled with a strict subset of CSS.
 - **Phone services in one line.** Camera, gallery, notifications, location, storage, sharing and more.
 - **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
@@ -56,8 +64,8 @@ cd my-app
 ## On a phone
 
 ```bash
-./roboj run android    # needs Android Studio or its SDK
-./roboj run ios        # needs a Mac with Xcode
+roboj run android    # needs Android Studio or its SDK
+roboj run ios        # needs a Mac with Xcode
 ```
 
 Without a Mac, copy [the workflow](.github/workflows/roboj.yml): it builds both apps on GitHub and opens them in simulators.
@@ -87,4 +95,4 @@ java tools/Build.java test    # build roboj.jar and run the tests
 
 ## License
 
-[MIT](LICENSE). Scrolling is adapted from Flutter (BSD), icons are from Lucide (ISC) and the bundled font is Inter (OFL); see [NOTICE](NOTICE). RoboJ is not affiliated with RoboVM, MobiVM, Vaadin, Flutter, Google or Apple.
+[MIT](LICENSE). Scrolling is adapted from Flutter (BSD), icons are from Lucide (ISC), class files are read with ASM (BSD) and the bundled font is Inter (OFL); see [NOTICE](NOTICE). RoboJ is not affiliated with RoboVM, MobiVM, Vaadin, Flutter, Google or Apple.

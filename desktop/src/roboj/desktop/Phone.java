@@ -385,6 +385,8 @@ final class Phone extends JComponent implements Window {
             do {
                 int n = rest.length();
                 while (n > 1 && Fonts.width(rest.substring(0, n), f) > w - 40) n--;
+                // Break between words when possible.
+                if (n < rest.length() && rest.lastIndexOf(' ', n) > n / 2) n = rest.lastIndexOf(' ', n) + 1;
                 c.text(rest.substring(0, n), 20, y, f, 0xFFFFFFFF);
                 rest = rest.substring(n);
                 y += 19;

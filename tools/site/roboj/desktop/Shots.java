@@ -12,7 +12,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (dark | light | tap:x,y | wait:ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | wait:ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -26,14 +26,14 @@ public final class Shots {
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }
-            phone.setSize(phone.device.width + 40, phone.device.height + 40);
             phone.reload(false);
         });
-        image = new BufferedImage(phone.getWidth() * SCALE, phone.getHeight() * SCALE, BufferedImage.TYPE_INT_ARGB);
+        use(Device.IPHONE);
         pause(400);
         for (int i = 1; i < args.length; i++) {
             String[] step = args[i].split(":", 2);
             switch (step[0]) {
+                case "device" -> { use(Device.valueOf(step[1])); pause(500); }
                 case "dark", "light" -> { SwingUtilities.invokeAndWait(() -> phone.setDark(step[0].equals("dark"))); pause(500); }
                 case "wait" -> pause(Integer.parseInt(step[1]));
                 case "tap" -> {
@@ -49,6 +49,14 @@ public final class Shots {
             }
         }
         System.exit(0);
+    }
+
+    private static void use(Device device) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            phone.setSize(device.width + 40, device.height + 40);
+            phone.setDevice(device);
+        });
+        image = new BufferedImage(phone.getWidth() * SCALE, phone.getHeight() * SCALE, BufferedImage.TYPE_INT_ARGB);
     }
 
     private static void mouse(int type, int x, int y) throws Exception {

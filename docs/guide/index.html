@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guide · RoboJ</title>
-<meta name="description" content="Write one app in Java 25 and see it on your desktop as you type. Runs on iOS and Android.">
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
 <meta property="og:title" content="Guide · RoboJ">
-<meta property="og:description" content="Write one app in Java 25 and see it on your desktop as you type. Runs on iOS and Android.">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
 <meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="../guide/">
@@ -14,7 +14,7 @@
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body data-copy="Copy">
+<body data-copy="Copy" class="guide">
 <header class="bar"><nav>
   <a class="brand" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
   <a href="../guide/" aria-current="page">Guide</a>
@@ -23,14 +23,15 @@
 </nav></header>
 <main class="wrap docs">
 <aside class="toc"><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><a href="#start">Start</a><a href="#your-project">Your project</a><a href="#screens">Screens</a><a href="#state">State</a><a href="#applayout">AppLayout</a><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#styles">Styles</a><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#saving-data">Saving data</a><a href="#network-and-background-work">Network and background work</a><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#java-25-on-phones">Java 25 on phones</a><a href="#architecture">Architecture</a><a href="#vs-code">VS Code</a><a href="#project-status">Project status</a></nav></aside>
-<article><h1>Guide</h1><section id="start"><h2>Start</h2><p>You need <a href="https://adoptium.net">JDK 25</a> and nothing else.</p>
-<div class="block"><pre tabindex="0"><code>git clone https://github.com/zerh/roboj
-cd roboj
-./roboj dev examples/shop     <span class="note"># Windows: roboj dev examples\shop</span></code></pre></div>
-<p>The first run builds RoboJ in a few seconds. To create your own app:</p>
-<div class="block"><pre tabindex="0"><code>./roboj create my-app
+<article><h1>Guide</h1><section id="start"><h2>Start</h2><p>You need a JDK, version 21 or later. RoboJ supports up to Java 25.</p>
+<p>On macOS and Linux:</p>
+<div class="block"><pre tabindex="0"><code>curl -fsSL https://zerh.github.io/roboj/install.sh | sh</code></pre></div>
+<p>On Windows, in PowerShell:</p>
+<div class="block"><pre tabindex="0"><code>irm https://zerh.github.io/roboj/install.ps1 | iex</code></pre></div>
+<p>Then create your app and open it:</p>
+<div class="block"><pre tabindex="0"><code>roboj create my-app
 cd my-app
-./roboj dev</code></pre></div>
+roboj dev</code></pre></div>
 <p>Change something and save: the simulator reloads and keeps what you were doing. A compile error shows up on the phone with its file and line, and the last working version keeps running underneath.</p>
 <table>
 <thead>
@@ -61,7 +62,8 @@ cd my-app
 <td>Restart without keeping state</td>
 </tr>
 </tbody>
-</table></section><section id="your-project"><h2>Your project</h2><div class="block"><pre tabindex="0"><code>my-app/
+</table>
+<p>RoboJ lives in <code>~/.roboj</code>. <code>roboj update</code> gets the latest version; to uninstall it, delete that folder.</p></section><section id="your-project"><h2>Your project</h2><div class="block"><pre tabindex="0"><code>my-app/
   roboj.properties     name, id, version, main class
   src/                 your Java code
   test/                your tests
@@ -327,9 +329,9 @@ location=To find the nearest store.</code></pre></div></section><section id="sav
         <span class="kw">assert</span> app.shows(<span class="str">"Rice"</span>);
     }
 }</code></pre></div>
-<p><code>app.phone</code> decides how the phone behaves: <code>phone.nextPhoto</code>, <code>phone.denied.add("camera")</code>, <code>phone.position</code>, and records what the app did in <code>phone.notifications</code>, <code>phone.shared</code> and <code>phone.stored</code>.</p></section><section id="on-a-phone"><h2>On a phone</h2><div class="block"><pre tabindex="0"><code>./roboj check          <span class="note"># uses anything phones do not have?</span>
-./roboj run android    <span class="note"># needs Android Studio or its SDK</span>
-./roboj run ios        <span class="note"># needs a Mac with Xcode</span></code></pre></div>
+<p><code>app.phone</code> decides how the phone behaves: <code>phone.nextPhoto</code>, <code>phone.denied.add("camera")</code>, <code>phone.position</code>, and records what the app did in <code>phone.notifications</code>, <code>phone.shared</code> and <code>phone.stored</code>.</p></section><section id="on-a-phone"><h2>On a phone</h2><div class="block"><pre tabindex="0"><code>roboj check          <span class="note"># uses anything phones do not have?</span>
+roboj run android    <span class="note"># needs Android Studio or its SDK</span>
+roboj run ios        <span class="note"># needs a Mac with Xcode</span></code></pre></div>
 <p>No Mac? The workflow in <code>.github/workflows/roboj.yml</code> builds both apps on GitHub and opens them in simulators. To publish, open <code>android/</code> in Android Studio, or run <code>./gradlew createIPA</code> in <code>ios/</code> with your Apple certificate.</p></section><section id="java-25-on-phones"><h2>Java 25 on phones</h2><p>Phones do not run Java 25, so RoboJ converts the compiled classes before D8 (Android) and <a href="https://mobivm.github.io">MobiVM</a> (iOS) see them. Records become plain classes and pattern switches become comparisons. Recent methods such as <code>isBlank</code>, <code>toList</code>, <code>getFirst</code> or <code>Math.clamp</code> are replaced with equivalents.</p>
 <p>What cannot be converted, like virtual threads or <code>HttpClient</code>, is reported with its file and line:</p>
 <div class="block"><pre tabindex="0"><code>HomeScreen.java:18  Thread.ofVirtual() is not available on phones. Use Tasks.run(...).</code></pre></div></section><section id="architecture"><h2>Architecture</h2><p>The core only knows interfaces. Each platform implements them, and nothing else in RoboJ knows which one it is running on.</p>

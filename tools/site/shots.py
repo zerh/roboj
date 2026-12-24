@@ -37,6 +37,10 @@ def run(name, java, css, lang, steps):
     for png in (HERE / 'samples' / name).glob('*.png'):
         shutil.copy(png, d / 'res')
     (d / 'roboj.properties').write_text(f'name=App\nid=app.sample\nmain=Start\nsimulator.photo={HERE.resolve()}/samples/camera/photo.png\n')
+    draw(d, lang, steps)
+
+
+def draw(d, lang, steps):
     region = 'US' if lang == 'en' else 'DO'
     subprocess.run([JAVA / 'java', '-Djava.awt.headless=true', f'-Duser.language={lang}', f'-Duser.country={region}',
                     '-cp', f'{ROOT}/roboj.jar:{WORK}/tool', 'roboj.desktop.Shots', d, *steps], check=True, stderr=subprocess.STDOUT)
@@ -47,6 +51,27 @@ def publish(png, name):
 
 
 ONLY = sys.argv[1:]
+# The shop in examples/, in Spanish.
+SHOP = {'My shop': 'Mi tienda', 'Products': 'Productos', 'Orders': 'Pedidos', 'Settings': 'Ajustes', 'Search': 'Buscar', 'Out of stock': 'Agotado',
+        ' left': ' disponibles', ' in stock': ' disponibles', 'Delivery': 'Entrega', ' products to restock': ' productos por reponer',
+        'Remind me in 5 seconds': 'Recordarme en 5 segundos', 'Share list': 'Compartir lista', 'Ground coffee': 'Café molido',
+        'Passion fruit juice': 'Jugo de chinola', 'Soap': 'Jabón'}
+
+
+def shop(lang, steps):
+    d = WORK / f'shop-{lang}'
+    if not d.exists():
+        shutil.copytree(ROOT / 'examples/shop', d, ignore=shutil.ignore_patterns('build', 'android', 'ios'))
+        if lang == 'es':
+            for f in (d / 'src').rglob('*.java'):
+                text = f.read_text()
+                for a, b in SHOP.items():
+                    text = text.replace(f'"{a}"', f'"{b}"')
+                f.write_text(text)
+    shutil.rmtree(d / 'build', ignore_errors=True)
+    draw(d, lang, steps)
+
+
 WORK.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 subprocess.run([JAVA / 'javac', '-cp', ROOT / 'roboj.jar', '-d', WORK / 'tool', HERE / 'roboj/desktop/Shots.java'], check=True, stderr=subprocess.STDOUT)
@@ -61,6 +86,18 @@ for lang in ('en', 'es'):
         run(name, java, css, lang, [*steps, f'save:{tmp}', 'dark', f'save:{dark}'])
         publish(tmp, f'{name}-{lang}')
         publish(dark, f'{name}-{lang}-dark')
+    if not ONLY or 'shop' in ONLY:
+        shutil.rmtree(WORK / f'shop-{lang}', ignore_errors=True)
+        a, b, c = WORK / 'a.png', WORK / 'b.png', WORK / 'c.png'
+        shop(lang, [f'save:{a}', 'device:ANDROID', 'dark', 'tap:206,860', f'save:{b}', 'light', 'device:TABLET', 'tap:100,110', f'save:{c}'])
+        publish(a, f'iphone-{lang}')
+        publish(b, f'android-{lang}')
+        publish(c, f'tablet-{lang}')
+    if not ONLY or 'error' in ONLY:
+        java = words((HERE / 'samples/hero/Home.java').read_text(), lang)
+        css = (HERE / 'samples/hero/styles.css').read_text().replace('border-radius: 20', 'border-raduis: 20')
+        run('hero', java, css, lang, [f'save:{tmp}'])
+        publish(tmp, f'error-{lang}')
     if ONLY and 'hero' not in ONLY:
         continue
     # The home page types these three lines one by one: one picture after each.

@@ -1,19 +1,25 @@
 ## Start
 
-You need [JDK 25](https://adoptium.net) and nothing else.
+You need a JDK, version 21 or later. RoboJ supports up to Java 25.
+
+On macOS and Linux:
 
 ```bash
-git clone https://github.com/zerh/roboj
-cd roboj
-./roboj dev examples/shop     # Windows: roboj dev examples\shop
+curl -fsSL https://zerh.github.io/roboj/install.sh | sh
 ```
 
-The first run builds RoboJ in a few seconds. To create your own app:
+On Windows, in PowerShell:
 
 ```bash
-./roboj create my-app
+irm https://zerh.github.io/roboj/install.ps1 | iex
+```
+
+Then create your app and open it:
+
+```bash
+roboj create my-app
 cd my-app
-./roboj dev
+roboj dev
 ```
 
 Change something and save: the simulator reloads and keeps what you were doing. A compile error shows up on the phone with its file and line, and the last working version keeps running underneath.
@@ -25,6 +31,8 @@ Change something and save: the simulator reloads and keeps what you were doing. 
 | `Esc` | Close or go back |
 | `Ctrl/Cmd + D` | Dark mode |
 | `Ctrl/Cmd + R` | Restart without keeping state |
+
+RoboJ lives in `~/.roboj`. `roboj update` gets the latest version; to uninstall it, delete that folder.
 
 ## Your project
 
@@ -314,9 +322,9 @@ class ProductsTest {
 ## On a phone
 
 ```bash
-./roboj check          # uses anything phones do not have?
-./roboj run android    # needs Android Studio or its SDK
-./roboj run ios        # needs a Mac with Xcode
+roboj check          # uses anything phones do not have?
+roboj run android    # needs Android Studio or its SDK
+roboj run ios        # needs a Mac with Xcode
 ```
 
 No Mac? The workflow in `.github/workflows/roboj.yml` builds both apps on GitHub and opens them in simulators. To publish, open `android/` in Android Studio, or run `./gradlew createIPA` in `ios/` with your Apple certificate.
