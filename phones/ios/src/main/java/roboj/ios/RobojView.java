@@ -23,6 +23,7 @@ import org.robovm.apple.uikit.UIUserInterfaceStyle;
 import org.robovm.apple.uikit.UIView;
 import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
+import org.robovm.objc.Selector;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.ui.App;
@@ -43,10 +44,7 @@ public class RobojView extends UIView {
         this.controller = controller;
         Fonts fonts = new Fonts();
         canvas = new IosCanvas(fonts);
-        link = new CADisplayLink((CADisplayLink l) -> {
-            l.setPaused(true);
-            setNeedsDisplay();
-        });
+        link = new CADisplayLink(this, Selector.register("nextFrame:"));
         link.addToRunLoop(NSRunLoop.getMain(), NSRunLoopMode.Common);
         UIWindow.Notifications.observeKeyboardWillShow(new VoidBlock1<UIKeyboardAnimation>() {
             @Override
@@ -71,6 +69,13 @@ public class RobojView extends UIView {
 
     void requestFrame() {
         link.setPaused(false);
+    }
+
+    /** The screen is about to refresh and someone asked for a frame. */
+    @Method(selector = "nextFrame:")
+    private void nextFrame(CADisplayLink l) {
+        link.setPaused(true);
+        setNeedsDisplay();
     }
 
     private boolean isDark() {

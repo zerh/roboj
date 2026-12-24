@@ -9,15 +9,17 @@ for seconds, tap, text in STEPS:
     action = f'walkTap("{tap}")' if tap else f'ui.type("{text}")'
     code += f'        org.robovm.apple.dispatch.DispatchQueue.getMainQueue().after({seconds}, java.util.concurrent.TimeUnit.SECONDS, () -> {action});\n'
 METHOD = '''
+    private int ticks, draws;
+
     private void walkTap(String text) {
         for (UI.Accessible item : ui.accessibleElements()) {
             if (!item.text.startsWith(text)) continue;
-            System.err.println("walk: tap " + item.text);
+            System.err.println("walk: tap " + item.text + " (ticks " + ticks + ", draws " + draws + ")");
             ui.pointer(UI.Pointer.DOWN, item.x + item.w / 2, item.y + item.h / 2, clock(), false);
             ui.pointer(UI.Pointer.UP, item.x + item.w / 2, item.y + item.h / 2, clock() + 40, false);
             return;
         }
-        System.err.println("walk: did not find " + text);
+        System.err.println("walk: did not find " + text + " (ticks " + ticks + ", draws " + draws + ")");
     }
 
     void requestFrame() {'''
@@ -25,4 +27,6 @@ path = sys.argv[1]
 source = open(path).read()
 assert 'ui.start(app);' in source
 source = source.replace('ui.start(app);\n', 'ui.start(app);\n' + code, 1).replace('\n    void requestFrame() {', METHOD, 1)
+source = source.replace('        link.setPaused(true);\n', '        link.setPaused(true);\n        ticks++;\n').replace('        if (ui == null) return;\n        canvas', '        draws++;\n        if (ui == null) return;\n        canvas')
+assert 'ticks++' in source and 'draws++' in source
 open(path, 'w').write(source)
