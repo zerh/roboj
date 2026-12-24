@@ -19,6 +19,7 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java test
       - run: ./roboj test examples/shop
+      - run: python3 tools/site/check.py
       - uses: actions/upload-artifact@v5
         with: { name: roboj, path: roboj.jar }
 

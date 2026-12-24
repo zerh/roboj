@@ -1,0 +1,11 @@
+@keyframes breathe {
+  50% { opacity: 0.4; }
+}
+
+.page  { padding: 12 16; }
+Column { gap: 14; }
+Row    { gap: 12; }
+.bone  { background: var(--border); border-radius: 8; animation: breathe 1400ms ease-in-out infinite; }
+.face  { width: 48; height: 48; border-radius: 24; }
+.line  { width: 220; height: 14; }
+.short { width: 130; height: 14; }

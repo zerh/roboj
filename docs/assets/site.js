@@ -98,11 +98,15 @@ if (search) {
   search.oninput = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     sections.forEach((s, i) => { s.hidden = links[i].hidden = !words.every(w => text[i].includes(w)); });
+    document.querySelectorAll('.toc b, .part').forEach(e => { e.hidden = words.length > 0; });
   };
   const mark = () => {
     let current = 0;
     sections.forEach((s, i) => { if (!s.hidden && s.getBoundingClientRect().top < 140) current = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === current));
+    // The list is longer than the window: keep the current section in view.
+    const toc = document.querySelector('.toc'), a = links[current].getBoundingClientRect(), box = toc.getBoundingClientRect();
+    if (toc.scrollHeight > toc.clientHeight && (a.top < box.top || a.bottom > box.bottom)) toc.scrollTop += a.top - box.top - box.height / 2;
   };
   addEventListener('scroll', mark, { passive: true });
   mark();

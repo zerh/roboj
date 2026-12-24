@@ -3,6 +3,7 @@ package roboj.desktop;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -12,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | wait:ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | type:text | wait:ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -44,6 +45,10 @@ public final class Shots {
                     mouse(MouseEvent.MOUSE_RELEASED, x, y);
                     pause(700);
                 }
+                case "type" -> {
+                    for (char c : step[1].toCharArray()) key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, c);
+                    pause(100);
+                }
                 case "save" -> { pause(100); ImageIO.write(image, "png", new File(step[1])); }
                 default -> throw new IllegalArgumentException(args[i]);
             }
@@ -61,6 +66,13 @@ public final class Shots {
 
     private static void mouse(int type, int x, int y) throws Exception {
         SwingUtilities.invokeAndWait(() -> phone.dispatchEvent(new MouseEvent(phone, type, System.currentTimeMillis(), InputEvent.BUTTON1_DOWN_MASK, x, y, 1, false, MouseEvent.BUTTON1)));
+    }
+
+    private static void key(int type, int code, char c) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            KeyEvent e = new KeyEvent(phone, type, System.currentTimeMillis(), 0, code, c);
+            for (var l : phone.getKeyListeners()) l.keyTyped(e);
+        });
     }
 
     /** Lets animations and tasks run while drawing. */

@@ -1,0 +1,75 @@
+"""Compiles every piece of Java in the guide, so no example lies. Usage: java tools/Build.java && python3 tools/site/check.py"""
+import os, pathlib, re, shutil, subprocess, sys
+
+HERE = pathlib.Path(__file__).parent
+ROOT = HERE.parent.parent
+WORK = ROOT / 'build/guide'
+IMPORTS = '''import static roboj.signal.Signal.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.util.*;
+import java.util.function.*;
+import roboj.device.*;
+import roboj.signal.*;
+import roboj.testing.*;
+import roboj.ui.*;
+'''
+# What the short examples take for granted.
+CONTEXT = '''
+record Item(long id, String name) { String encode() { return name; } static Item decode(String s) { return new Item(0, s); } }
+record User(String name, int points) {}
+record Product(int id, String name, int price, int stock) {}
+abstract class Context extends Screen {
+    static class EditScreen extends Screen { EditScreen(Product p) {} }
+    static class Counter extends Composite { Counter(String n, Signal<Integer> c) {} }
+    ListSignal<Product> products = listSignal();
+    ListSignal<String> cart = listSignal(), messages = listSignal();
+    Signal<Integer> tab = signal(0), coffees = signal(0);
+    Signal<String> name = signal(""), email = signal(""), password = signal(""), result = signal("");
+    Signal<Boolean> offline = signal(false), open = signal(false), error = signal(false), inStock = signal(false), onSale = signal(false);
+    Signal<Photo> photo = signal(null), picture = signal(null);
+    Signal<User> user = signal(null);
+    Product p;
+    String bigFile, text, address;
+    void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
+    List<Product> parse(String s) { return List.of(); } String summarize(String s) { return s; }
+}
+class Store { static int lowStock() { return 0; } }
+class ProductsScreen extends Screen {} class OrdersScreen extends Screen {} class SettingsScreen extends Screen {}
+class Groceries extends Screen {}
+class Shop extends App { public Page start() { return new Groceries(); } }
+class Main extends App { public Page start() { return new Groceries(); } }
+'''
+
+
+def words(text):
+    return re.sub(r'\{([^{}|\n]*)\|([^{}|\n]*)\}', r'\1', text)
+
+
+shutil.rmtree(WORK, ignore_errors=True)
+guide = words((HERE / 'guide.en.md').read_text())
+count = 0
+for m in re.finditer(r'^```java\n(.*?)^```$', guide, re.S | re.M):
+    count += 1
+    line, code = guide[:m.start()].count('\n') + 2, m.group(1)
+    if re.search(r'^(public |final |abstract )*(class|sealed interface) ', code, re.M):
+        body = code
+    elif re.search(r'^(private|static|public|record) ', code, re.M):
+        body = f'class Piece extends Context {{\n{code.replace("public CounterScreen()", "Piece()")}\n}}'
+    else:
+        body = f'class Piece extends Context {{ void run() {{\n{code}\n}} }}'
+    d = WORK / f'src/line{line}'
+    d.mkdir(parents=True)
+    context = CONTEXT
+    inside = 'class Piece ' in body
+    for name in () if inside else re.findall(r'^\S*\s*(?:class|record) (\w+)|^(?:class|record) (\w+)', body, re.M):
+        name = ''.join(name)
+        context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
+        context = re.sub(rf' class {name} extends Screen {{}}', '', context)
+    (d / 'All.java').write_text(f'package line{line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
+(WORK / 'roboj.properties').write_text('name=Guide\nid=app.guide\nmain=Start\n')
+java = pathlib.Path(os.environ['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in os.environ else 'java'
+print(f'{count} examples')
+sys.exit(subprocess.run([java, '-jar', ROOT / 'roboj.jar', 'check', WORK]).returncode)

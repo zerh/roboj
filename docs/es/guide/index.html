@@ -22,28 +22,197 @@
   <span class="lang"><a href="../../guide/" lang="en" hreflang="en">EN</a><a href="../../es/guide/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
 <main class="wrap docs">
-<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><a href="#empezar">Empezar</a><a href="#tu-proyecto">Tu proyecto</a><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#applayout">AppLayout</a><a href="#componentes">Componentes</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#estilos">Estilos</a><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#red-y-segundo-plano">Red y segundo plano</a><a href="#pruebas">Pruebas</a><a href="#en-el-telefono">En el teléfono</a><a href="#java-25-en-los-telefonos">Java 25 en los teléfonos</a><a href="#arquitectura">Arquitectura</a><a href="#vs-code">VS Code</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
-<article><h1>Guía</h1><section id="empezar"><h2>Empezar</h2><p>Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25.</p>
+<aside class="toc"><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#guardar-datos">Guardar datos</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
+<p>Cuatro ideas explican casi todo:</p>
+<ul>
+<li><strong>La interfaz es código Java.</strong> No hay XML ni un segundo lenguaje. Una pantalla es una clase y un botón es un objeto.</li>
+<li><strong>El estado actualiza la pantalla.</strong> Cambias un valor y lo que lo muestra se vuelve a dibujar. Nunca buscas una etiqueta para cambiarle el texto.</li>
+<li><strong>RoboJ dibuja cada componente.</strong> Por eso la app se ve igual en ambos teléfonos, y por eso tu escritorio muestra lo que vas a obtener. Para escribir, pedir permisos, usar la cámara y leer la pantalla en voz alta usa lo propio de cada sistema.</li>
+<li><strong>El aspecto vive en <code>styles.css</code>.</strong> Es una parte pequeña del CSS que quizás ya conoces, con errores cuando algo está mal escrito.</li>
+</ul>
+<p>Necesitas saber Java básico: clases, constructores y lambdas (<code>() -&gt; ...</code>). No hace falta que hayas hecho antes una app para teléfonos.</p>
+<p>RoboJ es nuevo y experimental. <a href="#estado-del-proyecto">Estado del proyecto</a> dice qué se ha probado y qué falta.</p></section><section id="instalar"><h2>Instalar</h2><p>Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25 y usa el que ya tienes. Para ver cuál es, ejecuta <code>java -version</code>.</p>
 <p>En macOS y Linux:</p>
 <div class="block"><pre tabindex="0"><code>curl -fsSL https://zerh.github.io/roboj/install.sh | sh</code></pre></div>
 <p>En Windows, en PowerShell:</p>
 <div class="block"><pre tabindex="0"><code>irm https://zerh.github.io/roboj/install.ps1 | iex</code></pre></div>
-<p>Luego crea tu app y ábrela:</p>
-<div class="block"><pre tabindex="0"><code>roboj create mi-app
-cd mi-app
+<p>Abre una terminal nueva y crea tu primer proyecto:</p>
+<div class="block"><pre tabindex="0"><code>roboj create my-app
+cd my-app
 roboj dev</code></pre></div>
-<p>Cambia algo y guarda: el simulador se recarga y conserva lo que estabas haciendo. Un error de compilación aparece en el teléfono con su archivo y línea, y debajo sigue la última versión que funcionó.</p>
+<p>Se abre una ventana con un teléfono y un contador. Esa es tu app, ya funcionando.</p>
+<p>RoboJ vive en <code>~/.roboj</code>. <code>roboj update</code> trae la última versión. Para desinstalarlo, borra esa carpeta.</p>
+<p>Para el simulador de escritorio no necesitas nada más. Android Studio y Xcode vienen después, cuando quieras <a href="#en-un-telefono">abrir la app en un teléfono</a>.</p></section><section id="tu-primera-app"><h2>Tu primera app</h2><p>Vamos a hacer una lista de compras, en tres pasos. Deja <code>roboj dev</code> abierto, así ves cada cambio al guardar.</p>
+<h3 id="tu-primera-app-1-una-pantalla">1. Una pantalla</h3>
+<p>Crea <code>src/app/Groceries.java</code> con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de <code>roboj.ui</code>, <code>roboj.signal</code> y <code>roboj.device</code>.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first1-t0" aria-controls="first1-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first1-t1" aria-controls="first1-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first1-f0" aria-labelledby="first1-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">public</span> <span class="type">Groceries</span>() {
+        title(<span class="str">"Compras"</span>);
+        add(
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"¿Qué hace falta?"</span>).grow(),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Agregar"</span>, () -&gt; toast(<span class="str">"Todavía no"</span>))
+            ).addClass(<span class="str">"form"</span>)
+        );
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="first1-f1" aria-labelledby="first1-t1" hidden><pre tabindex="0"><code><span class="type">.form</span> { padding: 12 16; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/first1-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/first1-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>Screen</code> es una pantalla completa. <code>title</code> pone la barra de arriba y <code>add</code> coloca los componentes debajo, uno tras otro. Un <code>Row</code> pone su contenido uno al lado del otro, y <code>grow()</code> le da al campo todo el espacio que no usa el botón.</p>
+<p>Ahora haz que sea la primera pantalla de la app, en <code>src/app/Main.java</code>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Main</span> <span class="kw">extends</span> <span class="type">App</span> {
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">Page</span> start() {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Groceries</span>();
+    }
+}</code></pre></div>
+<h3 id="tu-primera-app-2-estado">2. Estado</h3>
+<p>Hasta ahora no pasa nada. Una lista necesita recordar cosas, y para eso están los signals:</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first2-t0" aria-controls="first2-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first2-t1" aria-controls="first2-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first2-f0" aria-labelledby="first2-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Item</span>(long id, <span class="type">String</span> name) {}
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Item</span>&gt; items = listSignal(
+        <span class="kw">new</span> <span class="type">Item</span>(1, <span class="str">"Café"</span>), <span class="kw">new</span> <span class="type">Item</span>(2, <span class="str">"Pan"</span>));
+
+    <span class="kw">public</span> <span class="type">Groceries</span>() {
+        title(<span class="str">"Compras"</span>);
+        add(
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"¿Qué hace falta?"</span>).bind(name).grow(),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Agregar"</span>, this::save).enabled(() -&gt; !name.get().isBlank())
+            ).addClass(<span class="str">"form"</span>),
+            <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(items, <span class="type">Item</span>::id, item -&gt;
+                <span class="kw">new</span> <span class="type">Text</span>(item.name()).addClass(<span class="str">"card"</span>))
+        );
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> save() {
+        items.add(<span class="kw">new</span> <span class="type">Item</span>(<span class="type">System</span>.currentTimeMillis(), name.get()));
+        name.set(<span class="str">""</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="first2-f1" aria-labelledby="first2-t1" hidden><pre tabindex="0"><code><span class="type">.form</span> { padding: 12 16; }
+
+<span class="type">ListView</span> { padding: 4 16; gap: 8; }
+<span class="type">.card</span> {
+  padding: 14 16;
+  background: var(<span class="kw">--surface</span>);
+  border: 1px solid var(<span class="kw">--border</span>);
+  border-radius: 12;
+}</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/first2-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/first2-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Mira lo que ocurre cuando escribes "Leche" y tocas Agregar:</p>
+<ol>
+<li><code>bind(name)</code> conecta el campo con el signal, así que <code>name</code> ahora contiene "Leche".</li>
+<li>El botón estaba leyendo <code>name</code> para saber si debe estar activo. Como cambió, el botón se enciende.</li>
+<li><code>save()</code> agrega un elemento a <code>items</code>. La lista estaba leyendo <code>items</code>, así que muestra una fila más.</li>
+<li><code>name.set("")</code> vacía el campo, y el botón se apaga de nuevo.</li>
+</ol>
+<p>Nadie le pidió al botón ni a la lista que se refrescaran. Esa es toda la idea de RoboJ: <strong>tú cambias el estado y la pantalla lo sigue</strong>.</p>
+<p><code>Item::id</code> es la clave de cada fila. Con ella, la lista sabe cuál es cuál cuando algo se mueve o desaparece, así que cada elemento necesita una distinta.</p>
+<h3 id="tu-primera-app-3-terminarla">3. Terminarla</h3>
+<p>Una lista útil deja tachar cosas, quitarlas, y mañana sigue ahí:</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first3-t0" aria-controls="first3-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first3-t1" aria-controls="first3-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first3-f0" aria-labelledby="first3-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Item</span>(long id, <span class="type">String</span> name, <span class="kw">boolean</span> done) {
+        <span class="type">String</span> encode() { <span class="kw">return</span> id + <span class="str">"\t"</span> + done + <span class="str">"\t"</span> + name; }
+
+        <span class="kw">static</span> <span class="type">Item</span> decode(<span class="type">String</span> line) {
+            <span class="type">String</span>[] p = line.split(<span class="str">"\t"</span>, 3);
+            <span class="kw">return</span> <span class="kw">new</span> <span class="type">Item</span>(<span class="type">Long</span>.parseLong(p[0]), p[2], <span class="type">Boolean</span>.parseBoolean(p[1]));
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Item</span>&gt; items = <span class="type">Storage</span>.list(<span class="str">"items"</span>, <span class="type">Item</span>::encode, <span class="type">Item</span>::decode);
+
+    <span class="kw">public</span> <span class="type">Groceries</span>() {
+        title(<span class="str">"Compras"</span>);
+        add(
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"¿Qué hace falta?"</span>).bind(name).onSubmit(this::save).grow(),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Agregar"</span>, this::save).enabled(() -&gt; !name.get().isBlank())
+            ).addClass(<span class="str">"form"</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Nada todavía. Agrega lo primero."</span>).addClass(<span class="str">"empty"</span>)
+                .visible(() -&gt; items.get().isEmpty()),
+            <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(items, <span class="type">Item</span>::id, this::row)
+        );
+    }
+
+    <span class="kw">private</span> <span class="type">Component</span> row(<span class="type">Item</span> item) {
+        <span class="type">Row</span> row = <span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">IconView</span>(item.done() ? <span class="type">Icon</span>.<span class="type">CHECK</span> : <span class="type">Icon</span>.<span class="type">CART</span>),
+            <span class="kw">new</span> <span class="type">Text</span>(item.name()).grow(),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">TRASH</span>, () -&gt; items.remove(item)).addClass(<span class="str">"trash"</span>).label(<span class="str">"Quitar"</span>)
+        );
+        if (item.done()) row.addClass(<span class="str">"done"</span>);
+        <span class="kw">return</span> row.addClass(<span class="str">"card"</span>).onTap(() -&gt;
+            items.replace(item, <span class="kw">new</span> <span class="type">Item</span>(item.id(), item.name(), !item.done())));
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> save() {
+        if (name.get().isBlank()) <span class="kw">return</span>;
+        items.add(<span class="kw">new</span> <span class="type">Item</span>(<span class="type">System</span>.currentTimeMillis(), name.get(), <span class="kw">false</span>));
+        name.set(<span class="str">""</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="first3-f1" aria-labelledby="first3-t1" hidden><pre tabindex="0"><code><span class="type">.form</span>  { padding: 12 16; }
+<span class="type">.empty</span> { padding: 24 16; color: var(<span class="kw">--muted</span>); text-align: center; }
+
+<span class="type">ListView</span> { padding: 4 16; gap: 8; }
+<span class="type">.card</span> {
+  padding: 8 8 8 16;
+  gap: 12;
+  background: var(<span class="kw">--surface</span>);
+  border: 1px solid var(<span class="kw">--border</span>);
+  border-radius: 12;
+  transition: transform 140ms ease-out;
+}
+<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }
+<span class="type">.done</span>  { opacity: 0.5; }
+<span class="type">.trash</span> { width: 40; height: 40; padding: 0; background: transparent; color: var(<span class="kw">--muted</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/first3-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/first3-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Lo nuevo:</p>
+<ul>
+<li><code>Storage.list</code> reemplaza a <code>listSignal</code>. Es el mismo tipo de lista, pero se guarda sola en el teléfono. <code>encode</code> y <code>decode</code> dicen cómo escribir un elemento como texto y cómo volver a leerlo.</li>
+<li><code>row(item)</code> es un método normal que devuelve un componente. Cuando una pantalla crezca, divídela en métodos como este o en <a href="#tus-propios-componentes">tus propios componentes</a>.</li>
+<li>Al tocar una fila, se reemplaza el elemento por una copia con <code>done</code> cambiado. Un <code>record</code> no se puede modificar, y aquí eso ayuda: reemplazarlo es lo que le avisa a la lista.</li>
+<li><code>label("Quitar")</code> es lo que dice un lector de pantalla, porque el botón solo tiene un icono.</li>
+<li><code>.card:active</code> en los estilos es la tarjeta mientras tiene un dedo encima.</li>
+</ul>
+<p>Tu prueba puede usar la app como lo haría una persona. Pon esto en <code>test/app/GroceriesTest.java</code> y ejecuta <code>roboj test</code>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">GroceriesTest</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Main</span>());
+
+    <span class="kw">void</span> addsAnItem() {
+        app.tap(<span class="str">"¿Qué hace falta?"</span>);
+        app.type(<span class="str">"Leche"</span>);
+        app.tap(<span class="str">"Agregar"</span>);
+        <span class="kw">assert</span> app.shows(<span class="str">"Leche"</span>);
+    }
+}</code></pre></div>
+<p>Eso ya es una app completa. El resto de la guía explica cada parte, y puedes leerlo en cualquier orden.</p></section><section id="tu-proyecto"><h2>Tu proyecto</h2><div class="block"><pre tabindex="0"><code>my-app/
+  roboj.properties     nombre, id, versión, clase principal
+  src/                 tu código Java
+  test/                tus pruebas
+  res/                 styles.css, imágenes, icon.png
+  lib/roboj.jar        RoboJ, para que el proyecto no necesite nada instalado
+  android/  ios/       se generan la primera vez que compilas para cada teléfono</code></pre></div>
+<p><code>roboj.properties</code> describe la app:</p>
+<div class="block"><pre tabindex="0"><code>name=Groceries
+id=com.mycompany.groceries
+version=1.0
+main=app.Main</code></pre></div>
+<p>El <code>id</code> identifica tu app en las dos tiendas. Elígelo antes de publicar, porque después no se puede cambiar.</p>
+<p>Para el icono, pon una imagen cuadrada de 1024 × 1024 en <code>res/icon.png</code>. RoboJ hace los que necesita cada sistema.</p>
+<p><code>android/</code> e <code>ios/</code> son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado <code>roboj:permissions</code>.</p></section><section id="el-simulador"><h2>El simulador</h2><p>Se abre con <code>roboj dev</code>. Cada vez que guardas, compila, recarga y conserva lo que estabas haciendo: la pantalla abierta, el texto que escribiste y tus signals. Si solo cambió <code>styles.css</code>, el aspecto nuevo aparece sin reiniciar nada.</p>
+<p>Si el código no compila, el error sale en el teléfono con su archivo y su línea, y debajo sigue la última versión que funcionaba.</p>
 <table>
 <thead>
 <tr>
-<th>En el simulador</th>
+<th></th>
 <th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Rueda o arrastrar</td>
-<td>Desplazar</td>
+<td>Desplazarse</td>
 </tr>
 <tr>
 <td>Arrastrar desde el borde izquierdo</td>
@@ -58,20 +227,19 @@ roboj dev</code></pre></div>
 <td>Modo oscuro</td>
 </tr>
 <tr>
+<td><code>Ctrl/Cmd + M</code></td>
+<td>Menos movimiento, como en los ajustes de accesibilidad</td>
+</tr>
+<tr>
 <td><code>Ctrl/Cmd + R</code></td>
 <td>Reiniciar sin conservar el estado</td>
 </tr>
 </tbody>
 </table>
-<p>RoboJ vive en <code>~/.roboj</code>. <code>roboj update</code> trae la última versión; para desinstalarlo, borra esa carpeta.</p></section><section id="tu-proyecto"><h2>Tu proyecto</h2><div class="block"><pre tabindex="0"><code>mi-app/
-  roboj.properties     nombre, id, versión, clase principal
-  src/                 tu código Java
-  test/                tus pruebas
-  res/                 styles.css, imágenes, icon.png
-  lib/roboj.jar        RoboJ, para no tener que instalar nada
-  android/  ios/       se generan la primera vez que compilas para cada teléfono</code></pre></div>
-<p><code>android/</code> e <code>ios/</code> son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado <code>roboj:permissions</code>.</p>
-<p>Un <code>res/icon.png</code> cuadrado (1024 × 1024) será el icono en ambas plataformas.</p></section><section id="pantallas"><h2>Pantallas</h2><p>Una pantalla es una clase. Agrega componentes en el constructor.</p>
+<p>El menú de arriba cambia el dispositivo: iPhone, Android o tableta. Los servicios del teléfono también funcionan aquí. La cámara abre un archivo, las notificaciones aparecen sobre el teléfono y los permisos se piden como en uno real. Dos líneas en <code>roboj.properties</code> lo hacen más rápido:</p>
+<div class="block"><pre tabindex="0"><code>simulator.photo=photo.jpg
+simulator.location=18.48,-69.93</code></pre></div>
+<p>Lo que la app guarda va a <code>build/data</code>. Borra esa carpeta para empezar como un usuario nuevo.</p></section><p class="part">Lo básico</p><section id="pantallas"><h2>Pantallas</h2><p>Una pantalla es una clase que extiende <code>Screen</code>. Todo lo que muestra se agrega en el constructor.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">HomeScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">HomeScreen</span>() {
         title(<span class="str">"Inicio"</span>);
@@ -80,13 +248,40 @@ roboj dev</code></pre></div>
             <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Detalles"</span>, () -&gt; navigate(<span class="kw">new</span> <span class="type">DetailScreen</span>(42)))
         );
     }
+}
+
+<span class="kw">class</span> <span class="type">DetailScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="type">DetailScreen</span>(<span class="kw">int</span> id) {
+        title(<span class="str">"Pedido "</span> + id);
+        add(<span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Listo"</span>, this::back));
+    }
 }</code></pre></div>
-<p><code>navigate(pantalla)</code> abre una pantalla y <code>back()</code> regresa. La transición, el botón de volver y el gesto desde el borde siguen a cada plataforma. Pasa los datos por el constructor. <code>toast("Guardado")</code> muestra un aviso breve.</p></section><section id="estado"><h2>Estado</h2><p>Un <code>Signal</code> guarda un valor. Lo que lo lea dentro de <code>() -&gt; ...</code> se actualiza cuando cambia.</p>
+<p><code>navigate(screen)</code> abre una pantalla encima de esta, y <code>back()</code> vuelve. RoboJ agrega el botón de volver, el gesto desde el borde en iOS y el botón del sistema en Android.</p>
+<p><strong>Para enviarle datos a una pantalla</strong>, usa su constructor, como el <code>42</code> de arriba. <strong>Para recibir algo de vuelta</strong>, pásale una función o un signal:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">PickColor</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="type">PickColor</span>(<span class="type">Consumer</span>&lt;<span class="type">String</span>&gt; done) {
+        title(<span class="str">"Color"</span>);
+        for (<span class="type">String</span> color : <span class="type">List</span>.of(<span class="str">"Rojo"</span>, <span class="str">"Azul"</span>)) {
+            add(<span class="kw">new</span> <span class="type">Button</span>(color, () -&gt; {
+                done.accept(color);
+                back();
+            }));
+        }
+    }
+}</code></pre></div>
+<p>La pantalla de abajo sigue viva, con su estado, hasta que vuelves. <code>toast("Guardado")</code> muestra un mensaje corto abajo.</p>
+<p>Una pantalla no se desplaza sola. Si su contenido puede ser más alto que el teléfono, ponlo en un <code>ScrollView</code>, o usa un <code>ListView</code>, que ya se desplaza.</p></section><section id="estado"><h2>Estado</h2><p>Un <code>Signal</code> es una caja con un valor que sabe quién lo está leyendo. Cuando el valor cambia, esos lectores se actualizan.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count = signal(0);
 
-<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Total: "</span> + count.get());                  <span class="note">// se actualiza solo</span>
-<span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Sumar"</span>, () -&gt; count.update(n -&gt; n + 1));
-<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Total: "</span> + count.get());                        <span class="note">// fijo: no tiene lambda</span></code></pre></div>
+<span class="kw">public</span> <span class="type">CounterScreen</span>() {
+    add(
+        <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Total: "</span> + count.get()),                 <span class="note">// se actualiza solo</span>
+        <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Sumar"</span>, () -&gt; count.update(n -&gt; n + 1)),
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Total: "</span> + count.get())                        <span class="note">// se queda en 0: no hay lambda</span>
+    );
+}</code></pre></div>
+<p>La diferencia entre el primer <code>Text</code> y el último es lo más importante de esta guía. Con <code>() -&gt; ...</code>, RoboJ puede volver a ejecutar tu código cuando <code>count</code> cambia. Sin eso, Java calcula el texto una vez y pasa una palabra fija.</p>
+<p>La regla es: <strong>si puede cambiar, escríbelo como lambda</strong>. Sirve para un texto, para <code>visible</code>, <code>enabled</code>, <code>style</code> y <code>addClass</code>, y para el contenido de un <code>Dynamic</code>.</p>
 <table>
 <thead>
 <tr>
@@ -97,15 +292,19 @@ roboj dev</code></pre></div>
 <tbody>
 <tr>
 <td><code>signal(valor)</code></td>
-<td>Un valor: <code>get()</code>, <code>set(v)</code>, <code>update(fn)</code></td>
+<td>Un valor: <code>get()</code>, <code>set(v)</code>, <code>update(viejo -&gt; nuevo)</code></td>
 </tr>
 <tr>
-<td><code>listSignal()</code></td>
-<td>Una lista: <code>add</code>, <code>remove</code>, <code>replace(viejo, nuevo)</code>, <code>removeIf</code>, <code>set</code></td>
+<td><code>listSignal(...)</code></td>
+<td>Una lista: <code>add</code>, <code>remove</code>, <code>replace(viejo, nuevo)</code>, <code>removeIf</code>, <code>set</code>, <code>clear</code></td>
 </tr>
 <tr>
 <td><code>computed(() -&gt; ...)</code></td>
-<td>Valor derivado, que se recalcula solo si hace falta</td>
+<td>Un valor que sale de otros, recalculado solo cuando hace falta</td>
+</tr>
+<tr>
+<td><code>peek()</code></td>
+<td>Lee sin seguir los cambios posteriores</td>
 </tr>
 <tr>
 <td><code>Reactive.batch(() -&gt; ...)</code></td>
@@ -113,153 +312,80 @@ roboj dev</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Los records van muy bien como estado, porque reemplazar uno es lo que dispara la actualización.</p></section><section id="applayout"><h2>AppLayout</h2><p>La estructura principal de la app. Pestañas abajo en el teléfono, menú fijo en pantallas anchas y menú lateral si hay más de cinco secciones.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
-    <span class="kw">public</span> <span class="type">MainLayout</span>() {
-        title(<span class="str">"Mi shop"</span>);
-        addTabs(
-            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>).badge(<span class="type">Store</span>::lowStock),
-            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>),
-            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>)
-        );
-    }
+<p><code>computed</code> evita tener que mantener dos valores de acuerdo a mano:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; cart = listSignal();
+<span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">Integer</span>&gt; total = computed(() -&gt;
+    cart.stream().mapToInt(<span class="type">Product</span>::price).sum());</code></pre></div>
+<p><strong>Reemplaza, no modifiques.</strong> RoboJ se da cuenta cuando un signal recibe otro valor, no cuando algo cambia dentro de un objeto. Con records sale natural:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">User</span>(<span class="type">String</span> name, <span class="kw">int</span> points) {}
+
+<span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">User</span>&gt; user = signal(<span class="kw">new</span> <span class="type">User</span>(<span class="str">"Ana"</span>, 5));
+
+<span class="kw">private</span> <span class="kw">void</span> addPoint() {
+    user.update(u -&gt; <span class="kw">new</span> <span class="type">User</span>(u.name(), u.points() + 1));
 }</code></pre></div>
-<p>Cada <code>Tab</code> crea su pantalla al abrirla por primera vez y conserva su estado. <code>badge</code> muestra un número sobre el icono. Llama a <code>useDrawer()</code> para usar el menú lateral también en teléfonos, y a <code>select(tab)</code> para cambiar de sección desde el código.</p></section><section id="componentes"><h2>Componentes</h2><table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Text(texto)</code></td>
-<td><code>maxLines(2)</code> corta con puntos suspensivos</td>
-</tr>
-<tr>
-<td><code>Button(texto, acción)</code></td>
-<td>También <code>Button(Icon.PLUS, texto, acción)</code> o solo el icono</td>
-</tr>
-<tr>
-<td><code>Row(...)</code>, <code>Column(...)</code></td>
-<td>Uno al lado del otro, o uno debajo del otro</td>
-</tr>
-<tr>
-<td><code>ScrollView(...)</code></td>
-<td>Se desplaza cuando el contenido no cabe</td>
-</tr>
-<tr>
-<td><code>ListView(elementos, clave, fila)</code></td>
-<td>Listas largas</td>
-</tr>
-<tr>
-<td><code>Image(origen, descripción)</code></td>
-<td>Un archivo de <code>res/</code>, una dirección web o una foto</td>
-</tr>
-<tr>
-<td><code>IconView(Icon.HEART)</code></td>
-<td>Uno de los iconos incluidos</td>
-</tr>
-<tr>
-<td><code>TextField(pista)</code>, <code>TextArea(pista)</code></td>
-<td>Una línea, o varias</td>
-</tr>
-<tr>
-<td><code>Select(pista, opciones)</code></td>
-<td>Elegir de una lista</td>
-</tr>
-<tr>
-<td><code>DatePicker(pista)</code></td>
-<td>Calendario</td>
-</tr>
-<tr>
-<td><code>Checkbox(texto)</code>, <code>Switch(texto)</code></td>
-<td>Sí o no</td>
-</tr>
-<tr>
-<td><code>ProgressBar(() -&gt; 0.4)</code>, <code>Spinner()</code></td>
-<td>Avance y espera</td>
-</tr>
-<tr>
-<td><code>Dynamic(() -&gt; componente)</code></td>
-<td>Cambia su contenido cuando cambia un signal</td>
-</tr>
-<tr>
-<td><code>Drawing((canvas, w, h) -&gt; ...)</code></td>
-<td>Dibuja lo que quieras</td>
-</tr>
-<tr>
-<td><code>Divider()</code></td>
-<td>Una línea</td>
-</tr>
-</tbody>
-</table>
-<p>Todos aceptan:</p>
-<div class="block"><pre tabindex="0"><code>.addClass(<span class="str">"card"</span>)                            <span class="note">// styles.css</span>
-.addClass(<span class="str">"active"</span>, () -&gt; tab.get() == 1)    <span class="note">// solo mientras se cumpla</span>
-.style(<span class="str">"padding: 16"</span>)                        <span class="note">// CSS directo</span>
-.visible(() -&gt; cart.isEmpty(), <span class="type">Motion</span>.<span class="type">FADE</span>)  <span class="note">// NONE, FADE, SCALE, SLIDE</span>
-.enabled(() -&gt; !name.get().isBlank())
-.onTap(() -&gt; ...)
-.grow()                                      <span class="note">// ocupa el espacio libre</span>
-.label(<span class="str">"Quitar producto"</span>)                    <span class="note">// para lectores de pantalla</span></code></pre></div></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
-    <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
-        content(<span class="kw">new</span> <span class="type">Row</span>(
-            <span class="kw">new</span> <span class="type">Text</span>(name).grow(),
-            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MINUS</span>, () -&gt; count.update(n -&gt; n - 1)),
-            <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">""</span> + count.get()),
-            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; count.update(n -&gt; n + 1))
-        ));
+<p><strong>Dónde poner el estado.</strong> Si lo usa una sola pantalla, hazlo un campo privado de esa pantalla. Si lo usan varias, ponlo en una clase con campos estáticos, como esta:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">final</span> <span class="kw">class</span> <span class="type">Session</span> {
+    <span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">User</span>&gt; user = signal(<span class="kw">null</span>);
+    <span class="kw">static</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; cart = listSignal();
+}</code></pre></div>
+<p>Cambia los signals solo en el hilo de la interfaz, que es donde ya corren tus botones y lambdas. Desde otro hilo, usa <code>Tasks.run</code> o <code>Tasks.ui</code>, que se explican en <a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a>.</p></section><section id="distribucion"><h2>Distribución</h2><p>Todo se coloca con dos cajas. <code>Row</code> pone las cosas una al lado de la otra y <code>Column</code> las apila. Combinándolas haces cualquier diseño.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="boxes-t0" aria-controls="boxes-f0" aria-selected="true" tabindex="0">Boxes.java</button><button role="tab" id="boxes-t1" aria-controls="boxes-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="boxes-f0" aria-labelledby="boxes-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Boxes</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">public</span> <span class="type">Boxes</span>() {
+        title(<span class="str">"Cajas"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Row"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(box(<span class="str">"A"</span>), box(<span class="str">"B"</span>), box(<span class="str">"C"</span>)),
+
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Row, B crece"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(box(<span class="str">"A"</span>), box(<span class="str">"B"</span>).grow(), box(<span class="str">"C"</span>)),
+
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Row, espacio entre medio"</span>),
+            <span class="kw">new</span> <span class="type">Row</span>(box(<span class="str">"A"</span>), box(<span class="str">"B"</span>), box(<span class="str">"C"</span>)).style(<span class="str">"justify-content: space-between"</span>),
+
+            <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Column"</span>),
+            <span class="kw">new</span> <span class="type">Column</span>(box(<span class="str">"A"</span>), box(<span class="str">"B"</span>))
+        ).addClass(<span class="str">"page"</span>));
     }
-}
 
-<span class="kw">new</span> <span class="type">Counter</span>(<span class="str">"Café"</span>, coffees).addClass(<span class="str">"wide"</span>);</code></pre></div>
-<p>Por dentro es privado: quien usa <code>Counter</code> no puede agregarle nada ni desarmarlo, solo llamar los métodos que tú escribas. En <code>styles.css</code> tiene su propio nombre: <code>Counter { padding: 12 }</code>.</p>
-<p>Dentro también tienes <code>bind(() -&gt; ...)</code>, que se repite cuando cambia un signal que lee, <code>onMount()</code>, <code>onUnmount()</code>, <code>navigate</code>, <code>back</code> y <code>toast</code>.</p></section><section id="listas"><h2>Listas</h2><p><code>ListView</code> solo crea las filas que se ven, así que mil elementos se desplazan como diez. La clave dice qué fila es cuál; al cambiar la lista, las filas se deslizan a su lugar.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
-    <span class="kw">new</span> <span class="type">Row</span>(
-        <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
-        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + p.stock())
-    ).addClass(<span class="str">"card"</span>).onTap(() -&gt; navigate(<span class="kw">new</span> <span class="type">EditScreen</span>(p))))</code></pre></div>
-<p><code>products</code> puede ser un <code>ListSignal</code>, un <code>computed</code> o cualquier lambda que devuelva una lista.</p></section><section id="formularios"><h2>Formularios</h2><p><code>bind</code> une un campo y un signal en las dos direcciones.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
-<span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
-<span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; date = signal(<span class="kw">null</span>);
-<span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; terms = signal(<span class="kw">false</span>);
+    <span class="kw">private</span> <span class="kw">static</span> <span class="type">Text</span> box(<span class="type">String</span> name) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Text</span>(name).addClass(<span class="str">"box"</span>);
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="boxes-f1" aria-labelledby="boxes-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 8 20; gap: 12; }
+<span class="type">.box</span> {
+  padding: 12 22;
+  background: var(<span class="kw">--primary</span>);
+  color: var(<span class="kw">--on-primary</span>);
+  border-radius: 10;
+  text-align: center;
+}</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/boxes-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/boxes-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<ul>
+<li><strong><code>grow()</code></strong> toma el espacio que sobra. Si dos componentes crecen, se lo reparten.</li>
+<li><strong><code>gap</code></strong> es el espacio entre los contenidos de una caja. <code>padding</code> es el espacio dentro de sus bordes, y <code>margin</code> el que hay alrededor.</li>
+<li><strong><code>justify-content</code></strong> reparte el contenido a lo largo de la caja: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code> o <code>space-around</code>.</li>
+<li><strong><code>align-items</code></strong> lo alinea en el otro sentido: <code>stretch</code>, <code>flex-start</code>, <code>center</code> o <code>flex-end</code>. Una fila empieza con <code>center</code> y una columna con <code>stretch</code>. <code>align-self</code> lo cambia para un solo componente.</li>
+<li><strong><code>flex-wrap: wrap</code></strong> deja que una fila siga en otra línea cuando se queda sin espacio.</li>
+</ul>
+<p>Los tamaños van en puntos, iguales en todos los teléfonos: un dedo necesita unos 44. Puedes escribir <code>width: 120</code>, o <code>width: 50%</code> del contenedor. Lo que no tiene tamaño toma el que necesita su contenido.</p>
+<p>Para centrar algo en toda la pantalla:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"No hay nada"</span>))
+    .grow()
+    .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div></section><section id="estilos"><h2>Estilos</h2><p>El aspecto de la app está en <code>res/styles.css</code>. Hay tres formas de elegir a qué le das estilo:</p>
+<div class="block"><pre tabindex="0"><code><span class="note">/* Todos los botones */</span>
+<span class="type">Button</span> { height: 50; }
 
-add(
-    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Correo"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
-    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Contraseña"</span>).password().bind(password),
-    <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notas"</span>).bind(notes),
-    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>)).bind(size),
-    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Entrega"</span>).bind(date),
-    <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Acepto los términos"</span>).bind(terms),
-    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Enviar"</span>, this::send).enabled(() -&gt; terms.get() &amp;&amp; email.get().contains(<span class="str">"@"</span>))
-);</code></pre></div>
-<p>Si las opciones no son texto, dile a <code>Select</code> cómo escribirlas: <code>.show(Category::name)</code>. En el teléfono se escribe en el campo nativo, con su teclado y su corrector.</p></section><section id="dialogos"><h2>Diálogos</h2><div class="block"><pre tabindex="0"><code><span class="type">Dialog</span>.alert(<span class="str">"Guardado"</span>);
-<span class="type">Dialog</span>.confirm(<span class="str">"¿Eliminar este producto?"</span>, () -&gt; products.remove(p));
-<span class="type">Dialog</span>.prompt(<span class="str">"Cambiar nombre"</span>, p.name(), name -&gt; rename(p, name));
-<span class="type">Dialog</span>.choose(<span class="str">"Ordenar por"</span>, <span class="type">List</span>.of(<span class="str">"Nombre"</span>, <span class="str">"Precio"</span>), option -&gt; sort(option));
-
-<span class="kw">new</span> <span class="type">Dialog</span>(<span class="str">"Filtros"</span>, <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Con existencias"</span>).bind(inStock)).open();</code></pre></div></section><section id="imagenes"><h2>Imágenes</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(<span class="str">"logo.png"</span>, <span class="str">"Logo"</span>)
-<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/foto.jpg"</span>, <span class="str">"Nuestra shop"</span>)
-<span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Foto de perfil"</span>)     <span class="note">// photo es un Signal&lt;Photo&gt;</span></code></pre></div>
-<p>Define solo <code>width</code> o solo <code>height</code> para conservar la proporción. Con ambos, <code>object-fit: cover</code> recorta y <code>contain</code> encaja.</p></section><section id="estilos"><h2>Estilos</h2><p><code>res/styles.css</code> es un subconjunto de CSS pequeño y estricto. Lo que no se soporta da error con su línea; nunca se ignora en silencio.</p>
-<div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#006af5</span>; }
-
-<span class="kw">@media</span> (<span class="type">prefers-color-scheme</span>: <span class="type">dark</span>) {
-  <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#3d8bff</span>; }
-}
-
+<span class="note">/* Lo que tiene addClass("card") */</span>
 <span class="type">.card</span> {
   padding: 14;
   background: var(<span class="kw">--surface</span>);
   border: 1px solid var(<span class="kw">--border</span>);
   border-radius: 12;
-  transition: transform 140ms ease-out;
 }
-<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }</code></pre></div>
+
+<span class="note">/* Una tarjeta mientras tiene un dedo encima */</span>
+<span class="type">.card</span><span class="type">:active</span> { opacity: 0.8; }</code></pre></div>
+<p>Cuando dos reglas dan la misma propiedad, gana la que viene después en este orden: componente, clase, estado y, al final, <code>style("...")</code> en Java. Si son del mismo tipo, gana la última escrita. No hay nada más que aprender sobre prioridades.</p>
+<p>Es una parte pequeña de CSS, a propósito. Lo que no esté en esta tabla da un error con su línea y, si parece un error de escritura, una sugerencia. Nada se ignora en silencio.</p>
 <table>
 <thead>
 <tr>
@@ -271,10 +397,6 @@ add(
 <tr>
 <td>Selectores</td>
 <td><code>.clase</code>, <code>Componente</code> y <code>:active</code> <code>:disabled</code> <code>:focus</code> <code>:checked</code>. Sin anidar</td>
-</tr>
-<tr>
-<td>Orden</td>
-<td>Componente, clase, estado y al final <code>style("...")</code></td>
 </tr>
 <tr>
 <td>Tamaño</td>
@@ -294,45 +416,523 @@ add(
 </tr>
 <tr>
 <td>Movimiento</td>
-<td><code>transition</code> en opacidad, transformación, colores y radio, con <code>ease</code>, <code>linear</code>, <code>cubic-bezier()</code> o <code>spring(rigidez, freno)</code></td>
+<td><code>transition</code> <code>animation</code> <code>@keyframes</code></td>
 </tr>
 </tbody>
 </table>
-<p>El tema define <code>--primary</code>, <code>--on-primary</code>, <code>--background</code>, <code>--surface</code>, <code>--text</code>, <code>--muted</code>, <code>--border</code>, <code>--field</code> y <code>--danger</code>, en claro y oscuro. Cambia las que quieras.</p></section><section id="camara-y-mas"><h2>Cámara y más</h2><p>Una línea por servicio. La respuesta llega en el hilo de la interfaz.</p>
+<h3 id="estilos-colores-y-modo-oscuro">Colores y modo oscuro</h3>
+<p>RoboJ trae un tema hecho de variables, y todos sus componentes las usan. Cambia una variable y toda la app la sigue. Dentro de <code>@media (prefers-color-scheme: dark)</code> van los valores del modo oscuro.</p>
+<div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#0f766e</span>; }
+
+<span class="kw">@media</span> (<span class="type">prefers-color-scheme</span>: <span class="type">dark</span>) {
+  <span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#2dd4bf</span>; <span class="kw">--on-primary</span>: <span class="str">#06281f</span>; }
+}</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--primary</code>, <code>--on-primary</code></td>
+<td>Botones y lo que está activo, y el texto que va encima</td>
+</tr>
+<tr>
+<td><code>--background</code></td>
+<td>El fondo de la pantalla</td>
+</tr>
+<tr>
+<td><code>--surface</code></td>
+<td>Tarjetas, menús y diálogos</td>
+</tr>
+<tr>
+<td><code>--field</code></td>
+<td>Campos de texto</td>
+</tr>
+<tr>
+<td><code>--text</code>, <code>--muted</code></td>
+<td>Texto principal y texto secundario</td>
+</tr>
+<tr>
+<td><code>--border</code></td>
+<td>Líneas</td>
+</tr>
+<tr>
+<td><code>--danger</code></td>
+<td>Borrar y errores</td>
+</tr>
+</tbody>
+</table>
+<p>Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. También puedes crear las tuyas: <code>--sale: #f97316</code>.</p>
+<p><code>Button</code> tiene dos variantes listas: <code>.addClass("secondary")</code> y <code>.addClass("danger")</code>.</p></section><section id="animaciones"><h2>Animaciones</h2><p>Hay tres herramientas, de la más simple a la más flexible.</p>
+<p><strong><code>visible</code> con un movimiento</strong>, para algo que aparece y desaparece:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Sin conexión"</span>).visible(() -&gt; offline.get(), <span class="type">Motion</span>.<span class="type">FADE</span>);</code></pre></div>
+<p>Las opciones son <code>FADE</code>, <code>SCALE</code>, <code>SLIDE</code> y <code>NONE</code>.</p>
+<p><strong><code>transition</code></strong>, para pasar suavemente de un estilo a otro cuando cambia una clase o un estado:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">.card</span> { transition: transform 140ms ease-out; }
+<span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }
+
+<span class="type">.panel</span> { transform: translateY(300); transition: transform spring(300, 26); }
+<span class="type">.open</span>  { transform: translateY(0); }</code></pre></div>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Filtros"</span>)).addClass(<span class="str">"panel"</span>).addClass(<span class="str">"open"</span>, () -&gt; open.get());</code></pre></div>
+<p><strong><code>@keyframes</code></strong>, para un movimiento con varios pasos o que se repite:</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="skeleton-t0" aria-controls="skeleton-f0" aria-selected="true" tabindex="0">Contacts.java</button><button role="tab" id="skeleton-t1" aria-controls="skeleton-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="skeleton-f0" aria-labelledby="skeleton-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Contacts</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">List</span>&lt;<span class="type">String</span>&gt;&gt; people = signal(<span class="kw">null</span>);
+
+    <span class="kw">public</span> <span class="type">Contacts</span>() {
+        title(<span class="str">"Contactos"</span>);
+        add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; people.get() == <span class="kw">null</span>
+            ? <span class="kw">new</span> <span class="type">Column</span>(skeleton(), skeleton(), skeleton())
+            : <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(people, name -&gt; name, <span class="type">Text</span>::<span class="kw">new</span>)).addClass(<span class="str">"page"</span>));
+    }
+
+    <span class="kw">private</span> <span class="kw">static</span> <span class="type">Component</span> skeleton() {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>).addClass(<span class="str">"face"</span>),
+            <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>).addClass(<span class="str">"line"</span>), <span class="kw">new</span> <span class="type">Column</span>().addClass(<span class="str">"bone"</span>).addClass(<span class="str">"short"</span>))
+        );
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="skeleton-f1" aria-labelledby="skeleton-t1" hidden><pre tabindex="0"><code><span class="kw">@keyframes</span> <span class="type">breathe</span> {
+  50% { opacity: 0.4; }
+}
+
+<span class="type">.page</span>  { padding: 12 16; }
+<span class="type">Column</span> { gap: 14; }
+<span class="type">Row</span>    { gap: 12; }
+<span class="type">.bone</span>  { background: var(<span class="kw">--border</span>); border-radius: 8; animation: breathe 1400ms ease-in-out infinite; }
+<span class="type">.face</span>  { width: 48; height: 48; border-radius: 24; }
+<span class="type">.line</span>  { width: 220; height: 14; }
+<span class="type">.short</span> { width: 130; height: 14; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/skeleton-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/skeleton-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Cada porcentaje es un momento de la animación, y <code>from</code> y <code>to</code> son 0% y 100%. Si no los pones, sale del estilo propio del componente y vuelve a él, como arriba. Después <code>animation</code> la pone en marcha. El nombre y la duración son obligatorios, y lo demás es opcional:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>breathe</code></td>
+<td>El nombre de los <code>@keyframes</code></td>
+</tr>
+<tr>
+<td><code>1400ms</code></td>
+<td>Cuánto dura cada vuelta</td>
+</tr>
+<tr>
+<td><code>ease-in-out</code></td>
+<td>La curva: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>ease-in-out</code>, <code>cubic-bezier()</code> o <code>spring(rigidez, freno)</code></td>
+</tr>
+<tr>
+<td><code>200ms</code></td>
+<td>Un segundo tiempo es la espera antes de empezar</td>
+</tr>
+<tr>
+<td><code>3</code>, <code>infinite</code></td>
+<td>Cuántas veces. Una, si no lo dices</td>
+</tr>
+<tr>
+<td><code>alternate</code></td>
+<td>Una vuelta sí y otra no va hacia atrás</td>
+</tr>
+<tr>
+<td><code>forwards</code>, <code>backwards</code>, <code>both</code></td>
+<td>Conserva el último paso al terminar, muestra el primero durante la espera, o las dos cosas</td>
+</tr>
+</tbody>
+</table>
+<p>Una animación empieza cuando llega su clase. Esta sacude un campo cuando la clave está mal:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">@keyframes</span> <span class="type">shake</span> {
+  25% { transform: translateX(-8); }
+  75% { transform: translateX(8); }
+}
+<span class="type">.wrong</span> { border-color: var(<span class="kw">--danger</span>); animation: shake 120ms linear 3; }</code></pre></div>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Clave"</span>).password().bind(password).addClass(<span class="str">"wrong"</span>, () -&gt; error.get());</code></pre></div>
+<p>Puedes mover <code>opacity</code>, <code>transform</code>, <code>background</code>, <code>color</code>, <code>border-color</code> y <code>border-radius</code>. <code>transform</code> acepta <code>translate</code>, <code>translateX</code>, <code>translateY</code>, <code>scale</code> y <code>rotate</code>. Ninguna cambia de lugar a los vecinos.</p>
+<p>RoboJ detiene las animaciones que se repiten mientras están fuera de la pantalla. Si la persona le pidió al teléfono menos movimiento, los <code>@keyframes</code> no corren y solo queda el estilo final. Pruébalo en el simulador con <code>Ctrl/Cmd + M</code>.</p></section><section id="estructura-de-la-app"><h2>Estructura de la app</h2><p>Casi todas las apps tienen unas pocas secciones principales. <code>AppLayout</code> te da esa estructura: pestañas abajo en un teléfono, un menú lateral fijo en una tableta, y uno desplegable cuando hay más de cinco secciones.</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
+    <span class="kw">public</span> <span class="type">MainLayout</span>() {
+        title(<span class="str">"Mi tienda"</span>);
+        addTabs(
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Productos"</span>, <span class="type">Icon</span>.<span class="type">BOX</span>, <span class="type">ProductsScreen</span>::<span class="kw">new</span>).badge(<span class="type">Store</span>::lowStock),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Pedidos"</span>, <span class="type">Icon</span>.<span class="type">CART</span>, <span class="type">OrdersScreen</span>::<span class="kw">new</span>),
+            <span class="kw">new</span> <span class="type">Tab</span>(<span class="str">"Ajustes"</span>, <span class="type">Icon</span>.<span class="type">SETTINGS</span>, <span class="type">SettingsScreen</span>::<span class="kw">new</span>)
+        );
+    }
+}</code></pre></div>
+<p>Devuélvelo en <code>start()</code> en lugar de una pantalla. <code>ProductsScreen::new</code> significa "créala cuando haga falta": cada sección se crea la primera vez que se abre, y después conserva su estado.</p>
+<p><code>badge</code> muestra un número sobre el icono, y lo oculta en cero. <code>useDrawer()</code> usa el menú lateral también en teléfonos. Para cambiar de sección desde el código, guarda el <code>Tab</code> en un campo y llama a <code>select(tab)</code>.</p></section><p class="part">Construye la interfaz</p><section id="componentes"><h2>Componentes</h2><div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="gallery-t0" aria-controls="gallery-f0" aria-selected="true" tabindex="0">Gallery.java</button><button role="tab" id="gallery-t1" aria-controls="gallery-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="gallery-f0" aria-labelledby="gallery-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Gallery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; gift = signal(<span class="kw">true</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = signal(<span class="kw">true</span>);
+
+    <span class="kw">public</span> <span class="type">Gallery</span>() {
+        title(<span class="str">"Componentes"</span>);
+        add(<span class="kw">new</span> <span class="type">Column</span>(
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Guardar"</span>, () -&gt; {}), <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Cancelar"</span>, () -&gt; {}).addClass(<span class="str">"secondary"</span>),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Borrar"</span>, () -&gt; {}).addClass(<span class="str">"danger"</span>)),
+            <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Nombre"</span>).bind(name),
+            <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>)),
+            <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Fecha"</span>),
+            <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Envolver para regalo"</span>).bind(gift),
+            <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Notificaciones"</span>).bind(alerts),
+            <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; 0.6),
+            <span class="kw">new</span> <span class="type">Divider</span>(),
+            <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HOME</span>), <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HEART</span>), <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CAMERA</span>), <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">TRUCK</span>), <span class="kw">new</span> <span class="type">Spinner</span>())
+        ).addClass(<span class="str">"page"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="gallery-f1" aria-labelledby="gallery-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 12 16; gap: 16; }
+<span class="type">Row</span>   { gap: 12; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/gallery-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/gallery-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Text(texto)</code></td>
+<td><code>maxLines(2)</code> corta con puntos suspensivos</td>
+</tr>
+<tr>
+<td><code>Button(texto, acción)</code></td>
+<td>También <code>Button(Icon.PLUS, texto, acción)</code>, o solo el icono</td>
+</tr>
+<tr>
+<td><code>Row(...)</code>, <code>Column(...)</code></td>
+<td>Uno al lado del otro, o apilados</td>
+</tr>
+<tr>
+<td><code>ScrollView(...)</code></td>
+<td>Se desplaza cuando el contenido no cabe</td>
+</tr>
+<tr>
+<td><code>ListView(datos, clave, fila)</code></td>
+<td>Listas largas</td>
+</tr>
+<tr>
+<td><code>Image(origen, descripción)</code></td>
+<td>Un archivo de <code>res/</code>, una URL o una foto</td>
+</tr>
+<tr>
+<td><code>IconView(Icon.HEART)</code></td>
+<td>Uno de los iconos incluidos</td>
+</tr>
+<tr>
+<td><code>TextField(pista)</code>, <code>TextArea(pista)</code></td>
+<td>Una línea, o varias</td>
+</tr>
+<tr>
+<td><code>Select(pista, opciones)</code></td>
+<td>Elegir de una lista</td>
+</tr>
+<tr>
+<td><code>DatePicker(pista)</code></td>
+<td>Calendario</td>
+</tr>
+<tr>
+<td><code>Checkbox(texto)</code>, <code>Switch(texto)</code></td>
+<td>Encendido o apagado</td>
+</tr>
+<tr>
+<td><code>ProgressBar(() -&gt; 0.4)</code>, <code>Spinner()</code></td>
+<td>Progreso, y espera</td>
+</tr>
+<tr>
+<td><code>Dynamic(() -&gt; componente)</code></td>
+<td>Cambia su contenido cuando cambia un signal</td>
+</tr>
+<tr>
+<td><code>Drawing((canvas, w, h) -&gt; ...)</code></td>
+<td>Lo que quieras dibujar</td>
+</tr>
+<tr>
+<td><code>Divider()</code></td>
+<td>Una línea</td>
+</tr>
+</tbody>
+</table>
+<p>Todos aceptan estos métodos, que devuelven el componente para que puedas encadenarlos:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Row</span>()
+    .addClass(<span class="str">"card"</span>)                            <span class="note">// styles.css</span>
+    .addClass(<span class="str">"active"</span>, () -&gt; tab.get() == 1)    <span class="note">// solo mientras sea verdad</span>
+    .style(<span class="str">"padding: 16"</span>)                        <span class="note">// CSS directo</span>
+    .visible(() -&gt; cart.isEmpty(), <span class="type">Motion</span>.<span class="type">FADE</span>)
+    .enabled(() -&gt; !name.get().isBlank())
+    .onTap(() -&gt; toast(<span class="str">"Hola"</span>))
+    .grow()                                      <span class="note">// toma el espacio libre</span>
+    .label(<span class="str">"Quitar"</span>);              <span class="note">// para lectores de pantalla</span></code></pre></div>
+<p>Tu editor muestra todos los iconos cuando escribes <code>Icon.</code>. Vienen de <a href="https://lucide.dev">Lucide</a>.</p></section><section id="listas"><h2>Listas</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
+    <span class="kw">new</span> <span class="type">Row</span>(
+        <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + p.stock())
+    ).addClass(<span class="str">"card"</span>).onTap(() -&gt; navigate(<span class="kw">new</span> <span class="type">EditScreen</span>(p))));</code></pre></div>
+<p>Recibe tres cosas:</p>
+<ol>
+<li><strong>Los datos.</strong> Un <code>ListSignal</code>, un <code>computed</code> o cualquier lambda que devuelva una lista.</li>
+<li><strong>La clave</strong>, que debe ser distinta para cada elemento. Un id es ideal, y un nombre que se pueda repetir no sirve.</li>
+<li><strong>La fila</strong>: cómo se dibuja un elemento.</li>
+</ol>
+<p>Solo existen las filas que se ven, así que mil se desplazan igual que diez. Cuando la lista cambia, las filas se deslizan a su nuevo lugar.</p>
+<p>Para buscar u ordenar, no toques la lista original. Muestra una calculada:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
+<span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Product</span>&gt;&gt; found = computed(() -&gt;
+    products.stream()
+        .filter(p -&gt; p.name().toLowerCase().contains(search.get().toLowerCase()))
+        .sorted(<span class="type">Comparator</span>.comparing(<span class="type">Product</span>::name))
+        .toList());</code></pre></div>
+<p>Una fila solo se crea de nuevo cuando cambia su elemento. Si algo en ella depende de otro signal, escríbelo como lambda: <code>new Text(() -&gt; p.price() * rate.get() + " DOP")</code>.</p>
+<p>Para una lista vacía, agrega un mensaje con <code>visible(() -&gt; products.get().isEmpty())</code>, como en <a href="#tu-primera-app">tu primera app</a>.</p></section><section id="formularios"><h2>Formularios</h2><p><code>bind</code> conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="signup-t0" aria-controls="signup-f0" aria-selected="true" tabindex="0">SignUp.java</button><button role="tab" id="signup-t1" aria-controls="signup-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="signup-f0" aria-labelledby="signup-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">SignUp</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; date = signal(<span class="kw">null</span>);
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; terms = signal(<span class="kw">false</span>);
+
+    <span class="kw">public</span> <span class="type">SignUp</span>() {
+        title(<span class="str">"Tu pedido"</span>);
+        add(<span class="kw">new</span> <span class="type">ScrollView</span>(
+            <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Correo"</span>).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).bind(email),
+            <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>)).bind(size),
+            <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Entrega"</span>).bind(date),
+            <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notas"</span>),
+            <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Acepto los términos"</span>).bind(terms),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Enviar"</span>, this::send).enabled(() -&gt; terms.get() &amp;&amp; email.get().contains(<span class="str">"@"</span>))
+        ));
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> send() {
+        toast(<span class="str">"Pedido enviado"</span>);
+        back();
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="signup-f1" aria-labelledby="signup-t1" hidden><pre tabindex="0"><code><span class="type">ScrollView</span> { padding: 12 16; gap: 12; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/signup-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/signup-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El botón es un buen ejemplo de validación sin código extra: está activo mientras la condición se cumple. Para explicar qué falta, agrega un texto que aparezca solo cuando haga falta:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Ese correo no está completo"</span>).addClass(<span class="str">"error"</span>)
+    .visible(() -&gt; !email.get().isEmpty() &amp;&amp; !email.get().contains(<span class="str">"@"</span>));</code></pre></div>
+<p>Detalles útiles:</p>
+<ul>
+<li><code>keyboard(...)</code> elige el adecuado: <code>TEXT</code>, <code>NUMBER</code>, <code>EMAIL</code>, <code>PHONE</code> o <code>URL</code>.</li>
+<li><code>password()</code> oculta lo que se escribe, y <code>onSubmit(...)</code> corre con el Enter del teclado.</li>
+<li>Si las opciones no son texto, dile a <code>Select</code> cómo escribirlas: <code>.show(Category::name)</code>.</li>
+<li>Los campos siempre contienen texto. Para obtener un número, usa <code>Integer.parseInt(text)</code> y prepárate para algo que no sea un número.</li>
+</ul>
+<p>En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un <code>ScrollView</code>.</p></section><section id="contenido-que-cambia"><h2>Contenido que cambia</h2><p><code>visible</code> muestra u oculta algo que siempre existe. <code>Dynamic</code> construye una cosa distinta según el estado. Es la herramienta adecuada para una pantalla que carga:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Loading</span>() <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Failed</span>(<span class="type">String</span> reason) <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Ready</span>(<span class="type">User</span> user) <span class="kw">implements</span> <span class="type">State</span> {}
+
+<span class="kw">class</span> <span class="type">ProfileScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">State</span>&gt; state = signal(<span class="kw">new</span> <span class="type">Loading</span>());
+
+    <span class="type">ProfileScreen</span>() {
+        title(<span class="str">"Perfil"</span>);
+        add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">switch</span> (state.get()) {
+            <span class="kw">case</span> <span class="type">Loading</span>() -&gt; <span class="kw">new</span> <span class="type">Spinner</span>();
+            <span class="kw">case</span> <span class="type">Failed</span>(<span class="kw">var</span> reason) -&gt; <span class="kw">new</span> <span class="type">Text</span>(reason);
+            <span class="kw">case</span> <span class="type">Ready</span>(<span class="kw">var</span> user) -&gt; <span class="kw">new</span> <span class="type">Text</span>(user.name());
+        }));
+    }
+}</code></pre></div>
+<p>El tipo es <code>sealed</code>, así que Java conoce todos los casos. Si mañana agregas <code>Empty</code> y olvidas dibujarlo, la app no compila. Eso es mejor que descubrirlo en un teléfono.</p></section><section id="dialogos"><h2>Diálogos</h2><div class="block"><pre tabindex="0"><code><span class="type">Dialog</span>.alert(<span class="str">"Guardado"</span>);
+<span class="type">Dialog</span>.confirm(<span class="str">"¿Borrar este producto?"</span>, () -&gt; products.remove(p));
+<span class="type">Dialog</span>.prompt(<span class="str">"Cambiar nombre"</span>, p.name(), name -&gt; rename(p, name));
+<span class="type">Dialog</span>.choose(<span class="str">"Ordenar por"</span>, <span class="type">List</span>.of(<span class="str">"Nombre"</span>, <span class="str">"Precio"</span>), option -&gt; sort(option));</code></pre></div>
+<p>Ninguno detiene el código: lo que va dentro de la lambda corre después, cuando la persona responde. Si cancela, no corre nada.</p>
+<p>Para algo tuyo, llena un diálogo con componentes:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dialog</span>(<span class="str">"Filtros"</span>,
+    <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Disponibles"</span>).bind(inStock),
+    <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"En oferta"</span>).bind(onSale)
+).open();</code></pre></div></section><section id="imagenes"><h2>Imágenes</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(<span class="str">"logo.png"</span>, <span class="str">"Logo"</span>);                                 <span class="note">// un archivo de res/</span>
+<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/store.jpg"</span>, <span class="str">"La tienda"</span>);  <span class="note">// de internet</span>
+<span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Foto de perfil"</span>);                   <span class="note">// un Signal&lt;Photo&gt;</span></code></pre></div>
+<p>El segundo texto le describe la imagen a quien no puede verla.</p>
+<p>Si pones solo <code>width</code> o solo <code>height</code>, conserva sus proporciones. Si pones los dos, <code>object-fit: cover</code> llena el espacio y recorta lo que sobra, y <code>contain</code> muestra la imagen entera.</p>
+<p>Las imágenes de internet cargan en segundo plano, y las más recientes se quedan en memoria.</p></section><section id="dibujar"><h2>Dibujar</h2><p>Cuando ningún componente hace lo que necesitas, dibújalo. <code>Drawing</code> te da un lienzo y su tamaño.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="drawing-t0" aria-controls="drawing-f0" aria-selected="true" tabindex="0">Sales.java</button><button role="tab" id="drawing-t1" aria-controls="drawing-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="drawing-f0" aria-labelledby="drawing-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Sales</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Integer</span>&gt; days = listSignal(4, 7, 5, 9, 12, 8, 14);
+
+    <span class="kw">public</span> <span class="type">Sales</span>() {
+        title(<span class="str">"Ventas"</span>);
+        add(<span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
+            <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; values = days.get();
+            <span class="kw">return</span> (canvas, w, h) -&gt; {
+                float step = w / values.size();
+                for (<span class="kw">int</span> i = 0; i &lt; values.size(); i++) {
+                    float bar = h * values.get(i) / 14;
+                    canvas.fillRoundRect(i * step + 5, h - bar, step - 10, bar, 6, 0xFF006AF5);
+                }
+            };
+        }).addClass(<span class="str">"chart"</span>).label(<span class="str">"Ventas de la semana"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="drawing-f1" aria-labelledby="drawing-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 220; margin: 16; padding: 16; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/drawing-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/drawing-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>La lambda de afuera lee los signals y la de adentro dibuja, así que el gráfico se vuelve a dibujar cuando cambia <code>days</code>. Si el dibujo siempre es el mismo, basta con la de adentro: <code>new Drawing((canvas, w, h) -&gt; ...)</code>.</p>
+<p>El lienzo tiene rectángulos, círculos, líneas, arcos, texto, imágenes y trazos. Los colores se escriben <code>0xAARRGGBB</code>: opacidad, rojo, verde y azul.</p></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Cuando repitas la misma combinación de componentes, ponle un nombre. Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
+    <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
+        content(<span class="kw">new</span> <span class="type">Row</span>(
+            <span class="kw">new</span> <span class="type">Text</span>(name).grow(),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">MINUS</span>, () -&gt; count.update(n -&gt; n - 1)),
+            <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">""</span> + count.get()),
+            <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, () -&gt; count.update(n -&gt; n + 1))
+        ));
+    }
+}</code></pre></div>
+<p>Lo usas como cualquier otro, y en <code>styles.css</code> tiene su propio nombre: <code>Counter { padding: 12 }</code>.</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Counter</span>(<span class="str">"Café"</span>, coffees).addClass(<span class="str">"wide"</span>);</code></pre></div>
+<p>Por dentro es privado. Quien usa <code>Counter</code> no puede agregarle nada ni desarmarlo: solo puede llamar los métodos que tú escribas. Así puedes cambiarlo después sin romper otras pantallas.</p>
+<p>Fíjate en que recibe el signal y no un número. Eso es lo que le permite al componente cambiar un valor que pertenece a la pantalla.</p>
+<p>Las pantallas y tus propios componentes también tienen esto:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onMount()</code></td>
+<td>Corre cuando entra en la app: iniciar un reloj, cargar datos</td>
+</tr>
+<tr>
+<td><code>onUnmount()</code></td>
+<td>Corre cuando sale: detén lo que iniciaste</td>
+</tr>
+<tr>
+<td><code>bind(() -&gt; ...)</code></td>
+<td>Corre ahora, y otra vez cuando cambia un signal que lee</td>
+</tr>
+<tr>
+<td><code>navigate</code> <code>back</code> <code>toast</code></td>
+<td>Como en cualquier pantalla</td>
+</tr>
+<tr>
+<td><code>platform()</code></td>
+<td><code>IOS</code>, <code>ANDROID</code> o <code>DESKTOP</code>, para el raro caso en que necesites saberlo</td>
+</tr>
+</tbody>
+</table></section><p class="part">Usa el teléfono</p><section id="camara-y-mas"><h2>Cámara y más</h2><p>Cada servicio es una línea. Cuando hay respuesta, tu lambda corre con ella.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Camera</span>.takePhoto(photo -&gt; picture.set(photo));
 <span class="type">Gallery</span>.pickPhoto(photo -&gt; picture.set(photo));
 
-<span class="type">Notifications</span>.show(<span class="str">"Pedido listo"</span>, <span class="str">"Pasa a recogerlo"</span>);
-<span class="type">Notifications</span>.after(<span class="type">Duration</span>.ofHours(2), <span class="str">"Recordatorio"</span>, <span class="str">"Cerrar la caja"</span>);
+<span class="type">Notifications</span>.show(<span class="str">"Pedido listo"</span>, <span class="str">"Ven a buscarlo"</span>);
+<span class="type">Notifications</span>.after(<span class="type">Duration</span>.ofHours(2), <span class="str">"Recordatorio"</span>, <span class="str">"Cierra la caja"</span>);
+<span class="type">Notifications</span>.cancelAll();
 
 <span class="type">Location</span>.get(place -&gt; showMap(place.latitude(), place.longitude()));
 <span class="type">Share</span>.text(<span class="str">"Mira esto"</span>);
+<span class="type">Share</span>.photo(photo.get());
 <span class="type">Links</span>.open(<span class="str">"tel:8095550100"</span>);
 <span class="type">Clipboard</span>.copy(<span class="str">"ABC-123"</span>);
 <span class="type">Vibration</span>.tap();</code></pre></div>
-<p>En el simulador, la cámara abre un archivo, las notificaciones salen sobre el teléfono y los permisos se preguntan igual. En <code>roboj.properties</code>, <code>simulator.photo=foto.jpg</code> evita la ventana de archivos y <code>simulator.location=18.48,-69.93</code> fija la posición.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, el permiso se declara en cada plataforma y se pide la primera vez. Si dejas de usarla, desaparece. Si el usuario dice que no, RoboJ se lo explica y le ofrece abrir los ajustes.</p>
-<p>Lo único opcional es el motivo que muestra iOS, que Apple revisa:</p>
-<div class="block"><pre tabindex="0"><code>camera=Para fotografiar tus productos.
-location=Para encontrar la shop más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = <span class="type">Storage</span>.signal(<span class="str">"nombre"</span>, <span class="str">""</span>);       <span class="note">// se guarda solo</span>
-<span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = <span class="type">Storage</span>.signal(<span class="str">"avisos"</span>, <span class="kw">true</span>);
-
-<span class="type">ListSignal</span>&lt;<span class="type">Task</span>&gt; tasks = <span class="type">Storage</span>.list(<span class="str">"tareas"</span>, <span class="type">Task</span>::encode, <span class="type">Task</span>::decode);
-
-<span class="type">Storage</span>.write(<span class="str">"foto-1"</span>, photo.data());
-<span class="kw">byte</span>[] data = <span class="type">Storage</span>.read(<span class="str">"foto-1"</span>);</code></pre></div>
-<p>Los datos son privados de la app, pero no están cifrados: no guardes contraseñas.</p></section><section id="red-y-segundo-plano"><h2>Red y segundo plano</h2><div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
+<p>Si la persona cierra la cámara sin tomar una foto, tu lambda no corre. Si algo falla, RoboJ muestra un mensaje.</p>
+<p><code>Links.open</code> también abre <code>https:</code>, <code>mailto:</code> y direcciones de otras apps. <code>Notifications.after</code> funciona aunque la app esté cerrada.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Cuando alguien dice que no, RoboJ le explica para qué era y le ofrece abrir los ajustes.</p>
+<p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <code>roboj.properties</code>:</p>
+<div class="block"><pre tabindex="0"><code>camera=Para tomar fotos de tus productos.
+location=Para encontrar la tienda más cercana.</code></pre></div></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Lo más simple es un signal que se guarda solo. Lo usas como cualquier otro, y sigue teniendo su valor la próxima vez que se abre la app:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = <span class="type">Storage</span>.signal(<span class="str">"name"</span>, <span class="str">""</span>);
+<span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = <span class="type">Storage</span>.signal(<span class="str">"alerts"</span>, <span class="kw">true</span>);
+<span class="kw">static</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Item</span>&gt; items = <span class="type">Storage</span>.list(<span class="str">"items"</span>, <span class="type">Item</span>::encode, <span class="type">Item</span>::decode);</code></pre></div>
+<p>El primer texto es el nombre con que se guarda, y el segundo valor es el que tiene la primera vez. Funciona con texto, <code>int</code>, <code>double</code> y <code>boolean</code>. Para una lista, dices cómo cada elemento se convierte en texto y cómo vuelve, igual que en <a href="#tu-primera-app">tu primera app</a>.</p>
+<p>Para fotos y otros datos, lee y escribe bytes:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Storage</span>.write(<span class="str">"photo-1"</span>, photo.get().data());
+<span class="kw">byte</span>[] data = <span class="type">Storage</span>.read(<span class="str">"photo-1"</span>);         <span class="note">// null si no existe</span>
+<span class="type">Storage</span>.remove(<span class="str">"photo-1"</span>);</code></pre></div>
+<p>Los datos son privados de la app, pero no están cifrados: no guardes contraseñas.</p></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
     error -&gt; toast(<span class="str">"Sin conexión"</span>));
 
-<span class="type">Tasks</span>.run(() -&gt; heavyWork(), result -&gt; show(result), error -&gt; toast(error.getMessage()));</code></pre></div>
-<p>Los tipos sellados dejan claros los estados de carga, y el compilador avisa si olvidas uno:</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">switch</span> (state.get()) {
-    <span class="kw">case</span> <span class="type">Loading</span>() -&gt; <span class="kw">new</span> <span class="type">Spinner</span>();
-    <span class="kw">case</span> <span class="type">Failed</span>(<span class="kw">var</span> reason) -&gt; <span class="kw">new</span> <span class="type">Text</span>(reason);
-    <span class="kw">case</span> <span class="type">Ready</span>(<span class="kw">var</span> user) -&gt; <span class="kw">new</span> <span class="type">Profile</span>(user);
-})</code></pre></div></section><section id="pruebas"><h2>Pruebas</h2><p><code>roboj test</code> corre tu app contra un teléfono en memoria. Cada método de una clase <code>*Test</code> en <code>test/</code> es una prueba.</p>
+<span class="type">Http</span>.post(<span class="str">"https://api.example.com/orders"</span>, <span class="str">"{\"product\": 7}"</span>,
+    body -&gt; toast(<span class="str">"Enviado"</span>),
+    error -&gt; toast(<span class="str">"No se pudo enviar"</span>));</code></pre></div>
+<p>Una respuesta del servidor de 400 o más también cuenta como error.</p>
+<p>RoboJ todavía no trae un lector de JSON, y <a href="#estado-del-proyecto">tampoco se pueden agregar librerías</a> todavía. Por ahora, lo cómodo es un servidor que responda con un elemento por línea, y leerlo con <code>split</code>.</p>
+<p>Si necesitas otros métodos o encabezados, usa <code>HttpURLConnection</code> de Java dentro de <code>Tasks.run</code>. El <code>HttpClient</code> más nuevo no existe en los teléfonos.</p>
+<p>Usa <code>https</code>. Los dos sistemas bloquean las direcciones <code>http</code>, salvo que configures una excepción.</p></section><section id="trabajo-en-segundo-plano"><h2>Trabajo en segundo plano</h2><p>La interfaz corre en un solo hilo. Si ahí haces algo lento, como leer un archivo grande, la app se congela hasta que termine. <code>Tasks.run</code> lo lleva a otro hilo y trae el resultado:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.run(
+    () -&gt; summarize(bigFile),              <span class="note">// en otro hilo</span>
+    summary -&gt; result.set(summary),        <span class="note">// de vuelta en el hilo de la interfaz</span>
+    error -&gt; toast(error.getMessage()));</code></pre></div>
+<p>Tiene cuatro hilos para toda la app, así que es para trabajos que terminan. Para algo que se queda esperando, como una conexión, crea tu propio <code>Thread</code> y usa <code>Tasks.ui</code> cuando quieras tocar la pantalla:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.ui(() -&gt; messages.add(text));</code></pre></div>
+<p>Nunca cambies un signal o un componente directamente desde otro hilo.</p></section><section id="sockets"><h2>Sockets</h2><p>Java ya los trae, y funcionan en RoboJ: <code>Socket</code> para conectarte y <code>ServerSocket</code> para recibir conexiones. Esta pantalla escucha en el puerto 5055 y muestra cada línea que llega, por ejemplo desde los teléfonos de los camareros en la misma red Wi-Fi:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Kitchen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Order</span>(long id, <span class="type">String</span> text) {}
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Order</span>&gt; orders = listSignal();
+    <span class="kw">private</span> volatile <span class="type">ServerSocket</span> server;
+
+    <span class="kw">public</span> <span class="type">Kitchen</span>() {
+        title(<span class="str">"Cocina"</span>);
+        add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(orders, <span class="type">Order</span>::id, order -&gt; <span class="kw">new</span> <span class="type">Text</span>(order.text())));
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="kw">void</span> onMount() {
+        start(this::listen);
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="kw">void</span> onUnmount() {
+        try {
+            if (server != <span class="kw">null</span>) server.close();
+        } catch (<span class="type">IOException</span> e) {
+            <span class="note">// Ya estaba cerrado.</span>
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> listen() {
+        try (<span class="type">ServerSocket</span> s = <span class="kw">new</span> <span class="type">ServerSocket</span>(5055)) {
+            server = s;
+            while (<span class="kw">true</span>) {
+                <span class="type">Socket</span> client = s.accept();
+                start(() -&gt; read(client));
+            }
+        } catch (<span class="type">IOException</span> e) {
+            <span class="note">// close() termina la espera: se salió de la pantalla.</span>
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> read(<span class="type">Socket</span> client) {
+        try (<span class="kw">var</span> in = <span class="kw">new</span> <span class="type">BufferedReader</span>(<span class="kw">new</span> <span class="type">InputStreamReader</span>(client.getInputStream(), <span class="type">StandardCharsets</span>.UTF_8))) {
+            for (<span class="type">String</span> line; (line = in.readLine()) != <span class="kw">null</span>; ) {
+                <span class="type">String</span> text = line;
+                <span class="type">Tasks</span>.ui(() -&gt; orders.add(<span class="kw">new</span> <span class="type">Order</span>(<span class="type">System</span>.nanoTime(), text)));
+            }
+        } catch (<span class="type">IOException</span> e) {
+            <span class="note">// El otro teléfono se desconectó.</span>
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">void</span> start(<span class="type">Runnable</span> work) {
+        <span class="type">Thread</span> thread = <span class="kw">new</span> <span class="type">Thread</span>(work);
+        thread.setDaemon(<span class="kw">true</span>);
+        thread.start();
+    }
+}</code></pre></div>
+<p><code>accept()</code> y <code>readLine()</code> esperan sin límite de tiempo, y por eso cada uno tiene su propio hilo. Lo único que es de RoboJ es <code>Tasks.ui</code>, que vuelve al hilo que puede cambiar la lista.</p>
+<p>El otro teléfono envía así:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.run(() -&gt; {
+    try (<span class="type">Socket</span> socket = <span class="kw">new</span> <span class="type">Socket</span>(address, 5055)) {
+        socket.getOutputStream().write((text + <span class="str">"\n"</span>).getBytes(<span class="type">StandardCharsets</span>.UTF_8));
+    }
+    <span class="kw">return</span> <span class="kw">true</span>;
+}, sent -&gt; toast(<span class="str">"Enviado"</span>), error -&gt; toast(<span class="str">"La cocina no responde"</span>));</code></pre></div>
+<p>Tres cosas de los teléfonos, uses el framework que uses:</p>
+<ul>
+<li>Cuando la app pasa a segundo plano, el sistema la detiene pronto. Un teléfono sirve como servidor mientras su app está abierta, no como uno permanente.</li>
+<li>Con datos móviles, otros teléfonos no pueden llegar a él. Tiene que ser la misma red Wi-Fi, o un servidor en internet al que ambos se conecten.</li>
+<li>iOS pide permiso para conectarse a dispositivos de la red local. Explica el motivo en <code>ios/Info.plist.xml</code>, con la clave <code>NSLocalNetworkUsageDescription</code>.</li>
+</ul>
+<p>WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía no lo tiene.</p></section><p class="part">Termina la app</p><section id="pruebas"><h2>Pruebas</h2><p><code>roboj test</code> corre tu app en un teléfono en memoria, sin ventana. Cada método de una clase de <code>test/</code> cuyo nombre termine en <code>Test</code> es una prueba, y <code>assert</code> comprueba las cosas.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">ProductsTest</span> {
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Tienda</span>());
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
 
     <span class="kw">void</span> createsAProduct() {
         app.tap(<span class="str">"Agregar producto"</span>);
@@ -341,13 +941,143 @@ location=Para encontrar la shop más cercana.</code></pre></div></section><secti
         app.tap(<span class="str">"Guardar"</span>);
         <span class="kw">assert</span> app.shows(<span class="str">"Arroz"</span>);
     }
+
+    <span class="kw">void</span> survivesWithoutCamera() {
+        app.phone.denied.add(<span class="str">"camera"</span>);
+        app.tap(<span class="str">"Agregar producto"</span>);
+        app.tap(<span class="str">"Tomar foto"</span>);
+        <span class="kw">assert</span> app.shows(<span class="str">"Guardar"</span>);
+    }
 }</code></pre></div>
-<p><code>app.phone</code> decide cómo se comporta el teléfono: <code>phone.nextPhoto</code>, <code>phone.denied.add("camera")</code>, <code>phone.position</code>; y registra lo que hizo la app en <code>phone.notifications</code>, <code>phone.shared</code> y <code>phone.stored</code>.</p></section><section id="en-el-telefono"><h2>En el teléfono</h2><div class="block"><pre tabindex="0"><code>roboj check          <span class="note"># ¿usas algo que los teléfonos no tienen?</span>
-roboj run android    <span class="note"># necesita Android Studio o su SDK</span>
-roboj run ios        <span class="note"># necesita una Mac con Xcode</span></code></pre></div>
-<p>¿Sin Mac? El flujo de <code>.github/workflows/roboj.yml</code> compila ambas apps en GitHub y las abre en simuladores. Para publicar, abre <code>android/</code> en Android Studio, o corre <code>./gradlew createIPA</code> en <code>ios/</code> con tu certificado de Apple.</p></section><section id="java-25-en-los-telefonos"><h2>Java 25 en los teléfonos</h2><p>Los teléfonos no ejecutan Java 25, así que RoboJ convierte las clases compiladas antes de dárselas a D8 (Android) y a <a href="https://mobivm.github.io">MobiVM</a> (iOS). Los records pasan a ser clases normales y los switch con patrones, comparaciones. Los métodos recientes, como <code>isBlank</code>, <code>toList</code>, <code>getFirst</code> o <code>Math.clamp</code>, se cambian por equivalentes.</p>
-<p>Lo que no se puede convertir, como los virtual threads o <code>HttpClient</code>, se avisa con su archivo y línea:</p>
-<div class="block"><pre tabindex="0"><code>HomeScreen.java:18  Thread.ofVirtual() no está disponible en los teléfonos. Usa Tasks.run(...).</code></pre></div></section><section id="arquitectura"><h2>Arquitectura</h2><p>El núcleo solo conoce interfaces. Cada plataforma las implementa, y nada más en RoboJ sabe en cuál está corriendo.</p>
+<p><code>tap</code> encuentra las cosas por su texto, como una persona. Si no puede, el error te dice qué hay en pantalla.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tap(texto)</code> <code>type(texto)</code> <code>back()</code></td>
+<td>Lo que hace la persona</td>
+</tr>
+<tr>
+<td><code>shows(texto)</code> <code>texts()</code></td>
+<td>Lo que se ve</td>
+</tr>
+<tr>
+<td><code>settle(milis)</code></td>
+<td>Deja pasar el tiempo</td>
+</tr>
+<tr>
+<td><code>phone.nextPhoto</code>, <code>phone.position</code></td>
+<td>Lo que responderán la cámara y la ubicación</td>
+</tr>
+<tr>
+<td><code>phone.denied</code></td>
+<td>Permisos que se niegan: <code>"camera"</code>, <code>"location"</code>, <code>"notifications"</code></td>
+</tr>
+<tr>
+<td><code>phone.notifications</code>, <code>phone.shared</code>, <code>phone.opened</code>, <code>phone.stored</code></td>
+<td>Lo que hizo la app</td>
+</tr>
+</tbody>
+</table></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
+<div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
+<h3 id="en-un-telefono-android">Android</h3>
+<p>Instala <a href="https://developer.android.com/studio">Android Studio</a>, y abre un emulador o conecta un teléfono con la depuración USB activada. Luego:</p>
+<div class="block"><pre tabindex="0"><code>roboj run android</code></pre></div>
+<p>Funciona desde Windows, macOS y Linux, y el teléfono necesita Android 8 o posterior.</p>
+<h3 id="en-un-telefono-iphone">iPhone</h3>
+<p>Necesitas una Mac con Xcode. Esto compila la app y la abre en el simulador:</p>
+<div class="block"><pre tabindex="0"><code>roboj run ios</code></pre></div>
+<p>La primera vez tarda varios minutos, porque todo el código Java se compila para el procesador del iPhone.</p>
+<p>Si no tienes una Mac, GitHub puede compilarla por ti. El <a href="https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml">workflow</a> del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.</p></section><section id="publicar"><h2>Publicar</h2><p>En las dos tiendas, la versión que ve la gente y un número interno deben subir con cada entrega. La <code>version</code> de <code>roboj.properties</code> solo se usa la primera vez que se crean los proyectos de los teléfonos. Después, cámbiala aquí:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android</td>
+<td><code>versionName</code> y <code>versionCode</code>, en <code>android/app/build.gradle</code></td>
+</tr>
+<tr>
+<td>iOS</td>
+<td><code>app.version</code> y <code>app.build</code>, en <code>ios/robovm.properties</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Android.</strong> Abre la carpeta <code>android/</code> en Android Studio y elige <em>Build &gt; Generate Signed App Bundle</em>. Guarda bien la clave que crea, porque cada actualización la necesita.</p>
+<p><strong>iOS.</strong> Necesitas una cuenta en el Apple Developer Program. Con tu certificado instalado en la Mac, ejecuta <code>./gradlew createIPA</code> en la carpeta <code>ios/</code> y sube el resultado con la app Transporter de Apple.</p></section><section id="java-en-los-telefonos"><h2>Java en los teléfonos</h2><p>Escribes Java moderno, hasta la versión 25. Los teléfonos no lo ejecutan, así que RoboJ convierte el código compilado antes de que lo vean las herramientas de cada sistema: D8 en Android y <a href="https://mobivm.github.io">MobiVM</a> en iOS.</p>
+<ul>
+<li>Funcionan los records, los tipos sellados, los patrones, los bloques de texto y <code>var</code>.</li>
+<li>Métodos recientes como <code>isBlank</code>, <code>toList</code>, <code>getFirst</code> o <code>Math.clamp</code> se reemplazan por equivalentes.</li>
+<li>Lo que no se puede convertir, como los hilos virtuales o <code>HttpClient</code>, es un error con su línea y, cuando la hay, una alternativa:</li>
+</ul>
+<div class="block"><pre tabindex="0"><code>HomeScreen.java:18  Thread.ofVirtual is not available on phones. Use Tasks.run(...).</code></pre></div>
+<p>El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpresas al final.</p></section><section id="vs-code"><h2>VS Code</h2><p>Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En <em>Terminal &gt; Run Task</em> están <em>RoboJ: Android</em>, <em>RoboJ: iOS</em> y <em>RoboJ: check for phones</em>.</p>
+<p>Cualquier otro editor de Java también sirve. Agrega <code>lib/roboj.jar</code> al proyecto y deja <code>roboj dev</code> abierto en una terminal.</p></section><p class="part">Ayuda</p><section id="problemas-comunes"><h2>Problemas comunes</h2><p><strong>Un texto no cambia cuando cambio el signal.</strong> Seguramente le falta la lambda: <code>new Text(() -&gt; "" + count.get())</code>. Mira <a href="#estado">Estado</a>.</p>
+<p><strong>Cambié un objeto y no pasó nada.</strong> El signal sigue teniendo el mismo objeto. Dale uno nuevo con <code>set</code>, o con <code>replace</code> en una lista.</p>
+<p><strong>"ListView: the key ... is repeated".</strong> Dos elementos dieron la misma clave. Usa un id en lugar del nombre.</p>
+<p><strong>Una parte de la pantalla queda cortada.</strong> Pon el contenido en un <code>ScrollView</code>.</p>
+<p><strong>Un componente no ocupa todo el ancho.</strong> Dentro de un <code>Row</code>, usa <code>grow()</code>. Dentro de un <code>Column</code>, revisa que nadie haya puesto <code>align-items</code> en algo distinto de <code>stretch</code>.</p>
+<p><strong>"... is not on screen yet".</strong> Llamaste a <code>navigate</code>, <code>back</code> o <code>toast</code> desde el constructor. Hazlo en <code>onMount()</code>, o como respuesta a un toque.</p>
+<p><strong>"Signal cycle".</strong> Un <code>bind</code> cambia un signal que también lee, así que nunca termina. Léelo con <code>peek()</code>, o usa un <code>computed</code>.</p>
+<p><strong>El simulador conservó datos viejos.</strong> Pulsa <code>Ctrl/Cmd + R</code>, o borra <code>build/data</code> si son datos guardados.</p>
+<p><strong>Funciona en el simulador y no en el teléfono.</strong> Ejecuta <code>roboj check</code>. Si dice que todo está bien, <a href="https://github.com/zerh/roboj/issues">abre un issue</a> con el modelo de tu teléfono: es justo el tipo de aviso que este proyecto necesita.</p></section><section id="comandos"><h2>Comandos</h2><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>roboj create my-app</code></td>
+<td>Crea un proyecto</td>
+</tr>
+<tr>
+<td><code>roboj dev</code></td>
+<td>Abre el simulador</td>
+</tr>
+<tr>
+<td><code>roboj check</code></td>
+<td>Busca errores y cosas que los teléfonos no tienen</td>
+</tr>
+<tr>
+<td><code>roboj test</code></td>
+<td>Corre las pruebas</td>
+</tr>
+<tr>
+<td><code>roboj run android</code></td>
+<td>Instala la app en un teléfono o emulador</td>
+</tr>
+<tr>
+<td><code>roboj run ios</code></td>
+<td>La abre en el simulador de iPhone</td>
+</tr>
+<tr>
+<td><code>roboj prepare android</code></td>
+<td>Solo genera el proyecto, sin compilar. También <code>ios</code></td>
+</tr>
+<tr>
+<td><code>roboj update</code></td>
+<td>Trae la última versión de RoboJ</td>
+</tr>
+<tr>
+<td><code>roboj version</code></td>
+<td>Muestra cuál tienes</td>
+</tr>
+</tbody>
+</table>
+<p>Todos trabajan sobre la carpeta actual, o sobre la que escribas al final.</p>
+<p>Tus proyectos se compilan con el RoboJ que instalaste, así que <code>roboj update</code> los actualiza todos. La copia de <code>lib/roboj.jar</code> es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por <code>~/.roboj/roboj.jar</code>. El <a href="https://github.com/zerh/roboj/blob/main/CHANGELOG.md">changelog</a> dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.</p></section><section id="roboj-por-dentro"><h2>RoboJ por dentro</h2><p>Esta parte es para curiosos y para quien quiera contribuir.</p>
+<p>El núcleo tiene los componentes, el estado, la distribución, el CSS y los gestos, y solo conoce interfaces. Cada plataforma las implementa. Nada más en RoboJ sabe en cuál está corriendo.</p>
 <table>
 <thead>
 <tr>
@@ -392,7 +1122,7 @@ roboj run ios        <span class="note"># necesita una Mac con Xcode</span></cod
 </tr>
 <tr>
 <td>iOS</td>
-<td><code>phones/ios</code>, sobre Core Graphics con MobiVM</td>
+<td><code>phones/ios</code>, sobre Core Graphics por medio de MobiVM</td>
 </tr>
 <tr>
 <td>Escritorio</td>
@@ -403,8 +1133,9 @@ roboj run ios        <span class="note"># necesita una Mac con Xcode</span></cod
 <td><code>core/src/roboj/testing</code>, en memoria</td>
 </tr>
 </tbody>
-</table></section><section id="vs-code"><h2>VS Code</h2><p>Abre el proyecto y acepta las extensiones de Java recomendadas. F5 inicia el simulador, con puntos de interrupción. Las tareas <em>RoboJ: Android</em> y <em>RoboJ: iOS</em> compilan para cada teléfono.</p></section><section id="estado-del-proyecto"><h2>Estado del proyecto</h2><p>RoboJ es experimental. Cada cambio se compila para ambas plataformas, se abre en un emulador de Android y en un simulador de iPhone, y sus capturas quedan en la <a href="https://github.com/zerh/roboj/tree/screenshots">rama screenshots</a>. Todavía falta probarlo en muchos teléfonos reales.</p>
-<p>Aún no hay: mapas, video, páginas web dentro de la app, notificaciones desde un servidor, compras, texto con formato ni gestos con más de un dedo.</p></section></article>
+</table>
+<p>En cada cuadro, RoboJ lee los toques, actualiza lo que cambió, calcula la distribución si hace falta y dibuja. Cuando nada se mueve, no dibuja nada.</p></section><section id="estado-del-proyecto"><h2>Estado del proyecto</h2><p>RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la <a href="https://github.com/zerh/roboj/tree/screenshots">rama screenshots</a>. Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.</p>
+<p>Aún no hay: librerías externas en una app, JSON, WebSocket, mapas, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos con más de un dedo.</p></section></article>
 </main>
 <footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
 <script src="../../assets/site.js" defer></script>

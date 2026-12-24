@@ -1,0 +1,15 @@
+.form  { padding: 12 16; }
+.empty { padding: 24 16; color: var(--muted); text-align: center; }
+
+ListView { padding: 4 16; gap: 8; }
+.card {
+  padding: 8 8 8 16;
+  gap: 12;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12;
+  transition: transform 140ms ease-out;
+}
+.card:active { transform: scale(0.98); }
+.done  { opacity: 0.5; }
+.trash { width: 40; height: 40; padding: 0; background: transparent; color: var(--muted); }

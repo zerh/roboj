@@ -19,11 +19,18 @@ import roboj.ui.*;
 '''
 MAIN = {'hero': 'Home', 'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery'}
 EXTRA = 'class Orders extends Screen { Orders() { title("Orders"); } }\nclass Settings extends Screen { Settings() { title("Settings"); } }\n'
-STEPS = {'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500']}
+STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140'],
+         'first3': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140', 'wait:300', 'type:{Coffee|Café}', 'tap:345,140', 'wait:300', 'type:{Bread|Pan}', 'tap:345,140', 'wait:300', 'tap:120,215', 'wait:500'],
+         'boxes': [], 'signup': ['tap:120,140', 'type:ana@mail.com', 'tap:30,393', 'wait:300'], 'skeleton': [], 'gallery': [], 'drawing': [],
+         'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500']}
 
 
 def words(text, lang):
     return re.sub(r'\{([^{}|\n]*)\|([^{}|\n]*)\}', lambda m: m.group(1 if lang == 'en' else 2), text)
+
+
+def main(name):
+    return MAIN.get(name) or next((HERE / 'samples' / name).glob('*.java')).stem
 
 
 def run(name, java, css, lang, steps):
@@ -31,8 +38,8 @@ def run(name, java, css, lang, steps):
     shutil.rmtree(d, ignore_errors=True)
     (d / 'src').mkdir(parents=True)
     (d / 'res').mkdir()
-    (d / 'src' / f'{MAIN[name]}.java').write_text(IMPORTS + java + (EXTRA if name == 'layout' else ''))
-    (d / 'src/Start.java').write_text(f'public class Start extends roboj.ui.App {{ public roboj.ui.Page start() {{ return new {MAIN[name]}(); }} }}')
+    (d / 'src' / f'{main(name)}.java').write_text(IMPORTS + java + (EXTRA if name == 'layout' else ''))
+    (d / 'src/Start.java').write_text(f'public class Start extends roboj.ui.App {{ public roboj.ui.Page start() {{ return new {main(name)}(); }} }}')
     (d / 'res/styles.css').write_text(css)
     for png in (HERE / 'samples' / name).glob('*.png'):
         shutil.copy(png, d / 'res')
@@ -80,9 +87,10 @@ for lang in ('en', 'es'):
     for name, steps in STEPS.items():
         if ONLY and name not in ONLY:
             continue
-        java = words((HERE / f'samples/{name}/{MAIN[name]}.java').read_text(), lang)
+        java = words((HERE / f'samples/{name}/{main(name)}.java').read_text(), lang)
         css = (HERE / f'samples/{name}/styles.css').read_text()
         dark = WORK / 'dark.png'
+        steps = [words(s, lang) for s in steps]
         run(name, java, css, lang, [*steps, f'save:{tmp}', 'dark', f'save:{dark}'])
         publish(tmp, f'{name}-{lang}')
         publish(dark, f'{name}-{lang}-dark')

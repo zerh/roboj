@@ -45,7 +45,7 @@ T = {
         end='Make your first app', endp='Four lines from here to a phone on your screen.', full='Read the guide',
         status='RoboJ is experimental: every change is opened on an iPhone simulator and an Android emulator, but it still needs testing on many real phones.',
         foot='MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.',
-        guideh='Guide', search='Search', app='my-app'),
+        guideh='Guide', result='What this code shows', search='Search', app='my-app'),
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
@@ -75,7 +75,7 @@ T = {
         end='Haz tu primera app', endp='Cuatro líneas entre tú y un teléfono en tu pantalla.', full='Leer la guía',
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
-        guideh='Guía', search='Buscar', app='mi-app'),
+        guideh='Guía', result='Lo que muestra este código', search='Buscar', app='mi-app'),
 }
 
 PERMISSIONS = {
@@ -117,7 +117,7 @@ def paint(code, language):
     if language == 'java':
         rule = r'(?P<note>//[^\n]*)|(?P<str>"(?:\\.|[^"\\\n])*")|(?P<kw>\b(?:%s)\b)|(?P<type>\b[A-Z][A-Za-z]+\b)' % JAVA
     elif language == 'css':
-        rule = r'(?P<note>/\*.*?\*/)|(?P<kw>--[\w-]+|@media)|(?P<type>[.:]?[A-Za-z][\w-]*(?=[^;{}]*\{))|(?P<str>#[0-9a-fA-F]{3,8}\b)'
+        rule = r'(?P<note>/\*.*?\*/)|(?P<kw>--[\w-]+|@media|@keyframes)|(?P<type>[.:]?[A-Za-z][\w-]*(?=[^;{}]*\{))|(?P<str>#[0-9a-fA-F]{3,8}\b)'
     elif language == 'xml':
         rule = r'(?P<str>"[^"]*"|(?<=string>)[^<]+)|(?P<kw></?[\w-]+)'
     else:
@@ -283,19 +283,51 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if not unicodedata.combining(c))).strip('-')
 
 
+FENCE = re.compile(r'^```([\w=]*)\n(.*?)^```$', re.S | re.M)
+
+
+def guide_source(lang):
+    """The guide's text. The code is written once, in English; ```= in another language takes the block in the same place."""
+    english = (HERE / 'guide.en.md').read_text()
+    if lang == 'en':
+        return words(english, lang)
+    blocks = [m.group() for m in FENCE.finditer(english)]
+    text = (HERE / f'guide.{lang}.md').read_text()
+    mine = FENCE.findall(text)
+    assert len(mine) == len(blocks), f'guide.{lang}.md has {len(mine)} blocks and the English one {len(blocks)}'
+    left = iter(blocks)
+    return words(FENCE.sub(lambda m: (lambda b: b if m.group(1) == '=' else m.group())(next(left)), text), lang)
+
+
+def sample(name, lang):
+    """A complete screen: its two files and the picture the simulator draws from them."""
+    up = '../../' if lang == 'es' else '../'
+    shot = f'{up}assets/shots/{name}-{lang}'
+    main = next((HERE / 'samples' / name).glob('*.java')).stem
+    return (f'<div class="sample">{files(name, main, lang)}<div class="view"><picture><source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
+            f'<img src="{shot}.webp" width="866" height="1784" loading="lazy" alt="{T[lang]["result"]}"></picture></div></div>')
+
+
 def guide(lang):
     t = T[lang]
-    source = (HERE / f'guide.{lang}.md').read_text()
     links, sections = [], []
-    for part in re.split(r'^## ', source, flags=re.M)[1:]:
-        title, text = part.split('\n', 1)
+    for part in re.split(r'^(?=##? )', guide_source(lang), flags=re.M):
+        if not part.strip():
+            continue
+        title, text = part.lstrip('# ').split('\n', 1)
+        if part.startswith('# '):
+            links.append(f'<b>{title}</b>')
+            sections.append(f'<p class="part">{title}</p>')
+            continue
         blocks = []
 
         def keep(m):
-            blocks.append(block(m.group(2).rstrip('\n'), m.group(1)))
+            code = m.group(2).rstrip('\n')
+            blocks.append(sample(code, lang) if m.group(1) == 'sample' else block(code, m.group(1)))
             return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
-        text = re.sub(r'^```(\w*)\n(.*?)^```$', keep, text, flags=re.S | re.M)
+        text = FENCE.sub(keep, text)
         body = markdown.markdown(text, extensions=['tables'])
+        body = re.sub(r'<h3>(.*?)</h3>', lambda m: f'<h3 id="{slug(title)}-{slug(m.group(1))}">{m.group(1)}</h3>', body)
         body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)
         links.append(f'<a href="#{slug(title)}">{title}</a>')
         sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{body}</section>')

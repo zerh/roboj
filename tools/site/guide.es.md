@@ -1,368 +1,683 @@
-## Empezar
+# Empieza aquí
 
-Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25.
+## Qué es RoboJ
+
+RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.
+
+Cuatro ideas explican casi todo:
+
+- **La interfaz es código Java.** No hay XML ni un segundo lenguaje. Una pantalla es una clase y un botón es un objeto.
+- **El estado actualiza la pantalla.** Cambias un valor y lo que lo muestra se vuelve a dibujar. Nunca buscas una etiqueta para cambiarle el texto.
+- **RoboJ dibuja cada componente.** Por eso la app se ve igual en ambos teléfonos, y por eso tu escritorio muestra lo que vas a obtener. Para escribir, pedir permisos, usar la cámara y leer la pantalla en voz alta usa lo propio de cada sistema.
+- **El aspecto vive en `styles.css`.** Es una parte pequeña del CSS que quizás ya conoces, con errores cuando algo está mal escrito.
+
+Necesitas saber Java básico: clases, constructores y lambdas (`() -> ...`). No hace falta que hayas hecho antes una app para teléfonos.
+
+RoboJ es nuevo y experimental. [Estado del proyecto](#estado-del-proyecto) dice qué se ha probado y qué falta.
+
+## Instalar
+
+Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25 y usa el que ya tienes. Para ver cuál es, ejecuta `java -version`.
 
 En macOS y Linux:
 
-```bash
-curl -fsSL https://zerh.github.io/roboj/install.sh | sh
+```=
 ```
 
 En Windows, en PowerShell:
 
-```bash
-irm https://zerh.github.io/roboj/install.ps1 | iex
+```=
 ```
 
-Luego crea tu app y ábrela:
+Abre una terminal nueva y crea tu primer proyecto:
 
-```bash
-roboj create mi-app
-cd mi-app
-roboj dev
+```=
 ```
 
-Cambia algo y guarda: el simulador se recarga y conserva lo que estabas haciendo. Un error de compilación aparece en el teléfono con su archivo y línea, y debajo sigue la última versión que funcionó.
+Se abre una ventana con un teléfono y un contador. Esa es tu app, ya funcionando.
 
-| En el simulador | |
-|---|---|
-| Rueda o arrastrar | Desplazar |
-| Arrastrar desde el borde izquierdo | Volver, como en iOS |
-| `Esc` | Cerrar o volver |
-| `Ctrl/Cmd + D` | Modo oscuro |
-| `Ctrl/Cmd + R` | Reiniciar sin conservar el estado |
+RoboJ vive en `~/.roboj`. `roboj update` trae la última versión. Para desinstalarlo, borra esa carpeta.
 
-RoboJ vive en `~/.roboj`. `roboj update` trae la última versión; para desinstalarlo, borra esa carpeta.
+Para el simulador de escritorio no necesitas nada más. Android Studio y Xcode vienen después, cuando quieras [abrir la app en un teléfono](#en-un-telefono).
+
+## Tu primera app
+
+Vamos a hacer una lista de compras, en tres pasos. Deja `roboj dev` abierto, así ves cada cambio al guardar.
+
+### 1. Una pantalla
+
+Crea `src/app/Groceries.java` con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de `roboj.ui`, `roboj.signal` y `roboj.device`.
+
+```=
+```
+
+`Screen` es una pantalla completa. `title` pone la barra de arriba y `add` coloca los componentes debajo, uno tras otro. Un `Row` pone su contenido uno al lado del otro, y `grow()` le da al campo todo el espacio que no usa el botón.
+
+Ahora haz que sea la primera pantalla de la app, en `src/app/Main.java`:
+
+```=
+```
+
+### 2. Estado
+
+Hasta ahora no pasa nada. Una lista necesita recordar cosas, y para eso están los signals:
+
+```=
+```
+
+Mira lo que ocurre cuando escribes "Leche" y tocas Agregar:
+
+1. `bind(name)` conecta el campo con el signal, así que `name` ahora contiene "Leche".
+2. El botón estaba leyendo `name` para saber si debe estar activo. Como cambió, el botón se enciende.
+3. `save()` agrega un elemento a `items`. La lista estaba leyendo `items`, así que muestra una fila más.
+4. `name.set("")` vacía el campo, y el botón se apaga de nuevo.
+
+Nadie le pidió al botón ni a la lista que se refrescaran. Esa es toda la idea de RoboJ: **tú cambias el estado y la pantalla lo sigue**.
+
+`Item::id` es la clave de cada fila. Con ella, la lista sabe cuál es cuál cuando algo se mueve o desaparece, así que cada elemento necesita una distinta.
+
+### 3. Terminarla
+
+Una lista útil deja tachar cosas, quitarlas, y mañana sigue ahí:
+
+```=
+```
+
+Lo nuevo:
+
+- `Storage.list` reemplaza a `listSignal`. Es el mismo tipo de lista, pero se guarda sola en el teléfono. `encode` y `decode` dicen cómo escribir un elemento como texto y cómo volver a leerlo.
+- `row(item)` es un método normal que devuelve un componente. Cuando una pantalla crezca, divídela en métodos como este o en [tus propios componentes](#tus-propios-componentes).
+- Al tocar una fila, se reemplaza el elemento por una copia con `done` cambiado. Un `record` no se puede modificar, y aquí eso ayuda: reemplazarlo es lo que le avisa a la lista.
+- `label("Quitar")` es lo que dice un lector de pantalla, porque el botón solo tiene un icono.
+- `.card:active` en los estilos es la tarjeta mientras tiene un dedo encima.
+
+Tu prueba puede usar la app como lo haría una persona. Pon esto en `test/app/GroceriesTest.java` y ejecuta `roboj test`:
+
+```=
+```
+
+Eso ya es una app completa. El resto de la guía explica cada parte, y puedes leerlo en cualquier orden.
 
 ## Tu proyecto
 
 ```
-mi-app/
+my-app/
   roboj.properties     nombre, id, versión, clase principal
   src/                 tu código Java
   test/                tus pruebas
   res/                 styles.css, imágenes, icon.png
-  lib/roboj.jar        RoboJ, para no tener que instalar nada
+  lib/roboj.jar        RoboJ, para que el proyecto no necesite nada instalado
   android/  ios/       se generan la primera vez que compilas para cada teléfono
 ```
 
-`android/` e `ios/` son tuyas. RoboJ solo reescribe el código de la app, los recursos y el bloque marcado `roboj:permissions`.
+`roboj.properties` describe la app:
 
-Un `res/icon.png` cuadrado (1024 × 1024) será el icono en ambas plataformas.
+```=
+```
+
+El `id` identifica tu app en las dos tiendas. Elígelo antes de publicar, porque después no se puede cambiar.
+
+Para el icono, pon una imagen cuadrada de 1024 × 1024 en `res/icon.png`. RoboJ hace los que necesita cada sistema.
+
+`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado `roboj:permissions`.
+
+## El simulador
+
+Se abre con `roboj dev`. Cada vez que guardas, compila, recarga y conserva lo que estabas haciendo: la pantalla abierta, el texto que escribiste y tus signals. Si solo cambió `styles.css`, el aspecto nuevo aparece sin reiniciar nada.
+
+Si el código no compila, el error sale en el teléfono con su archivo y su línea, y debajo sigue la última versión que funcionaba.
+
+| | |
+|---|---|
+| Rueda o arrastrar | Desplazarse |
+| Arrastrar desde el borde izquierdo | Volver, como en iOS |
+| `Esc` | Cerrar o volver |
+| `Ctrl/Cmd + D` | Modo oscuro |
+| `Ctrl/Cmd + M` | Menos movimiento, como en los ajustes de accesibilidad |
+| `Ctrl/Cmd + R` | Reiniciar sin conservar el estado |
+
+El menú de arriba cambia el dispositivo: iPhone, Android o tableta. Los servicios del teléfono también funcionan aquí. La cámara abre un archivo, las notificaciones aparecen sobre el teléfono y los permisos se piden como en uno real. Dos líneas en `roboj.properties` lo hacen más rápido:
+
+```=
+```
+
+Lo que la app guarda va a `build/data`. Borra esa carpeta para empezar como un usuario nuevo.
+
+# Lo básico
 
 ## Pantallas
 
-Una pantalla es una clase. Agrega componentes en el constructor.
+Una pantalla es una clase que extiende `Screen`. Todo lo que muestra se agrega en el constructor.
 
-```java
-public class HomeScreen extends Screen {
-    public HomeScreen() {
-        title("Inicio");
-        add(
-            new Text("Hola"),
-            new Button("Detalles", () -> navigate(new DetailScreen(42)))
-        );
-    }
-}
+```=
 ```
 
-`navigate(pantalla)` abre una pantalla y `back()` regresa. La transición, el botón de volver y el gesto desde el borde siguen a cada plataforma. Pasa los datos por el constructor. `toast("Guardado")` muestra un aviso breve.
+`navigate(screen)` abre una pantalla encima de esta, y `back()` vuelve. RoboJ agrega el botón de volver, el gesto desde el borde en iOS y el botón del sistema en Android.
+
+**Para enviarle datos a una pantalla**, usa su constructor, como el `42` de arriba. **Para recibir algo de vuelta**, pásale una función o un signal:
+
+```=
+```
+
+La pantalla de abajo sigue viva, con su estado, hasta que vuelves. `toast("Guardado")` muestra un mensaje corto abajo.
+
+Una pantalla no se desplaza sola. Si su contenido puede ser más alto que el teléfono, ponlo en un `ScrollView`, o usa un `ListView`, que ya se desplaza.
 
 ## Estado
 
-Un `Signal` guarda un valor. Lo que lo lea dentro de `() -> ...` se actualiza cuando cambia.
+Un `Signal` es una caja con un valor que sabe quién lo está leyendo. Cuando el valor cambia, esos lectores se actualizan.
 
-```java
-private final Signal<Integer> count = signal(0);
-
-new Text(() -> "Total: " + count.get());                  // se actualiza solo
-new Button("Sumar", () -> count.update(n -> n + 1));
-new Text("Total: " + count.get());                        // fijo: no tiene lambda
+```=
 ```
+
+La diferencia entre el primer `Text` y el último es lo más importante de esta guía. Con `() -> ...`, RoboJ puede volver a ejecutar tu código cuando `count` cambia. Sin eso, Java calcula el texto una vez y pasa una palabra fija.
+
+La regla es: **si puede cambiar, escríbelo como lambda**. Sirve para un texto, para `visible`, `enabled`, `style` y `addClass`, y para el contenido de un `Dynamic`.
 
 | | |
 |---|---|
-| `signal(valor)` | Un valor: `get()`, `set(v)`, `update(fn)` |
-| `listSignal()` | Una lista: `add`, `remove`, `replace(viejo, nuevo)`, `removeIf`, `set` |
-| `computed(() -> ...)` | Valor derivado, que se recalcula solo si hace falta |
+| `signal(valor)` | Un valor: `get()`, `set(v)`, `update(viejo -> nuevo)` |
+| `listSignal(...)` | Una lista: `add`, `remove`, `replace(viejo, nuevo)`, `removeIf`, `set`, `clear` |
+| `computed(() -> ...)` | Un valor que sale de otros, recalculado solo cuando hace falta |
+| `peek()` | Lee sin seguir los cambios posteriores |
 | `Reactive.batch(() -> ...)` | Varios cambios, una sola actualización |
 
-Los records van muy bien como estado, porque reemplazar uno es lo que dispara la actualización.
+`computed` evita tener que mantener dos valores de acuerdo a mano:
 
-## AppLayout
-
-La estructura principal de la app. Pestañas abajo en el teléfono, menú fijo en pantallas anchas y menú lateral si hay más de cinco secciones.
-
-```java
-public class MainLayout extends AppLayout {
-    public MainLayout() {
-        title("Mi shop");
-        addTabs(
-            new Tab("Productos", Icon.BOX, ProductsScreen::new).badge(Store::lowStock),
-            new Tab("Pedidos", Icon.CART, OrdersScreen::new),
-            new Tab("Ajustes", Icon.SETTINGS, SettingsScreen::new)
-        );
-    }
-}
+```=
 ```
 
-Cada `Tab` crea su pantalla al abrirla por primera vez y conserva su estado. `badge` muestra un número sobre el icono. Llama a `useDrawer()` para usar el menú lateral también en teléfonos, y a `select(tab)` para cambiar de sección desde el código.
+**Reemplaza, no modifiques.** RoboJ se da cuenta cuando un signal recibe otro valor, no cuando algo cambia dentro de un objeto. Con records sale natural:
 
-## Componentes
-
-| | |
-|---|---|
-| `Text(texto)` | `maxLines(2)` corta con puntos suspensivos |
-| `Button(texto, acción)` | También `Button(Icon.PLUS, texto, acción)` o solo el icono |
-| `Row(...)`, `Column(...)` | Uno al lado del otro, o uno debajo del otro |
-| `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
-| `ListView(elementos, clave, fila)` | Listas largas |
-| `Image(origen, descripción)` | Un archivo de `res/`, una dirección web o una foto |
-| `IconView(Icon.HEART)` | Uno de los iconos incluidos |
-| `TextField(pista)`, `TextArea(pista)` | Una línea, o varias |
-| `Select(pista, opciones)` | Elegir de una lista |
-| `DatePicker(pista)` | Calendario |
-| `Checkbox(texto)`, `Switch(texto)` | Sí o no |
-| `ProgressBar(() -> 0.4)`, `Spinner()` | Avance y espera |
-| `Dynamic(() -> componente)` | Cambia su contenido cuando cambia un signal |
-| `Drawing((canvas, w, h) -> ...)` | Dibuja lo que quieras |
-| `Divider()` | Una línea |
-
-Todos aceptan:
-
-```java
-.addClass("card")                            // styles.css
-.addClass("active", () -> tab.get() == 1)    // solo mientras se cumpla
-.style("padding: 16")                        // CSS directo
-.visible(() -> cart.isEmpty(), Motion.FADE)  // NONE, FADE, SCALE, SLIDE
-.enabled(() -> !name.get().isBlank())
-.onTap(() -> ...)
-.grow()                                      // ocupa el espacio libre
-.label("Quitar producto")                    // para lectores de pantalla
+```=
 ```
 
-## Tus propios componentes
+**Dónde poner el estado.** Si lo usa una sola pantalla, hazlo un campo privado de esa pantalla. Si lo usan varias, ponlo en una clase con campos estáticos, como esta:
 
-Extiende `Composite` y di qué muestra con `content(...)`.
-
-```java
-public class Counter extends Composite {
-    public Counter(String name, Signal<Integer> count) {
-        content(new Row(
-            new Text(name).grow(),
-            new Button(Icon.MINUS, () -> count.update(n -> n - 1)),
-            new Text(() -> "" + count.get()),
-            new Button(Icon.PLUS, () -> count.update(n -> n + 1))
-        ));
-    }
-}
-
-new Counter("Café", coffees).addClass("wide");
+```=
 ```
 
-Por dentro es privado: quien usa `Counter` no puede agregarle nada ni desarmarlo, solo llamar los métodos que tú escribas. En `styles.css` tiene su propio nombre: `Counter { padding: 12 }`.
+Cambia los signals solo en el hilo de la interfaz, que es donde ya corren tus botones y lambdas. Desde otro hilo, usa `Tasks.run` o `Tasks.ui`, que se explican en [Trabajo en segundo plano](#trabajo-en-segundo-plano).
 
-Dentro también tienes `bind(() -> ...)`, que se repite cuando cambia un signal que lee, `onMount()`, `onUnmount()`, `navigate`, `back` y `toast`.
+## Distribución
 
-## Listas
+Todo se coloca con dos cajas. `Row` pone las cosas una al lado de la otra y `Column` las apila. Combinándolas haces cualquier diseño.
 
-`ListView` solo crea las filas que se ven, así que mil elementos se desplazan como diez. La clave dice qué fila es cuál; al cambiar la lista, las filas se deslizan a su lugar.
-
-```java
-new ListView<>(products, Product::id, p ->
-    new Row(
-        new Text(p.name()).grow(),
-        new Text("" + p.stock())
-    ).addClass("card").onTap(() -> navigate(new EditScreen(p))))
+```=
 ```
 
-`products` puede ser un `ListSignal`, un `computed` o cualquier lambda que devuelva una lista.
+- **`grow()`** toma el espacio que sobra. Si dos componentes crecen, se lo reparten.
+- **`gap`** es el espacio entre los contenidos de una caja. `padding` es el espacio dentro de sus bordes, y `margin` el que hay alrededor.
+- **`justify-content`** reparte el contenido a lo largo de la caja: `flex-start`, `center`, `flex-end`, `space-between` o `space-around`.
+- **`align-items`** lo alinea en el otro sentido: `stretch`, `flex-start`, `center` o `flex-end`. Una fila empieza con `center` y una columna con `stretch`. `align-self` lo cambia para un solo componente.
+- **`flex-wrap: wrap`** deja que una fila siga en otra línea cuando se queda sin espacio.
 
-## Formularios
+Los tamaños van en puntos, iguales en todos los teléfonos: un dedo necesita unos 44. Puedes escribir `width: 120`, o `width: 50%` del contenedor. Lo que no tiene tamaño toma el que necesita su contenido.
 
-`bind` une un campo y un signal en las dos direcciones.
+Para centrar algo en toda la pantalla:
 
-```java
-private final Signal<String> email = signal("");
-private final Signal<String> size = signal(null);
-private final Signal<LocalDate> date = signal(null);
-private final Signal<Boolean> terms = signal(false);
-
-add(
-    new TextField("Correo").keyboard(Keyboard.EMAIL).bind(email),
-    new TextField("Contraseña").password().bind(password),
-    new TextArea("Notas").bind(notes),
-    new Select<>("Talla", List.of("S", "M", "L")).bind(size),
-    new DatePicker("Entrega").bind(date),
-    new Checkbox("Acepto los términos").bind(terms),
-    new Button("Enviar", this::send).enabled(() -> terms.get() && email.get().contains("@"))
-);
+```=
 ```
-
-Si las opciones no son texto, dile a `Select` cómo escribirlas: `.show(Category::name)`. En el teléfono se escribe en el campo nativo, con su teclado y su corrector.
-
-## Diálogos
-
-```java
-Dialog.alert("Guardado");
-Dialog.confirm("¿Eliminar este producto?", () -> products.remove(p));
-Dialog.prompt("Cambiar nombre", p.name(), name -> rename(p, name));
-Dialog.choose("Ordenar por", List.of("Nombre", "Precio"), option -> sort(option));
-
-new Dialog("Filtros", new Switch("Con existencias").bind(inStock)).open();
-```
-
-## Imágenes
-
-```java
-new Image("logo.png", "Logo")
-new Image("https://example.com/foto.jpg", "Nuestra shop")
-new Image(photo, "Foto de perfil")     // photo es un Signal<Photo>
-```
-
-Define solo `width` o solo `height` para conservar la proporción. Con ambos, `object-fit: cover` recorta y `contain` encaja.
 
 ## Estilos
 
-`res/styles.css` es un subconjunto de CSS pequeño y estricto. Lo que no se soporta da error con su línea; nunca se ignora en silencio.
+El aspecto de la app está en `res/styles.css`. Hay tres formas de elegir a qué le das estilo:
 
-```css
-:root { --primary: #006af5; }
-
-@media (prefers-color-scheme: dark) {
-  :root { --primary: #3d8bff; }
-}
-
-.card {
-  padding: 14;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12;
-  transition: transform 140ms ease-out;
-}
-.card:active { transform: scale(0.98); }
+```=
 ```
+
+Cuando dos reglas dan la misma propiedad, gana la que viene después en este orden: componente, clase, estado y, al final, `style("...")` en Java. Si son del mismo tipo, gana la última escrita. No hay nada más que aprender sobre prioridades.
+
+Es una parte pequeña de CSS, a propósito. Lo que no esté en esta tabla da un error con su línea y, si parece un error de escritura, una sugerencia. Nada se ignora en silencio.
 
 | | |
 |---|---|
 | Selectores | `.clase`, `Componente` y `:active` `:disabled` `:focus` `:checked`. Sin anidar |
-| Orden | Componente, clase, estado y al final `style("...")` |
 | Tamaño | `width` `height` `min-*` `max-*` `padding` `margin` `gap` |
 | Flex | `flex-grow` `flex-wrap` `align-items` `align-self` `justify-content` |
 | Aspecto | `background` `color` `border` `border-radius` `box-shadow` `opacity` `transform` `object-fit` |
 | Texto | `font-size` `font-weight` `line-height` `text-align` `text-decoration` |
-| Movimiento | `transition` en opacidad, transformación, colores y radio, con `ease`, `linear`, `cubic-bezier()` o `spring(rigidez, freno)` |
+| Movimiento | `transition` `animation` `@keyframes` |
 
-El tema define `--primary`, `--on-primary`, `--background`, `--surface`, `--text`, `--muted`, `--border`, `--field` y `--danger`, en claro y oscuro. Cambia las que quieras.
+### Colores y modo oscuro
+
+RoboJ trae un tema hecho de variables, y todos sus componentes las usan. Cambia una variable y toda la app la sigue. Dentro de `@media (prefers-color-scheme: dark)` van los valores del modo oscuro.
+
+```=
+```
+
+| | |
+|---|---|
+| `--primary`, `--on-primary` | Botones y lo que está activo, y el texto que va encima |
+| `--background` | El fondo de la pantalla |
+| `--surface` | Tarjetas, menús y diálogos |
+| `--field` | Campos de texto |
+| `--text`, `--muted` | Texto principal y texto secundario |
+| `--border` | Líneas |
+| `--danger` | Borrar y errores |
+
+Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. También puedes crear las tuyas: `--sale: #f97316`.
+
+`Button` tiene dos variantes listas: `.addClass("secondary")` y `.addClass("danger")`.
+
+## Animaciones
+
+Hay tres herramientas, de la más simple a la más flexible.
+
+**`visible` con un movimiento**, para algo que aparece y desaparece:
+
+```=
+```
+
+Las opciones son `FADE`, `SCALE`, `SLIDE` y `NONE`.
+
+**`transition`**, para pasar suavemente de un estilo a otro cuando cambia una clase o un estado:
+
+```=
+```
+
+```=
+```
+
+**`@keyframes`**, para un movimiento con varios pasos o que se repite:
+
+```=
+```
+
+Cada porcentaje es un momento de la animación, y `from` y `to` son 0% y 100%. Si no los pones, sale del estilo propio del componente y vuelve a él, como arriba. Después `animation` la pone en marcha. El nombre y la duración son obligatorios, y lo demás es opcional:
+
+| | |
+|---|---|
+| `breathe` | El nombre de los `@keyframes` |
+| `1400ms` | Cuánto dura cada vuelta |
+| `ease-in-out` | La curva: `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier()` o `spring(rigidez, freno)` |
+| `200ms` | Un segundo tiempo es la espera antes de empezar |
+| `3`, `infinite` | Cuántas veces. Una, si no lo dices |
+| `alternate` | Una vuelta sí y otra no va hacia atrás |
+| `forwards`, `backwards`, `both` | Conserva el último paso al terminar, muestra el primero durante la espera, o las dos cosas |
+
+Una animación empieza cuando llega su clase. Esta sacude un campo cuando la clave está mal:
+
+```=
+```
+
+```=
+```
+
+Puedes mover `opacity`, `transform`, `background`, `color`, `border-color` y `border-radius`. `transform` acepta `translate`, `translateX`, `translateY`, `scale` y `rotate`. Ninguna cambia de lugar a los vecinos.
+
+RoboJ detiene las animaciones que se repiten mientras están fuera de la pantalla. Si la persona le pidió al teléfono menos movimiento, los `@keyframes` no corren y solo queda el estilo final. Pruébalo en el simulador con `Ctrl/Cmd + M`.
+
+## Estructura de la app
+
+Casi todas las apps tienen unas pocas secciones principales. `AppLayout` te da esa estructura: pestañas abajo en un teléfono, un menú lateral fijo en una tableta, y uno desplegable cuando hay más de cinco secciones.
+
+```=
+```
+
+Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` significa "créala cuando haga falta": cada sección se crea la primera vez que se abre, y después conserva su estado.
+
+`badge` muestra un número sobre el icono, y lo oculta en cero. `useDrawer()` usa el menú lateral también en teléfonos. Para cambiar de sección desde el código, guarda el `Tab` en un campo y llama a `select(tab)`.
+
+# Construye la interfaz
+
+## Componentes
+
+```=
+```
+
+| | |
+|---|---|
+| `Text(texto)` | `maxLines(2)` corta con puntos suspensivos |
+| `Button(texto, acción)` | También `Button(Icon.PLUS, texto, acción)`, o solo el icono |
+| `Row(...)`, `Column(...)` | Uno al lado del otro, o apilados |
+| `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
+| `ListView(datos, clave, fila)` | Listas largas |
+| `Image(origen, descripción)` | Un archivo de `res/`, una URL o una foto |
+| `IconView(Icon.HEART)` | Uno de los iconos incluidos |
+| `TextField(pista)`, `TextArea(pista)` | Una línea, o varias |
+| `Select(pista, opciones)` | Elegir de una lista |
+| `DatePicker(pista)` | Calendario |
+| `Checkbox(texto)`, `Switch(texto)` | Encendido o apagado |
+| `ProgressBar(() -> 0.4)`, `Spinner()` | Progreso, y espera |
+| `Dynamic(() -> componente)` | Cambia su contenido cuando cambia un signal |
+| `Drawing((canvas, w, h) -> ...)` | Lo que quieras dibujar |
+| `Divider()` | Una línea |
+
+Todos aceptan estos métodos, que devuelven el componente para que puedas encadenarlos:
+
+```=
+```
+
+Tu editor muestra todos los iconos cuando escribes `Icon.`. Vienen de [Lucide](https://lucide.dev).
+
+## Listas
+
+```=
+```
+
+Recibe tres cosas:
+
+1. **Los datos.** Un `ListSignal`, un `computed` o cualquier lambda que devuelva una lista.
+2. **La clave**, que debe ser distinta para cada elemento. Un id es ideal, y un nombre que se pueda repetir no sirve.
+3. **La fila**: cómo se dibuja un elemento.
+
+Solo existen las filas que se ven, así que mil se desplazan igual que diez. Cuando la lista cambia, las filas se deslizan a su nuevo lugar.
+
+Para buscar u ordenar, no toques la lista original. Muestra una calculada:
+
+```=
+```
+
+Una fila solo se crea de nuevo cuando cambia su elemento. Si algo en ella depende de otro signal, escríbelo como lambda: `new Text(() -> p.price() * rate.get() + " DOP")`.
+
+Para una lista vacía, agrega un mensaje con `visible(() -> products.get().isEmpty())`, como en [tu primera app](#tu-primera-app).
+
+## Formularios
+
+`bind` conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.
+
+```=
+```
+
+El botón es un buen ejemplo de validación sin código extra: está activo mientras la condición se cumple. Para explicar qué falta, agrega un texto que aparezca solo cuando haga falta:
+
+```=
+```
+
+Detalles útiles:
+
+- `keyboard(...)` elige el adecuado: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` o `URL`.
+- `password()` oculta lo que se escribe, y `onSubmit(...)` corre con el Enter del teclado.
+- Si las opciones no son texto, dile a `Select` cómo escribirlas: `.show(Category::name)`.
+- Los campos siempre contienen texto. Para obtener un número, usa `Integer.parseInt(text)` y prepárate para algo que no sea un número.
+
+En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un `ScrollView`.
+
+## Contenido que cambia
+
+`visible` muestra u oculta algo que siempre existe. `Dynamic` construye una cosa distinta según el estado. Es la herramienta adecuada para una pantalla que carga:
+
+```=
+```
+
+El tipo es `sealed`, así que Java conoce todos los casos. Si mañana agregas `Empty` y olvidas dibujarlo, la app no compila. Eso es mejor que descubrirlo en un teléfono.
+
+## Diálogos
+
+```=
+```
+
+Ninguno detiene el código: lo que va dentro de la lambda corre después, cuando la persona responde. Si cancela, no corre nada.
+
+Para algo tuyo, llena un diálogo con componentes:
+
+```=
+```
+
+## Imágenes
+
+```=
+```
+
+El segundo texto le describe la imagen a quien no puede verla.
+
+Si pones solo `width` o solo `height`, conserva sus proporciones. Si pones los dos, `object-fit: cover` llena el espacio y recorta lo que sobra, y `contain` muestra la imagen entera.
+
+Las imágenes de internet cargan en segundo plano, y las más recientes se quedan en memoria.
+
+## Dibujar
+
+Cuando ningún componente hace lo que necesitas, dibújalo. `Drawing` te da un lienzo y su tamaño.
+
+```=
+```
+
+La lambda de afuera lee los signals y la de adentro dibuja, así que el gráfico se vuelve a dibujar cuando cambia `days`. Si el dibujo siempre es el mismo, basta con la de adentro: `new Drawing((canvas, w, h) -> ...)`.
+
+El lienzo tiene rectángulos, círculos, líneas, arcos, texto, imágenes y trazos. Los colores se escriben `0xAARRGGBB`: opacidad, rojo, verde y azul.
+
+## Tus propios componentes
+
+Cuando repitas la misma combinación de componentes, ponle un nombre. Extiende `Composite` y di qué muestra con `content(...)`:
+
+```=
+```
+
+Lo usas como cualquier otro, y en `styles.css` tiene su propio nombre: `Counter { padding: 12 }`.
+
+```=
+```
+
+Por dentro es privado. Quien usa `Counter` no puede agregarle nada ni desarmarlo: solo puede llamar los métodos que tú escribas. Así puedes cambiarlo después sin romper otras pantallas.
+
+Fíjate en que recibe el signal y no un número. Eso es lo que le permite al componente cambiar un valor que pertenece a la pantalla.
+
+Las pantallas y tus propios componentes también tienen esto:
+
+| | |
+|---|---|
+| `onMount()` | Corre cuando entra en la app: iniciar un reloj, cargar datos |
+| `onUnmount()` | Corre cuando sale: detén lo que iniciaste |
+| `bind(() -> ...)` | Corre ahora, y otra vez cuando cambia un signal que lee |
+| `navigate` `back` `toast` | Como en cualquier pantalla |
+| `platform()` | `IOS`, `ANDROID` o `DESKTOP`, para el raro caso en que necesites saberlo |
+
+# Usa el teléfono
 
 ## Cámara y más
 
-Una línea por servicio. La respuesta llega en el hilo de la interfaz.
+Cada servicio es una línea. Cuando hay respuesta, tu lambda corre con ella.
 
-```java
-Camera.takePhoto(photo -> picture.set(photo));
-Gallery.pickPhoto(photo -> picture.set(photo));
-
-Notifications.show("Pedido listo", "Pasa a recogerlo");
-Notifications.after(Duration.ofHours(2), "Recordatorio", "Cerrar la caja");
-
-Location.get(place -> showMap(place.latitude(), place.longitude()));
-Share.text("Mira esto");
-Links.open("tel:8095550100");
-Clipboard.copy("ABC-123");
-Vibration.tap();
+```=
 ```
 
-En el simulador, la cámara abre un archivo, las notificaciones salen sobre el teléfono y los permisos se preguntan igual. En `roboj.properties`, `simulator.photo=foto.jpg` evita la ventana de archivos y `simulator.location=18.48,-69.93` fija la posición.
+Si la persona cierra la cámara sin tomar una foto, tu lambda no corre. Si algo falla, RoboJ muestra un mensaje.
+
+`Links.open` también abre `https:`, `mailto:` y direcciones de otras apps. `Notifications.after` funciona aunque la app esté cerrada.
 
 ## Permisos
 
-No hay que hacer nada. RoboJ mira tu código: si usa `Camera`, el permiso se declara en cada plataforma y se pide la primera vez. Si dejas de usarla, desaparece. Si el usuario dice que no, RoboJ se lo explica y le ofrece abrir los ajustes.
+No hay que hacer nada. RoboJ mira tu código: si usa `Camera`, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Cuando alguien dice que no, RoboJ le explica para qué era y le ofrece abrir los ajustes.
 
-Lo único opcional es el motivo que muestra iOS, que Apple revisa:
+Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en `roboj.properties`:
 
 ```properties
-camera=Para fotografiar tus productos.
-location=Para encontrar la shop más cercana.
+camera=Para tomar fotos de tus productos.
+location=Para encontrar la tienda más cercana.
 ```
 
 ## Guardar datos
 
-```java
-Signal<String> name = Storage.signal("nombre", "");       // se guarda solo
-Signal<Boolean> alerts = Storage.signal("avisos", true);
+Lo más simple es un signal que se guarda solo. Lo usas como cualquier otro, y sigue teniendo su valor la próxima vez que se abre la app:
 
-ListSignal<Task> tasks = Storage.list("tareas", Task::encode, Task::decode);
+```=
+```
 
-Storage.write("foto-1", photo.data());
-byte[] data = Storage.read("foto-1");
+El primer texto es el nombre con que se guarda, y el segundo valor es el que tiene la primera vez. Funciona con texto, `int`, `double` y `boolean`. Para una lista, dices cómo cada elemento se convierte en texto y cómo vuelve, igual que en [tu primera app](#tu-primera-app).
+
+Para fotos y otros datos, lee y escribe bytes:
+
+```=
 ```
 
 Los datos son privados de la app, pero no están cifrados: no guardes contraseñas.
 
-## Red y segundo plano
+## Red
 
-```java
-Http.get("https://api.example.com/products",
-    body -> products.set(parse(body)),
-    error -> toast("Sin conexión"));
+`Http` hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.
 
-Tasks.run(() -> heavyWork(), result -> show(result), error -> toast(error.getMessage()));
+```=
 ```
 
-Los tipos sellados dejan claros los estados de carga, y el compilador avisa si olvidas uno:
+Una respuesta del servidor de 400 o más también cuenta como error.
 
-```java
-new Dynamic(() -> switch (state.get()) {
-    case Loading() -> new Spinner();
-    case Failed(var reason) -> new Text(reason);
-    case Ready(var user) -> new Profile(user);
-})
+RoboJ todavía no trae un lector de JSON, y [tampoco se pueden agregar librerías](#estado-del-proyecto) todavía. Por ahora, lo cómodo es un servidor que responda con un elemento por línea, y leerlo con `split`.
+
+Si necesitas otros métodos o encabezados, usa `HttpURLConnection` de Java dentro de `Tasks.run`. El `HttpClient` más nuevo no existe en los teléfonos.
+
+Usa `https`. Los dos sistemas bloquean las direcciones `http`, salvo que configures una excepción.
+
+## Trabajo en segundo plano
+
+La interfaz corre en un solo hilo. Si ahí haces algo lento, como leer un archivo grande, la app se congela hasta que termine. `Tasks.run` lo lleva a otro hilo y trae el resultado:
+
+```=
 ```
+
+Tiene cuatro hilos para toda la app, así que es para trabajos que terminan. Para algo que se queda esperando, como una conexión, crea tu propio `Thread` y usa `Tasks.ui` cuando quieras tocar la pantalla:
+
+```=
+```
+
+Nunca cambies un signal o un componente directamente desde otro hilo.
+
+## Sockets
+
+Java ya los trae, y funcionan en RoboJ: `Socket` para conectarte y `ServerSocket` para recibir conexiones. Esta pantalla escucha en el puerto 5055 y muestra cada línea que llega, por ejemplo desde los teléfonos de los camareros en la misma red Wi-Fi:
+
+```=
+```
+
+`accept()` y `readLine()` esperan sin límite de tiempo, y por eso cada uno tiene su propio hilo. Lo único que es de RoboJ es `Tasks.ui`, que vuelve al hilo que puede cambiar la lista.
+
+El otro teléfono envía así:
+
+```=
+```
+
+Tres cosas de los teléfonos, uses el framework que uses:
+
+- Cuando la app pasa a segundo plano, el sistema la detiene pronto. Un teléfono sirve como servidor mientras su app está abierta, no como uno permanente.
+- Con datos móviles, otros teléfonos no pueden llegar a él. Tiene que ser la misma red Wi-Fi, o un servidor en internet al que ambos se conecten.
+- iOS pide permiso para conectarse a dispositivos de la red local. Explica el motivo en `ios/Info.plist.xml`, con la clave `NSLocalNetworkUsageDescription`.
+
+WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía no lo tiene.
+
+# Termina la app
 
 ## Pruebas
 
-`roboj test` corre tu app contra un teléfono en memoria. Cada método de una clase `*Test` en `test/` es una prueba.
+`roboj test` corre tu app en un teléfono en memoria, sin ventana. Cada método de una clase de `test/` cuyo nombre termine en `Test` es una prueba, y `assert` comprueba las cosas.
 
-```java
-class ProductsTest {
-    private final AppTester app = new AppTester(new Tienda());
-
-    void createsAProduct() {
-        app.tap("Agregar producto");
-        app.tap("Nombre");
-        app.type("Arroz");
-        app.tap("Guardar");
-        assert app.shows("Arroz");
-    }
-}
+```=
 ```
 
-`app.phone` decide cómo se comporta el teléfono: `phone.nextPhoto`, `phone.denied.add("camera")`, `phone.position`; y registra lo que hizo la app en `phone.notifications`, `phone.shared` y `phone.stored`.
+`tap` encuentra las cosas por su texto, como una persona. Si no puede, el error te dice qué hay en pantalla.
 
-## En el teléfono
+| | |
+|---|---|
+| `tap(texto)` `type(texto)` `back()` | Lo que hace la persona |
+| `shows(texto)` `texts()` | Lo que se ve |
+| `settle(milis)` | Deja pasar el tiempo |
+| `phone.nextPhoto`, `phone.position` | Lo que responderán la cámara y la ubicación |
+| `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |
+| `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | Lo que hizo la app |
 
-```bash
-roboj check          # ¿usas algo que los teléfonos no tienen?
-roboj run android    # necesita Android Studio o su SDK
-roboj run ios        # necesita una Mac con Xcode
+## En un teléfono
+
+Primero, comprueba que tu código solo usa lo que tienen los teléfonos:
+
+```=
 ```
 
-¿Sin Mac? El flujo de `.github/workflows/roboj.yml` compila ambas apps en GitHub y las abre en simuladores. Para publicar, abre `android/` en Android Studio, o corre `./gradlew createIPA` en `ios/` con tu certificado de Apple.
+### Android
 
-## Java 25 en los teléfonos
+Instala [Android Studio](https://developer.android.com/studio), y abre un emulador o conecta un teléfono con la depuración USB activada. Luego:
 
-Los teléfonos no ejecutan Java 25, así que RoboJ convierte las clases compiladas antes de dárselas a D8 (Android) y a [MobiVM](https://mobivm.github.io) (iOS). Los records pasan a ser clases normales y los switch con patrones, comparaciones. Los métodos recientes, como `isBlank`, `toList`, `getFirst` o `Math.clamp`, se cambian por equivalentes.
-
-Lo que no se puede convertir, como los virtual threads o `HttpClient`, se avisa con su archivo y línea:
-
-```
-HomeScreen.java:18  Thread.ofVirtual() no está disponible en los teléfonos. Usa Tasks.run(...).
+```=
 ```
 
-## Arquitectura
+Funciona desde Windows, macOS y Linux, y el teléfono necesita Android 8 o posterior.
 
-El núcleo solo conoce interfaces. Cada plataforma las implementa, y nada más en RoboJ sabe en cuál está corriendo.
+### iPhone
+
+Necesitas una Mac con Xcode. Esto compila la app y la abre en el simulador:
+
+```=
+```
+
+La primera vez tarda varios minutos, porque todo el código Java se compila para el procesador del iPhone.
+
+Si no tienes una Mac, GitHub puede compilarla por ti. El [workflow](https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml) del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.
+
+## Publicar
+
+En las dos tiendas, la versión que ve la gente y un número interno deben subir con cada entrega. La `version` de `roboj.properties` solo se usa la primera vez que se crean los proyectos de los teléfonos. Después, cámbiala aquí:
+
+| | |
+|---|---|
+| Android | `versionName` y `versionCode`, en `android/app/build.gradle` |
+| iOS | `app.version` y `app.build`, en `ios/robovm.properties` |
+
+**Android.** Abre la carpeta `android/` en Android Studio y elige *Build > Generate Signed App Bundle*. Guarda bien la clave que crea, porque cada actualización la necesita.
+
+**iOS.** Necesitas una cuenta en el Apple Developer Program. Con tu certificado instalado en la Mac, ejecuta `./gradlew createIPA` en la carpeta `ios/` y sube el resultado con la app Transporter de Apple.
+
+## Java en los teléfonos
+
+Escribes Java moderno, hasta la versión 25. Los teléfonos no lo ejecutan, así que RoboJ convierte el código compilado antes de que lo vean las herramientas de cada sistema: D8 en Android y [MobiVM](https://mobivm.github.io) en iOS.
+
+- Funcionan los records, los tipos sellados, los patrones, los bloques de texto y `var`.
+- Métodos recientes como `isBlank`, `toList`, `getFirst` o `Math.clamp` se reemplazan por equivalentes.
+- Lo que no se puede convertir, como los hilos virtuales o `HttpClient`, es un error con su línea y, cuando la hay, una alternativa:
+
+```=
+```
+
+El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpresas al final.
+
+## VS Code
+
+Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En *Terminal > Run Task* están *RoboJ: Android*, *RoboJ: iOS* y *RoboJ: check for phones*.
+
+Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto y deja `roboj dev` abierto en una terminal.
+
+# Ayuda
+
+## Problemas comunes
+
+**Un texto no cambia cuando cambio el signal.** Seguramente le falta la lambda: `new Text(() -> "" + count.get())`. Mira [Estado](#estado).
+
+**Cambié un objeto y no pasó nada.** El signal sigue teniendo el mismo objeto. Dale uno nuevo con `set`, o con `replace` en una lista.
+
+**"ListView: the key ... is repeated".** Dos elementos dieron la misma clave. Usa un id en lugar del nombre.
+
+**Una parte de la pantalla queda cortada.** Pon el contenido en un `ScrollView`.
+
+**Un componente no ocupa todo el ancho.** Dentro de un `Row`, usa `grow()`. Dentro de un `Column`, revisa que nadie haya puesto `align-items` en algo distinto de `stretch`.
+
+**"... is not on screen yet".** Llamaste a `navigate`, `back` o `toast` desde el constructor. Hazlo en `onMount()`, o como respuesta a un toque.
+
+**"Signal cycle".** Un `bind` cambia un signal que también lee, así que nunca termina. Léelo con `peek()`, o usa un `computed`.
+
+**El simulador conservó datos viejos.** Pulsa `Ctrl/Cmd + R`, o borra `build/data` si son datos guardados.
+
+**Funciona en el simulador y no en el teléfono.** Ejecuta `roboj check`. Si dice que todo está bien, [abre un issue](https://github.com/zerh/roboj/issues) con el modelo de tu teléfono: es justo el tipo de aviso que este proyecto necesita.
+
+## Comandos
+
+| | |
+|---|---|
+| `roboj create my-app` | Crea un proyecto |
+| `roboj dev` | Abre el simulador |
+| `roboj check` | Busca errores y cosas que los teléfonos no tienen |
+| `roboj test` | Corre las pruebas |
+| `roboj run android` | Instala la app en un teléfono o emulador |
+| `roboj run ios` | La abre en el simulador de iPhone |
+| `roboj prepare android` | Solo genera el proyecto, sin compilar. También `ios` |
+| `roboj update` | Trae la última versión de RoboJ |
+| `roboj version` | Muestra cuál tienes |
+
+Todos trabajan sobre la carpeta actual, o sobre la que escribas al final.
+
+Tus proyectos se compilan con el RoboJ que instalaste, así que `roboj update` los actualiza todos. La copia de `lib/roboj.jar` es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por `~/.roboj/roboj.jar`. El [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.
+
+## RoboJ por dentro
+
+Esta parte es para curiosos y para quien quiera contribuir.
+
+El núcleo tiene los componentes, el estado, la distribución, el CSS y los gestos, y solo conoce interfaces. Cada plataforma las implementa. Nada más en RoboJ sabe en cuál está corriendo.
 
 | Interfaz | Qué hace |
 |---|---|
@@ -375,16 +690,14 @@ El núcleo solo conoce interfaces. Cada plataforma las implementa, y nada más e
 | Implementación | Dónde |
 |---|---|
 | Android | `phones/android`, sobre el Canvas del sistema, que es Skia |
-| iOS | `phones/ios`, sobre Core Graphics con MobiVM |
+| iOS | `phones/ios`, sobre Core Graphics por medio de MobiVM |
 | Escritorio | `desktop/`, sobre Java2D |
 | Pruebas | `core/src/roboj/testing`, en memoria |
 
-## VS Code
-
-Abre el proyecto y acepta las extensiones de Java recomendadas. F5 inicia el simulador, con puntos de interrupción. Las tareas *RoboJ: Android* y *RoboJ: iOS* compilan para cada teléfono.
+En cada cuadro, RoboJ lee los toques, actualiza lo que cambió, calcula la distribución si hace falta y dibuja. Cuando nada se mueve, no dibuja nada.
 
 ## Estado del proyecto
 
-RoboJ es experimental. Cada cambio se compila para ambas plataformas, se abre en un emulador de Android y en un simulador de iPhone, y sus capturas quedan en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales.
+RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.
 
-Aún no hay: mapas, video, páginas web dentro de la app, notificaciones desde un servidor, compras, texto con formato ni gestos con más de un dedo.
+Aún no hay: librerías externas en una app, JSON, WebSocket, mapas, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos con más de un dedo.

@@ -172,17 +172,30 @@ footer .wrap { padding: 28px 0 40px; }
 @media (hover: none) { .docs .copy { opacity: 1; } .docs .block pre { padding-top: 46px; } }
 
 /* Guide */
-.docs { display: grid; grid-template-columns: 210px minmax(0, 740px); gap: 80px; padding: 40px 0 40px; }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 72px; padding: 40px 0 40px; }
 .toc { position: sticky; top: 88px; max-height: calc(100vh - 112px); overflow-y: auto; font-size: 15px; padding: 3px; }
 .toc input { width: 100%; font: inherit; font-size: 16px; color: inherit; background: var(--code); border: 1px solid transparent; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; }
 .toc input::placeholder { color: var(--soft); opacity: 1; }
 .toc a { display: block; color: var(--soft); text-decoration: none; padding: 5px 12px; border-radius: 8px; }
+.toc b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); padding: 18px 12px 5px; }
+.toc b:first-child { padding-top: 6px; }
 .toc a:hover { color: var(--ink); }
 .toc a.on { color: var(--link); background: var(--wash); font-weight: 600; }
 .docs h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); }
 .docs section { padding-top: 56px; }
 .docs h2 { font-size: 1.7rem; letter-spacing: -.025em; margin-bottom: 12px; }
-.docs article p { margin: 0 0 16px; }
+.docs h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; margin: 36px 0 10px; }
+.docs article p, .docs article li { text-wrap: pretty; }
+.docs article p { margin: 0 0 16px; max-width: 72ch; }
+.docs article ul, .docs article ol { margin: 0 0 20px; padding-left: 24px; max-width: 72ch; }
+.docs article li { margin: 0 0 8px; }
+.docs article .part { font-size: 1.05rem; font-weight: 600; color: var(--link); margin: 88px 0 -36px; padding-top: 28px; border-top: 1px solid var(--line); max-width: none; }
+.docs h1 + .part { margin-top: 40px; }
+.sample { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; margin: 8px 0 28px; }
+.sample .files { border: 1px solid var(--line); }
+.sample .files pre { margin: 0; }
+.sample .view { background: var(--stage); border-radius: 16px; padding: 28px 32px 0; max-height: 440px; overflow: hidden; }
+.sample img { width: 100%; height: auto; }
 .docs article pre { margin: 0 0 20px; }
 .docs table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 0 0 20px; display: block; overflow-x: auto; }
 .docs tbody, .docs thead { display: table; width: 100%; table-layout: fixed; }
@@ -199,7 +212,10 @@ footer .wrap { padding: 28px 0 40px; }
   .toc { position: static; max-height: none; }
   .toc nav { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; }
   .toc a { white-space: nowrap; }
+  .toc b { display: none; }
   .docs h1 { margin-top: 40px; }
+  .sample { grid-template-columns: minmax(0, 1fr); }
+  .sample .view { padding: 28px max(32px, 50% - 150px) 0; }
 }
 @media (max-width: 900px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
