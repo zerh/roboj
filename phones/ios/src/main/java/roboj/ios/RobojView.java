@@ -12,6 +12,7 @@ import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSRunLoop;
 import org.robovm.apple.foundation.NSRunLoopMode;
 import org.robovm.apple.foundation.NSSet;
+import org.robovm.apple.uikit.UIAccessibilityCustomAction;
 import org.robovm.apple.uikit.UIAccessibilityElement;
 import org.robovm.apple.uikit.UIAccessibilityTraits;
 import org.robovm.apple.uikit.UIEdgeInsets;
@@ -38,6 +39,7 @@ public class RobojView extends UIView {
     private final Compositor compositor;
     private final CADisplayLink clock;
     private boolean frameRequested;
+    private UIUserInterfaceStyle appearance = UIUserInterfaceStyle.Unspecified;
     private UI ui;
     private final UITouch[] fingers = new UITouch[2];
     private double keyboard;
@@ -105,9 +107,16 @@ public class RobojView extends UIView {
         return traits != null && traits.getUserInterfaceStyle() == UIUserInterfaceStyle.Dark;
     }
 
+    /** On the window, because the status bar, the keyboard and the system's dialogs take it from there. */
+    void appearance(Boolean dark) {
+        appearance = dark == null ? UIUserInterfaceStyle.Unspecified : dark ? UIUserInterfaceStyle.Dark : UIUserInterfaceStyle.Light;
+        if (getWindow() != null) getWindow().setOverrideUserInterfaceStyle(appearance);
+    }
+
     @Override
     public void didMoveToWindow() {
         super.didMoveToWindow();
+        appearance(appearance == UIUserInterfaceStyle.Unspecified ? null : (Boolean) (appearance == UIUserInterfaceStyle.Dark));
         if (ui != null) ui.dark(isDark());
     }
 
@@ -199,6 +208,15 @@ public class RobojView extends UIView {
             e.setAccessibilityFrameInContainerSpace(new CGRect(item.x, item.y, item.w, item.h));
             boolean text = item.role.equals("text"), image = item.role.equals("image");
             e.setAccessibilityTraits(text ? UIAccessibilityTraits.StaticText : image ? UIAccessibilityTraits.Image : UIAccessibilityTraits.Button);
+            if (!item.actions.isEmpty()) {
+                // The gestures of a row, in VoiceOver's rotor.
+                NSMutableArray<NSObject> actions = new NSMutableArray<>();
+                for (UI.Action a : item.actions) actions.add(new UIAccessibilityCustomAction(a.name(), x -> {
+                    a.run().run();
+                    return true;
+                }));
+                e.setValueForKey(actions, "accessibilityCustomActions");
+            }
             out.add(e);
         }
         return out;

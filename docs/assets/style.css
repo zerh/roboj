@@ -212,9 +212,9 @@ footer .wrap { padding: 28px 0 40px; }
 /* Examples: ten phones, and below each one its code */
 .gallery h1 { padding-top: 72px; }
 .gallery .lead { max-width: 62ch; margin: 20px 0 40px; font-size: 1.15rem; color: var(--soft); }
-.thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 18px; }
+.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; }
 .thumbs a { color: var(--ink); text-decoration: none; font-size: 15px; }
-.thumbs .view { display: block; background: var(--stage); border-radius: 18px; padding: 22px 22px 0; height: 250px; overflow: hidden; }
+.thumbs .view { display: block; background: var(--stage); border-radius: 18px; padding: 24px 36px 0; height: 280px; overflow: hidden; }
 .thumbs img { width: 100%; height: auto; transition: transform 220ms var(--out); }
 .thumbs a:hover img { transform: translateY(-8px); }
 .thumbs b { display: block; font-weight: 600; padding-top: 10px; }

@@ -27,6 +27,8 @@ public final class RobojView extends FrameLayout {
     private final UI ui;
     private final float density;
     private int insetTop, insetBottom;
+    private boolean phoneDark;
+    private Boolean forcedDark;
 
     @SuppressWarnings("deprecation")
     public RobojView(Activity activity, App app, boolean dark) {
@@ -49,9 +51,21 @@ public final class RobojView extends FrameLayout {
         ui.start(app);
     }
 
-    @SuppressWarnings("deprecation")
     void dark(boolean on) {
+        phoneDark = on;
         ui.dark(on);
+        bars();
+    }
+
+    void appearance(Boolean dark) {
+        forcedDark = dark;
+        bars();
+    }
+
+    /** The clock and the battery, white or black depending on what is behind. */
+    @SuppressWarnings("deprecation")
+    private void bars() {
+        boolean on = forcedDark != null ? forcedDark : phoneDark;
         int light = SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         int flags = getSystemUiVisibility() & ~light;
         setSystemUiVisibility(on ? flags : flags | light);
@@ -154,6 +168,8 @@ public final class RobojView extends FrameLayout {
                 node.setClickable(true);
                 node.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
             }
+            // The gestures of a row, in TalkBack's menu.
+            for (int i = 0; i < item.actions.size(); i++) node.addAction(new AccessibilityNodeInfo.AccessibilityAction(GESTURE + i, item.actions.get(i).name()));
             node.addAction(focusedNode == id
                     ? AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS
                     : AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS);
@@ -173,6 +189,10 @@ public final class RobojView extends FrameLayout {
                 return true;
             }
             List<UI.Accessible> items = ui.accessibleElements();
+            if (action >= GESTURE && action < GESTURE + 2 && id >= 0 && id < items.size() && action - GESTURE < items.get(id).actions.size()) {
+                items.get(id).actions.get(action - GESTURE).run().run();
+                return true;
+            }
             if (action == AccessibilityNodeInfo.ACTION_CLICK && id >= 0 && id < items.size()) {
                 items.get(id).activate();
                 announce(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
@@ -182,6 +202,8 @@ public final class RobojView extends FrameLayout {
         }
     };
 
+    /** Numbers of our own actions: Android keeps the ones below. */
+    private static final int GESTURE = 0x01000001;
     private int focusedNode = View.NO_ID;
 
     private void announce(int id, int type) {

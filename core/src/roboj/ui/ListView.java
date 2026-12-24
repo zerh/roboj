@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import roboj.signal.Reactive;
@@ -26,6 +27,7 @@ public class ListView<T> extends Scroller<ListView<T>> {
     private final Map<Object, Float> heights = new HashMap<>();
     private float estimate = 56, rowWidth = -1;
     private boolean estimated, changed;
+    private Swipe<T> left, right;
 
     public ListView(Supplier<List<T>> source, Function<T, ?> key, Function<T, Component> row) {
         this.key = key;
@@ -48,6 +50,41 @@ public class ListView<T> extends Scroller<ListView<T>> {
         return "ListView";
     }
 
+    /**
+     * Swiping a row to the left runs {@code action} with its element. If the action takes it out of
+     * the list, the rest close the gap; if not, the row comes back.
+     *
+     * <pre>list.onSwipeLeft(Icon.TRASH, "Delete", products::remove)</pre>
+     *
+     * Its color is {@code .swipe-left} in styles.css.
+     */
+    public ListView<T> onSwipeLeft(Icon icon, String text, Consumer<T> action) {
+        left = Swipe.of(icon, text, true, action);
+        return this;
+    }
+
+    /** With a component of your own under the row, which is seen but not tapped. */
+    public ListView<T> onSwipeLeft(Function<T, Component> under, Consumer<T> action) {
+        left = new Swipe<>(under, action);
+        return this;
+    }
+
+    /** Like {@link #onSwipeLeft}, to the other side. Its color is {@code .swipe-right}. */
+    public ListView<T> onSwipeRight(Icon icon, String text, Consumer<T> action) {
+        right = Swipe.of(icon, text, false, action);
+        return this;
+    }
+
+    public ListView<T> onSwipeRight(Function<T, Component> under, Consumer<T> action) {
+        right = new Swipe<>(under, action);
+        return this;
+    }
+
+    private boolean has(Object wanted) {
+        for (T item : items) if (key.apply(item).equals(wanted)) return true;
+        return false;
+    }
+
     /** Scrolls the list to an element. */
     public void scrollTo(int index) {
         stop();
@@ -67,9 +104,9 @@ public class ListView<T> extends Scroller<ListView<T>> {
 
     @Override
     void measure(float availW, boolean fillW, float availH, boolean fillH) {
-        contentHeight = total();
+        length = total();
         contentW = availW;
-        contentH = contentHeight;
+        contentH = length;
     }
 
     private float total() {
@@ -114,6 +151,7 @@ public class ListView<T> extends Scroller<ListView<T>> {
                 Component view = view(k, item);
                 view.applyStyle(false);
                 view.layout(width, true, INF, false);
+                view.settle();
                 Float before = heights.put(k, view.h);
                 // If a row above turned out a different size, compensate so nothing jumps.
                 if (top + rowH < offset && before == null) shift(view.h - rowH);
@@ -144,14 +182,15 @@ public class ListView<T> extends Scroller<ListView<T>> {
             estimate = sum / visible.size();
             estimated = true;
         }
-        contentHeight = total();
+        length = total();
     }
 
     private Component view(Object k, T item) {
         Mounted<T> m = mounted.get(k);
         if (m != null && m.item.equals(item)) return m.view;
         if (m != null) drop(k);
-        Component view = Reactive.untracked(() -> rowFactory.apply(item));
+        Component row = Reactive.untracked(() -> rowFactory.apply(item));
+        Component view = left == null && right == null ? row : new SwipeRow<>(item, row, left, right, () -> has(k));
         view.parent = this;
         view.mount(ui);
         mounted.put(k, new Mounted<>(item, view));

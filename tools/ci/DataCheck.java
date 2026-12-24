@@ -7,6 +7,10 @@ import java.util.Objects;
 import roboj.data.Database;
 import roboj.data.DatabaseException;
 import roboj.data.Files;
+import roboj.device.Audio;
+import roboj.device.NowPlaying;
+import roboj.device.Player;
+import roboj.platform.Later;
 
 /** Only for CI: uses the data services on the phone itself, and prints what happened. See tools/ci-data.py. */
 final class DataCheck {
@@ -17,6 +21,7 @@ final class DataCheck {
     record Total(String name, long total) {}
 
     static void run() {
+        media("audio", Audio.open("clip.mp4").volume(0.1).background(new NowPlaying("Check", "RoboJ")), true);
         Database old = Database.open("check").version(1, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, unit_price REAL)");
         try {
             files();
@@ -54,6 +59,16 @@ final class DataCheck {
             System.out.println("DATA FAILED " + e);
             e.printStackTrace();
         }
+    }
+
+    /** Plays it for a while and tells how far it got. */
+    static void media(String what, Player p, boolean close) {
+        p.play();
+        Later.run(5000, () -> {
+            double at = p.position().get(), length = p.duration().get();
+            System.out.println("MEDIA " + (length > 5 && length < 7 && at > 0.5 ? "OK " : "FAILED ") + what + " " + at + " of " + length);
+            if (close) p.close();
+        });
     }
 
     private static void files() {

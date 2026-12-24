@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | type:text | wait:ms | film:folder,ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | hold:x1,y1,x2,y2 | type:text | wait:ms | film:folder,ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -44,6 +44,16 @@ public final class Shots {
                     pause(60);
                     mouse(MouseEvent.MOUSE_RELEASED, x, y);
                     pause(700);
+                }
+                case "hold" -> {
+                    // hold:x1,y1,x2,y2: drags and does not let go.
+                    String[] p = step[1].split(",");
+                    int x = Integer.parseInt(p[0]) + 20, y = Integer.parseInt(p[1]) + 20, toX = Integer.parseInt(p[2]) + 20, toY = Integer.parseInt(p[3]) + 20;
+                    mouse(MouseEvent.MOUSE_PRESSED, x, y);
+                    for (int n = 1; n <= 10; n++) {
+                        mouse(MouseEvent.MOUSE_DRAGGED, x + (toX - x) * n / 10, y + (toY - y) * n / 10);
+                        pause(20);
+                    }
                 }
                 case "type" -> {
                     for (char c : step[1].toCharArray()) key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, c);

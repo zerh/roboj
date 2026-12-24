@@ -1,5 +1,6 @@
 package roboj.platform;
 
+import roboj.device.Background;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -52,4 +53,6 @@ public interface Platform {
     Links links();
     Clipboard clipboard();
     Vibration vibration();
+    Media media();
+    Background background();
 }

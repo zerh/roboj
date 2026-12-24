@@ -19,6 +19,8 @@
             android:authorities="${applicationId}.roboj"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <service android:name="roboj.android.PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name="roboj.android.WorkService" android:exported="false" />
         <receiver android:name="roboj.android.Reminder" android:exported="false" />
     </application>
 </manifest>

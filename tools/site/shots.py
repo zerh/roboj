@@ -18,9 +18,10 @@ import roboj.device.*;
 import roboj.map.*;
 import roboj.signal.*;
 import roboj.ui.*;
+import roboj.ui.Stack;
 '''
 MAIN = {'hero': 'Home', 'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery', 'map': 'Delivery'}
-EXAMPLES = ['cards', 'labels', 'inbox', 'signin', 'profile', 'prices', 'summary', 'chat', 'floating', 'motion']
+EXAMPLES = ['cards', 'labels', 'inbox', 'signin', 'profile', 'prices', 'summary', 'chat', 'floating', 'motion', 'explore', 'booking', 'player']
 EXTRA = 'class Orders extends Screen { Orders() { title("Orders"); } }\nclass Settings extends Screen { Settings() { title("Settings"); } }\n'
 STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140'],
          'first3': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,140', 'wait:300', 'type:{Coffee|Café}', 'tap:345,140', 'wait:300', 'type:{Bread|Pan}', 'tap:345,140', 'wait:300', 'tap:120,215', 'wait:500'],
@@ -28,6 +29,8 @@ STEPS = {'first1': [], 'first2': ['tap:140,140', 'type:{Milk|Leche}', 'tap:345,1
          'expenses': ['tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:40', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Transport|Transporte}', 'tap:290,140', 'type:25', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Food|Comida}', 'tap:290,140', 'type:18', 'tap:355,140', 'wait:300', 'tap:100,140', 'type:{Books|Libros}', 'tap:290,140', 'type:30', 'tap:355,140', 'wait:300'],
          'layout': [], 'state': [], 'camera': ['tap:200,150', 'wait:600'], 'dates': ['tap:200,150', 'wait:500'], 'map': ['wait:900'],
          **{e: [] for e in EXAMPLES}}
+STEPS['inbox'] = ['hold:300,225,190,225']
+STEPS['player'] = ['tap:196,666', 'wait:300', 'tap:150,578', 'wait:500']
 STEPS['signin'] = ['tap:195,447', 'type:ana@mail.com', 'tap:195,513', 'type:secret', 'wait:300']
 
 

@@ -170,7 +170,7 @@ The line without a language is for everyone else, so write it in English. Save t
 
 For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes the ones each system needs.
 
-`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon and the block marked `roboj:permissions`.
+`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the block marked `roboj:permissions` and its own classes, in `java/roboj`. If you changed one of those, yours is left next to it with `.old` at the end.
 
 ### The res folder
 
@@ -258,6 +258,21 @@ The screen underneath stays alive, with its state, until you return. `toast("Sav
 
 A screen does not scroll by itself. If its content can be taller than the phone, put it in a `ScrollView`, or use a `ListView`, which already scrolls.
 
+### Buttons in the title
+
+`actions` puts them at the right of the title:
+
+```java
+class OrderScreen extends Screen {
+    OrderScreen() {
+        title("{Order|Pedido} 7");
+        actions(new Button(Icon.SHARE, () -> Share.text("{Order|Pedido} 7")).label("{Share|Compartir}"));
+    }
+}
+```
+
+One or two with an icon fit well. Always give them a `label`, because a screen reader cannot see the icon.
+
 ## State
 
 A `Signal` is a box with a value that knows who is reading it. When the value changes, those readers update.
@@ -341,6 +356,22 @@ new Column(new Text("{Nothing here|No hay nada}"))
     .style("justify-content: center; align-items: center");
 ```
 
+### One thing on top of another
+
+`Stack` puts components over the first one, which decides the size:
+
+```java
+new Stack(new Image("house.jpg", "{The house|La casa}"))
+    .over(new Text("{For sale|En venta}").addClass("label"), Place.TOP_LEFT)
+    .over(new Button(Icon.HEART, this::like).addClass("round"), Place.BOTTOM_RIGHT);
+```
+
+The places are the four corners, the middle of each side, `CENTER`, and `FILL`, which covers everything. `margin` separates them from the edge, and a negative one takes them out a little, like the counter on an icon.
+
+It is also how you make a button float over a list. There is one in [the examples](../examples/#floating).
+
+If a file also imports `java.util.*`, add `import roboj.ui.Stack;`, because Java has another class with that name.
+
 ## Styles
 
 The look of the app is in `res/styles.css`. This is the same Java, without that file and with it:
@@ -349,7 +380,7 @@ The look of the app is in `res/styles.css`. This is the same Java, without that 
 labels
 ```
 
-Its code is in [the examples](../examples/#labels), with nine more screens to copy. There are three ways to choose what to style:
+Its code is in [the examples](../examples/#labels), with twelve more screens to copy. There are three ways to choose what to style:
 
 ```css
 /* {Every button|Todos los botones} */
@@ -397,6 +428,32 @@ If you use these variables instead of fixed colors, dark mode comes for free. Yo
 
 `Button` has two ready-made variants: `.addClass("secondary")` and `.addClass("danger")`.
 
+### Changing the theme while it runs
+
+`Theme` changes a variable for the whole app at once. It is for the color that a person chooses, or for one app with the brand of several clients:
+
+```java
+Theme.set("--primary", "#e11d62");
+Theme.set("--surface", "#ffffff", "#1f2430");    // {light and dark|claro y oscuro}
+Theme.dark(true);                                // {dark, even if the phone is light|oscuro, aunque el teléfono esté en claro}
+Theme.followPhone();                             // {like the phone again|otra vez como el teléfono}
+```
+
+The variable has to exist, and a wrong color is an error that changes nothing. `Theme.reset()` returns to the values of `styles.css`, and `Theme.isDark()` tells which one is on and is read like a signal.
+
+It lasts until the app is closed. To remember it, save it and set it again when the app starts:
+
+```java
+class Shop extends App {
+    static final Signal<Boolean> night = Storage.signal("night", false);
+
+    public Page start() {
+        if (night.get()) Theme.dark(true);
+        return new Groceries();
+    }
+}
+```
+
 ### Every property
 
 Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `height` accept percentages, of the space the parent gives. There is no `rem`, `em` or `vh`.
@@ -408,6 +465,7 @@ Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `
 | `padding` | `16`, or `8 16` for vertical and horizontal, or `8 16 12 16`: top, right, bottom, left. Also `padding-top` and the other sides |
 | `margin` | The same, and it can be negative to go over a neighbor. There is no `auto`: use `align-self` |
 | `gap` | `12`, between the contents of a `Row`, `Column` or list |
+| `aspect-ratio` | `16 / 9` or `1`: with one side known, the other follows. For photos, videos and squares |
 | `flex-grow` | `1` takes the free space, same as `grow()` |
 | `flex-wrap` | `wrap` or `nowrap` |
 | `justify-content` | `flex-start` `center` `flex-end` `space-between` `space-around` |
@@ -432,7 +490,7 @@ Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `
 ### If you come from the web
 
 - **Nothing is inherited.** A `color` on a `Column` does not reach the texts inside. Give the class to the `Text`.
-- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and a negative margin when something goes over another thing.
+- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and [`Stack`](#layout-one-thing-on-top-of-another) when something goes over another thing.
 - There is no `:hover`, because fingers do not hover. Use `:active`.
 - Selectors are not combined: `.card .title` and `.card.big` do not exist. Give each thing its own class. Two classes on the same component do work: `addClass("label", "paid")`.
 - No gradients, blur or your own fonts yet.
@@ -448,6 +506,7 @@ What RoboJ draws also has a name, and you can style it like the rest:
 | `.side-menu`, `.menu-item`, `.menu-item-on`, `.menu-badge` | The side menu and its counter |
 | `Dialog`, `.dialog-title`, `Sheet`, `.option` | Dialogs, and the panel with the options of a `Select` |
 | `.calendar-day`, `.calendar-today`, `.calendar-chosen` | The calendar |
+| `.swipe-left`, `.swipe-right` | Under a row that is swiped |
 | `.map-credits`, `.map-credit`, `.map-location`, `.map-offline` | Over a [map](#maps) |
 
 ```css
@@ -553,13 +612,17 @@ gallery
 | `Text(text)` | `maxLines(2)` cuts with an ellipsis |
 | `Button(text, action)` | Also `Button(Icon.PLUS, text, action)`, or only the icon |
 | `Row(...)`, `Column(...)` | Side by side, or stacked |
+| `Stack(base)` | Puts others on top with `.over(component, Place.CENTER)` |
 | `ScrollView(...)` | Scrolls when the content does not fit |
+| `ScrollRow(...)` | Scrolls to the sides |
 | `ListView(items, key, row)` | Long lists |
 | `Image(source, description)` | A file in `res/`, a URL, or a photo |
 | `IconView(Icon.HEART)` | One of the built-in icons |
 | `TextField(hint)`, `TextArea(hint)` | One line, or several |
 | `Select(hint, options)` | Choose from a list |
 | `DatePicker(hint)` | Calendar |
+| `TimePicker(hint)` | Hour and minutes |
+| `Slider(min, max)` | A number, or a range |
 | `Checkbox(label)`, `Switch(label)` | On or off |
 | `ProgressBar(() -> 0.4)`, `Spinner()` | Progress, and waiting |
 | `Dynamic(() -> component)` | Swaps its content when a signal changes |
@@ -615,6 +678,54 @@ A row is created again only when its item changes. If something in it depends on
 
 For an empty list, add a message with `visible(() -> products.get().isEmpty())`, as in [your first app](#your-first-app).
 
+### Swipe a row
+
+A row can do something when it is swiped to each side. It takes the same as a button: an icon, a text and what to do with that element.
+
+```java
+new ListView<>(messages, m -> m, m -> new Text(m).addClass("card"))
+    .onSwipeLeft(Icon.TRASH, "{Delete|Borrar}", m -> {
+        int at = messages.get().indexOf(m);
+        messages.remove(m);
+        toast("{Deleted|Borrado}", "{Undo|Deshacer}", () -> messages.add(at, m));
+    })
+    .onSwipeRight(Icon.SAVE, "{Archive|Archivar}", m -> archive(m));
+```
+
+Past the middle, or with a quick movement, the row leaves and your action runs. If the action takes the element out of the list, the rest close the gap. If not, the row comes back to its place.
+
+It is easy to swipe without meaning to, so when you delete, offer to undo it as above. And have another way to do the same, such as a button in the detail screen, because not everybody discovers the gesture. For screen readers it is also an action with its name.
+
+The colors are `.swipe-left` and `.swipe-right` in `styles.css`. To show something else under the row, give it a component of your own instead of the icon and the text. It has the size of the row, and it is seen but not tapped:
+
+```java
+new ListView<>(products, Product::id, p -> new Text(p.name()).addClass("card"))
+    .onSwipeRight(p -> new Text("{Add|Agregar} " + p.name()).addClass("add"), p -> cart.add(p.name()));
+```
+
+### Sideways
+
+`ScrollRow` is a row that scrolls to the sides: categories, photos of a product or cards.
+
+```java
+new ScrollRow(new Image("one.jpg", "{Front|Frente}"), new Image("two.jpg", "{Back|Atrás}"))
+    .snap()
+    .style("gap: 12; padding: 0 16");
+```
+
+With `snap()` it always stops at the beginning of one. A `width` of 80% leaves a piece of the next one in sight, so people know that there is more. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ looks at which way the finger goes.
+
+### Pull to refresh
+
+```java
+new ListView<>(products, Product::id, p -> new Text(p.name()))
+    .onRefresh(done -> Http.get("https://api.example.com/products",
+        body -> { products.set(parse(body)); done.run(); },
+        error -> { toast("{No connection|Sin conexión}"); done.run(); }));
+```
+
+Pulling down from the top runs your lambda, and the circle turns until you run `done`. Run it after an error too. If you forget, it stops by itself after 30 seconds and says so in the console. It also works in a `ScrollView`, and in tests it is `app.refresh()`.
+
 ## Forms
 
 `bind` connects a field and a signal in both directions: typing changes the signal, and changing the signal changes the field.
@@ -633,11 +744,32 @@ new Text("{That email is not complete|Ese correo no está completo}").addClass("
 Useful details:
 
 - `keyboard(...)` chooses the right one: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` or `URL`.
-- `password()` hides what is typed, and `onSubmit(...)` runs with the keyboard's Enter.
+- `password()` hides what is typed and adds an eye to see it, and `onSubmit(...)` runs with the keyboard's Enter.
 - For options that are not text, tell `Select` how to write them: `.show(Category::name)`.
 - Fields always hold text. To get a number, use `Integer.parseInt(text)` and be ready for something that is not a number.
 
 On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a `ScrollView`.
+
+### Numbers and times
+
+`Slider` chooses a number by moving the finger, and with two signals it chooses a range:
+
+```java
+new Slider(0, 100).step(5).bindWhole(volume);
+
+new Slider(0, 500).step(10).bindWhole(from, to)
+    .show(v -> "$" + (int) v)          // {written over each thumb|escrito encima de cada punto}
+    .onRelease(() -> search());        // {when the finger leaves|cuando se levanta el dedo}
+```
+
+`bindWhole` is for a `Signal<Integer>`, and `bind` for a `Signal<Double>`. The signal changes while the finger moves, so leave what is expensive, such as asking a server, for `onRelease`.
+
+`TimePicker` is the `DatePicker` of hours. It uses 12 or 24 hours like the phone, and `every(15)` says which minutes can be chosen:
+
+```java
+Signal<LocalTime> at = signal(LocalTime.of(19, 30));
+Component time = new TimePicker("{Time|Hora}").every(15).bind(at);
+```
 
 ## Changing content
 
@@ -683,6 +815,12 @@ new Dialog("{Filters|Filtros}",
     new Switch("{In stock|Disponibles}").bind(inStock),
     new Switch("{On sale|En oferta}").bind(onSale)
 ).open();
+```
+
+A short message at the bottom is `toast("...")`. It can have a button, and then it stays for five seconds:
+
+```java
+toast("{Order sent|Pedido enviado}", "{Undo|Deshacer}", () -> cancelOrder());
 ```
 
 ## Images
@@ -899,6 +1037,62 @@ for (GeoJson.Feature f : GeoJson.read(text, json -> parseJson(json))) {
 | `remove(shape)` `removeMarker(component)` | Takes them away |
 
 The map does not rotate or tilt, and it does not calculate routes or search for addresses. For that, ask a service with `Http` and draw its answer.
+
+## Sound and music
+
+A short sound is one line. It does not stop the music the person was listening to, and it respects the silent switch:
+
+```java
+Audio.play("ding.mp3");
+```
+
+For something longer, `Audio.open` gives you a `Player`. Its state are signals, so the buttons and a `Slider` follow it by themselves:
+
+```sample
+player
+```
+
+| | |
+|---|---|
+| `play()` `pause()` `toggle()` | |
+| `seek(30)` | Goes to second 30 |
+| `volume(0.5)` | From 0 to 1 |
+| `playing()` | A signal with whether it is playing |
+| `progress()` | From 0 to 1. Changing it moves the sound, which is what the `Slider` does |
+| `position()` `duration()` | In seconds. The duration is 0 until it is known |
+| `onEnd(() -> ...)` | It reached the end |
+| `close()` | Frees it. Call it in `onUnmount` |
+
+The sound can be in `res/`, in `Files` or at an `https://` address. MP3, M4A and WAV work on both phones.
+
+**Outside of the app.** Normally the sound stops when the person leaves. With `background(new NowPlaying(title, artist))` it goes on, also with the phone locked, with its controls on the lock screen. RoboJ declares what each system asks for. If it stops because of a phone call, or because the headphones are unplugged, `playing()` finds out.
+
+In the simulator, Java only plays WAV. The rest advances in silence, as if it lasted three minutes.
+
+## Video
+
+```java
+new Video("https://example.com/intro.mp4");
+new Video("intro.mp4").autoplay().style("aspect-ratio: 1");
+```
+
+It is the player of each phone, with its controls, so it hardly adds to the size of the app. It takes all the width, in 16:9 unless you say otherwise. MP4 with H.264 works everywhere, and so do HLS broadcasts, which end in `.m3u8`. `video.player()` gives you the same `Player` as sound, while the video is on screen.
+
+The phone draws it over what RoboJ draws. That is why it hides by itself while there is a dialog or a menu open, and why you cannot put anything on top with `Stack`. In the simulator you see a black box, and a tap opens the video outside.
+
+YouTube does not give the file of its videos: open them with `Links.open`.
+
+## When the person leaves the app
+
+A phone stops what an app was doing shortly after it is closed. `Background.finish` asks for time to end something that had already started:
+
+```java
+Background.finish(() -> Http.send("POST", "https://api.example.com/orders", data),
+    answer -> toast("{Sent|Enviado}"),
+    error -> toast("{Could not send it|No se pudo enviar}"));
+```
+
+It is like [`Tasks.run`](#background-work), and it works the same on both phones: about 30 seconds on an iPhone and a minute on Android. It is not for long work or for something that repeats every so often, which RoboJ does not do yet. For music there is [`background`](#sound-and-music).
 
 ## Saving data
 
@@ -1226,8 +1420,11 @@ class ProductsTest {
 | `tap(text)` `type(text)` `back()` | What the person does |
 | `shows(text)` `texts()` | What is visible |
 | `settle(millis)` | Lets time pass |
+| `swipeLeft(text)`, `swipeRight(text)` | Swipes the row that has that text |
+| `refresh()` | Pulls the list down to load it again |
 | `phone.nextPhoto`, `phone.position` | What the camera and the location will answer |
 | `phone.moveTo(latitude, longitude)` | The person moves, for `Location.watch` |
+| `phone.players`, `phone.sounds` | What it played, to move it with `at(seconds)` and `end()` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
@@ -1349,7 +1546,7 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 | `Layer` | Keeps on the GPU what is already drawn, on the systems that need it |
 | `Window`, `Texts`, `Images`, `Resources` | Surface, text measuring, pictures, files |
 | `TextInput` | Native text editing |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Phone services |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration`, `Media`, `Background` | Phone services |
 | `Disk`, `SqlEngine` | The app's folder and its SQLite, under `Storage`, `Files` and `Database` |
 
 | Implementation | Where |
@@ -1367,4 +1564,4 @@ What moves does not need to be drawn again either. Android already draws with th
 
 RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the [screenshots branch](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real phones, and the camera, location, notifications and sockets especially.
 
-Not there yet: adding libraries to an app, JSON, WebSocket, video, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
+Not there yet: adding libraries to an app, JSON, WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.

@@ -19,3 +19,6 @@
 
 /* {The line starts where the text does|La línea empieza donde empieza el texto} */
 .line { margin: 0 0 0 76; }
+
+/* {Under a row that is swiped|Debajo de una fila que se desliza} */
+.swipe-right { background: #0f766e; }

@@ -51,6 +51,11 @@ abstract class Field<S extends Field<S>> extends Fluent<S> {
 
     abstract boolean isMultiline();
 
+    /** The width for the text, without the buttons that the field has inside. */
+    float textW() {
+        return innerW();
+    }
+
     final float lineHeight() {
         return style.num(Prop.FONT_SIZE, 16) * style.num(Prop.LINE_HEIGHT, 1.4f);
     }
@@ -79,7 +84,7 @@ abstract class Field<S extends Field<S>> extends Fluent<S> {
         @Override
         public float[] textBounds() {
             float[] p = windowPosition();
-            return new float[] {p[0] + insetX(), p[1] + insetY(), innerW(), innerH()};
+            return new float[] {p[0] + insetX(), p[1] + insetY(), textW(), innerH()};
         }
 
         @Override

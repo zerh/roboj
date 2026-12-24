@@ -310,6 +310,7 @@ final class Css {
                 case SIZE -> v.endsWith("%")
                         ? new Style.Size(Float.parseFloat(v.substring(0, v.length() - 1)), true)
                         : new Style.Size(length(v), false);
+                case RATIO -> ratio(v);
                 case NUMBER -> Float.parseFloat(v);
                 case COLOR -> color(v);
                 case WEIGHT -> switch (v) {
@@ -341,6 +342,19 @@ final class Css {
             throw new CssException(where + "  the variable " + name + " does not exist." + (near == null ? "" : " Did you mean " + near + "?"));
         }
         return resolve(value.substring(0, i) + found + value.substring(end + 1), vars, where, depth + 1);
+    }
+
+    /** {@code 16 / 9}, or how many times wider than tall. */
+    private static float ratio(String v) {
+        float r = 0;
+        try {
+            String[] p = v.split("/", -1);
+            if (p.length <= 2) r = Float.parseFloat(p[0]) / (p.length == 2 ? Float.parseFloat(p[1]) : 1);
+        } catch (NumberFormatException e) {
+            // Explained below.
+        }
+        if (!(r > 0) || Float.isInfinite(r)) throw new IllegalArgumentException("write it as \"16 / 9\"");
+        return r;
     }
 
     private static float length(String v) {

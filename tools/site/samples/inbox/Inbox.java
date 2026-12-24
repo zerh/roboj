@@ -9,7 +9,15 @@ public class Inbox extends Screen {
 
     public Inbox() {
         title("{Messages|Mensajes}");
-        add(new ListView<>(chats, Chat::name, this::row).grow());
+        add(new ListView<>(chats, Chat::name, this::row)
+            .onSwipeLeft(Icon.TRASH, "{Delete|Borrar}", this::delete)
+            .onSwipeRight(Icon.SAVE, "{Archive|Archivar}", chats::remove));
+    }
+
+    private void delete(Chat c) {
+        int at = chats.get().indexOf(c);
+        chats.remove(c);
+        toast("{Chat deleted|Chat borrado}", "{Undo|Deshacer}", () -> chats.add(at, c));
     }
 
     private Component row(Chat c) {

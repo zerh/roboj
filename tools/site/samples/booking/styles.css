@@ -1,0 +1,7 @@
+.page  { padding: 8 16; gap: 12; }
+.field { background: var(--surface); border: 1px solid var(--border); border-radius: 18; padding: 14 16; gap: 8; }
+.name  { font-size: 14; font-weight: 600; color: var(--muted); }
+.book  { height: 52; border-radius: 16; margin: 6 0 0 0; }
+
+/* {The fields are inside a card, so they do not need their own box|Los campos ya están en una tarjeta, no necesitan su propio recuadro} */
+DatePicker, TimePicker { border: none; padding: 0; height: 30; font-size: 19; font-weight: 600; }

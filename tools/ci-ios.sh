@@ -3,18 +3,19 @@
 set -ex
 mkdir -p shots
 ID=com.example.shop
-BUILD=examples/shop/ios/build
+BUILD=${PROJECT:-examples/shop}/ios/build
 # robovmInstall leaves the app contents in a folder; the simulator wants its name to end in .app
 APP=$BUILD/RoboJ.app
 rm -rf "$APP" && cp -R $BUILD/robovm-build/robovm "$APP"
 test -f "$APP/Info.plist"
-DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+# DEVICE can come from outside: see tools/try-mac.sh
+DEVICE=${DEVICE:-$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')}
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b
 xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl launch --stdout="$PWD/shots/ios-out.txt" --stderr="$PWD/shots/ios-err.txt" "$DEVICE" $ID
 # The app walks through itself (tools/ci-ios-walk.py); take a picture every few seconds.
-for i in $(seq 1 18); do
+for i in $(seq 1 22); do
   sleep 3
   xcrun simctl io "$DEVICE" screenshot shots/ios-$i.png
 done
@@ -22,12 +23,17 @@ xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
 cat shots/ios-out.txt shots/ios-err.txt || true
+du -sk "$APP" | awk '{print "SIZE of the app for the simulator: " $1 / 1024 " MB"}'
+grep 'walk: theme true true' shots/ios-err.txt
 grep 'DATA OK' shots/ios-out.txt shots/ios-err.txt
+grep -h 'MEDIA' shots/ios-out.txt shots/ios-err.txt || true
+grep -h 'MEDIA OK audio' shots/ios-out.txt shots/ios-err.txt
+grep -h 'MEDIA OK video' shots/ios-out.txt shots/ios-err.txt
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt | tail -1
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt > /dev/null
 if grep 'could not load the map' shots/ios-err.txt; then exit 1; fi
 if grep -E 'did not find|DIFFERENT' shots/ios-err.txt; then exit 1; fi
-test "$(grep -c 'layers: same' shots/ios-err.txt)" -ge 4
+test "$(grep -c 'layers: same' shots/ios-err.txt)" -ge 5
 if ! xcrun simctl spawn "$DEVICE" launchctl list | grep "$ID"; then
   sleep 20
   python3 tools/ci-crash.py | tee shots/ios-crash.txt

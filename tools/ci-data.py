@@ -23,6 +23,20 @@ def png(r, g, b):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 256, 256, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
 
 
+shutil.copy(pathlib.Path(__file__).parent / 'ci/clip.mp4', project / 'res')
+change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        title("Settings");
+        Video video = new Video("clip.mp4");
+        add(video.style("height: 200"));
+        roboj.platform.Later.run(500, new Runnable() {
+            /** It waits for the screen to be open. */
+            @Override public void run() {
+                try { DataCheck.media("video", video.player(), false); }
+                catch (IllegalStateException e) { roboj.platform.Later.run(500, this); }
+            }
+        });
+''')
+
+
 # A map in one file, around Santo Domingo, with y from the south as the format says.
 file = project / 'res/check.mbtiles'
 file.unlink(missing_ok=True)

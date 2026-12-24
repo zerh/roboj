@@ -57,6 +57,10 @@ final class Overlays {
         for (Overlay o : new ArrayList<>(open)) layout(o, force);
     }
 
+    void settle() {
+        for (Overlay o : open) o.panel.settle();
+    }
+
     private void layout(Overlay o, boolean force) {
         Component p = o.panel;
         p.applyStyle(force);

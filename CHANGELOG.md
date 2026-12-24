@@ -2,6 +2,50 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.9.0] - 2026-12-24
+
+### Added
+
+Components:
+
+- `onSwipeLeft` and `onSwipeRight` in `ListView`: swipe a row to delete it, archive it or whatever you want, with an icon and a text or with your own component. Screen readers get the same actions by name.
+- `onRefresh` in `ListView` and `ScrollView`: pull down to load again.
+- `ScrollRow` scrolls sideways, and `snap()` makes it stop with one of its contents at the edge.
+- `Stack` puts components on top of another, in a corner, in the center or covering it.
+- `Slider`, for a number or, with two signals, a range.
+- `TimePicker`, with 12 or 24 hours like the phone.
+- `actions(...)` puts buttons at the right of a screen's title.
+- `toast` can have a button, such as "Undo".
+- Password fields have an eye to see what was typed.
+
+Sound, video and background:
+
+- `Audio.play` for short sounds and `Audio.open` for music, with a `Player` whose state are signals.
+- `player.background(new NowPlaying(...))`: the sound goes on outside of the app, with controls on the lock screen.
+- `Video`, with the player of each phone inside the app.
+- `Background.finish` ends something that had started although the person leaves the app.
+
+Look:
+
+- `Theme` changes the look of the whole app while it runs: `Theme.set("--primary", "#e11d62")`, and `Theme.dark(true)` for dark mode from the app's own settings. The status bar and the keyboard follow.
+- `aspect-ratio` in `styles.css`.
+- Icons `PLAY`, `PAUSE`, `PREVIOUS`, `NEXT`, `VOLUME` and `MUSIC`.
+
+Tests and simulator:
+
+- `app.swipeLeft(...)`, `app.swipeRight(...)` and `app.refresh()`, and the messages of `toast` are seen with `app.shows(...)`.
+- Shift and the wheel, or two fingers to the sides on a trackpad, scroll sideways.
+
+### Changed
+
+- Placing a screen with many boxes inside others is several times faster. The result is the same.
+- A title that does not fit is cut with an ellipsis instead of taking two lines.
+- **Breaking:** if you implement `Platform` or `Window` yourself, they have new methods.
+
+### Fixed
+
+- After updating RoboJ, an app that already had its `android/` or `ios/` folder kept the classes of the previous version there, and stopped compiling. Now they are updated, and what you had changed is kept with `.old` at the end.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added

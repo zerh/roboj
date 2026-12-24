@@ -66,7 +66,7 @@ public final class AllTests {
 
     private static String cssError(String css) {
         try {
-            new Theme(css, false);
+            new StyleSheet(css, false);
         } catch (CssException e) {
             return e.getMessage();
         }
@@ -438,6 +438,10 @@ public final class AllTests {
             eq(a.<Float>visual(Prop.OPACITY, 9f), 0f);
         });
         MapTests.all((name, body) -> test(name, body::run));
+        LookTests.all((name, body) -> test(name, body::run));
+        GestureTests.all((name, body) -> test(name, body::run));
+        SwipeTests.all((name, body) -> test(name, body::run));
+        MediaTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));
         LayerTests.all((name, check) -> test(name, check::run));
         test("grow survives a later style", () -> {

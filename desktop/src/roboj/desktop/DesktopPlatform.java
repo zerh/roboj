@@ -21,6 +21,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import roboj.device.Answer;
+import roboj.device.Background;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -36,6 +37,7 @@ import roboj.jvm.JvmSqlEngine;
 import roboj.platform.Disk;
 import roboj.platform.FolderDisk;
 import roboj.platform.Images;
+import roboj.platform.Media;
 import roboj.platform.Platform;
 import roboj.platform.Resources;
 import roboj.platform.SqlEngine;
@@ -50,12 +52,14 @@ import roboj.platform.Window;
 final class DesktopPlatform implements Platform {
     private final Phone phone;
     private final Project project;
+    private final Media media;
     private final Map<String, Boolean> permissions = new HashMap<>();
     private final List<Timer> scheduled = new ArrayList<>();
 
     DesktopPlatform(Phone phone, Project project) {
         this.phone = phone;
         this.project = project;
+        media = new SimulatedMedia(project, phone::note);
     }
 
     @Override
@@ -275,6 +279,16 @@ final class DesktopPlatform implements Platform {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
             }
         };
+    }
+
+    @Override
+    public Media media() {
+        return media;
+    }
+
+    @Override
+    public Background background() {
+        return name -> () -> {};
     }
 
     @Override

@@ -137,7 +137,7 @@ La línea sin idioma es para todos los demás, así que escríbela en inglés. G
 
 Para el icono, pon una imagen cuadrada de 1024 × 1024 en `res/icon.png`. RoboJ hace los que necesita cada sistema.
 
-`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono y el bloque marcado `roboj:permissions`.
+`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono, el bloque marcado `roboj:permissions` y sus propias clases, en `java/roboj`. Si habías cambiado una de ellas, la tuya queda al lado con `.old` al final.
 
 ### La carpeta res
 
@@ -196,6 +196,15 @@ La pantalla de abajo sigue viva, con su estado, hasta que vuelves. `toast("Guard
 
 Una pantalla no se desplaza sola. Si su contenido puede ser más alto que el teléfono, ponlo en un `ScrollView`, o usa un `ListView`, que ya se desplaza.
 
+### Botones en el título
+
+`actions` los pone a la derecha del título:
+
+```=
+```
+
+Uno o dos con icono quedan bien. Ponles siempre un `label`, porque un lector de pantalla no ve el icono.
+
 ## Estado
 
 Un `Signal` es una caja con un valor que sabe quién lo está leyendo. Cuando el valor cambia, esos lectores se actualizan.
@@ -252,6 +261,19 @@ Para centrar algo en toda la pantalla:
 ```=
 ```
 
+### Una cosa encima de otra
+
+`Stack` pone componentes sobre el primero, que es el que decide el tamaño:
+
+```=
+```
+
+Los lugares son las cuatro esquinas, el centro de cada lado, `CENTER`, y `FILL`, que lo cubre todo. `margin` los separa del borde, y uno negativo los saca un poco, como el contador sobre un icono.
+
+También es la forma de hacer que un botón flote sobre una lista. Hay uno en [los ejemplos](../examples/#floating).
+
+Si un archivo también importa `java.util.*`, agrega `import roboj.ui.Stack;`, porque Java tiene otra clase con ese nombre.
+
 ## Estilos
 
 El aspecto de la app está en `res/styles.css`. Este es el mismo Java, sin ese archivo y con él:
@@ -259,7 +281,7 @@ El aspecto de la app está en `res/styles.css`. Este es el mismo Java, sin ese a
 ```=
 ```
 
-Su código está en [los ejemplos](../examples/#labels), con nueve pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
+Su código está en [los ejemplos](../examples/#labels), con doce pantallas más para copiar. Hay tres formas de elegir a qué le das estilo:
 
 ```=
 ```
@@ -289,6 +311,20 @@ Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. 
 
 `Button` tiene dos variantes listas: `.addClass("secondary")` y `.addClass("danger")`.
 
+### Cambiar el tema mientras corre
+
+`Theme` cambia una variable en toda la app a la vez. Sirve para el color que elige una persona, o para una misma app con la marca de varios clientes:
+
+```=
+```
+
+La variable tiene que existir, y un color mal escrito es un error que no cambia nada. `Theme.reset()` vuelve a los valores de `styles.css`, y `Theme.isDark()` dice cuál está puesto y se lee como un signal.
+
+Dura hasta que se cierra la app. Para recordarlo, guárdalo y ponlo otra vez al empezar:
+
+```=
+```
+
 ### Todas las propiedades
 
 Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` y `height` aceptan porcentajes, del espacio que da el padre. No hay `rem`, `em` ni `vh`.
@@ -300,6 +336,7 @@ Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` 
 | `padding` | `16`, o `8 16` para vertical y horizontal, o `8 16 12 16`: arriba, derecha, abajo, izquierda. También `padding-top` y los demás lados |
 | `margin` | Igual, y puede ser negativo para ponerse sobre un vecino. No hay `auto`: usa `align-self` |
 | `gap` | `12`, entre los contenidos de un `Row`, un `Column` o una lista |
+| `aspect-ratio` | `16 / 9` o `1`: si se conoce un lado, el otro lo sigue. Para fotos, videos y cuadrados |
 | `flex-grow` | `1` toma el espacio libre, igual que `grow()` |
 | `flex-wrap` | `wrap` o `nowrap` |
 | `justify-content` | `flex-start` `center` `flex-end` `space-between` `space-around` |
@@ -324,7 +361,7 @@ Los números son puntos, y `px` significa lo mismo: `16` y `16px`. Solo `width` 
 ### Si vienes de la web
 
 - **Nada se hereda.** Un `color` en un `Column` no llega a los textos que tiene dentro. Ponle la clase al `Text`.
-- No hay `display`, `position`, `float` ni `grid`. Todo es `Row` y `Column`, y un margen negativo cuando algo va encima de otra cosa.
+- No hay `display`, `position`, `float` ni `grid`. Todo es `Row` y `Column`, y [`Stack`](#distribucion-una-cosa-encima-de-otra) cuando algo va encima de otra cosa.
 - No hay `:hover`, porque los dedos no pasan por encima. Usa `:active`.
 - Los selectores no se combinan: `.card .title` y `.card.big` no existen. Dale a cada cosa su propia clase. Dos clases en el mismo componente sí funcionan: `addClass("label", "paid")`.
 - Todavía no hay degradados, desenfoque ni fuentes propias.
@@ -340,6 +377,7 @@ Lo que dibuja RoboJ también tiene nombre, y le das estilo como a lo demás:
 | `.side-menu`, `.menu-item`, `.menu-item-on`, `.menu-badge` | El menú lateral y su contador |
 | `Dialog`, `.dialog-title`, `Sheet`, `.option` | Los diálogos, y el panel con las opciones de un `Select` |
 | `.calendar-day`, `.calendar-today`, `.calendar-chosen` | El calendario |
+| `.swipe-left`, `.swipe-right` | Debajo de una fila que se desliza |
 | `.map-credits`, `.map-credit`, `.map-location`, `.map-offline` | Sobre un [mapa](#mapas) |
 
 ```=
@@ -416,13 +454,17 @@ Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` signifi
 | `Text(texto)` | `maxLines(2)` corta con puntos suspensivos |
 | `Button(texto, acción)` | También `Button(Icon.PLUS, texto, acción)`, o solo el icono |
 | `Row(...)`, `Column(...)` | Uno al lado del otro, o apilados |
+| `Stack(base)` | Pone otros encima con `.over(componente, Place.CENTER)` |
 | `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
+| `ScrollRow(...)` | Se desplaza hacia los lados |
 | `ListView(datos, clave, fila)` | Listas largas |
 | `Image(origen, descripción)` | Un archivo de `res/`, una URL o una foto |
 | `IconView(Icon.HEART)` | Uno de los iconos incluidos |
 | `TextField(pista)`, `TextArea(pista)` | Una línea, o varias |
 | `Select(pista, opciones)` | Elegir de una lista |
 | `DatePicker(pista)` | Calendario |
+| `TimePicker(pista)` | Hora y minutos |
+| `Slider(min, max)` | Un número, o un rango |
 | `Checkbox(texto)`, `Switch(texto)` | Encendido o apagado |
 | `ProgressBar(() -> 0.4)`, `Spinner()` | Progreso, y espera |
 | `Dynamic(() -> componente)` | Cambia su contenido cuando cambia un signal |
@@ -458,6 +500,38 @@ Una fila solo se crea de nuevo cuando cambia su elemento. Si algo en ella depend
 
 Para una lista vacía, agrega un mensaje con `visible(() -> products.get().isEmpty())`, como en [tu primera app](#tu-primera-app).
 
+### Deslizar una fila
+
+Una fila puede hacer algo cuando se desliza hacia cada lado. Recibe lo mismo que un botón: un icono, un texto y qué hacer con ese elemento.
+
+```=
+```
+
+Pasada la mitad, o con un movimiento rápido, la fila sale y corre tu acción. Si la acción saca el elemento de la lista, las demás cierran el hueco. Si no, la fila vuelve a su lugar.
+
+Es fácil deslizar sin querer, así que cuando borres, ofrece deshacerlo como arriba. Y ten otra forma de hacer lo mismo, como un botón en la pantalla de detalle, porque no todos descubren el gesto. Para los lectores de pantalla también es una acción con su nombre.
+
+Los colores son `.swipe-left` y `.swipe-right` en `styles.css`. Para mostrar otra cosa debajo de la fila, dale un componente tuyo en vez del icono y el texto. Tiene el tamaño de la fila, y se mira pero no se toca:
+
+```=
+```
+
+### Hacia los lados
+
+`ScrollRow` es una fila que se desplaza hacia los lados: categorías, fotos de un producto o tarjetas.
+
+```=
+```
+
+Con `snap()` siempre se detiene al principio de uno. Un `width` de 80% deja ver un pedazo del siguiente, y así se sabe que hay más. Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un `ScrollView`: RoboJ mira hacia dónde va el dedo.
+
+### Deslizar para actualizar
+
+```=
+```
+
+Tirar hacia abajo desde el principio corre tu lambda, y el círculo gira hasta que llames a `done`. Llámalo también después de un error. Si se te olvida, se detiene solo a los 30 segundos y lo avisa en la consola. También funciona en un `ScrollView`, y en las pruebas es `app.refresh()`.
+
 ## Formularios
 
 `bind` conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.
@@ -473,11 +547,25 @@ El botón es un buen ejemplo de validación sin código extra: está activo mien
 Detalles útiles:
 
 - `keyboard(...)` elige el adecuado: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` o `URL`.
-- `password()` oculta lo que se escribe, y `onSubmit(...)` corre con el Enter del teclado.
+- `password()` oculta lo que se escribe y agrega un ojo para verlo, y `onSubmit(...)` corre con el Enter del teclado.
 - Si las opciones no son texto, dile a `Select` cómo escribirlas: `.show(Category::name)`.
 - Los campos siempre contienen texto. Para obtener un número, usa `Integer.parseInt(text)` y prepárate para algo que no sea un número.
 
 En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un `ScrollView`.
+
+### Números y horas
+
+`Slider` elige un número moviendo el dedo, y con dos signals elige un rango:
+
+```=
+```
+
+`bindWhole` es para un `Signal<Integer>`, y `bind` para un `Signal<Double>`. El signal cambia mientras el dedo se mueve, así que deja lo costoso, como preguntarle a un servidor, para `onRelease`.
+
+`TimePicker` es el `DatePicker` de las horas. Usa 12 o 24 horas como el teléfono, y `every(15)` dice qué minutos se pueden elegir:
+
+```=
+```
 
 ## Contenido que cambia
 
@@ -496,6 +584,11 @@ El tipo es `sealed`, así que Java conoce todos los casos. Si mañana agregas `E
 Ninguno detiene el código: lo que va dentro de la lambda corre después, cuando la persona responde. Si cancela, no corre nada.
 
 Para algo tuyo, llena un diálogo con componentes:
+
+```=
+```
+
+Un mensaje corto abajo es `toast("...")`. Puede tener un botón, y entonces se queda cinco segundos:
 
 ```=
 ```
@@ -654,6 +747,55 @@ GeoJSON es el formato habitual para rutas, barrios y listas de lugares. RoboJ lo
 | `remove(figura)` `removeMarker(componente)` | Los quita |
 
 El mapa no gira ni se inclina, y no calcula rutas ni busca direcciones. Para eso, pregúntale a un servicio con `Http` y dibuja su respuesta.
+
+## Sonido y música
+
+Un sonido corto es una línea. No detiene la música que la persona estaba oyendo, y respeta el interruptor de silencio:
+
+```=
+```
+
+Para algo más largo, `Audio.open` te da un `Player`. Su estado son signals, así que los botones y un `Slider` lo siguen solos:
+
+```=
+```
+
+| | |
+|---|---|
+| `play()` `pause()` `toggle()` | |
+| `seek(30)` | Va al segundo 30 |
+| `volume(0.5)` | De 0 a 1 |
+| `playing()` | Un signal que dice si está sonando |
+| `progress()` | De 0 a 1. Cambiarlo mueve el sonido, que es lo que hace el `Slider` |
+| `position()` `duration()` | En segundos. La duración es 0 hasta que se conoce |
+| `onEnd(() -> ...)` | Llegó al final |
+| `close()` | Lo libera. Llámalo en `onUnmount` |
+
+El sonido puede estar en `res/`, en `Files` o en una dirección `https://`. MP3, M4A y WAV funcionan en los dos teléfonos.
+
+**Fuera de la app.** Normalmente el sonido se detiene cuando la persona sale. Con `background(new NowPlaying(titulo, artista))` sigue, también con el teléfono bloqueado, con sus controles en la pantalla de bloqueo. RoboJ declara lo que pide cada sistema. Si se detiene por una llamada, o porque desconectaron los audífonos, `playing()` se entera.
+
+En el simulador, Java solo reproduce WAV. Lo demás avanza en silencio, como si durara tres minutos.
+
+## Video
+
+```=
+```
+
+Es el reproductor de cada teléfono, con sus controles, así que casi no aumenta el tamaño de la app. Toma todo el ancho, en 16:9 si no dices otra cosa. MP4 con H.264 funciona en todos lados, y también las transmisiones HLS, que terminan en `.m3u8`. `video.player()` te da el mismo `Player` que el sonido, mientras el video está en pantalla.
+
+El teléfono lo dibuja encima de lo que dibuja RoboJ. Por eso se esconde solo mientras hay un diálogo o un menú abierto, y por eso no puedes ponerle nada encima con `Stack`. En el simulador ves un recuadro negro, y un toque abre el video afuera.
+
+YouTube no da el archivo de sus videos: ábrelos con `Links.open`.
+
+## Cuando la persona sale de la app
+
+Un teléfono detiene lo que hacía una app poco después de cerrarla. `Background.finish` pide tiempo para terminar algo que ya había empezado:
+
+```=
+```
+
+Es como [`Tasks.run`](#trabajo-en-segundo-plano), y funciona igual en los dos teléfonos: unos 30 segundos en un iPhone y un minuto en Android. No es para un trabajo largo ni para algo que se repite cada cierto tiempo, que RoboJ todavía no hace. Para la música está [`background`](#sonido-y-musica).
 
 ## Guardar datos
 
@@ -855,8 +997,11 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 | `tap(texto)` `type(texto)` `back()` | Lo que hace la persona |
 | `shows(texto)` `texts()` | Lo que se ve |
 | `settle(milis)` | Deja pasar el tiempo |
+| `swipeLeft(texto)`, `swipeRight(texto)` | Desliza la fila que tiene ese texto |
+| `refresh()` | Tira de la lista hacia abajo para cargarla otra vez |
 | `phone.nextPhoto`, `phone.position` | Lo que responderán la cámara y la ubicación |
 | `phone.moveTo(latitud, longitud)` | La persona se mueve, para `Location.watch` |
+| `phone.players`, `phone.sounds` | Lo que reprodujo, para moverlo con `at(segundos)` y `end()` |
 | `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | Lo que hizo la app |
 
@@ -974,7 +1119,7 @@ El núcleo tiene los componentes, el estado, la distribución, el CSS y los gest
 | `Layer` | Guarda en la GPU lo que ya está dibujado, en los sistemas que lo necesitan |
 | `Window`, `Texts`, `Images`, `Resources` | Superficie, medida del texto, imágenes, archivos |
 | `TextInput` | Edición de texto nativa |
-| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration` | Servicios del teléfono |
+| `Camera`, `Gallery`, `Notifications`, `Location`, `Share`, `Links`, `Clipboard`, `Vibration`, `Media`, `Background` | Servicios del teléfono |
 | `Disk`, `SqlEngine` | La carpeta de la app y su SQLite, debajo de `Storage`, `Files` y `Database` |
 
 | Implementación | Dónde |
@@ -992,4 +1137,4 @@ Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU
 
 RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.
 
-Aún no hay: librerías externas en una app, JSON, WebSocket, video, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.
+Aún no hay: librerías externas en una app, JSON, WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.

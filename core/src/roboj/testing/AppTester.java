@@ -64,6 +64,37 @@ public final class AppTester {
         settle(600);
     }
 
+    /** Swipes the row that has that text, as a finger would. */
+    public void swipeLeft(String text) {
+        swipe(text, true);
+    }
+
+    public void swipeRight(String text) {
+        swipe(text, false);
+    }
+
+    private void swipe(String text, boolean left) {
+        for (UI.Accessible e : ui.accessibleElements()) {
+            if (!e.text.contains(text) || e.actions.stream().noneMatch(a -> a.left() == left)) continue;
+            float y = e.y + e.h / 2, from = left ? 360 : 30, to = left ? 60 : 330;
+            ui.pointer(UI.Pointer.DOWN, from, y, now, false);
+            for (int i = 1; i <= 10; i++) {
+                settle(16);
+                ui.pointer(UI.Pointer.MOVE, from + (to - from) * i / 10, y, now, false);
+            }
+            ui.pointer(UI.Pointer.UP, to, y, now, false);
+            settle(800);
+            return;
+        }
+        throw new AssertionError("No row with \"" + text + "\" can be swiped to the " + (left ? "left" : "right") + ". On screen: " + texts());
+    }
+
+    /** Pulls the list down to load it again. */
+    public void refresh() {
+        if (!ui.refresh()) throw new AssertionError("Nothing on this screen has onRefresh");
+        settle(600);
+    }
+
     /** Types into the active field. Tap the field first. */
     public void type(String text) {
         if (!ui.editing()) throw new AssertionError("No field is active; tap it before typing");

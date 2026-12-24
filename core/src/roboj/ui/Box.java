@@ -99,6 +99,13 @@ abstract class Box<S extends Box<S>> extends Fluent<S> {
         if (!crossFill) {
             for (Component c : items) {
                 if (align(c).equals("stretch") && cross(c) < crossMax - 0.01f) {
+                    if (c.style.has(Prop.ASPECT_RATIO)) {
+                        // Its other side changes too.
+                        used -= main(c);
+                        measureChild(c, mainAvail, false, crossMax, true);
+                        used += main(c);
+                        continue;
+                    }
                     measureChild(c, row ? c.w : c.h, true, crossMax, true);
                 }
             }
@@ -109,7 +116,7 @@ abstract class Box<S extends Box<S>> extends Fluent<S> {
     }
 
     private static boolean canShrink(Component c) {
-        return (c instanceof Text || c instanceof Box || c instanceof Composite) && c.style.num(Prop.FLEX_GROW, 0) == 0 && !c.style.has(Prop.WIDTH);
+        return (c instanceof Text || c instanceof Box || c instanceof Composite || c instanceof Stack) && c.style.num(Prop.FLEX_GROW, 0) == 0 && !c.style.has(Prop.WIDTH);
     }
 
     private void wrap(List<Component> items, float mainAvail, float crossAvail, float gap) {

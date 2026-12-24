@@ -29,6 +29,11 @@ final class Navigator {
         return new ArrayList<>(stack);
     }
 
+    /** Whether a screen is entering or leaving. */
+    boolean moving() {
+        return change != null;
+    }
+
     Page top() {
         return stack.isEmpty() ? null : stack.get(stack.size() - 1);
     }
@@ -121,6 +126,10 @@ final class Navigator {
     }
 
     // ---- frame ----
+
+    void settle() {
+        for (Page p : visible()) p.settle();
+    }
 
     void layout(boolean restyle, boolean force) {
         for (Page p : visible()) {

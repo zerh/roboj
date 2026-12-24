@@ -143,6 +143,11 @@ public abstract class Component {
         requireUi().toast(message);
     }
 
+    /** With something to tap, such as "Undo". It stays a little longer. */
+    protected final void toast(String message, String button, Runnable action) {
+        requireUi().toast(message, button, action);
+    }
+
     protected final Platform.Kind platform() {
         return requireUi().platform.kind();
     }
@@ -201,6 +206,11 @@ public abstract class Component {
         states.remove("active");
         if (ui.focused == this) ui.focus(null);
         ui = null;
+    }
+
+    final boolean isInside(Component other) {
+        for (Component c = this; c != null; c = c.parent) if (c == other) return true;
+        return false;
     }
 
     final void invalidate() {
@@ -298,7 +308,7 @@ public abstract class Component {
         for (Component p = parent; p != null; p = p.parent) {
             left += p.childOffsetX();
             top += p.childOffsetY();
-            if (p instanceof Scroller && (top + h <= 0 || top >= p.h)) return false;
+            if (p instanceof Scroller && (top + h <= 0 || top >= p.h || left + w <= 0 || left >= p.w)) return false;
             left += p.x;
             top += p.y;
         }
@@ -396,8 +406,57 @@ public abstract class Component {
 
     // ---- layout ----
 
-    /** Measures and places. {@code fillW/fillH} mean it must take all the available space. */
+    /** The space a component was given, and the size it took. */
+    private record Fit(float availW, boolean fillW, float availH, boolean fillH, float w, float h) {
+        boolean same(float aw, boolean fw, float ah, boolean fh) {
+            return availW == aw && fillW == fw && availH == ah && fillH == fh;
+        }
+    }
+
+    /** What was already calculated in this pass. A box asks its contents for their size several times. */
+    private final List<Fit> fits = new ArrayList<>(3);
+    /** The one the contents are really placed for, and the one they still have to be placed for. */
+    private Fit placed, owed;
+    private int pass = -1;
+    /** Only a test turns it off, to check that it changes nothing. */
+    static boolean remember = true;
+
+    /**
+     * Measures and places. {@code fillW/fillH} mean it must take all the available space. Without
+     * remembering what was already calculated, each box inside another would double the work: when the
+     * size is known, the contents are left as they are until {@link #settle}.
+     */
     final void layout(float availW, boolean fillW, float availH, boolean fillH) {
+        if (pass != ui.pass()) {
+            pass = ui.pass();
+            fits.clear();
+            placed = null;
+        }
+        owed = null;
+        for (Fit f : fits) {
+            if (!remember || !f.same(availW, fillW, availH, fillH)) continue;
+            w = f.w;
+            h = f.h;
+            if (f != placed) owed = f;
+            return;
+        }
+        place(availW, fillW, availH, fillH);
+        placed = new Fit(availW, fillW, availH, fillH, w, h);
+        fits.add(placed);
+    }
+
+    /** Places what {@link #layout} left for later. Whoever starts a layout calls it at the end. */
+    final void settle() {
+        if (owed != null) {
+            Fit f = owed;
+            owed = null;
+            place(f.availW, f.fillW, f.availH, f.fillH);
+            placed = f;
+        }
+        for (int i = 0; i < children.size(); i++) if (children.get(i).pass == ui.pass()) children.get(i).settle();
+    }
+
+    private void place(float availW, boolean fillW, float availH, boolean fillH) {
         Style.Size sw = style.get(Prop.WIDTH, null), sh = style.get(Prop.HEIGHT, null);
         if (sw != null) {
             availW = sw.percent() ? availW * sw.value() / 100 : sw.value();
@@ -410,7 +469,22 @@ public abstract class Component {
         float maxW = style.num(Prop.MAX_WIDTH, INF), maxH = style.num(Prop.MAX_HEIGHT, INF);
         availW = Math.min(availW, maxW);
         availH = Math.min(availH, maxH);
-        float bw = style.num(Prop.BORDER_WIDTH, 0) * 2;
+        float bw = style.num(Prop.BORDER_WIDTH, 0) * 2, ratio = style.num(Prop.ASPECT_RATIO, 0);
+        if (ratio > 0) {
+            if (!fillW && !fillH) {
+                // Nobody decides either side: the width is that of its contents.
+                measure(Math.max(0, availW - style.padX() - bw), false, availH >= INF ? INF : Math.max(0, availH - style.padY() - bw), false);
+                availW = Math.min(availW, contentW + style.padX() + bw);
+                fillW = true;
+            }
+            if (fillW && sh == null && (sw != null || !fillH)) {
+                availH = Math.min(maxH, availW / ratio);
+                fillH = true;
+            } else if (fillH && !fillW) {
+                availW = Math.min(maxW, availH * ratio);
+                fillW = true;
+            }
+        }
         float innerW = Math.max(0, availW - style.padX() - bw), innerH = availH >= INF ? INF : Math.max(0, availH - style.padY() - bw);
         measure(innerW, fillW, innerH, fillH);
         w = fillW ? availW : Math.min(availW, contentW + style.padX() + bw);
@@ -481,7 +555,7 @@ public abstract class Component {
 
     /** Whether it moves, or changes all the time, while what surrounds it stays the same. */
     boolean movesAlone() {
-        return !animated.isEmpty() || !playing.isEmpty() || nudge != 0 || parent instanceof Scroller || parent instanceof MapView;
+        return !animated.isEmpty() || !playing.isEmpty() || nudge != 0 || parent instanceof Scroller || parent instanceof MapView || parent instanceof SwipeRow;
     }
 
     private void paintBox(Canvas c) {
