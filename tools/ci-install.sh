@@ -14,6 +14,12 @@ roboj create my-app
 cd my-app
 roboj test
 roboj check
+roboj add com.google.code.gson:gson
+ls lib
+test -f lib/libraries.txt
+roboj check
+roboj remove gson
+[ "$(ls lib)" = roboj.jar ]
 if [ "$(uname)" = Linux ]; then
   sudo apt-get install -y xvfb imagemagick >/dev/null
   Xvfb :7 -screen 0 700x1000x24 & sleep 2; export DISPLAY=:7

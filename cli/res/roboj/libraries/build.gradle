@@ -1,0 +1,46 @@
+// Finds the libraries of wanted.txt and what they need. "roboj add" and "roboj remove" run it.
+plugins { id 'java-base' }
+
+repositories { mavenCentral() }
+
+configurations {
+    app {
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+            // Some libraries have one .jar for servers and another one for phones.
+            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment, TargetJvmEnvironment.ANDROID))
+        }
+    }
+}
+
+def wanted = file('wanted.txt').readLines('UTF-8').findAll { it }
+dependencies { wanted.each { app it } }
+
+// "The latest" is the latest that is finished.
+def latest = wanted.findAll { it.endsWith(':+') }.collect { it - ':+' }
+configurations.app.resolutionStrategy.componentSelection.all { selection ->
+    def c = selection.candidate
+    if (latest.contains("${c.group}:${c.module}".toString()) && c.version =~ /(?i)(alpha|beta|snapshot|preview|[-.](m|rc|cr|ea|dev|pre)[-.]?\d*($|[-.]))/) selection.reject('it is not finished')
+}
+
+/** One line for each .jar: group, name, version, who needs it and where it is. */
+tasks.register('find') {
+    doLast {
+        def byModule = [:]
+        configurations.app.incoming.resolutionResult.allComponents { c ->
+            if (c.id instanceof ModuleComponentIdentifier) {
+                def from = c.dependents.collect { it.from.id }
+                byModule[c.id] = from.any { !(it instanceof ModuleComponentIdentifier) } ? '' : from.collect { it.module }.unique().sort().join(', ')
+            }
+        }
+        def lines = configurations.app.incoming.artifacts.artifacts.collect { a ->
+            def id = a.id.componentIdentifier
+            [id.group, id.module, id.version, byModule[id], a.file.absolutePath].join('\t')
+        }
+        file('found.txt').setText(lines.join('\n'), 'UTF-8')
+    }
+}

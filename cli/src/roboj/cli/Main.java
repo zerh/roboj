@@ -47,7 +47,8 @@ public final class Main {
               roboj dev [folder]              open the simulator and reload on save
               roboj check [folder]            find errors and APIs that phones do not have
               roboj test [folder]             run the tests in test/
-              roboj add <library> [folder]    download a library from Maven Central to lib/
+              roboj add <library> [folder]    download a library to lib/, with what it needs
+              roboj remove <library> [folder] take it out, with what came with it
               roboj run android [folder]      install the app on a phone or emulator
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
               roboj prepare android|ios       only generate the project, without building it
@@ -73,7 +74,7 @@ public final class Main {
             case "create" -> create(args);
             case "check" -> check(project(args, 1));
             case "test" -> test(project(args, 1));
-            case "add" -> add(args);
+            case "add", "remove" -> libraries(command, args);
             case "prepare", "run" -> {
                 String platform = args.length > 1 ? args[1] : "";
                 if (!platform.equals("android") && !platform.equals("ios")) throw new Stop("Tell me the platform: roboj " + command + " android, or roboj " + command + " ios");
@@ -151,12 +152,23 @@ public final class Main {
         if (failed > 0) throw new Stop("");
     }
 
-    // ---- add ----
+    // ---- libraries ----
 
-    private static void add(String[] args) throws IOException {
-        if (args.length < 2) throw new Stop("Tell me the library, such as roboj add com.google.code.gson:gson");
-        Path lib = project(args, 2).dir.resolve("lib");
-        new LibraryInstaller(new Repository(Repository.MAVEN_CENTRAL)).add(args[1], lib).forEach(System.out::println);
+    private static void libraries(String command, String[] args) throws IOException, InterruptedException {
+        List<String> names = new ArrayList<>(Arrays.asList(args).subList(1, args.length));
+        // The last one can be the folder of the app.
+        Path dir = Path.of(".");
+        if (!names.isEmpty() && !Library.looksLike(names.getLast()) && Files.exists(Path.of(names.getLast(), "roboj.properties"))) dir = Path.of(names.removeLast());
+        Project p = new Project(dir);
+        Libraries libraries = new Libraries(p.dir.resolve("lib"), new GradleResolver(p.dir.resolve("build/libraries")));
+        List<String> said;
+        if (command.equals("add")) {
+            said = libraries.add(names);
+        } else {
+            if (names.size() != 1) throw new Stop("Tell me the library, such as roboj remove gson");
+            said = libraries.remove(names.getFirst());
+        }
+        said.forEach(System.out::println);
     }
 
     // ---- phones ----
@@ -344,7 +356,13 @@ public final class Main {
     }
 
     private static void gradle(Path dir, String task) throws IOException, InterruptedException {
-        execute(dir, windows() ? List.of("cmd", "/c", "gradlew.bat", task) : List.of("./gradlew", task));
+        execute(dir, gradleCommand(task));
+    }
+
+    static List<String> gradleCommand(String... arguments) {
+        List<String> out = new ArrayList<>(windows() ? List.of("cmd", "/c", "gradlew.bat") : List.of("./gradlew"));
+        out.addAll(List.of(arguments));
+        return out;
     }
 
     private static void execute(Path dir, List<String> command) throws IOException, InterruptedException {

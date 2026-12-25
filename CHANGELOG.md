@@ -7,12 +7,14 @@ RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor 
 ### Added
 
 - Libraries. The `.jar` files of `lib/` are part of the app: in the simulator, in `roboj test` and on both phones, converted like your own code.
-- `roboj add com.google.code.gson:gson` downloads one from Maven Central to `lib/`, with the libraries that it needs. Of each one it keeps the newest version that is asked for, and says who asked.
+- `roboj add com.google.code.gson:gson` downloads one from Maven Central to `lib/`, with everything that it needs, and says who needs what. Gradle finds them, the same copy that builds the Android app.
+- `roboj remove gson` takes it out, with what came with it. A `.jar` that you copied by hand is never touched.
 - `roboj check` tells what a library uses that phones do not have, if your app can get to it.
 
 ### Changed
 
 - If a project already had other `.jar` files in `lib/`, now they go inside the app. Take out the ones that you do not use.
+- iPhone apps download about 1 MB less. The dates, numbers and currencies of each language are the same: what left is what Java cannot ask for.
 
 ## [0.9.0] - 2026-12-24
 

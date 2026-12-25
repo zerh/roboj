@@ -22,7 +22,9 @@ final class JsonCheck {
             String text = "[{\"id\":7,\"name\":\"Café ñ\",\"price\":4.5,\"sale\":true,\"kind\":\"veg\",\"sizes\":[{\"w\":1,\"h\":2.5}],\"stock\":{\"a\":3}}]";
             List<Item> all = gson.fromJson(text, new TypeToken<List<Item>>() {}.getType());
             if (!all.equals(List.of(new Item(7, "Café ñ", 4.5, true, Kind.VEGETABLE, List.of(new Size(1, 2.5)), Map.of("a", 3), null)))) throw new AssertionError(all);
-            if (!gson.toJson(all).equals(text)) throw new AssertionError(gson.toJson(all));
+            // Each phone writes the fields in its own order.
+            String written = gson.toJson(all);
+            if (written.length() != text.length() || !gson.fromJson(written, new TypeToken<List<Item>>() {}.getType()).equals(all)) throw new AssertionError(written);
             System.out.println("LIBRARY OK " + all.get(0));
         } catch (Throwable e) {
             System.out.println("LIBRARY FAILED " + e);

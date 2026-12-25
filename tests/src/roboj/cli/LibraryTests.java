@@ -8,6 +8,8 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.jar.JarEntry;
@@ -36,115 +38,126 @@ public final class LibraryTests {
         if (!actual.equals(expected)) throw new AssertionError("expected " + expected + " but got " + actual);
     }
 
-    /** A folder ordered as Maven Central. */
-    private static final class Fake {
-        final Path root = Files.createTempDirectory("roboj"), lib = Files.createTempDirectory("roboj").resolve("lib");
+    /** Instead of Gradle: each library, and what it brings. */
+    private static final class Fake implements LibraryResolver {
+        final Path files = Files.createTempDirectory("roboj"), lib = Files.createTempDirectory("roboj").resolve("lib");
+        final Map<String, List<String>> brings = new HashMap<>();
+        int calls;
 
         Fake() throws IOException {}
 
-        Fake pom(String what, String content) throws IOException {
-            Library l = library(what);
-            Path p = root.resolve(l.path("pom"));
-            Files.createDirectories(p.getParent());
-            Files.writeString(p, "<?xml version='1.0'?><project xmlns='http://maven.apache.org/POM/4.0.0'>" + content + "</project>");
-            Files.writeString(root.resolve(l.path("jar")), what);
+        /** The first one, when it is asked for, brings them all. */
+        Fake has(String library, String... needs) {
+            brings.put(library, List.of(needs));
             return this;
         }
 
-        String add(String what) throws IOException {
-            return String.join("\n", new LibraryInstaller(new Repository(root.toUri())).add(what, lib));
+        @Override
+        public List<Found> resolve(List<Library> wanted) throws IOException {
+            calls++;
+            Map<String, Found> out = new LinkedHashMap<>();
+            for (Library l : wanted) {
+                String key = l.toString().replace("+", "9");
+                if (!brings.containsKey(key)) throw new IOException("there is no " + l);
+                put(out, key, "");
+                for (String need : brings.get(key)) put(out, need, l.name());
+            }
+            return List.copyOf(out.values());
+        }
+
+        private void put(Map<String, Found> out, String what, String by) throws IOException {
+            Library l = Library.parse(what);
+            Path file = Files.writeString(files.resolve(l.name() + "-" + l.version() + ".jar"), what);
+            if (by.isEmpty() || !out.containsKey(l.id())) out.put(l.id(), new Found(l, by, file));
+        }
+
+        /** The folder is read again each time, as when it is another command. */
+        String add(String... what) throws Exception {
+            return String.join("\n", new Libraries(lib, this).add(List.of(what)));
+        }
+
+        String remove(String what) throws Exception {
+            return String.join("\n", new Libraries(lib, this).remove(what));
         }
 
         String files() throws IOException {
             if (!Files.exists(lib)) return "";
             try (Stream<Path> s = Files.list(lib)) {
-                return s.map(p -> p.getFileName().toString().replace(".jar", "")).sorted().collect(Collectors.joining(" "));
-            }
-        }
-
-        String fails(String what) {
-            try {
-                return "no error: " + add(what);
-            } catch (IOException e) {
-                return e.getMessage();
+                return s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".jar")).map(n -> n.replace(".jar", "")).sorted().collect(Collectors.joining(" "));
             }
         }
     }
 
-    private static Library library(String what) {
-        String[] p = what.split(":");
-        return new Library(p[0], p[1], p[2]);
-    }
-
-    /** {@code more} is what else is written inside. */
-    private static String need(String what, String... more) {
-        String[] p = what.split(":");
-        return "<dependency><groupId>" + p[0] + "</groupId><artifactId>" + p[1] + "</artifactId>" + (p.length > 2 ? "<version>" + p[2] + "</version>" : "") + String.join("", more) + "</dependency>";
-    }
-
-    private static String needs(String... all) {
-        return "<dependencies>" + String.join("", all) + "</dependencies>";
+    private static String fails(java.util.concurrent.Callable<String> what) throws Exception {
+        try {
+            return "no error: " + what.call();
+        } catch (IOException e) {
+            return e.getMessage();
+        }
     }
 
     public static void all(Runner on) {
-        on.test("add: brings what it needs, and what that needs", () -> {
-            Fake f = new Fake().pom("a:json:1.0", needs(need("b:gson:2.11"), need("b:tests:1", "<scope>test</scope>"), need("b:server:1", "<scope>provided</scope>"), need("b:extra:1", "<optional>true</optional>")))
-                    .pom("b:gson:2.11", needs(need("c:marks:2.0"))).pom("c:marks:2.0", needs(need("a:json:1.0")));
-            String said = f.add("a:json:1.0");
-            eq(f.files(), "gson-2.11 json-1.0 marks-2.0");
-            eq(said.contains("marks-2.0.jar") && said.contains("needed by gson") && said.contains("in total"), true);
-            eq(Files.readString(f.lib.resolve("gson-2.11.jar")), "b:gson:2.11");
+        on.test("add: brings what it needs, says who asked, and remembers it", () -> {
+            Fake f = new Fake().has("b:gson:2.11", "c:marks:2");
+            String said = f.add("b:gson:2.11");
+            eq(f.files(), "gson-2.11 marks-2");
+            eq(said.contains("+ gson-2.11.jar") && said.contains("marks-2.jar") && said.contains("needed by gson") && said.contains("in total"), true);
+            eq(Files.readString(f.lib.resolve("libraries.txt")), "# The libraries of this app. \"roboj add\" and \"roboj remove\" write this file.\nb:gson:2.11\n\n# The files that were downloaded for them:\ngson-2.11.jar\nmarks-2.jar\n");
         });
-        on.test("add: only the newest version of each one, with what that version needs", () -> {
-            Fake f = new Fake().pom("a:app:1", needs(need("b:x:1"), need("b:y:1"))).pom("b:x:1", needs(need("c:z:1.9"))).pom("b:y:1", needs(need("c:z:1.10")))
-                    .pom("c:z:1.9", needs(need("d:old:1"))).pom("c:z:1.10", needs(need("d:new:1"))).pom("d:old:1", "").pom("d:new:1", "");
-            f.add("a:app:1");
-            eq(f.files(), "app-1 new-1 x-1 y-1 z-1.10");
+        on.test("add: the latest is written with its number, and another version replaces it", () -> {
+            Fake f = new Fake().has("b:gson:9", "c:marks:9").has("b:gson:8", "c:marks:8");
+            f.add("b:gson");
+            eq(Files.readString(f.lib.resolve("libraries.txt")).contains("\nb:gson:9\n"), true);
+            String said = f.add("b:gson:8");
+            eq(f.files(), "gson-8 marks-8");
+            eq(said.contains("- gson-9.jar") && said.contains("- marks-9.jar"), true);
         });
-        on.test("add: versions written in the parent, in a variable or in a list of versions", () -> {
-            Fake f = new Fake().pom("p:parent:3", "<properties><x.version>1.${minor}</x.version><minor>1</minor></properties><dependencyManagement>"
-                            + needs(need("b:managed:7", "<exclusions><exclusion><groupId>c</groupId><artifactId>unwanted</artifactId></exclusion></exclusions>"), need("p:bom:1", "<type>pom</type><scope>import</scope>")) + "</dependencyManagement>")
-                    .pom("p:bom:1", "<packaging>pom</packaging><dependencyManagement>" + needs(need("b:listed:9")) + "</dependencyManagement>")
-                    .pom("a:lib:3", "<parent><groupId>p</groupId><artifactId>parent</artifactId><version>3</version></parent><artifactId>lib</artifactId><properties><minor>2</minor></properties>"
-                            + needs(need("b:x:${x.version}"), need("b:managed"), need("b:listed"), need("a:sister:${project.version}"), need("b:range:[4.0,5)")))
-                    .pom("b:x:1.2", "").pom("b:managed:7", needs(need("c:unwanted:1"))).pom("b:listed:9", "").pom("a:sister:3", "").pom("b:range:4.0", "");
-            f.add("a:lib:3");
-            eq(f.files(), "lib-3 listed-9 managed-7 range-4.0 sister-3 x-1.2");
+        on.test("remove: takes what came with it, unless another one needs it", () -> {
+            Fake f = new Fake().has("a:one:1", "c:shared:1", "c:only:1").has("a:two:1", "c:shared:1");
+            Files.createDirectories(f.lib);
+            for (String mine : List.of("roboj", "company")) Files.writeString(f.lib.resolve(mine + ".jar"), "");
+            f.add("a:one:1", "a:two:1");
+            eq(f.files(), "company one-1 only-1 roboj shared-1 two-1");
+            eq(fails(() -> f.remove("shared")), "shared is there because another library needs it. Remove that one.");
+            eq(fails(() -> f.remove("company")), "That file was copied by hand. Delete it from lib/.");
+            eq(fails(() -> f.remove("three")), "This app does not have three. It has a:one, a:two.");
+            f.remove("one");
+            eq(f.files(), "company roboj shared-1 two-1");
+            int before = f.calls;
+            eq(f.remove("a:two").contains("No libraries left."), true);
+            eq(f.files() + f.calls + Files.exists(f.lib.resolve("libraries.txt")), "company roboj" + before + "false");
         });
-        on.test("add: respects what is already in lib/", () -> {
-            Fake f = new Fake().pom("a:one:1", needs(need("b:gson:2.10"))).pom("b:gson:2.10", "").pom("b:gson:2.9", "").pom("a:two:1", needs(need("b:gson:2.9"))).pom("b:gson:2.11", "").pom("a:three:1", needs(need("b:gson:2.11")));
-            f.add("a:one:1");
-            Files.writeString(f.lib.resolve("roboj.jar"), "");
-            eq(f.add("a:two:1").contains("Already in lib/:\n  gson-2.10.jar"), true);
-            eq(f.files(), "gson-2.10 one-1 roboj two-1");
-            eq(f.add("a:three:1").contains("instead of 2.10"), true);
-            eq(f.files(), "gson-2.11 one-1 roboj three-1 two-1");
-            f.add("b:gson:2.9");
-            eq(f.files(), "gson-2.9 one-1 roboj three-1 two-1");
+        on.test("add: with nothing, it downloads again what is in the list", () -> {
+            Fake f = new Fake().has("b:gson:2.11", "c:marks:2");
+            eq(fails(f::add), "Tell me the library, such as roboj add com.google.code.gson:gson");
+            f.add("b:gson:2.11");
+            Files.delete(f.lib.resolve("marks-2.jar"));
+            f.add();
+            eq(f.files(), "gson-2.11 marks-2");
         });
-        on.test("add: without the version, the latest that is finished", () -> {
-            Fake f = new Fake().pom("a:lib:1.10", "");
-            Files.writeString(f.root.resolve("a/lib/maven-metadata.xml"), "<metadata><versioning><release>2.0-beta1</release><versions><version>1.9</version><version>1.10</version><version>2.0-beta1</version><version>1.11-rc-2</version></versions></versioning></metadata>");
-            f.add("a:lib");
-            eq(f.files(), "lib-1.10");
+        on.test("add: an error leaves lib/ as it was", () -> {
+            Fake f = new Fake().has("b:gson:2.11");
+            f.add("b:gson:2.11");
+            String list = Files.readString(f.lib.resolve("libraries.txt"));
+            eq(fails(() -> f.add("b:nowhere:1")), "there is no b:nowhere:1");
+            eq(fails(() -> f.add("gson")).startsWith("\"gson\" is not the name of a library"), true);
+            eq(f.files() + Files.readString(f.lib.resolve("libraries.txt")), "gson-2.11" + list);
         });
-        on.test("add: explains what goes wrong, and leaves lib/ as it was", () -> {
-            Fake f = new Fake().pom("a:broken:1", needs(need("b:nowhere:1"))).pom("a:phone:1", "<packaging>aar</packaging>").pom("a:cut:1", needs(need("a:fine:1"))).pom("a:fine:1", "").pom("a:moved:1", "<distributionManagement><relocation><groupId>b</groupId></relocation></distributionManagement>").pom("b:moved:1", "");
-            Files.writeString(f.root.resolve("a/fine/1/fine-1.jar.sha1"), "0123");
-            eq(f.fails("gson").startsWith("\"gson\" is not the name of a library"), true);
-            eq(f.fails("a:broken:1").startsWith("Maven Central does not have b:nowhere:1, which broken needs"), true);
-            eq(f.fails("a:phone:1").contains("only for Android"), true);
-            eq(f.fails("a:cut:1"), "fine-1.jar did not arrive well. Try again.");
-            eq(f.files(), "");
-            f.add("a:moved:1");
-            eq(Files.readString(f.lib.resolve("moved-1.jar")), "b:moved:1");
+        on.test("add: warns of the same library copied by hand", () -> {
+            Fake f = new Fake().has("b:gson:2.11");
+            Files.createDirectories(f.lib);
+            Files.writeString(f.lib.resolve("gson-2.8.jar"), "");
+            eq(f.add("b:gson:2.11").contains("Careful: gson-2.8.jar was copied by hand"), true);
+            eq(f.files(), "gson-2.11 gson-2.8");
         });
-        on.test("versions: which one is newer", () -> {
-            for (String[] p : new String[][] {{"2.9", "2.10"}, {"1.0-beta2", "1.0-rc1"}, {"1.0-rc1", "1.0"}, {"1.0", "1.0.1"}, {"1.0", "1.0-sp1"}, {"33.4.8-jre", "33.5.0-android"}, {"1.0-SNAPSHOT", "1.0"}, {"20090211", "20240303"}}) {
-                eq(Library.compareVersions(p[0], p[1]) < 0 && Library.compareVersions(p[1], p[0]) > 0, true);
-            }
-            eq(Library.compareVersions("1.0", "1.0.0"), 0);
-            eq(Library.compareVersions("1.0", "1.0.Final"), 0);
+        on.test("add: says in one line what Gradle explains in many", () -> {
+            String none = "> Could not resolve all artifacts for configuration ':app'.\n   > Could not find b:nowhere:1.\n     Searched in the following locations:\n       - https://repo.maven.apache.org/x.pom\n     Required by:\n         root project : > a:deep:1 > a:broken:1\n";
+            eq(GradleResolver.explain(none), "Maven Central does not have b:nowhere:1, which a:broken:1 needs. Look for its exact name in https://central.sonatype.com");
+            eq(GradleResolver.explain("> Could not find any matches for b:x:+ as no versions of b:x are available.").startsWith("Maven Central does not have b:x. "), true);
+            eq(GradleResolver.explain("> No matching variant of a:phone:1 was found. The consumer...").startsWith("a:phone:1 has no .jar that works on both phones."), true);
+            eq(GradleResolver.explain("> Could not GET 'https://repo.maven.apache.org/x'. Received status code 403").startsWith("Could not reach Maven Central. Is there internet?"), true);
+            eq(GradleResolver.explain("> Could not find any version that matches b:x:+.\n  Versions rejected by component selection rules: 3.0-beta1"), "Write the version of b:x, because all of them are unfinished.");
+            eq(GradleResolver.explain("something else").contains("something else"), true);
         });
         on.test("lib/: the simulator keeps the libraries when it reloads", roboj.desktop.ProjectTests::reload);
         on.test("lib/: goes to the phones converted, with its resources", LibraryTests::phones);

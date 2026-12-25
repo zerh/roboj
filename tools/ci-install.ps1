@@ -14,6 +14,10 @@ roboj create my-app; Check
 Set-Location my-app
 roboj test; Check
 roboj check; Check
+roboj add com.google.code.gson:gson; Check
+roboj check; Check
+roboj remove gson; Check
+if ((Get-ChildItem lib).Name -ne 'roboj.jar') { throw 'something was left in lib' }
 $p = Start-Process cmd -ArgumentList '/c roboj dev > dev.log 2>&1' -PassThru
 Start-Sleep 15
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing

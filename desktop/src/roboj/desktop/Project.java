@@ -168,20 +168,27 @@ public final class Project {
 
     /** The app's classes are new each time. The libraries stay, and with them the objects that they had made. */
     ClassLoader load(Path classes) throws IOException {
+        List<Path> libraries = libraries();
         StringBuilder now = new StringBuilder();
-        List<URL> jars = new ArrayList<>();
-        for (Path p : libraries()) {
-            now.append(p).append(' ').append(Files.getLastModifiedTime(p)).append('\n');
-            jars.add(p.toUri().toURL());
-        }
+        for (Path p : libraries) now.append(p).append(' ').append(Files.getLastModifiedTime(p)).append('\n');
         if (!now.toString().equals(sharedFrom)) {
-            shared = jars.isEmpty() ? Project.class.getClassLoader() : new URLClassLoader(jars.toArray(URL[]::new), Project.class.getClassLoader());
+            shared = libraries.isEmpty() ? Project.class.getClassLoader() : new URLClassLoader(copies(libraries), Project.class.getClassLoader());
             sharedFrom = now.toString();
         }
         List<URL> urls = new ArrayList<>();
         urls.add(classes.toUri().toURL());
         if (Files.exists(resources())) urls.add(resources().toUri().toURL());
         return new URLClassLoader(urls.toArray(URL[]::new), shared);
+    }
+
+    /** Those in {@code lib/} are left free: Windows does not let a file in use be updated or removed. */
+    private URL[] copies(List<Path> libraries) throws IOException {
+        Path all = dir.resolve("build/simulator-libraries"), folder = all.resolve("" + System.nanoTime());
+        delete(all);
+        Files.createDirectories(folder);
+        List<URL> out = new ArrayList<>();
+        for (Path p : libraries) out.add(Files.copy(p, folder.resolve(p.getFileName())).toUri().toURL());
+        return out.toArray(URL[]::new);
     }
 
     public static void delete(Path root) {

@@ -21,6 +21,7 @@ public class Build {
         compile(OUT, ASM + File.pathSeparator + FLATLAF, "core/src", "lower/src", "desktop/src", "cli/src");
         copy(Path.of("core/res"), OUT);
         copy(Path.of("lower/res"), OUT);
+        copy(Path.of("cli/res"), OUT);
         include(ASM, "/org", ".class");
         include(FLATLAF, "/com", "");
         include(FLATLAF, "/META-INF", "LICENSE-flatlaf");

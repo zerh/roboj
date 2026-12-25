@@ -975,7 +975,9 @@ Tu computadora tiene una más nueva, así que el simulador acepta cosas que un t
 
 Lo que está en la carpeta `lib/` es parte de tu app: en el simulador, en las pruebas y en los dos teléfonos. No hay nada más que configurar.
 
-`roboj add` descarga ahí una librería desde Maven Central, donde están casi todas las de Java:
+### Agregar una
+
+`roboj add` descarga una librería desde Maven Central, donde están casi todas las de Java. Busca su nombre en [central.sonatype.com](https://central.sonatype.com): tiene dos partes, separadas por `:`. Esta es Gson, para JSON:
 
 ```=
 ```
@@ -983,17 +985,78 @@ Lo que está en la carpeta `lib/` es parte de tu app: en el simulador, en las pr
 ```=
 ```
 
-- **Trae lo que la librería necesita**, y lo que eso necesita. Si dos piden versiones distintas de una tercera, se queda la más nueva, porque en una app solo cabe una.
-- **Toma la última versión.** Para elegir otra, escríbela al final: `com.google.code.gson:gson:2.11.0`. La misma línea, con una versión más nueva, la actualiza.
-- **Solo descarga cuando se lo pides.** Para esto, compilar no necesita internet, y quien reciba tu proyecto con su carpeta `lib/` lo tiene todo.
-- **Un `.jar` que no está en Maven Central**, como uno de tu empresa, se copia a mano en `lib/`.
+Desde ese momento puedes escribir `new Gson()` en tu código. Si el simulador está abierto, se recarga solo.
 
-RoboJ convierte las librerías igual que tu código, así que pueden estar hechas con un Java reciente. Pero no todas son para teléfonos:
+Sin versión, toma la última que esté terminada. Para elegir otra, escríbela al final. También puedes agregar varias a la vez:
 
-- No funcionan las de servidores, las de bases de datos con JDBC ni las de ventanas con Swing.
-- `roboj check` te dice si tu app llega a una parte que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.
-- En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.
-- Todo suma al tamaño de la app, así que mira el total antes de quedarte con una.
+```=
+```
+
+RoboJ le pide a Gradle que las busque, el mismo que compila tu app para Android. Si nunca lo habías usado, la primera vez tiene que descargarlo, unos 130 MB.
+
+### Lo que necesita una librería
+
+Muchas librerías necesitan otras para funcionar, y esas necesitan más. `roboj add` las trae todas y dice quién necesita cada una, como `error_prone_annotations` en el ejemplo de arriba.
+
+En una app solo cabe una versión de cada librería. Si dos piden versiones distintas de una tercera, se queda la más nueva. Lo que una librería usa solo para sus propias pruebas, o marca como opcional, no se descarga.
+
+Todo va dentro de tu app y suma a su tamaño, así que mira el total antes de quedarte con una librería.
+
+### Actualizar y quitar
+
+```=
+```
+
+La primera línea actualiza una que ya tenías a la última versión, o a la que escribas. La segunda la quita, con todo lo que vino con ella, salvo lo que necesite otra librería. Las líneas que empiezan con `+` son los archivos que llegaron, y las de `-` los que se fueron.
+
+### Lo que hay en la carpeta
+
+```
+lib/
+  libraries.txt                          lo que pediste
+  gson-2.15.0.jar                        la librería
+  error_prone_annotations-2.50.0.jar     lo que ella necesita
+  company.jar                            una que copiaste tú
+  roboj.jar                              RoboJ, para tu editor
+```
+
+- **Lo que cuenta son los `.jar`.** Al compilar la app solo se miran ellos, así que no se descarga nada.
+- **`libraries.txt` lo escriben los comandos.** Es lo que les permite actualizar y quitar. Si lo cambias a mano, o falta un archivo, `roboj add` sin nada más deja la carpeta como dice la lista.
+- **Guarda la carpeta con tu proyecto**, también en Git. Quien lo abra lo tiene todo, sin internet.
+- **Un `.jar` que no está en Maven Central**, como uno de tu empresa, se copia ahí a mano. RoboJ lo usa igual que los demás, y `roboj add` y `roboj remove` nunca lo tocan. Para quitarlo, borra el archivo.
+
+Si tu empresa tiene su propio repositorio, escríbelo en `init.gradle`, en la carpeta `.gradle` de tu usuario. Gradle lo lee siempre, y `roboj add` también buscará ahí:
+
+```=
+```
+
+### Cuáles funcionan
+
+RoboJ convierte las librerías igual que tu código, así que pueden estar hechas con un Java reciente. Las que solo calculan, leen o escriben datos suelen funcionar: JSON, CSV, fechas, texto, matemáticas. Estas no:
+
+- Las de servidores, las de bases de datos con JDBC y las de ventanas con Swing o JavaFX.
+- Las hechas solo para Android, con sus propias pantallas. `roboj add` te avisa y no las agrega.
+- Las que crean clases mientras corren, como muchas que hacen copias o simulan objetos para las pruebas.
+
+Para saberlo antes de depender de una:
+
+1. Ejecuta `roboj check`. Te dice si tu app llega a una parte de la librería que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.
+2. Pruébala en los dos teléfonos. En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.
+
+Para la cámara, la ubicación, las notificaciones, el audio o la base de datos no necesitas una librería: [las trae RoboJ](#camara-y-mas).
+
+### Si no la encuentra
+
+| Mensaje | Qué hacer |
+|---|---|
+| `... is not the name of a library` | Escribe las dos partes: `com.google.code.gson:gson`, no solo `gson` |
+| `Maven Central does not have ...` | Busca el nombre y la versión exactos en [central.sonatype.com](https://central.sonatype.com) |
+| `... has no .jar that works on both phones` | Es solo para Android. Busca otra |
+| `Write the version of ...` | Todavía no tiene ninguna versión terminada. Si la quieres igual, escribe cuál |
+| `Could not reach Maven Central` | Revisa la conexión. En una empresa, también el proxy que usa Gradle |
+| `Careful: ... was copied by hand` | La misma librería está dos veces en `lib/`. Borra el archivo que dice |
+
+Cuando algo falla, `lib/` queda como estaba.
 
 ## Red
 
@@ -1019,6 +1082,8 @@ Basta con un record que tenga los mismos nombres que el JSON:
 
 ```=
 ```
+
+Los nombres tienen que ser iguales, pero no su orden: cada teléfono los escribe en el suyo.
 
 Lo que el JSON no trae queda en `null`, o en `0`. En los teléfonos, Gson llena el record sin pasar por su constructor, así que no cuentes con lo que compruebes ahí. Las fechas viajan como texto: guárdalas como `String` y léelas con `LocalDate.parse`.
 
@@ -1173,7 +1238,8 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 | `roboj dev` | Abre el simulador |
 | `roboj check` | Busca errores y cosas que los teléfonos no tienen |
 | `roboj test` | Corre las pruebas |
-| `roboj add grupo:nombre` | Descarga [una librería](#librerias) en `lib/` |
+| `roboj add grupo:nombre` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
+| `roboj remove nombre` | La quita, con lo que vino con ella |
 | `roboj run android` | Instala la app en un teléfono o emulador |
 | `roboj run ios` | La abre en el simulador de iPhone |
 | `roboj prepare android` | Solo genera el proyecto, sin compilar. También `ios` |

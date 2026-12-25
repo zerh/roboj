@@ -1646,25 +1646,92 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </table>
 <p>Son las versiones con las que empezó cada sistema, según <a href="https://developer.android.com/reference/android/database/sqlite/package-summary">Google</a> y, como Apple no las publica, según las listas de <a href="https://github.com/groue/GRDB.swift/wiki/SQLite-versions">GRDB</a> y <a href="https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29">YapDatabase</a>. Algunos fabricantes de Android usan otra. Para saberlo con certeza: <code>db.first(String.class, "SELECT sqlite_version()")</code>.</p>
 <p>Tu computadora tiene una más nueva, así que el simulador acepta cosas que un teléfono viejo no. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.</p></section><section id="librerias"><h2>Librerías</h2><p>Lo que está en la carpeta <code>lib/</code> es parte de tu app: en el simulador, en las pruebas y en los dos teléfonos. No hay nada más que configurar.</p>
-<p><code>roboj add</code> descarga ahí una librería desde Maven Central, donde están casi todas las de Java:</p>
+<h3 id="librerias-agregar-una">Agregar una</h3>
+<p><code>roboj add</code> descarga una librería desde Maven Central, donde están casi todas las de Java. Busca su nombre en <a href="https://central.sonatype.com">central.sonatype.com</a>: tiene dos partes, separadas por <code>:</code>. Esta es Gson, para JSON:</p>
 <div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
-<div class="block"><pre tabindex="0"><code>Added to lib/:
-  gson-2.11.0.jar                              298 KB
-  error_prone_annotations-2.27.0.jar            19 KB   needed by gson
-317 KB in total. To remove a library, delete its file.</code></pre></div>
+<div class="block"><pre tabindex="0"><code>+ gson-2.15.0.jar                              316 KB
++ error_prone_annotations-2.50.0.jar            20 KB   needed by gson
+337 KB in total</code></pre></div>
+<p>Desde ese momento puedes escribir <code>new Gson()</code> en tu código. Si el simulador está abierto, se recarga solo.</p>
+<p>Sin versión, toma la última que esté terminada. Para elegir otra, escríbela al final. También puedes agregar varias a la vez:</p>
+<div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson:2.11.0 org.apache.commons:commons-csv:1.14.0</code></pre></div>
+<p>RoboJ le pide a Gradle que las busque, el mismo que compila tu app para Android. Si nunca lo habías usado, la primera vez tiene que descargarlo, unos 130 MB.</p>
+<h3 id="librerias-lo-que-necesita-una-libreria">Lo que necesita una librería</h3>
+<p>Muchas librerías necesitan otras para funcionar, y esas necesitan más. <code>roboj add</code> las trae todas y dice quién necesita cada una, como <code>error_prone_annotations</code> en el ejemplo de arriba.</p>
+<p>En una app solo cabe una versión de cada librería. Si dos piden versiones distintas de una tercera, se queda la más nueva. Lo que una librería usa solo para sus propias pruebas, o marca como opcional, no se descarga.</p>
+<p>Todo va dentro de tu app y suma a su tamaño, así que mira el total antes de quedarte con una librería.</p>
+<h3 id="librerias-actualizar-y-quitar">Actualizar y quitar</h3>
+<div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson
+roboj remove gson</code></pre></div>
+<p>La primera línea actualiza una que ya tenías a la última versión, o a la que escribas. La segunda la quita, con todo lo que vino con ella, salvo lo que necesite otra librería. Las líneas que empiezan con <code>+</code> son los archivos que llegaron, y las de <code>-</code> los que se fueron.</p>
+<h3 id="librerias-lo-que-hay-en-la-carpeta">Lo que hay en la carpeta</h3>
+<div class="block"><pre tabindex="0"><code>lib/
+  libraries.txt                          lo que pediste
+  gson-2.15.0.jar                        la librería
+  error_prone_annotations-2.50.0.jar     lo que ella necesita
+  company.jar                            una que copiaste tú
+  roboj.jar                              RoboJ, para tu editor</code></pre></div>
 <ul>
-<li><strong>Trae lo que la librería necesita</strong>, y lo que eso necesita. Si dos piden versiones distintas de una tercera, se queda la más nueva, porque en una app solo cabe una.</li>
-<li><strong>Toma la última versión.</strong> Para elegir otra, escríbela al final: <code>com.google.code.gson:gson:2.11.0</code>. La misma línea, con una versión más nueva, la actualiza.</li>
-<li><strong>Solo descarga cuando se lo pides.</strong> Para esto, compilar no necesita internet, y quien reciba tu proyecto con su carpeta <code>lib/</code> lo tiene todo.</li>
-<li><strong>Un <code>.jar</code> que no está en Maven Central</strong>, como uno de tu empresa, se copia a mano en <code>lib/</code>.</li>
+<li><strong>Lo que cuenta son los <code>.jar</code>.</strong> Al compilar la app solo se miran ellos, así que no se descarga nada.</li>
+<li><strong><code>libraries.txt</code> lo escriben los comandos.</strong> Es lo que les permite actualizar y quitar. Si lo cambias a mano, o falta un archivo, <code>roboj add</code> sin nada más deja la carpeta como dice la lista.</li>
+<li><strong>Guarda la carpeta con tu proyecto</strong>, también en Git. Quien lo abra lo tiene todo, sin internet.</li>
+<li><strong>Un <code>.jar</code> que no está en Maven Central</strong>, como uno de tu empresa, se copia ahí a mano. RoboJ lo usa igual que los demás, y <code>roboj add</code> y <code>roboj remove</code> nunca lo tocan. Para quitarlo, borra el archivo.</li>
 </ul>
-<p>RoboJ convierte las librerías igual que tu código, así que pueden estar hechas con un Java reciente. Pero no todas son para teléfonos:</p>
+<p>Si tu empresa tiene su propio repositorio, escríbelo en <code>init.gradle</code>, en la carpeta <code>.gradle</code> de tu usuario. Gradle lo lee siempre, y <code>roboj add</code> también buscará ahí:</p>
+<div class="block"><pre tabindex="0"><code>allprojects {
+    repositories {
+        maven { url = uri('https://repository.example.com/maven') }
+    }
+}</code></pre></div>
+<h3 id="librerias-cuales-funcionan">Cuáles funcionan</h3>
+<p>RoboJ convierte las librerías igual que tu código, así que pueden estar hechas con un Java reciente. Las que solo calculan, leen o escriben datos suelen funcionar: JSON, CSV, fechas, texto, matemáticas. Estas no:</p>
 <ul>
-<li>No funcionan las de servidores, las de bases de datos con JDBC ni las de ventanas con Swing.</li>
-<li><code>roboj check</code> te dice si tu app llega a una parte que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.</li>
-<li>En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.</li>
-<li>Todo suma al tamaño de la app, así que mira el total antes de quedarte con una.</li>
-</ul></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
+<li>Las de servidores, las de bases de datos con JDBC y las de ventanas con Swing o JavaFX.</li>
+<li>Las hechas solo para Android, con sus propias pantallas. <code>roboj add</code> te avisa y no las agrega.</li>
+<li>Las que crean clases mientras corren, como muchas que hacen copias o simulan objetos para las pruebas.</li>
+</ul>
+<p>Para saberlo antes de depender de una:</p>
+<ol>
+<li>Ejecuta <code>roboj check</code>. Te dice si tu app llega a una parte de la librería que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.</li>
+<li>Pruébala en los dos teléfonos. En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.</li>
+</ol>
+<p>Para la cámara, la ubicación, las notificaciones, el audio o la base de datos no necesitas una librería: <a href="#camara-y-mas">las trae RoboJ</a>.</p>
+<h3 id="librerias-si-no-la-encuentra">Si no la encuentra</h3>
+<table>
+<thead>
+<tr>
+<th>Mensaje</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>... is not the name of a library</code></td>
+<td>Escribe las dos partes: <code>com.google.code.gson:gson</code>, no solo <code>gson</code></td>
+</tr>
+<tr>
+<td><code>Maven Central does not have ...</code></td>
+<td>Busca el nombre y la versión exactos en <a href="https://central.sonatype.com">central.sonatype.com</a></td>
+</tr>
+<tr>
+<td><code>... has no .jar that works on both phones</code></td>
+<td>Es solo para Android. Busca otra</td>
+</tr>
+<tr>
+<td><code>Write the version of ...</code></td>
+<td>Todavía no tiene ninguna versión terminada. Si la quieres igual, escribe cuál</td>
+</tr>
+<tr>
+<td><code>Could not reach Maven Central</code></td>
+<td>Revisa la conexión. En una empresa, también el proxy que usa Gradle</td>
+</tr>
+<tr>
+<td><code>Careful: ... was copied by hand</code></td>
+<td>La misma librería está dos veces en <code>lib/</code>. Borra el archivo que dice</td>
+</tr>
+</tbody>
+</table>
+<p>Cuando algo falla, <code>lib/</code> queda como estaba.</p></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
     error -&gt; toast(<span class="str">"Sin conexión"</span>));
@@ -1697,6 +1764,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
         <span class="type">Http</span>.post(<span class="str">"https://api.example.com/offers"</span>, <span class="type">GSON</span>.toJson(offer), body -&gt; toast(<span class="str">"Enviado"</span>), error -&gt; toast(error.getMessage()));
     }
 }</code></pre></div>
+<p>Los nombres tienen que ser iguales, pero no su orden: cada teléfono los escribe en el suyo.</p>
 <p>Lo que el JSON no trae queda en <code>null</code>, o en <code>0</code>. En los teléfonos, Gson llena el record sin pasar por su constructor, así que no cuentes con lo que compruebes ahí. Las fechas viajan como texto: guárdalas como <code>String</code> y léelas con <code>LocalDate.parse</code>.</p></section><section id="trabajo-en-segundo-plano"><h2>Trabajo en segundo plano</h2><p>La interfaz corre en un solo hilo. Si ahí haces algo lento, como leer un archivo grande, la app se congela hasta que termine. <code>Tasks.run</code> lo lleva a otro hilo y trae el resultado:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.run(
     () -&gt; summarize(bigFile),              <span class="note">// en otro hilo</span>
@@ -1915,7 +1983,11 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </tr>
 <tr>
 <td><code>roboj add grupo:nombre</code></td>
-<td>Descarga <a href="#librerias">una librería</a> en <code>lib/</code></td>
+<td>Agrega o actualiza <a href="#librerias">una librería</a>, con lo que necesita</td>
+</tr>
+<tr>
+<td><code>roboj remove nombre</code></td>
+<td>La quita, con lo que vino con ella</td>
 </tr>
 <tr>
 <td><code>roboj run android</code></td>
