@@ -294,43 +294,35 @@ footer .wrap { padding: 28px 0 40px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .docs h3 { scroll-margin-top: 28px; }
 
-/* The table of components: each row opens and becomes a card with its example */
-.shelf { margin: 0 0 20px; font-size: 15.5px; }
-.shelf details { border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
-.shelf summary { display: grid; grid-template-columns: 40% minmax(0, 1fr) 20px; align-items: start; padding: 11px 0; cursor: pointer; list-style: none; }
-.shelf summary::-webkit-details-marker { display: none; }
-.shelf summary span { padding-right: 16px; }
-.shelf code { overflow-wrap: anywhere; }
-.shelf summary code { transition: color 120ms; }
-.shelf summary::after { content: ""; justify-self: center; margin-top: 6px; width: 7px; height: 7px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 200ms var(--out), border-color 120ms; }
-.shelf summary:hover code { color: var(--link); }
-.shelf summary:hover::after { border-color: var(--link); }
-.shelf [open] { border-color: transparent; background: var(--code); border-radius: 18px; margin: 12px -20px; padding: 6px 20px 20px; }
-.shelf [open] > summary code { background: var(--wash); color: var(--link); }
-.shelf [open] > summary::after { transform: translateY(4px) rotate(225deg); }
-.shelf details > div > :last-child { margin-bottom: 0; }
-.shelf [open] .files, .shelf [open] .block:not(.files .block) pre { background: var(--bg); }
-.shelf [open] p code, .shelf [open] td code { background: var(--bg); }
-.shelf table { font-size: 14.5px; }
-.shelf table td { padding: 8px 16px 8px 0; }
-.shelf .more a { font-weight: 600; text-decoration: none; }
-.shelf .more a::after { content: " →"; }
-.shelf .more a:hover { text-decoration: underline; }
-@supports (interpolate-size: allow-keywords) {
-  .shelf { interpolate-size: allow-keywords; }
-  .shelf details::details-content { block-size: 0; overflow: clip; transition: block-size 260ms var(--out), content-visibility 260ms allow-discrete; }
-  .shelf [open]::details-content { block-size: auto; }
+/* The table of components: the whole row goes to the page of each one */
+.shelf tr { position: relative; transition: background 120ms; }
+.shelf a { color: inherit; text-decoration: none; }
+.shelf a::after { content: ""; position: absolute; inset: 0; }
+.shelf code { transition: color 120ms, background 120ms; }
+.shelf td:last-child { padding-right: 34px; }
+.docs .shelf td { padding-top: 13px; padding-bottom: 13px; }
+.shelf small { display: block; font-size: 14px; line-height: 1.5; color: var(--soft); padding-top: 2px; }
+.shelf td:last-child::after { content: ""; position: absolute; right: 8px; top: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--soft); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform 160ms var(--out), border-color 120ms; }
+.shelf tr:hover code { color: var(--link); background: var(--wash); }
+.shelf tr:hover td:last-child::after { border-color: var(--link); transform: translateX(4px) rotate(45deg); }
+
+@media (max-width: 560px) {
+  .shelf tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .docs .shelf td { display: block; width: auto; padding: 0 34px 0 0; border: 0; }
+  .docs .shelf td + td { padding-top: 5px; }
 }
 
 /* A short example: the phone has the size of the others, and only its part with something is seen */
 .piece .view { position: relative; max-height: none; min-height: 300px; }
 .piece .view img { position: absolute; inset: 28px 32px auto; width: calc(100% - 64px); }
+.piece.low .view { min-height: 350px; }
 .piece.low .view img { inset: auto 32px 24px; }
 @media (max-width: 1100px) {
   .piece .view { min-height: 340px; }
+  .piece.low .view { min-height: 470px; }
   .piece .view img { left: max(32px, 50% - 150px); width: min(100% - 64px, 300px); }
 }
 .docs .up { margin: 0 0 8px; font-size: 15px; }
 .docs article .lead { font-size: 1.15rem; color: var(--soft); margin: 14px 0 28px; }
-.docs td code { overflow-wrap: anywhere; }
+.docs td code, .docs p code, .docs li code { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .shelf [open] { margin: 10px -12px; padding: 4px 12px 14px; } }

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row and Column · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Row and Column · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/row-and-column/">
+<link rel="alternate" hreflang="es" href="../../es/components/row-and-column/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/row-and-column/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/row-and-column/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>Row and Column</b><a href="#share-the-space">Share the space</a><a href="#align">Align</a><a href="#continue-on-another-line">Continue on another line</a><a href="#tap-the-whole-container">Tap the whole container</a><a href="#add-and-remove">Add and remove</a><a href="#common-mistakes">Common mistakes</a><b>Other components</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker and TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox and Switch</a><a href="../progressbar-and-spinner/">ProgressBar and Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Row and Column</h1><p class="lead">Place their contents side by side, or stacked.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-boxes-t0" aria-controls="piece-boxes-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-boxes-t1" aria-controls="piece-boxes-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-boxes-f0" aria-labelledby="piece-boxes-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">TRUCK</span>),
+    <span class="kw">new</span> <span class="type">Column</span>(
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Order 1042"</span>).style(<span class="str">"font-weight: 600"</span>),
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Arrives today"</span>)
+    ).grow(),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$24"</span>)
+).addClass(<span class="str">"order"</span>));</code></pre></div><div class="block" role="tabpanel" id="piece-boxes-f1" aria-labelledby="piece-boxes-t1" hidden><pre tabindex="0"><code><span class="type">.order</span>  { background: var(<span class="kw">--surface</span>); padding: 14; gap: 12; border-radius: 12; }
+<span class="type">Column</span>  { gap: 2; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-boxes-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-boxes-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p><code>grow()</code> gives the free space to the middle one, and that sends the price to the edge. The rest is in <a href="../../guide/#layout">Layout</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gap</code> <code>padding</code></td>
+<td>Space between the contents, and around them</td>
+</tr>
+<tr>
+<td><code>align-items</code> <code>justify-content</code></td>
+<td>How they are aligned across, and distributed along</td>
+</tr>
+<tr>
+<td><code>flex-wrap: wrap</code></td>
+<td>In a <code>Row</code>, continues on another line when they do not fit</td>
+</tr>
+</tbody>
+</table><section id="share-the-space"><h2>Share the space</h2><p><code>grow()</code> gives a component the space that is left. If several grow, they share it:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-boxes_grow-t0" aria-controls="piece-boxes_grow-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-boxes_grow-t1" aria-controls="piece-boxes_grow-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-boxes_grow-f0" aria-labelledby="piece-boxes_grow-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"A"</span>).grow(), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"B"</span>).grow()),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"A"</span>).grow(), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"B"</span>).style(<span class="str">"width: 90"</span>))
+);</code></pre></div><div class="block" role="tabpanel" id="piece-boxes_grow-f1" aria-labelledby="piece-boxes_grow-t1" hidden><pre tabindex="0"><code><span class="type">Text</span> { background: var(<span class="kw">--primary</span>); color: white; padding: 12; border-radius: 10; text-align: center; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-boxes_grow-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-boxes_grow-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div></section><section id="align"><h2>Align</h2><p><code>justify-content</code> distributes the contents along the container, and <code>align-items</code> aligns them across it:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-boxes_align-t0" aria-controls="piece-boxes_align-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-boxes_align-t1" aria-controls="piece-boxes_align-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-boxes_align-f0" aria-labelledby="piece-boxes_align-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"1"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"2"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"3"</span>)).style(<span class="str">"justify-content: space-between"</span>),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"1"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"2"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"3"</span>)).style(<span class="str">"justify-content: center"</span>),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"1"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"2"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"3"</span>)).style(<span class="str">"justify-content: flex-end"</span>)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-boxes_align-f1" aria-labelledby="piece-boxes_align-t1" hidden><pre tabindex="0"><code><span class="type">Row</span>  { background: var(<span class="kw">--border</span>); padding: 8; border-radius: 12; }
+<span class="type">Text</span> { background: var(<span class="kw">--surface</span>); padding: 8 16; border-radius: 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-boxes_align-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-boxes_align-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>A <code>Row</code> starts with <code>align-items: center</code>, and a <code>Column</code> with <code>stretch</code>, so its contents take the whole width. <code>align-self</code> changes only one of them.</p></section><section id="continue-on-another-line"><h2>Continue on another line</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-boxes_wrap-t0" aria-controls="piece-boxes_wrap-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-boxes_wrap-t1" aria-controls="piece-boxes_wrap-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-boxes_wrap-f0" aria-labelledby="piece-boxes_wrap-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; chosen = signal(<span class="str">"Vegan"</span>);
+<span class="type">Row</span> tags = <span class="kw">new</span> <span class="type">Row</span>().style(<span class="str">"flex-wrap: wrap"</span>);
+for (<span class="type">String</span> tag : <span class="type">List</span>.of(<span class="str">"Vegan"</span>, <span class="str">"Gluten free"</span>, <span class="str">"Spicy"</span>, <span class="str">"Cold"</span>, <span class="str">"For sharing"</span>)) {
+    tags.add(<span class="kw">new</span> <span class="type">Text</span>(tag).addClass(<span class="str">"tag"</span>).addClass(<span class="str">"on"</span>, () -&gt; chosen.get().equals(tag)).onTap(() -&gt; chosen.set(tag)));
+}
+add(tags);</code></pre></div><div class="block" role="tabpanel" id="piece-boxes_wrap-f1" aria-labelledby="piece-boxes_wrap-t1" hidden><pre tabindex="0"><code><span class="type">.tag</span> { background: var(<span class="kw">--surface</span>); padding: 8 16; border-radius: 18; }
+<span class="type">.on</span>  { background: var(<span class="kw">--primary</span>); color: white; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-boxes_wrap-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-boxes_wrap-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>With <code>flex-wrap: wrap</code>, the ones that do not fit continue below. <code>gap</code> separates both the columns and the lines.</p></section><section id="tap-the-whole-container"><h2>Tap the whole container</h2><p>A <code>Row</code> or a <code>Column</code> with <code>onTap</code> responds as a single button, and <code>:active</code> is its style while it is pressed:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(), <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">RIGHT</span>))
+    .addClass(<span class="str">"card"</span>)
+    .onTap(() -&gt; navigate(<span class="kw">new</span> <span class="type">EditScreen</span>(p)));</code></pre></div></section><section id="add-and-remove"><h2>Add and remove</h2><p><code>add(...)</code> and <code>remove(...)</code> change the contents after creating the container. If the contents depend on data, it is simpler to describe them with a <a href="../../components/dynamic/"><code>Dynamic</code></a> or a <a href="../../components/listview/"><code>ListView</code></a>, which update by themselves.</p></section><section id="common-mistakes"><h2>Common mistakes</h2><ul>
+<li><strong><code>grow()</code> does nothing.</strong> The container has no space left because it only takes what it needs. Give <code>grow()</code> to the container too.</li>
+<li><strong>The content goes past the bottom.</strong> Neither of them scrolls. Place the contents in a <a href="../../components/scrollview/"><code>ScrollView</code></a>.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

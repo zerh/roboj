@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IconView · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="IconView · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/iconview/">
+<link rel="alternate" hreflang="es" href="../../es/components/iconview/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/iconview/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/iconview/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>IconView</b><a href="#size-and-color">Size and color</a><a href="#next-to-a-text">Next to a text</a><a href="#that-changes-with-the-state">That changes with the state</a><a href="#when-to-use-something-else">When to use something else</a><b>Other components</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../row-and-column/">Row and Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker and TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox and Switch</a><a href="../progressbar-and-spinner/">ProgressBar and Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>IconView</h1><p class="lead">One of the icons that RoboJ includes.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-icon-t0" aria-controls="piece-icon-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-icon-f0" aria-labelledby="piece-icon-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HOME</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HEART</span>).style(<span class="str">"color: #e02424"</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CAMERA</span>).style(<span class="str">"width: 40; height: 40; color: var(--primary)"</span>)
+));</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-icon-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-icon-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p><code>color</code> changes its color, and <code>width</code> and <code>height</code> its size. Your editor shows all of them when you type <code>Icon.</code>. They come from <a href="https://lucide.dev">Lucide</a>.</p><section id="size-and-color"><h2>Size and color</h2><p>An icon is drawn, not a picture, so it is sharp at any size. It does not take the color of its container: write it in the icon.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-icon_sizes-t0" aria-controls="piece-icon_sizes-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-icon_sizes-t1" aria-controls="piece-icon_sizes-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-icon_sizes-f0" aria-labelledby="piece-icon_sizes-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STAR</span>).style(<span class="str">"width: 16; height: 16"</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STAR</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STAR</span>).style(<span class="str">"width: 36; height: 36; color: #f59e0b"</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STAR</span>).addClass(<span class="str">"badge"</span>)
+));</code></pre></div><div class="block" role="tabpanel" id="piece-icon_sizes-f1" aria-labelledby="piece-icon_sizes-t1" hidden><pre tabindex="0"><code><span class="type">.badge</span> { width: 48; height: 48; padding: 12; background: var(<span class="kw">--primary</span>); color: white; border-radius: 24; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-icon_sizes-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-icon_sizes-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>With a <code>background</code> and a <code>padding</code>, the icon stays in the center of a shape.</p></section><section id="next-to-a-text"><h2>Next to a text</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-icon_text-t0" aria-controls="piece-icon_text-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-icon_text-t1" aria-controls="piece-icon_text-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-icon_text-f0" aria-labelledby="piece-icon_text-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">PIN</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"12 Duarte Street"</span>)).addClass(<span class="str">"line"</span>),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CLOCK</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Open until 8:00 PM"</span>)).addClass(<span class="str">"line"</span>)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-icon_text-f1" aria-labelledby="piece-icon_text-t1" hidden><pre tabindex="0"><code><span class="type">.line</span>    { gap: 10; }
+<span class="type">IconView</span> { width: 20; height: 20; color: var(<span class="kw">--muted</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-icon_text-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-icon_text-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>Written with its name, as here, the style changes every icon of the app.</p></section><section id="that-changes-with-the-state"><h2>That changes with the state</h2><p>The icon of an <code>IconView</code> is fixed. To change it, use a <a href="../../components/dynamic/"><code>Dynamic</code></a>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">new</span> <span class="type">IconView</span>(offline.get() ? <span class="type">Icon</span>.<span class="type">OFFLINE</span> : <span class="type">Icon</span>.<span class="type">GLOBE</span>));</code></pre></div></section><section id="when-to-use-something-else"><h2>When to use something else</h2><ul>
+<li>If it is tapped, a <a href="../../components/button/"><code>Button</code></a> with an icon: it has the right size for a finger and its name for screen readers.</li>
+<li>For a picture with several colors, <a href="../../components/image/"><code>Image</code></a>.</li>
+<li>For a shape that is not among the icons, <a href="../../components/drawing/"><code>Drawing</code></a>.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

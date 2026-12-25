@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextArea · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="TextArea · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/textarea/">
+<link rel="alternate" hreflang="es" href="../../../es/components/textarea/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/textarea/" lang="en" hreflang="en">EN</a><a href="../../../es/components/textarea/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>TextArea</b><a href="#limitar-su-altura">Limitar su altura</a><a href="#contar-las-letras">Contar las letras</a><a href="#conservar-un-borrador">Conservar un borrador</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>TextArea</h1><p class="lead">Un campo de varias líneas, que crece al escribir.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-area-t0" aria-controls="piece-area-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-area-f0" aria-labelledby="piece-area-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; note = signal(<span class="str">"Dejar en la recepción.\n¡Gracias!"</span>);
+add(<span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notas para la entrega"</span>).bind(note));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-area-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-area-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Tiene los mismos métodos que <a href="../../components/textfield/"><code>TextField</code></a>, excepto <code>password()</code> y <code>onSubmit(...)</code>, porque Enter empieza otra línea. <code>min-height</code> es su altura inicial, y con <code>max-height</code> se desplaza a partir de ese punto.</p><section id="limitar-su-altura"><h2>Limitar su altura</h2><p>Crece con el texto, y con una nota larga puede sacar lo demás de la pantalla. Con <code>max-height</code> deja de crecer y se desplaza por dentro:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">TextArea</span> { min-height: 120; max-height: 240; }</code></pre></div></section><section id="contar-las-letras"><h2>Contar las letras</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-area_count-t0" aria-controls="piece-area_count-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-area_count-t1" aria-controls="piece-area_count-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-area_count-f0" aria-labelledby="piece-area_count-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; review = signal(<span class="str">"Muy buen servicio."</span>);
+add(
+    <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Tu opinión"</span>).bind(review),
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; review.get().length() + <span class="str">" / 200"</span>).addClass(<span class="str">"count"</span>).addClass(<span class="str">"over"</span>, () -&gt; review.get().length() &gt; 200),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Enviar"</span>, () -&gt; toast(<span class="str">"Gracias"</span>)).enabled(() -&gt; !review.get().isBlank() &amp;&amp; review.get().length() &lt;= 200)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-area_count-f1" aria-labelledby="piece-area_count-t1" hidden><pre tabindex="0"><code><span class="type">.count</span> { color: var(<span class="kw">--muted</span>); font-size: 13; text-align: right; }
+<span class="type">.over</span>  { color: var(<span class="kw">--danger</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-area_count-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-area_count-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Es mejor permitir que el usuario pase el límite y lo vea que cortar lo que está escribiendo.</p></section><section id="conservar-un-borrador"><h2>Conservar un borrador</h2><p>Con un signal que <a href="../../guide/#guardar-datos">se guarda solo</a>, lo escrito sigue ahí si la app se cierra:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; draft = <span class="type">Storage</span>.signal(<span class="str">"draft"</span>, <span class="str">""</span>);
+add(<span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Escribe aquí"</span>).bind(draft));</code></pre></div>
+<p>Vacíalo después de enviar: <code>draft.set("")</code>.</p></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

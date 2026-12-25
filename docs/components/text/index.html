@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Text · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/text/">
+<link rel="alternate" hreflang="es" href="../../es/components/text/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/text/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/text/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>Text</b><a href="#text-that-changes">Text that changes</a><a href="#several-styles-in-one-line">Several styles in one line</a><a href="#long-texts">Long texts</a><a href="#numbers-prices-and-dates">Numbers, prices and dates</a><a href="#common-mistakes">Common mistakes</a><b>Other components</b><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row and Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker and TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox and Switch</a><a href="../progressbar-and-spinner/">ProgressBar and Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Text</h1><p class="lead">Shows text of one or several lines.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-text-t0" aria-controls="piece-text-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-text-t1" aria-controls="piece-text-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-text-f0" aria-labelledby="piece-text-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Fresh coffee"</span>).addClass(<span class="str">"title"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Roasted this week in small batches, and delivered to your door."</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"A long description that only takes one line of the screen"</span>).maxLines(1)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-text-f1" aria-labelledby="piece-text-t1" hidden><pre tabindex="0"><code><span class="type">.title</span> { font-size: 24; font-weight: 700; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-text-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-text-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>If the text can change, write it as a lambda: <code>new Text(() -&gt; "Total: " + total.get())</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>maxLines(2)</code></td>
+<td>Cuts with an ellipsis after that many lines</td>
+</tr>
+<tr>
+<td><code>font-size</code> <code>font-weight</code> <code>line-height</code></td>
+<td>Size, thickness and space between lines</td>
+</tr>
+<tr>
+<td><code>text-align</code> <code>text-decoration</code></td>
+<td>Alignment, underline and line-through</td>
+</tr>
+</tbody>
+</table><section id="text-that-changes"><h2>Text that changes</h2><p>A lambda reads the signals, and the text changes by itself when one of them does:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-text_live-t0" aria-controls="piece-text_live-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-text_live-t1" aria-controls="piece-text_live-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-text_live-f0" aria-labelledby="piece-text_live-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; guests = signal(3);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Guests: "</span> + guests.get()),
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Total: $"</span> + guests.get() * 15).addClass(<span class="str">"total"</span>),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Add a guest"</span>, () -&gt; guests.update(n -&gt; n + 1))
+);</code></pre></div><div class="block" role="tabpanel" id="piece-text_live-f1" aria-labelledby="piece-text_live-t1" hidden><pre tabindex="0"><code><span class="type">.total</span> { font-size: 28; font-weight: 700; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-text_live-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-text_live-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>Without the lambda, Java calculates the text only once.</p></section><section id="several-styles-in-one-line"><h2>Several styles in one line</h2><p>A <code>Text</code> has a single style. To combine two, place one next to the other in a <code>Row</code>:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-text_mixed-t0" aria-controls="piece-text_mixed-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-text_mixed-t1" aria-controls="piece-text_mixed-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-text_mixed-f0" aria-labelledby="piece-text_mixed-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$24"</span>).addClass(<span class="str">"price"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$30"</span>).addClass(<span class="str">"before"</span>)),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"New"</span>).addClass(<span class="str">"label"</span>)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-text_mixed-f1" aria-labelledby="piece-text_mixed-t1" hidden><pre tabindex="0"><code><span class="type">.price</span>  { font-size: 26; font-weight: 700; color: var(<span class="kw">--primary</span>); }
+<span class="type">.before</span> { color: var(<span class="kw">--muted</span>); text-decoration: line-through; }
+<span class="type">.label</span>  { background: <span class="str">#dcfce7</span>; color: <span class="str">#166534</span>; font-size: 13; font-weight: 600; padding: 3 10; border-radius: 12; align-self: flex-start; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-text_mixed-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-text_mixed-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>A <code>Text</code> also accepts <code>background</code>, <code>padding</code> and <code>border-radius</code>, so a label does not need another component.</p></section><section id="long-texts"><h2>Long texts</h2><p>The text continues on another line when it reaches the edge, and <code>\n</code> starts a new one. <code>maxLines</code> limits how many are seen, which keeps the rows of a list at the same height.</p>
+<p>For a text next to something else, add <code>grow()</code>: it takes the space that is left and breaks its lines there. For a text longer than the screen, use a <a href="../../components/scrollview/"><code>ScrollView</code></a>.</p></section><section id="numbers-prices-and-dates"><h2>Numbers, prices and dates</h2><p>Java writes them in the language of the phone:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(<span class="type">NumberFormat</span>.getCurrencyInstance().format(p.price()));
+<span class="kw">new</span> <span class="type">Text</span>(<span class="type">LocalDate</span>.now().format(<span class="type">DateTimeFormatter</span>.ofLocalizedDate(<span class="type">FormatStyle</span>.<span class="type">LONG</span>)));</code></pre></div>
+<p>The currency is the one of the country of the phone. If your prices are always in the same one, set it with <code>setCurrency(Currency.getInstance("DOP"))</code>.</p>
+<p>To translate the texts of the app, see <a href="../../guide/#languages">Languages</a>.</p></section><section id="common-mistakes"><h2>Common mistakes</h2><ul>
+<li><strong>The text does not change.</strong> The lambda is missing: <code>new Text("" + n.get())</code> is calculated once, and <code>new Text(() -&gt; "" + n.get())</code> follows the signal.</li>
+<li><strong>The text goes past the edge of a <code>Row</code>.</strong> Add <code>grow()</code> to it.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

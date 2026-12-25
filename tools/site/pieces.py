@@ -6,8 +6,8 @@ FENCE = re.compile(r'^```([\w=]*)\n(.*?)^```$', re.S | re.M)
 # A piece and the styles that come right after it, or any other block.
 WITH_STYLES = re.compile(r'^```(piece_\w+)\n(.*?)^```$(?:\n\n```css\n(.*?)^```$)?|^```([\w=]*)\n(.*?)^```$', re.S | re.M)
 
-# Those that show something at the bottom of the screen.
-LOW = {'select_open'}
+# Those that show something in the lower half of the screen.
+LOW = {'select_open', 'dates_open'}
 
 
 def pieces():

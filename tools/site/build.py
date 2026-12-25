@@ -46,7 +46,7 @@ T = {
         end='Make your first app', endp='Four lines from here to a phone on your screen.', full='Read the guide',
         status='RoboJ is experimental: every change is opened on an iPhone simulator and an Android emulator, but it still needs testing on many real phones.',
         foot='MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.',
-        guideh='Guide', parts='Components', more='More about {}', others='Other components', contents='Contents', shut='Close', result='What this code shows', search='Search', app='my-app'),
+        guideh='Guide', parts='Components', others='Other components', contents='Contents', shut='Close', result='What this code shows', search='Search', app='my-app'),
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
@@ -76,7 +76,7 @@ T = {
         end='Haz tu primera app', endp='Cuatro líneas entre tú y un teléfono en tu pantalla.', full='Leer la guía',
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
-        guideh='Guía', parts='Componentes', more='Ver más sobre {}', others='Otros componentes', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
+        guideh='Guía', parts='Componentes', others='Otros componentes', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
 }
 
 EXAMPLES = {
@@ -349,7 +349,7 @@ def render(text, lang, root):
         if m.group(1):
             blocks.append(piece(m.group(1).removeprefix('piece_'), code, (m.group(3) or '').replace('\0', ''), lang, up))
         else:
-            blocks.append(sample(code, lang) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind))
+            blocks.append(sample(code, lang, up) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind))
         return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
     body = markdown.markdown(pieces.WITH_STYLES.sub(keep, text), extensions=['tables'])
     body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)
@@ -365,11 +365,10 @@ def piece(name, java, css, lang, up):
 
 
 class Part:
-    """One of the components: what goes in the guide, and the rest, which has a page of its own."""
+    """One of the components. Its first line has its name, how it is written, what it does and what it is useful for."""
     def __init__(self, text, key):
-        head, body = text.lstrip('# ').split('\n', 1)
-        self.name, self.written, self.about = head.split(' | ')
-        self.short, _, self.long = body.partition('<!-- page -->')
+        head, self.body = text.lstrip('# ').split('\n', 1)
+        self.name, self.written, self.about, self.useful = head.split(' | ')
         self.key = key
 
 
@@ -380,40 +379,36 @@ def components(lang):
 
 
 def linked(text, lang, root, inside):
-    """[ListView](@listview) goes to its page, or to its place in the guide; (#lists) to a section of the guide."""
-    pages = {p.key for p in components(lang) if p.long}
-    guide = '' if inside else f'{root}guide/'
-    here = slug(T[lang]['parts'])
-
+    """[ListView](@listview) goes to its page, and (#lists) to a section of the guide."""
     def to(m):
-        key, anchor = m.group(1), m.group(2) or ''
-        assert key in KEYS, key
-        return f']({root}components/{key}/{anchor})' if key in pages and (anchor or not inside) else f']({guide}#{here}-{key})'
-    return re.sub(r'\]\(@([\w-]+)(#[\w-]+)?\)', to, text if inside else text.replace('](#', f']({guide}#'))
+        assert m.group(1) in KEYS, m.group(1)
+        return f']({root}components/{m.group(1)}/{m.group(2) or ""})'
+    return re.sub(r'\]\(@([\w-]+)(#[\w-]+)?\)', to, text if inside else text.replace('](#', f']({root}guide/#'))
 
 
 def shelf(lang):
-    """The table of the components. Each row opens."""
-    t, rows = T[lang], []
+    """The table of the components. Each row goes to its page."""
+    rows = []
     for p in components(lang):
-        more = f'<p class="more"><a href="../components/{p.key}/">{t["more"].format(p.name)}</a></p>' if p.long else ''
         written = re.sub('`(.*?)`', lambda m: f'<code>{html.escape(m.group(1))}</code>', p.written)
-        rows.append(f'<details id="{slug(t["parts"])}-{p.key}"><summary><span>{written}</span><span>{p.about}</span></summary>'
-                    f'<div>{render(linked(p.short, lang, "../", True), lang, "../")}{more}</div></details>')
-    return f'<div class="shelf">{"".join(rows)}</div>'
+        # What its page talks about, for the search of the guide.
+        words_ = ' '.join(re.findall(r'^### (.*)', p.body, re.M) + sorted(set(re.findall(r'\b[a-z]\w*(?=\()|[a-z]+-[a-z]+', re.sub(FENCE, '', p.body)))))
+        rows.append(f'<tr data-words="{html.escape(words_)}"><td><a href="../components/{p.key}/">{written}</a></td><td>{p.about}<small>{p.useful}</small></td></tr>')
+    return f'<table class="shelf"><tbody>{"".join(rows)}</tbody></table>'
 
 
 def component(p, lang):
     """The page of a component that has a lot to tell."""
     t, root = T[lang], '../../'
+    short, long = re.split(r'(?=^### )', p.body, maxsplit=1, flags=re.M)
     links, sections = [], []
-    for part in split(linked(p.long, lang, root, False).strip(), '###'):
+    for part in split(linked(long, lang, root, False), '###'):
         title, text = part.lstrip('# ').split('\n', 1)
         links.append(f'<a href="#{slug(title)}">{title}</a>')
         sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{render(text, lang, root)}</section>')
-    others = ''.join(f'<a href="../{o.key}/">{o.name}</a>' for o in components(lang) if o.long and o.key != p.key)
+    others = ''.join(f'<a href="../{o.key}/">{o.name}</a>' for o in components(lang) if o.key != p.key)
     return frame(lang, f'<b>{p.name}</b>{"".join(links)}<b>{t["others"]}</b>{others}', f'''<p class="up"><a href="{root}guide/#{slug(t['parts'])}">{t['parts']}</a></p>
-<h1>{p.name}</h1><p class="lead">{p.about}.</p>{render(linked(p.short, lang, root, False), lang, root)}{''.join(sections)}''')
+<h1>{p.name}</h1><p class="lead">{p.about}.</p>{render(linked(short, lang, root, False), lang, root)}{''.join(sections)}''')
 
 
 def frame(lang, links, article, search=''):
@@ -426,9 +421,8 @@ def frame(lang, links, article, search=''):
 </main>'''
 
 
-def sample(name, lang):
+def sample(name, lang, up):
     """A complete screen: its two files and the picture the simulator draws from them."""
-    up = '../../' if lang == 'es' else '../'
     shot = f'{up}assets/shots/{name}-{lang}'
     main = next((HERE / 'samples' / name).glob('*.java')).stem
     return (f'<div class="sample">{files(name, main, lang)}<div class="view"><picture><source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
@@ -487,7 +481,7 @@ for lang in T:
     (root / 'guide').mkdir(parents=True, exist_ok=True)
     (root / 'index.html').write_text(page(lang, 'home', home(lang), base))
     (root / 'guide/index.html').write_text(page(lang, 'guide', guide(lang), base + 1))
-    for p in (p for p in components(lang) if p.long):
+    for p in components(lang):
         (root / 'components' / p.key).mkdir(parents=True, exist_ok=True)
         (root / 'components' / p.key / 'index.html').write_text(page(lang, f'components/{p.key}', component(p, lang), base + 2, p.name))
     (root / 'examples').mkdir(exist_ok=True)

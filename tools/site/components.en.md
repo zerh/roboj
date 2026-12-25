@@ -1,4 +1,4 @@
-## Text | `Text(text)` | Shows text of one or several lines
+## Text | `Text(text)` | Shows text of one or several lines | Labels, prices and paragraphs. Limits its lines and follows a signal
 
 ```piece_text
 add(
@@ -20,7 +20,69 @@ If the text can change, write it as a lambda: `new Text(() -> "Total: " + total.
 | `font-size` `font-weight` `line-height` | Size, thickness and space between lines |
 | `text-align` `text-decoration` | Alignment, underline and line-through |
 
-## Button | `Button(text, action)` | Runs an action when it is tapped
+### Text that changes
+
+A lambda reads the signals, and the text changes by itself when one of them does:
+
+```piece_text_live
+Signal<Integer> guests = signal(3);
+add(
+    new Text(() -> "{Guests: |Invitados: }" + guests.get()),
+    new Text(() -> "Total: $" + guests.get() * 15).addClass("total"),
+    new Button("{Add a guest|Agregar un invitado}", () -> guests.update(n -> n + 1))
+);
+```
+
+```css
+.total { font-size: 28; font-weight: 700; }
+```
+
+Without the lambda, Java calculates the text only once.
+
+### Several styles in one line
+
+A `Text` has a single style. To combine two, place one next to the other in a `Row`:
+
+```piece_text_mixed
+add(
+    new Row(new Text("$24").addClass("price"), new Text("$30").addClass("before")),
+    new Text("{New|Nuevo}").addClass("label")
+);
+```
+
+```css
+.price  { font-size: 26; font-weight: 700; color: var(--primary); }
+.before { color: var(--muted); text-decoration: line-through; }
+.label  { background: #dcfce7; color: #166534; font-size: 13; font-weight: 600; padding: 3 10; border-radius: 12; align-self: flex-start; }
+```
+
+A `Text` also accepts `background`, `padding` and `border-radius`, so a label does not need another component.
+
+### Long texts
+
+The text continues on another line when it reaches the edge, and `\n` starts a new one. `maxLines` limits how many are seen, which keeps the rows of a list at the same height.
+
+For a text next to something else, add `grow()`: it takes the space that is left and breaks its lines there. For a text longer than the screen, use a [`ScrollView`](@scrollview).
+
+### Numbers, prices and dates
+
+Java writes them in the language of the phone:
+
+```java
+new Text(NumberFormat.getCurrencyInstance().format(p.price()));
+new Text(LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)));
+```
+
+The currency is the one of the country of the phone. If your prices are always in the same one, set it with `setCurrency(Currency.getInstance("DOP"))`.
+
+To translate the texts of the app, see [Languages](#languages).
+
+### Common mistakes
+
+- **The text does not change.** The lambda is missing: `new Text("" + n.get())` is calculated once, and `new Text(() -> "" + n.get())` follows the signal.
+- **The text goes past the edge of a `Row`.** Add `grow()` to it.
+
+## Button | `Button(text, action)` | Runs an action when it is tapped | With an icon, secondary or for deleting. Waits until a condition is true
 
 ```piece_button
 Signal<Integer> cups = signal(2);
@@ -38,8 +100,6 @@ It accepts a text, an icon with text, or only an icon. With only an icon, descri
 | `addClass("secondary")` | Without a background, for the less important action |
 | `addClass("danger")` | Red, for deleting |
 | `enabled(() -> ...)` | Can only be tapped while the condition is true |
-
-<!-- page -->
 
 ### Icon, text or both
 
@@ -115,7 +175,7 @@ add(
 - To choose one of several options, a [`Select`](@select).
 - To tap a whole card, `onTap(...)` on the `Row` or `Column`.
 
-## IconView | `IconView(Icon.HEART)` | One of the icons that RoboJ includes
+## IconView | `IconView(Icon.HEART)` | One of the icons that RoboJ includes | 68 icons, in any size and color
 
 ```piece_icon
 add(new Row(
@@ -127,7 +187,56 @@ add(new Row(
 
 `color` changes its color, and `width` and `height` its size. Your editor shows all of them when you type `Icon.`. They come from [Lucide](https://lucide.dev).
 
-## Row and Column | `Row(...)`, `Column(...)` | Place their contents side by side, or stacked
+### Size and color
+
+An icon is drawn, not a picture, so it is sharp at any size. It does not take the color of its container: write it in the icon.
+
+```piece_icon_sizes
+add(new Row(
+    new IconView(Icon.STAR).style("width: 16; height: 16"),
+    new IconView(Icon.STAR),
+    new IconView(Icon.STAR).style("width: 36; height: 36; color: #f59e0b"),
+    new IconView(Icon.STAR).addClass("badge")
+));
+```
+
+```css
+.badge { width: 48; height: 48; padding: 12; background: var(--primary); color: white; border-radius: 24; }
+```
+
+With a `background` and a `padding`, the icon stays in the center of a shape.
+
+### Next to a text
+
+```piece_icon_text
+add(
+    new Row(new IconView(Icon.PIN), new Text("{12 Duarte Street|Calle Duarte 12}")).addClass("line"),
+    new Row(new IconView(Icon.CLOCK), new Text("{Open until 8:00 PM|Abierto hasta las 8:00 p. m.}")).addClass("line")
+);
+```
+
+```css
+.line    { gap: 10; }
+IconView { width: 20; height: 20; color: var(--muted); }
+```
+
+Written with its name, as here, the style changes every icon of the app.
+
+### That changes with the state
+
+The icon of an `IconView` is fixed. To change it, use a [`Dynamic`](@dynamic):
+
+```java
+new Dynamic(() -> new IconView(offline.get() ? Icon.OFFLINE : Icon.GLOBE));
+```
+
+### When to use something else
+
+- If it is tapped, a [`Button`](@button) with an icon: it has the right size for a finger and its name for screen readers.
+- For a picture with several colors, [`Image`](@image).
+- For a shape that is not among the icons, [`Drawing`](@drawing).
+
+## Row and Column | `Row(...)`, `Column(...)` | Place their contents side by side, or stacked | The base of any screen: spacing, alignment and how the width is shared
 
 ```piece_boxes
 add(new Row(
@@ -153,7 +262,78 @@ Column  { gap: 2; }
 | `align-items` `justify-content` | How they are aligned across, and distributed along |
 | `flex-wrap: wrap` | In a `Row`, continues on another line when they do not fit |
 
-## Stack | `Stack(base)` | Places components over another one
+### Share the space
+
+`grow()` gives a component the space that is left. If several grow, they share it:
+
+```piece_boxes_grow
+add(
+    new Row(new Text("A").grow(), new Text("B").grow()),
+    new Row(new Text("A").grow(), new Text("B").style("width: 90"))
+);
+```
+
+```css
+Text { background: var(--primary); color: white; padding: 12; border-radius: 10; text-align: center; }
+```
+
+### Align
+
+`justify-content` distributes the contents along the container, and `align-items` aligns them across it:
+
+```piece_boxes_align
+add(
+    new Row(new Text("1"), new Text("2"), new Text("3")).style("justify-content: space-between"),
+    new Row(new Text("1"), new Text("2"), new Text("3")).style("justify-content: center"),
+    new Row(new Text("1"), new Text("2"), new Text("3")).style("justify-content: flex-end")
+);
+```
+
+```css
+Row  { background: var(--border); padding: 8; border-radius: 12; }
+Text { background: var(--surface); padding: 8 16; border-radius: 8; }
+```
+
+A `Row` starts with `align-items: center`, and a `Column` with `stretch`, so its contents take the whole width. `align-self` changes only one of them.
+
+### Continue on another line
+
+```piece_boxes_wrap
+Signal<String> chosen = signal("{Vegan|Vegano}");
+Row tags = new Row().style("flex-wrap: wrap");
+for (String tag : List.of("{Vegan|Vegano}", "{Gluten free|Sin gluten}", "{Spicy|Picante}", "{Cold|Frío}", "{For sharing|Para compartir}")) {
+    tags.add(new Text(tag).addClass("tag").addClass("on", () -> chosen.get().equals(tag)).onTap(() -> chosen.set(tag)));
+}
+add(tags);
+```
+
+```css
+.tag { background: var(--surface); padding: 8 16; border-radius: 18; }
+.on  { background: var(--primary); color: white; }
+```
+
+With `flex-wrap: wrap`, the ones that do not fit continue below. `gap` separates both the columns and the lines.
+
+### Tap the whole container
+
+A `Row` or a `Column` with `onTap` responds as a single button, and `:active` is its style while it is pressed:
+
+```java
+new Row(new Text(p.name()).grow(), new IconView(Icon.RIGHT))
+    .addClass("card")
+    .onTap(() -> navigate(new EditScreen(p)));
+```
+
+### Add and remove
+
+`add(...)` and `remove(...)` change the contents after creating the container. If the contents depend on data, it is simpler to describe them with a [`Dynamic`](@dynamic) or a [`ListView`](@listview), which update by themselves.
+
+### Common mistakes
+
+- **`grow()` does nothing.** The container has no space left because it only takes what it needs. Give `grow()` to the container too.
+- **The content goes past the bottom.** Neither of them scrolls. Place the contents in a [`ScrollView`](@scrollview).
+
+## Stack | `Stack(base)` | Places components over another one | A label on a photo, a counter on an icon or a floating button
 
 ```piece_stack
 add(new Stack(new IconView(Icon.CART).addClass("cart"))
@@ -168,7 +348,55 @@ add(new Stack(new IconView(Icon.CART).addClass("cart"))
 
 The first component decides the size, and `Place` says where each of the others goes: a corner, a side, `CENTER`, or `FILL` to cover everything. For a complete example, see the [floating button](/examples/#floating).
 
-## ScrollView | `ScrollView(...)` | Scrolls when the content does not fit
+### Over a photo
+
+```piece_stack_photo
+add(new Stack(new Image("photo.png", "{Coffee|Café}").addClass("photo"))
+    .over(new Text("{New|Nuevo}").addClass("label"), Place.TOP_LEFT)
+    .over(new Button(Icon.HEART, () -> toast("{Saved|Guardado}")).addClass("round").label("{Save|Guardar}"), Place.BOTTOM_RIGHT));
+```
+
+```css
+.photo { height: 200; border-radius: 16; }
+.label { background: white; color: #18273a; font-size: 13; font-weight: 600; padding: 4 12; margin: 12; border-radius: 14; }
+.round { width: 44; padding: 0; margin: 12; border-radius: 22; }
+```
+
+`margin` separates each one from the edge. A negative one takes it out a little.
+
+### Cover everything
+
+`Place.FILL` gives the whole size to a component. It is used for a layer over the content, for example while something is being saved:
+
+```piece_stack_fill
+Signal<Boolean> saving = signal(true);
+add(new Stack(new Column(new TextField("{Name|Nombre}"), new TextField("{Address|Dirección}"), new Button("{Save|Guardar}", () -> saving.set(true))))
+    .over(new Column(new Spinner()).addClass("wait").visible(saving), Place.FILL));
+```
+
+```css
+.wait  { background: rgba(120, 135, 155, 0.45); justify-content: center; border-radius: 12; }
+Column { gap: 10; }
+```
+
+The layer also receives the taps, so what is below cannot be used until it disappears.
+
+### A button over a list
+
+```java
+add(new Stack(new ListView<>(products, Product::id, p -> new Text(p.name())))
+    .over(new Button(Icon.PLUS, () -> navigate(new EditScreen(null))).addClass("floating").label("{Add|Agregar}"), Place.BOTTOM_RIGHT)
+    .grow());
+```
+
+The `Stack` needs `grow()` so that the list has a height. Give the list a `padding` at the end, so that the button does not cover the last row.
+
+### Common mistakes
+
+- **What goes on top is cut or does not fit.** The first component decides the size. Give it a `height`.
+- **`Stack` is ambiguous.** Java has another class with that name in `java.util`. Add `import roboj.ui.Stack;`.
+
+## ScrollView | `ScrollView(...)` | Scrolls when the content does not fit | Forms and long texts. Keeps the active field above the keyboard
 
 ```java
 add(new ScrollView(
@@ -179,7 +407,49 @@ add(new ScrollView(
 
 It takes the free space of the screen, and it keeps the field that is being typed in above the keyboard. It creates everything it contains, so for many similar elements use a [`ListView`](@listview). It also accepts [`onRefresh`](@listview#pull-to-refresh).
 
-## ScrollRow | `ScrollRow(...)` | Scrolls to the sides
+### A long form
+
+A form with several fields must be able to scroll, because the keyboard takes half of the screen. The active field moves above it by itself.
+
+```piece_scrollview_form
+Signal<String> name = signal(""), street = signal(""), city = signal("");
+add(
+    new ScrollView(
+        new TextField("{Name|Nombre}").bind(name),
+        new TextField("{Street|Calle}").bind(street),
+        new TextField("{City|Ciudad}").bind(city),
+        new TextArea("{Notes|Notas}")
+    ).style("gap: 12"),
+    new Button("{Save|Guardar}", () -> toast("{Saved|Guardado}"))
+);
+```
+
+What is outside the `ScrollView`, such as this button, stays fixed.
+
+### Its height
+
+It has `grow()` from the beginning, so it takes what is left in the screen. For a smaller area, give it a `height` and remove the `flex-grow`:
+
+```java
+new ScrollView(new Text(text)).style("height: 200; flex-grow: 0");
+```
+
+### Refresh
+
+```java
+new ScrollView(new Text(() -> result.get()))
+    .onRefresh(done -> Http.get("https://api.example.com/today", body -> { result.set(body); done.run(); }, error -> done.run()));
+```
+
+It works as in a [`ListView`](@listview): call `done` also when there is an error.
+
+### Common mistakes
+
+- **A `ListView` inside a `ScrollView`.** Both scroll in the same direction. Use only the list.
+- **A thousand rows inside a `ScrollView`.** It creates all of them at once, and the screen takes long to appear. A [`ListView`](@listview) only creates what is visible.
+- **It does not scroll.** It is inside a `Column` without `grow()`, which grows as much as its contents. Give `grow()` to that `Column`.
+
+## ScrollRow | `ScrollRow(...)` | Scrolls to the sides | Categories, cards or a photo gallery that stops at each one
 
 ```piece_scrollrow
 add(new ScrollRow(
@@ -197,7 +467,46 @@ With `snap()` it always stops at the beginning of one, as in a photo gallery. A 
 
 If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ detects the direction of the gesture.
 
-## Divider | `Divider()` | A line that separates
+### Cards that stop at the edge
+
+```piece_scrollrow_snap
+add(new ScrollRow(
+    new Column(new Text("{Breakfast|Desayuno}").addClass("name"), new Text("{From $5|Desde $5}")).addClass("offer"),
+    new Column(new Text("{Lunch|Almuerzo}").addClass("name"), new Text("{From $9|Desde $9}")).addClass("offer"),
+    new Column(new Text("{Dinner|Cena}").addClass("name"), new Text("{From $12|Desde $12}")).addClass("offer")
+).snap());
+```
+
+```css
+.offer    { width: 80%; height: 130; padding: 18; background: var(--surface); border-radius: 16; justify-content: flex-end; }
+.name     { font-size: 20; font-weight: 700; }
+ScrollRow { gap: 12; }
+```
+
+A percentage in `width` is of what is seen, not of the whole row.
+
+### Up to the edge of the screen
+
+If the screen has `padding`, the row is cut before the edge. For the cards to pass through it, give the `padding` to the row and not to the screen:
+
+```css
+ScrollRow { gap: 12; padding: 0 16; }
+```
+
+### From a signal
+
+```java
+new ScrollRow(() -> products.stream().<Component>map(p -> new Text(p.name()).addClass("card")).toList());
+```
+
+When the signal changes, all the contents are created again. For dozens of elements it is enough. For hundreds, a vertical [`ListView`](@listview) is better, because `ScrollRow` creates everything it contains.
+
+### Common mistakes
+
+- **Nothing shows that there is more.** Choose a `width` that leaves part of the next one in sight.
+- **Important actions at the end of the row.** Not all users scroll it. Place the most used ones first.
+
+## Divider | `Divider()` | A line that separates | Horizontal or vertical
 
 ```piece_divider
 add(
@@ -209,7 +518,25 @@ add(
 
 `background` changes its color, and `height` its thickness.
 
-## ListView | `ListView(items, key, row)` | A long list that only creates what is visible
+### Between rows, or vertical
+
+`margin` leaves space around it. Inside a `Row`, with `width` and `height`, it is a vertical line:
+
+```piece_divider_vertical
+add(new Row(
+    new Text("{120 orders|120 pedidos}").grow(),
+    new Divider().addClass("vertical"),
+    new Text("{4.8 stars|4.8 estrellas}").grow()
+));
+```
+
+```css
+.vertical { width: 1; height: 28; margin: 0 8; }
+```
+
+If each group already has its own background, a `gap` separates them well and the line is not needed.
+
+## ListView | `ListView(items, key, row)` | A long list that only creates what is visible | Thousands of rows. Search, section titles, swipe actions and pull to refresh
 
 ```piece_list
 record Product(int id, String name, int stock) {}
@@ -234,8 +561,6 @@ It takes the data, the key of each element, and how to draw a row. [Lists](#list
 | `onSwipeLeft(...)` `onSwipeRight(...)` | Actions when a row is swiped |
 | `onRefresh(...)` | Pull down to refresh |
 | `scrollTo(index)` | Scrolls to an element |
-
-<!-- page -->
 
 ### Search and sort
 
@@ -370,7 +695,7 @@ add(chat, new Button("{Latest|Último}", () -> chat.scrollTo(messages.get().size
 - **A list inside a `ScrollView`.** The list already scrolls and takes the free space. Place what goes above it directly on the screen.
 - **A list for four fixed options.** A `Column` is simpler.
 
-## Image | `Image(source, description)` | A file, an image from the internet or a photo
+## Image | `Image(source, description)` | A file, an image from the internet or a photo | Round, cropped or whole. Loads in the background
 
 ```piece_image
 add(new Image("photo.png", "{Coffee and bread|Café y pan}").addClass("photo"));
@@ -383,8 +708,6 @@ add(new Image("photo.png", "{Coffee and bread|Café y pan}").addClass("photo"));
 The second text describes the image for screen readers. The source can be a file in `res/`, an address that starts with `https://`, or a `Signal<Photo>`.
 
 If you set only `width` or only `height`, it keeps its proportions. If you set both, `object-fit: cover` fills the space and crops what is left over, and `contain` shows the whole image.
-
-<!-- page -->
 
 ### Where the image comes from
 
@@ -434,7 +757,7 @@ Images are loaded in the background, and the most recent ones stay in memory. An
 - For a chart, [`Drawing`](@drawing).
 - To place a text over the image, a [`Stack`](@stack).
 
-## TextField | `TextField(hint)` | A field of one line
+## TextField | `TextField(hint)` | A field of one line | Email, phone, numbers and passwords, with the keyboard of each one
 
 ```piece_field
 Signal<String> name = signal(""), phone = signal("");
@@ -451,8 +774,6 @@ add(
 | `keyboard(...)` | `TEXT`, `NUMBER`, `EMAIL`, `PHONE` or `URL` |
 | `password()` | Hides what is typed, with an eye to see it |
 | `onSubmit(...)` | Runs with the keyboard's Enter |
-
-<!-- page -->
 
 ### With a title
 
@@ -531,7 +852,7 @@ TextField       { height: 50; border-radius: 14; }
 TextField:focus { border-color: #0f766e; }
 ```
 
-## TextArea | `TextArea(hint)` | A field of several lines, which grows as it is typed in
+## TextArea | `TextArea(hint)` | A field of several lines, which grows as it is typed in | Notes, comments and drafts. Up to the height that you decide
 
 ```piece_area
 Signal<String> note = signal("{Leave it at the front desk.\nThank you!|Dejar en la recepción.\n¡Gracias!}");
@@ -540,7 +861,44 @@ add(new TextArea("{Notes for the delivery|Notas para la entrega}").bind(note));
 
 It has the same methods as [`TextField`](@textfield), except `password()` and `onSubmit(...)`, because Enter starts another line. `min-height` is its initial height, and with `max-height` it scrolls after that point.
 
-## Select | `Select(hint, options)` | Chooses one option from a list
+### Limit its height
+
+It grows with the text, and in a long note it can push the rest out of the screen. With `max-height` it stops growing and scrolls inside:
+
+```css
+TextArea { min-height: 120; max-height: 240; }
+```
+
+### Count the letters
+
+```piece_area_count
+Signal<String> review = signal("{Very good service.|Muy buen servicio.}");
+add(
+    new TextArea("{Your opinion|Tu opinión}").bind(review),
+    new Text(() -> review.get().length() + " / 200").addClass("count").addClass("over", () -> review.get().length() > 200),
+    new Button("{Send|Enviar}", () -> toast("{Thank you|Gracias}")).enabled(() -> !review.get().isBlank() && review.get().length() <= 200)
+);
+```
+
+```css
+.count { color: var(--muted); font-size: 13; text-align: right; }
+.over  { color: var(--danger); }
+```
+
+It is better to let the user go over the limit and see it than to cut what is being typed.
+
+### Keep a draft
+
+With a signal that is [saved by itself](#saving-data), what was typed is still there if the app closes:
+
+```java
+Signal<String> draft = Storage.signal("draft", "");
+add(new TextArea("{Write here|Escribe aquí}").bind(draft));
+```
+
+Empty it after sending: `draft.set("")`.
+
+## Select | `Select(hint, options)` | Chooses one option from a list | Texts or your own objects, in a panel at the bottom
 
 ```piece_select
 Signal<String> size = signal(null);
@@ -548,8 +906,6 @@ add(new Select<>("{Size|Talla}", List.of("S", "M", "L", "XL")).bind(size));
 ```
 
 When tapped, it shows the options in a panel at the bottom. While nothing has been chosen, the signal is `null`. If the options are not text, `show(...)` says how to write them: `.show(Category::name)`.
-
-<!-- page -->
 
 ### The panel
 
@@ -598,7 +954,7 @@ add(
 - For choosing an action and not a value, `Dialog.choose(...)`, in [Dialogs](#dialogs).
 - For hundreds of options, a screen with a [`ListView`](@listview) and a search field.
 
-## DatePicker and TimePicker | `DatePicker(hint)`, `TimePicker(hint)` | Choose a day, or a time
+## DatePicker and TimePicker | `DatePicker(hint)`, `TimePicker(hint)` | Choose a day, or a time | A calendar and a clock in the language of the phone, with 12 or 24 hours
 
 ```piece_dates
 Signal<LocalDate> day = signal(LocalDate.of(2027, 3, 9));
@@ -611,7 +967,66 @@ add(
 
 The calendar and the clock are in the language of the phone, and the time uses 12 or 24 hours as the phone does. `every(15)` says which minutes can be chosen: 5 by default, or 10, 15, 20, 30 or 60.
 
-## Slider | `Slider(min, max)` | Chooses a number, or a range
+### Start empty, or with a value
+
+The signal decides what is seen at the beginning. With `null`, the field shows its hint, and the calendar opens on the current month:
+
+```piece_dates_empty
+Signal<LocalDate> birthday = signal(null);
+Signal<LocalDate> delivery = signal(LocalDate.of(2027, 3, 9));
+add(
+    new DatePicker("{Date of birth|Fecha de nacimiento}").bind(birthday),
+    new DatePicker("{Delivery|Entrega}").bind(delivery),
+    new Button("{Continue|Continuar}", () -> {}).enabled(() -> birthday.get() != null)
+);
+```
+
+For the current day, use `signal(LocalDate.now())`.
+
+### The calendar
+
+```piece_dates_open
+Signal<LocalDate> day = signal(LocalDate.of(2027, 3, 9));
+add(new DatePicker("{Day|Día}").bind(day));
+```
+
+In `styles.css`, the days are `.calendar-day`, the current one is `.calendar-today` and the chosen one is `.calendar-chosen`. The clock uses `.clock-choice` and `.clock-chosen`.
+
+### Dates that are not valid
+
+The calendar allows any day to be chosen. If yours cannot be in the past, say so and disable the button:
+
+```piece_dates_check
+Signal<LocalDate> from = signal(LocalDate.of(2027, 3, 9)), to = signal(LocalDate.of(2027, 3, 5));
+Computed<Boolean> wrong = computed(() -> to.get().isBefore(from.get()));
+add(
+    new DatePicker("{Arrival|Llegada}").bind(from),
+    new DatePicker("{Departure|Salida}").bind(to),
+    new Text("{The departure must be after the arrival|La salida debe ser después de la llegada}").addClass("error").visible(wrong),
+    new Button("{Book|Reservar}", () -> {}).enabled(() -> !wrong.get())
+);
+```
+
+```css
+.error { color: var(--danger); font-size: 14; }
+```
+
+### Join the day and the time
+
+```java
+Signal<LocalDate> day = signal(LocalDate.now());
+Signal<LocalTime> at = signal(LocalTime.of(9, 0));
+Computed<LocalDateTime> appointment = computed(() -> LocalDateTime.of(day.get(), at.get()));
+```
+
+`LocalDateTime` has no time zone. If it is sent to a server in another country, convert it with `appointment.get().atZone(ZoneId.systemDefault()).toInstant()`.
+
+### When to use something else
+
+- For a few fixed times, such as 9:00, 11:00 and 3:00, a [`Select`](@select).
+- For a duration in minutes, a [`Slider`](@slider).
+
+## Slider | `Slider(min, max)` | Chooses a number, or a range | Volume, prices or distances. With steps and with the value in sight
 
 ```piece_slider
 Signal<Integer> volume = signal(40), from = signal(100), to = signal(350);
@@ -631,7 +1046,54 @@ With two signals it has two points, and they do not cross. `bindWhole` is for a 
 
 The signal changes while the finger moves, so leave what is expensive, such as asking a server, for `onRelease`.
 
-## Checkbox and Switch | `Checkbox(label)`, `Switch(label)` | Turn something on or off
+### A number with its value
+
+`show(...)` writes the value over the point. It can also be shown in another component, because it is in the signal:
+
+```piece_slider_show
+Signal<Integer> people = signal(4);
+add(
+    new Text(() -> "{Table for |Mesa para }" + people.get()).style("font-weight: 700"),
+    new Slider(1, 12).bindWhole(people).label("{People|Personas}"),
+    new Text(() -> people.get() > 8 ? "{We will call you to confirm|Llamaremos para confirmar}" : "{Confirmed at once|Se confirma al momento}")
+);
+```
+
+`label(...)` gives it a name for screen readers, which also say the value.
+
+### Decimals
+
+```piece_slider_decimal
+Signal<Double> weight = signal(2.5);
+add(new Slider(0, 5).step(0.5).bind(weight).show(v -> v + " kg"));
+```
+
+`bind` is for `Signal<Double>`. Without `step`, it accepts any value between the two limits.
+
+### Search when it is released
+
+```java
+new Slider(0, 500).step(10).bindWhole(from, to)
+    .show(v -> "$" + (int) v)
+    .onRelease(() -> search());
+```
+
+While the finger moves, the signal changes many times. `onRelease` runs only once, at the end.
+
+### Its look
+
+`color` is that of the line and the edge of the point, and `font-size` that of the value. The rest of the line is `--border`.
+
+```css
+Slider { color: #0f766e; font-size: 14; }
+```
+
+### When to use something else
+
+- For an exact number, such as a price, a [`TextField`](@textfield) with `Keyboard.NUMBER`. Moving a finger is not precise.
+- For few values, such as a quantity from 1 to 5, two [buttons](@button) to add and subtract.
+
+## Checkbox and Switch | `Checkbox(label)`, `Switch(label)` | Turn something on or off | Options of a form, and settings that apply at once
 
 ```piece_toggles
 Signal<Boolean> gift = signal(true), alerts = signal(true);
@@ -643,7 +1105,58 @@ add(
 
 They are used in the same way. Use `Checkbox` in forms that are sent with a button, and `Switch` for a setting that applies at once. In `styles.css`, `:checked` is the one that is on.
 
-## ProgressBar and Spinner | `ProgressBar(() -> 0.4)`, `Spinner()` | Show how much is done, or that something is loading
+### Accept before continuing
+
+```piece_toggles_accept
+Signal<Boolean> accepted = signal(false);
+add(
+    new Checkbox("{I accept the terms|Acepto las condiciones}").bind(accepted),
+    new Button("{Create account|Crear cuenta}", () -> {}).enabled(accepted)
+);
+```
+
+The signal can be given directly to `enabled` and to `visible`, because it is a condition.
+
+### A setting that is remembered
+
+```java
+Signal<Boolean> alerts = Storage.signal("alerts", true);
+add(new Switch("{Notifications|Notificaciones}").bind(alerts));
+```
+
+[Saving data](#saving-data) explains how these signals work.
+
+### Choose several from a list
+
+Keep the chosen ones in a list, and calculate each box from it:
+
+```piece_toggles_list
+ListSignal<String> chosen = listSignal("{Cheese|Queso}");
+for (String extra : List.of("{Cheese|Queso}", "{Bacon|Tocineta}", "{Avocado|Aguacate}")) {
+    add(new Checkbox(extra, chosen.get().contains(extra), on -> {
+        if (on) chosen.add(extra);
+        else chosen.remove(extra);
+    }));
+}
+add(new Text(() -> "{Chosen: |Elegidos: }" + String.join(", ", chosen.get())).style("color: var(--muted)"));
+```
+
+The constructor with three values says whether it starts on, and what to do when it changes. It is useful when there is no signal for each one.
+
+### Its look
+
+The box and the track use `--primary` when they are on. The text accepts `color` and `font-size`, and `:checked` changes the style of the one that is on:
+
+```css
+Checkbox:checked { font-weight: 600; }
+```
+
+### When to use something else
+
+- To choose only one of several, a [`Select`](@select).
+- For an action, such as deleting, a [`Button`](@button). A switch represents a state.
+
+## ProgressBar and Spinner | `ProgressBar(() -> 0.4)`, `Spinner()` | Show how much is done, or that something is loading | A bar when it is known how much is left, and a circle when it is not
 
 ```piece_progress
 Signal<Integer> done = signal(3);
@@ -656,7 +1169,45 @@ add(
 
 `ProgressBar` goes from `0` to `1` and moves smoothly to each new value. When there is no way to know how much is left, use `Spinner`. In both, `color` is what moves.
 
-## Dynamic | `Dynamic(() -> component)` | Changes its contents according to the state
+### While it loads
+
+Do not leave the screen empty. Show the `Spinner` only while the data arrives:
+
+```java
+Signal<Boolean> loading = signal(true);
+add(
+    new Spinner().visible(loading),
+    new ListView<>(products, Product::id, p -> new Text(p.name()))
+);
+```
+
+If it can also fail, a [`Dynamic`](@dynamic) with the three states is clearer.
+
+### Its size and color
+
+```piece_progress_look
+add(
+    new ProgressBar(() -> 0.7).addClass("thick"),
+    new Row(new Spinner().addClass("small"), new Text("{Saving...|Guardando...}"))
+);
+```
+
+```css
+.thick { height: 14; border-radius: 7; color: #16a34a; }
+.small { width: 18; height: 18; color: var(--muted); }
+```
+
+In `ProgressBar`, `background` is the part that is missing.
+
+### Which one to use
+
+- **It is known how much is left**, as in a form by steps or a goal of the day: `ProgressBar`.
+- **It is not known**, as when asking a server: `Spinner`.
+- **It takes less than half a second:** neither. An indicator that appears and disappears is a distraction.
+
+For content that is about to appear, there is an example of gray shapes in [Animations](#animations).
+
+## Dynamic | `Dynamic(() -> component)` | Changes its contents according to the state | Loading, error and data; the steps of a form
 
 ```piece_dynamic
 Signal<Boolean> loading = signal(false);
@@ -666,8 +1217,6 @@ add(new Dynamic(() -> loading.get()
 ```
 
 It runs the lambda again when a signal that it reads changes, and replaces what it showed. To show or hide something that always exists, `visible(...)` is enough. [Changing content](#changing-content) compares them.
-
-<!-- page -->
 
 ### Load, fail and show
 
@@ -740,7 +1289,7 @@ Returning `null` shows nothing.
 - To show or hide, `visible(...)`. It keeps what the component had, and accepts an animation: `visible(open, Motion.FADE)`.
 - For a list of data, a [`ListView`](@listview), which only creates the rows that change.
 
-## Drawing | `Drawing((canvas, w, h) -> ...)` | A drawing of your own: a chart, a gauge
+## Drawing | `Drawing((canvas, w, h) -> ...)` | A drawing of your own: a chart, a gauge | Lines, circles, arcs and text on a canvas, which follow your data
 
 When no component does what you need, draw it. `Drawing` gives you a canvas and its size.
 
@@ -751,3 +1300,72 @@ drawing
 The outer lambda reads the signals and the inner one draws, so the chart is drawn again when `days` changes. If the drawing is always the same, the inner one is enough: `new Drawing((canvas, w, h) -> ...)`.
 
 The canvas has rectangles, circles, lines, arcs, text, images and paths. Colors are written `0xAARRGGBB`: opacity, red, green and blue.
+
+### The canvas
+
+The measures are in points and start at the top left corner. `w` and `h` are the size inside the `padding`. Among others, the canvas has:
+
+| | |
+|---|---|
+| `fillRoundRect(x, y, w, h, radius, color)` | A rectangle. With `strokeRoundRect`, only its edge |
+| `fillCircle(x, y, radius, color)` | A circle |
+| `line(x1, y1, x2, y2, width, color)` | A line. With `polyline`, several joined |
+| `arc(x, y, radius, start, sweep, width, color)` | Part of a circle, in degrees |
+| `text(text, x, y, font, color)` | A text. `y` is its base line |
+| `path(path, width, color)` `fillPath(path, color)` | A free shape: `Path.svg("M4 12h16")` |
+| `save()` `restore()` | Keeps the position, and returns to it after `translate`, `rotate` or `scale` |
+
+A `Drawing` has no size of its own: give it a `height`.
+
+### A gauge
+
+```piece_drawing_gauge
+Signal<Integer> battery = signal(72);
+add(new Drawing(() -> {
+    int value = battery.get();
+    return (canvas, w, h) -> {
+        float x = w / 2, y = h / 2, radius = h / 2 - 10;
+        canvas.arc(x, y, radius, 0, 360, 12, 0x33888888);
+        canvas.arc(x, y, radius, -90, 3.6f * value, 12, 0xFF16A34A);
+        canvas.text(value + "%", x - 26, y + 9, new Font(26, 700), 0xFF16A34A);
+    };
+}).style("height: 160").label(() -> "{Battery: |Batería: }" + battery.get() + "%"));
+```
+
+The angles start at the right and advance clockwise, so `-90` is the top.
+
+### A line chart
+
+```piece_drawing_line
+List<Integer> values = List.of(12, 18, 9, 22, 17, 26, 24);
+add(new Drawing((canvas, w, h) -> {
+    float[] points = new float[values.size() * 2];
+    for (int i = 0; i < values.size(); i++) {
+        points[i * 2] = 6 + (w - 12) * i / (values.size() - 1);
+        points[i * 2 + 1] = h - 6 - (h - 12) * values.get(i) / 26;
+    }
+    canvas.polyline(points, 3, 0xFF006AF5);
+    canvas.fillCircle(points[points.length - 2], points[points.length - 1], 6, 0xFF006AF5);
+}).addClass("chart").label("{Visits of the week|Visitas de la semana}"));
+```
+
+```css
+.chart { height: 160; padding: 14; background: var(--surface); border-radius: 16; }
+```
+
+### Colors in dark mode
+
+The colors of a drawing are numbers, so they do not follow the theme by themselves. `Theme.isDark()` is read like a signal:
+
+```java
+new Drawing(() -> {
+    int ink = Theme.isDark() ? 0xFFEEF3F9 : 0xFF18273A;
+    return (canvas, w, h) -> canvas.line(0, h / 2, w, h / 2, 2, ink);
+});
+```
+
+### Common mistakes
+
+- **Nothing is seen.** It has no `height`, or the color does not have the opacity: `0xFF006AF5` is seen and `0x006AF5` is transparent.
+- **It does not change with the signal.** Read the signal in the outer lambda, not in the one that draws.
+- **A screen reader skips it.** Add a `label(...)` that says what the drawing shows.

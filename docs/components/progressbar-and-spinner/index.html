@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProgressBar and Spinner · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="ProgressBar and Spinner · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/progressbar-and-spinner/">
+<link rel="alternate" hreflang="es" href="../../es/components/progressbar-and-spinner/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/progressbar-and-spinner/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/progressbar-and-spinner/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>ProgressBar and Spinner</b><a href="#while-it-loads">While it loads</a><a href="#its-size-and-color">Its size and color</a><a href="#which-one-to-use">Which one to use</a><b>Other components</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row and Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker and TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox and Switch</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>ProgressBar and Spinner</h1><p class="lead">Show how much is done, or that something is loading.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-progress-t0" aria-controls="piece-progress-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-progress-f0" aria-labelledby="piece-progress-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; done = signal(3);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; done.get() + <span class="str">" of 5 steps"</span>),
+    <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; done.get() / 5.0),
+    <span class="kw">new</span> <span class="type">Spinner</span>()
+);</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-progress-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-progress-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p><code>ProgressBar</code> goes from <code>0</code> to <code>1</code> and moves smoothly to each new value. When there is no way to know how much is left, use <code>Spinner</code>. In both, <code>color</code> is what moves.</p><section id="while-it-loads"><h2>While it loads</h2><p>Do not leave the screen empty. Show the <code>Spinner</code> only while the data arrives:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">true</span>);
+add(
+    <span class="kw">new</span> <span class="type">Spinner</span>().visible(loading),
+    <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
+);</code></pre></div>
+<p>If it can also fail, a <a href="../../components/dynamic/"><code>Dynamic</code></a> with the three states is clearer.</p></section><section id="its-size-and-color"><h2>Its size and color</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-progress_look-t0" aria-controls="piece-progress_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-progress_look-t1" aria-controls="piece-progress_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-progress_look-f0" aria-labelledby="piece-progress_look-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; 0.7).addClass(<span class="str">"thick"</span>),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Spinner</span>().addClass(<span class="str">"small"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Saving..."</span>))
+);</code></pre></div><div class="block" role="tabpanel" id="piece-progress_look-f1" aria-labelledby="piece-progress_look-t1" hidden><pre tabindex="0"><code><span class="type">.thick</span> { height: 14; border-radius: 7; color: <span class="str">#16a34a</span>; }
+<span class="type">.small</span> { width: 18; height: 18; color: var(<span class="kw">--muted</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-progress_look-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-progress_look-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>In <code>ProgressBar</code>, <code>background</code> is the part that is missing.</p></section><section id="which-one-to-use"><h2>Which one to use</h2><ul>
+<li><strong>It is known how much is left</strong>, as in a form by steps or a goal of the day: <code>ProgressBar</code>.</li>
+<li><strong>It is not known</strong>, as when asking a server: <code>Spinner</code>.</li>
+<li><strong>It takes less than half a second:</strong> neither. An indicator that appears and disappears is a distraction.</li>
+</ul>
+<p>For content that is about to appear, there is an example of gray shapes in <a href="../../guide/#animations">Animations</a>.</p></section></article>
+</main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DatePicker y TimePicker · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="DatePicker y TimePicker · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/datepicker-and-timepicker/">
+<link rel="alternate" hreflang="es" href="../../../es/components/datepicker-and-timepicker/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/datepicker-and-timepicker/" lang="en" hreflang="en">EN</a><a href="../../../es/components/datepicker-and-timepicker/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>DatePicker y TimePicker</b><a href="#empezar-vacio-o-con-un-valor">Empezar vacío o con un valor</a><a href="#el-calendario">El calendario</a><a href="#fechas-que-no-son-validas">Fechas que no son válidas</a><a href="#unir-el-dia-y-la-hora">Unir el día y la hora</a><a href="#cuando-usar-otra-cosa">Cuándo usar otra cosa</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>DatePicker y TimePicker</h1><p class="lead">Eligen un día o una hora.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dates-t0" aria-controls="piece-dates-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dates-f0" aria-labelledby="piece-dates-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; day = signal(<span class="type">LocalDate</span>.of(2027, 3, 9));
+<span class="type">Signal</span>&lt;<span class="type">LocalTime</span>&gt; at = signal(<span class="type">LocalTime</span>.of(19, 30));
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Día"</span>).bind(day),
+    <span class="kw">new</span> <span class="type">TimePicker</span>(<span class="str">"Hora"</span>).every(15).bind(at)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-dates-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dates-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El calendario y el reloj están en el idioma del teléfono, y la hora usa 12 o 24 horas igual que él. <code>every(15)</code> indica qué minutos se pueden elegir: de 5 en 5 si no se indica, o 10, 15, 20, 30 o 60.</p><section id="empezar-vacio-o-con-un-valor"><h2>Empezar vacío o con un valor</h2><p>El signal decide lo que se ve al principio. Con <code>null</code>, el campo muestra su pista y el calendario se abre en el mes actual:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dates_empty-t0" aria-controls="piece-dates_empty-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dates_empty-f0" aria-labelledby="piece-dates_empty-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; birthday = signal(<span class="kw">null</span>);
+<span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; delivery = signal(<span class="type">LocalDate</span>.of(2027, 3, 9));
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Fecha de nacimiento"</span>).bind(birthday),
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Entrega"</span>).bind(delivery),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Continuar"</span>, () -&gt; {}).enabled(() -&gt; birthday.get() != <span class="kw">null</span>)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-dates_empty-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dates_empty-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Para el día actual, usa <code>signal(LocalDate.now())</code>.</p></section><section id="el-calendario"><h2>El calendario</h2><div class="sample piece low"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dates_open-t0" aria-controls="piece-dates_open-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dates_open-f0" aria-labelledby="piece-dates_open-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; day = signal(<span class="type">LocalDate</span>.of(2027, 3, 9));
+add(<span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Día"</span>).bind(day));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-dates_open-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dates_open-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>En <code>styles.css</code>, los días son <code>.calendar-day</code>, el actual es <code>.calendar-today</code> y el elegido es <code>.calendar-chosen</code>. El reloj usa <code>.clock-choice</code> y <code>.clock-chosen</code>.</p></section><section id="fechas-que-no-son-validas"><h2>Fechas que no son válidas</h2><p>El calendario permite elegir cualquier día. Si el tuyo no puede estar en el pasado, indícalo y desactiva el botón:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dates_check-t0" aria-controls="piece-dates_check-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-dates_check-t1" aria-controls="piece-dates_check-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-dates_check-f0" aria-labelledby="piece-dates_check-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; from = signal(<span class="type">LocalDate</span>.of(2027, 3, 9)), to = signal(<span class="type">LocalDate</span>.of(2027, 3, 5));
+<span class="type">Computed</span>&lt;<span class="type">Boolean</span>&gt; wrong = computed(() -&gt; to.get().isBefore(from.get()));
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Llegada"</span>).bind(from),
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Salida"</span>).bind(to),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"La salida debe ser después de la llegada"</span>).addClass(<span class="str">"error"</span>).visible(wrong),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Reservar"</span>, () -&gt; {}).enabled(() -&gt; !wrong.get())
+);</code></pre></div><div class="block" role="tabpanel" id="piece-dates_check-f1" aria-labelledby="piece-dates_check-t1" hidden><pre tabindex="0"><code><span class="type">.error</span> { color: var(<span class="kw">--danger</span>); font-size: 14; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-dates_check-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dates_check-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div></section><section id="unir-el-dia-y-la-hora"><h2>Unir el día y la hora</h2><div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; day = signal(<span class="type">LocalDate</span>.now());
+<span class="type">Signal</span>&lt;<span class="type">LocalTime</span>&gt; at = signal(<span class="type">LocalTime</span>.of(9, 0));
+<span class="type">Computed</span>&lt;<span class="type">LocalDateTime</span>&gt; appointment = computed(() -&gt; <span class="type">LocalDateTime</span>.of(day.get(), at.get()));</code></pre></div>
+<p><code>LocalDateTime</code> no tiene zona horaria. Si se envía a un servidor en otro país, conviértelo con <code>appointment.get().atZone(ZoneId.systemDefault()).toInstant()</code>.</p></section><section id="cuando-usar-otra-cosa"><h2>Cuándo usar otra cosa</h2><ul>
+<li>Para unas pocas horas fijas, como 9:00, 11:00 y 3:00, un <a href="../../components/select/"><code>Select</code></a>.</li>
+<li>Para una duración en minutos, un <a href="../../components/slider/"><code>Slider</code></a>.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

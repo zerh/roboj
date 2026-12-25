@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="Slider · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/slider/">
+<link rel="alternate" hreflang="es" href="../../../es/components/slider/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/slider/" lang="en" hreflang="en">EN</a><a href="../../../es/components/slider/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>Slider</b><a href="#un-numero-con-su-valor">Un número con su valor</a><a href="#decimales">Decimales</a><a href="#buscar-al-soltarlo">Buscar al soltarlo</a><a href="#su-aspecto">Su aspecto</a><a href="#cuando-usar-otra-cosa">Cuándo usar otra cosa</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Slider</h1><p class="lead">Elige un número o un rango.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-slider-t0" aria-controls="piece-slider-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-slider-f0" aria-labelledby="piece-slider-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; volume = signal(40), from = signal(100), to = signal(350);
+add(
+    <span class="kw">new</span> <span class="type">Slider</span>(0, 100).step(5).bindWhole(volume),
+    <span class="kw">new</span> <span class="type">Slider</span>(0, 500).step(10).bindWhole(from, to).show(v -&gt; <span class="str">"$"</span> + (<span class="kw">int</span>) v)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-slider-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-slider-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Con dos signals tiene dos puntos, que no se cruzan. <code>bindWhole</code> es para un <code>Signal&lt;Integer&gt;</code>, y <code>bind</code>, para un <code>Signal&lt;Double&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step(5)</code></td>
+<td>Solo pasa por múltiplos de 5</td>
+</tr>
+<tr>
+<td><code>show(...)</code></td>
+<td>Escribe el valor encima de cada punto</td>
+</tr>
+<tr>
+<td><code>onRelease(...)</code></td>
+<td>Se ejecuta al levantar el dedo</td>
+</tr>
+</tbody>
+</table>
+<p>El signal cambia mientras el dedo se mueve, así que deja lo costoso, como consultar un servidor, para <code>onRelease</code>.</p><section id="un-numero-con-su-valor"><h2>Un número con su valor</h2><p><code>show(...)</code> escribe el valor encima del punto. También se puede mostrar en otro componente, porque está en el signal:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-slider_show-t0" aria-controls="piece-slider_show-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-slider_show-f0" aria-labelledby="piece-slider_show-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; people = signal(4);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Mesa para "</span> + people.get()).style(<span class="str">"font-weight: 700"</span>),
+    <span class="kw">new</span> <span class="type">Slider</span>(1, 12).bindWhole(people).label(<span class="str">"Personas"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; people.get() &gt; 8 ? <span class="str">"Llamaremos para confirmar"</span> : <span class="str">"Se confirma al momento"</span>)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-slider_show-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-slider_show-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>label(...)</code> le da un nombre para los lectores de pantalla, que también dicen el valor.</p></section><section id="decimales"><h2>Decimales</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-slider_decimal-t0" aria-controls="piece-slider_decimal-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-slider_decimal-f0" aria-labelledby="piece-slider_decimal-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Double</span>&gt; weight = signal(2.5);
+add(<span class="kw">new</span> <span class="type">Slider</span>(0, 5).step(0.5).bind(weight).show(v -&gt; v + <span class="str">" kg"</span>));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-slider_decimal-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-slider_decimal-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>bind</code> es para <code>Signal&lt;Double&gt;</code>. Sin <code>step</code>, acepta cualquier valor entre los dos límites.</p></section><section id="buscar-al-soltarlo"><h2>Buscar al soltarlo</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Slider</span>(0, 500).step(10).bindWhole(from, to)
+    .show(v -&gt; <span class="str">"$"</span> + (<span class="kw">int</span>) v)
+    .onRelease(() -&gt; search());</code></pre></div>
+<p>Mientras el dedo se mueve, el signal cambia muchas veces. <code>onRelease</code> se ejecuta una sola vez, al final.</p></section><section id="su-aspecto"><h2>Su aspecto</h2><p><code>color</code> es el de la línea y el borde del punto, y <code>font-size</code>, el del valor. El resto de la línea es <code>--border</code>.</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Slider</span> { color: <span class="str">#0f766e</span>; font-size: 14; }</code></pre></div></section><section id="cuando-usar-otra-cosa"><h2>Cuándo usar otra cosa</h2><ul>
+<li>Para un número exacto, como un precio, un <a href="../../components/textfield/"><code>TextField</code></a> con <code>Keyboard.NUMBER</code>. Mover un dedo no es preciso.</li>
+<li>Para pocos valores, como una cantidad de 1 a 5, dos <a href="../../components/button/">botones</a> para sumar y restar.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

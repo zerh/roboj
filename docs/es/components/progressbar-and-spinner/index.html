@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProgressBar y Spinner · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="ProgressBar y Spinner · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/progressbar-and-spinner/">
+<link rel="alternate" hreflang="es" href="../../../es/components/progressbar-and-spinner/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/progressbar-and-spinner/" lang="en" hreflang="en">EN</a><a href="../../../es/components/progressbar-and-spinner/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>ProgressBar y Spinner</b><a href="#mientras-carga">Mientras carga</a><a href="#su-tamano-y-color">Su tamaño y color</a><a href="#cual-usar">Cuál usar</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>ProgressBar y Spinner</h1><p class="lead">Muestran cuánto falta o que algo está cargando.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-progress-t0" aria-controls="piece-progress-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-progress-f0" aria-labelledby="piece-progress-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; done = signal(3);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; done.get() + <span class="str">" de 5 pasos"</span>),
+    <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; done.get() / 5.0),
+    <span class="kw">new</span> <span class="type">Spinner</span>()
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-progress-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-progress-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>ProgressBar</code> va de <code>0</code> a <code>1</code> y se mueve con suavidad hasta cada valor nuevo. Cuando no se sabe cuánto falta, usa <code>Spinner</code>. En ambos, <code>color</code> es lo que se mueve.</p><section id="mientras-carga"><h2>Mientras carga</h2><p>No dejes la pantalla vacía. Muestra el <code>Spinner</code> solo mientras llegan los datos:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">true</span>);
+add(
+    <span class="kw">new</span> <span class="type">Spinner</span>().visible(loading),
+    <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
+);</code></pre></div>
+<p>Si también puede fallar, un <a href="../../components/dynamic/"><code>Dynamic</code></a> con los tres estados es más claro.</p></section><section id="su-tamano-y-color"><h2>Su tamaño y color</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-progress_look-t0" aria-controls="piece-progress_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-progress_look-t1" aria-controls="piece-progress_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-progress_look-f0" aria-labelledby="piece-progress_look-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; 0.7).addClass(<span class="str">"thick"</span>),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">Spinner</span>().addClass(<span class="str">"small"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Guardando..."</span>))
+);</code></pre></div><div class="block" role="tabpanel" id="piece-progress_look-f1" aria-labelledby="piece-progress_look-t1" hidden><pre tabindex="0"><code><span class="type">.thick</span> { height: 14; border-radius: 7; color: <span class="str">#16a34a</span>; }
+<span class="type">.small</span> { width: 18; height: 18; color: var(<span class="kw">--muted</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-progress_look-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-progress_look-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>En <code>ProgressBar</code>, <code>background</code> es la parte que falta.</p></section><section id="cual-usar"><h2>Cuál usar</h2><ul>
+<li><strong>Se sabe cuánto falta</strong>, como en un formulario por pasos o una meta del día: <code>ProgressBar</code>.</li>
+<li><strong>No se sabe</strong>, como al consultar un servidor: <code>Spinner</code>.</li>
+<li><strong>Tarda menos de medio segundo:</strong> ninguno. Un indicador que aparece y desaparece distrae.</li>
+</ul>
+<p>Para un contenido que está por aparecer, hay un ejemplo de formas grises en <a href="../../guide/#animaciones">Animaciones</a>.</p></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkbox y Switch · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="Checkbox y Switch · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/checkbox-and-switch/">
+<link rel="alternate" hreflang="es" href="../../../es/components/checkbox-and-switch/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/checkbox-and-switch/" lang="en" hreflang="en">EN</a><a href="../../../es/components/checkbox-and-switch/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>Checkbox y Switch</b><a href="#aceptar-antes-de-continuar">Aceptar antes de continuar</a><a href="#un-ajuste-que-se-recuerda">Un ajuste que se recuerda</a><a href="#elegir-varios-de-una-lista">Elegir varios de una lista</a><a href="#su-aspecto">Su aspecto</a><a href="#cuando-usar-otra-cosa">Cuándo usar otra cosa</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Checkbox y Switch</h1><p class="lead">Encienden o apagan algo.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-toggles-t0" aria-controls="piece-toggles-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-toggles-f0" aria-labelledby="piece-toggles-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; gift = signal(<span class="kw">true</span>), alerts = signal(<span class="kw">true</span>);
+add(
+    <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Envolver para regalo"</span>).bind(gift),
+    <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Notificaciones"</span>).bind(alerts)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-toggles-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-toggles-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Se usan de la misma forma. Usa <code>Checkbox</code> en formularios que se envían con un botón, y <code>Switch</code> para un ajuste que se aplica al momento. En <code>styles.css</code>, <code>:checked</code> es el que está encendido.</p><section id="aceptar-antes-de-continuar"><h2>Aceptar antes de continuar</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-toggles_accept-t0" aria-controls="piece-toggles_accept-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-toggles_accept-f0" aria-labelledby="piece-toggles_accept-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; accepted = signal(<span class="kw">false</span>);
+add(
+    <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Acepto las condiciones"</span>).bind(accepted),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Crear cuenta"</span>, () -&gt; {}).enabled(accepted)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-toggles_accept-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-toggles_accept-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El signal se puede dar directamente a <code>enabled</code> y a <code>visible</code>, porque es una condición.</p></section><section id="un-ajuste-que-se-recuerda"><h2>Un ajuste que se recuerda</h2><div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; alerts = <span class="type">Storage</span>.signal(<span class="str">"alerts"</span>, <span class="kw">true</span>);
+add(<span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Notificaciones"</span>).bind(alerts));</code></pre></div>
+<p><a href="../../guide/#guardar-datos">Guardar datos</a> explica cómo funcionan estos signals.</p></section><section id="elegir-varios-de-una-lista"><h2>Elegir varios de una lista</h2><p>Guarda los elegidos en una lista y calcula cada casilla a partir de ella:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-toggles_list-t0" aria-controls="piece-toggles_list-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-toggles_list-f0" aria-labelledby="piece-toggles_list-t0"><pre tabindex="0"><code><span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; chosen = listSignal(<span class="str">"Queso"</span>);
+for (<span class="type">String</span> extra : <span class="type">List</span>.of(<span class="str">"Queso"</span>, <span class="str">"Tocineta"</span>, <span class="str">"Aguacate"</span>)) {
+    add(<span class="kw">new</span> <span class="type">Checkbox</span>(extra, chosen.get().contains(extra), on -&gt; {
+        if (on) chosen.add(extra);
+        else chosen.remove(extra);
+    }));
+}
+add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Elegidos: "</span> + <span class="type">String</span>.join(<span class="str">", "</span>, chosen.get())).style(<span class="str">"color: var(--muted)"</span>));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-toggles_list-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-toggles_list-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El constructor con tres valores indica si empieza encendido y qué hacer cuando cambia. Es útil cuando no hay un signal para cada uno.</p></section><section id="su-aspecto"><h2>Su aspecto</h2><p>La casilla y la pista usan <code>--primary</code> cuando están encendidas. El texto acepta <code>color</code> y <code>font-size</code>, y <code>:checked</code> cambia el estilo del que está encendido:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Checkbox</span><span class="type">:checked</span> { font-weight: 600; }</code></pre></div></section><section id="cuando-usar-otra-cosa"><h2>Cuándo usar otra cosa</h2><ul>
+<li>Para elegir solo una de varias opciones, un <a href="../../components/select/"><code>Select</code></a>.</li>
+<li>Para una acción, como borrar, un <a href="../../components/button/"><code>Button</code></a>. Un interruptor representa un estado.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

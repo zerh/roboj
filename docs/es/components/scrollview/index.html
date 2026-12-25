@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollView · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="ScrollView · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/scrollview/">
+<link rel="alternate" hreflang="es" href="../../../es/components/scrollview/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/scrollview/" lang="en" hreflang="en">EN</a><a href="../../../es/components/scrollview/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>ScrollView</b><a href="#un-formulario-largo">Un formulario largo</a><a href="#su-altura">Su altura</a><a href="#actualizar">Actualizar</a><a href="#errores-comunes">Errores comunes</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>ScrollView</h1><p class="lead">Se desplaza cuando el contenido no cabe.</p><div class="block"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">ScrollView</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Condiciones"</span>).style(<span class="str">"font-weight: 700"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(text)
+).style(<span class="str">"padding: 16; gap: 12"</span>));</code></pre></div>
+<p>Ocupa el espacio libre de la pantalla y mantiene por encima del teclado el campo en el que se escribe. Crea todo lo que contiene, así que para muchos elementos parecidos usa un <a href="../../components/listview/"><code>ListView</code></a>. También acepta <a href="../../components/listview/#deslizar-para-actualizar"><code>onRefresh</code></a>.</p><section id="un-formulario-largo"><h2>Un formulario largo</h2><p>Un formulario con varios campos debe poder desplazarse, porque el teclado ocupa la mitad de la pantalla. El campo activo sube por sí solo.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-scrollview_form-t0" aria-controls="piece-scrollview_form-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-scrollview_form-f0" aria-labelledby="piece-scrollview_form-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), street = signal(<span class="str">""</span>), city = signal(<span class="str">""</span>);
+add(
+    <span class="kw">new</span> <span class="type">ScrollView</span>(
+        <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Nombre"</span>).bind(name),
+        <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Calle"</span>).bind(street),
+        <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Ciudad"</span>).bind(city),
+        <span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notas"</span>)
+    ).style(<span class="str">"gap: 12"</span>),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Guardar"</span>, () -&gt; toast(<span class="str">"Guardado"</span>))
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-scrollview_form-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-scrollview_form-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Lo que está fuera del <code>ScrollView</code>, como este botón, queda fijo.</p></section><section id="su-altura"><h2>Su altura</h2><p>Tiene <code>grow()</code> desde el principio, así que ocupa lo que queda de la pantalla. Para un área más pequeña, dale un <code>height</code> y quita el <code>flex-grow</code>:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ScrollView</span>(<span class="kw">new</span> <span class="type">Text</span>(text)).style(<span class="str">"height: 200; flex-grow: 0"</span>);</code></pre></div></section><section id="actualizar"><h2>Actualizar</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ScrollView</span>(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; result.get()))
+    .onRefresh(done -&gt; <span class="type">Http</span>.get(<span class="str">"https://api.example.com/today"</span>, body -&gt; { result.set(body); done.run(); }, error -&gt; done.run()));</code></pre></div>
+<p>Funciona como en un <a href="../../components/listview/"><code>ListView</code></a>: llama a <code>done</code> también cuando hay un error.</p></section><section id="errores-comunes"><h2>Errores comunes</h2><ul>
+<li><strong>Un <code>ListView</code> dentro de un <code>ScrollView</code>.</strong> Los dos se desplazan en el mismo sentido. Usa solo la lista.</li>
+<li><strong>Mil filas dentro de un <code>ScrollView</code>.</strong> Las crea todas a la vez, y la pantalla tarda en aparecer. Un <a href="../../components/listview/"><code>ListView</code></a> solo crea lo que se ve.</li>
+<li><strong>No se desplaza.</strong> Está dentro de una <code>Column</code> sin <code>grow()</code>, que crece tanto como su contenido. Dale <code>grow()</code> a esa <code>Column</code>.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

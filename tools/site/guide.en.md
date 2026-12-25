@@ -638,7 +638,7 @@ Return it from `start()` instead of a screen. `ProductsScreen::new` means "creat
 gallery
 ```
 
-Tap one to see an example.
+Each one has a page with examples, styles and common mistakes.
 
 COMPONENTS
 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollRow · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="ScrollRow · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/scrollrow/">
+<link rel="alternate" hreflang="es" href="../../../es/components/scrollrow/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/scrollrow/" lang="en" hreflang="en">EN</a><a href="../../../es/components/scrollrow/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>ScrollRow</b><a href="#tarjetas-que-se-detienen-en-el-borde">Tarjetas que se detienen en el borde</a><a href="#hasta-el-borde-de-la-pantalla">Hasta el borde de la pantalla</a><a href="#desde-un-signal">Desde un signal</a><a href="#errores-comunes">Errores comunes</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>ScrollRow</h1><p class="lead">Se desplaza hacia los lados.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-scrollrow-t0" aria-controls="piece-scrollrow-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-scrollrow-t1" aria-controls="piece-scrollrow-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-scrollrow-f0" aria-labelledby="piece-scrollrow-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">ScrollRow</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Café"</span>).addClass(<span class="str">"tag"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Panadería"</span>).addClass(<span class="str">"tag"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Frutas"</span>).addClass(<span class="str">"tag"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Bebidas"</span>).addClass(<span class="str">"tag"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Limpieza"</span>).addClass(<span class="str">"tag"</span>)
+));</code></pre></div><div class="block" role="tabpanel" id="piece-scrollrow-f1" aria-labelledby="piece-scrollrow-t1" hidden><pre tabindex="0"><code><span class="type">.tag</span> { background: var(<span class="kw">--surface</span>); border: 1px solid var(<span class="kw">--border</span>); padding: 8 16; border-radius: 20; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-scrollrow-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-scrollrow-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Con <code>snap()</code> siempre se detiene al principio de uno, como en una galería de fotos. Un <code>width</code> de 80% deja ver parte del siguiente, lo que indica que hay más contenido.</p>
+<p>Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un <code>ScrollView</code>: RoboJ distingue la dirección del gesto.</p><section id="tarjetas-que-se-detienen-en-el-borde"><h2>Tarjetas que se detienen en el borde</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-scrollrow_snap-t0" aria-controls="piece-scrollrow_snap-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-scrollrow_snap-t1" aria-controls="piece-scrollrow_snap-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-scrollrow_snap-f0" aria-labelledby="piece-scrollrow_snap-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">ScrollRow</span>(
+    <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Desayuno"</span>).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Desde $5"</span>)).addClass(<span class="str">"offer"</span>),
+    <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Almuerzo"</span>).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Desde $9"</span>)).addClass(<span class="str">"offer"</span>),
+    <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Cena"</span>).addClass(<span class="str">"name"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Desde $12"</span>)).addClass(<span class="str">"offer"</span>)
+).snap());</code></pre></div><div class="block" role="tabpanel" id="piece-scrollrow_snap-f1" aria-labelledby="piece-scrollrow_snap-t1" hidden><pre tabindex="0"><code><span class="type">.offer</span>    { width: 80%; height: 130; padding: 18; background: var(<span class="kw">--surface</span>); border-radius: 16; justify-content: flex-end; }
+<span class="type">.name</span>     { font-size: 20; font-weight: 700; }
+<span class="type">ScrollRow</span> { gap: 12; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-scrollrow_snap-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-scrollrow_snap-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Un porcentaje en <code>width</code> es de lo que se ve, no de toda la fila.</p></section><section id="hasta-el-borde-de-la-pantalla"><h2>Hasta el borde de la pantalla</h2><p>Si la pantalla tiene <code>padding</code>, la fila se corta antes del borde. Para que las tarjetas pasen por él, dale el <code>padding</code> a la fila y no a la pantalla:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">ScrollRow</span> { gap: 12; padding: 0 16; }</code></pre></div></section><section id="desde-un-signal"><h2>Desde un signal</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ScrollRow</span>(() -&gt; products.stream().&lt;<span class="type">Component</span>&gt;map(p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()).addClass(<span class="str">"card"</span>)).toList());</code></pre></div>
+<p>Cuando el signal cambia, todo el contenido se crea de nuevo. Para decenas de elementos es suficiente. Para cientos es mejor un <a href="../../components/listview/"><code>ListView</code></a> vertical, porque <code>ScrollRow</code> crea todo lo que contiene.</p></section><section id="errores-comunes"><h2>Errores comunes</h2><ul>
+<li><strong>Nada indica que hay más.</strong> Elige un <code>width</code> que deje ver parte del siguiente.</li>
+<li><strong>Acciones importantes al final de la fila.</strong> No todos los usuarios la desplazan. Coloca primero las más usadas.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

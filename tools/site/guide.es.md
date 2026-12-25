@@ -480,7 +480,7 @@ Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` signifi
 ```=
 ```
 
-Toca uno para ver un ejemplo.
+Cada uno tiene su página, con ejemplos, estilos y errores comunes.
 
 COMPONENTS
 

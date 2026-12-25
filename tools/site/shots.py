@@ -94,7 +94,7 @@ SHOP = {'My shop': 'Mi tienda', 'Products': 'Productos', 'Orders': 'Pedidos', 'S
 
 
 # What is touched before taking the picture.
-TOUCH = {'list_swipe': ['hold:330,100,215,100'], 'select_open': ['tap:196,97', 'wait:500'], 'field_password': [], 'image': ['wait:500'], 'image_shapes': ['wait:500']}
+TOUCH = {'list_swipe': ['hold:330,100,215,100'], 'select_open': ['tap:196,97', 'wait:500'], 'field_password': [], 'image': ['wait:500'], 'image_shapes': ['wait:500'], 'stack_photo': ['wait:500'], 'dates_open': ['tap:196,97', 'wait:500']}
 
 
 def draw_piece(name, java, css, lang):

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divider · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="Divider · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/divider/">
+<link rel="alternate" hreflang="es" href="../../../es/components/divider/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/divider/" lang="en" hreflang="en">EN</a><a href="../../../es/components/divider/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>Divider</b><a href="#entre-filas-o-vertical">Entre filas, o vertical</a><b>Otros componentes</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row y Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker y TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox y Switch</a><a href="../progressbar-and-spinner/">ProgressBar y Spinner</a><a href="../dynamic/">Dynamic</a><a href="../drawing/">Drawing</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Divider</h1><p class="lead">Una línea que separa.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-divider-t0" aria-controls="piece-divider-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-divider-f0" aria-labelledby="piece-divider-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Subtotal: $20"</span>),
+    <span class="kw">new</span> <span class="type">Divider</span>(),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Total: $24"</span>).style(<span class="str">"font-weight: 700"</span>)
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-divider-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-divider-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>background</code> cambia su color, y <code>height</code>, su grosor.</p><section id="entre-filas-o-vertical"><h2>Entre filas, o vertical</h2><p><code>margin</code> deja espacio a su alrededor. Dentro de una <code>Row</code>, con <code>width</code> y <code>height</code>, es una línea vertical:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-divider_vertical-t0" aria-controls="piece-divider_vertical-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-divider_vertical-t1" aria-controls="piece-divider_vertical-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-divider_vertical-f0" aria-labelledby="piece-divider_vertical-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"120 pedidos"</span>).grow(),
+    <span class="kw">new</span> <span class="type">Divider</span>().addClass(<span class="str">"vertical"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"4.8 estrellas"</span>).grow()
+));</code></pre></div><div class="block" role="tabpanel" id="piece-divider_vertical-f1" aria-labelledby="piece-divider_vertical-t1" hidden><pre tabindex="0"><code><span class="type">.vertical</span> { width: 1; height: 28; margin: 0 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-divider_vertical-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-divider_vertical-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Si cada grupo ya tiene su propio fondo, un <code>gap</code> los separa bien y la línea no hace falta.</p></section></article>
+</main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

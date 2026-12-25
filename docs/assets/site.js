@@ -88,28 +88,20 @@ if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }, { threshold: .35 }).observe(stage);
 }
 
-// A link to a component opens it
-const unfold = () => {
-  const part = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest('details');
-  if (part) part.open = true;
-};
-addEventListener('hashchange', unfold);
-unfold();
-
 // Guide: search and highlight the visible section
 const search = document.querySelector('.toc input');
 if (document.querySelector('.toc')) {
   const links = [...document.querySelectorAll('.toc a[href^="#"]')];
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const text = sections.map(s => plain(s.textContent));
-  const parts = [...document.querySelectorAll('.shelf details')].map(d => [d, plain(d.textContent)]);
+  const parts = [...document.querySelectorAll('.shelf tr')].map(r => [r, plain(r.textContent + ' ' + r.dataset.words)]);
+  const text = sections.map(s => plain(s.textContent) + parts.filter(([r]) => s.contains(r)).map(([, own]) => own).join(' '));
   if (search) search.oninput = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     sections.forEach((s, i) => { s.hidden = links[i].hidden = !words.every(w => text[i].includes(w)); });
-    // Open the components that match, unless there are too many.
-    const found = parts.filter(([, own]) => words.length && words.every(w => own.includes(w))).map(([d]) => d);
-    parts.forEach(([d]) => { d.open = found.length < 6 && found.includes(d); });
+    // Only the components that match, if there are any.
+    const found = parts.filter(([, own]) => words.every(w => own.includes(w))).map(([r]) => r);
+    parts.forEach(([r]) => { r.hidden = found.length > 0 && !found.includes(r); });
     document.querySelectorAll('.toc b, .part').forEach(e => { e.hidden = words.length > 0; });
   };
   const mark = () => {

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Drawing · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/drawing/">
+<link rel="alternate" hreflang="es" href="../../es/components/drawing/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/drawing/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/drawing/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>Drawing</b><a href="#the-canvas">The canvas</a><a href="#a-gauge">A gauge</a><a href="#a-line-chart">A line chart</a><a href="#colors-in-dark-mode">Colors in dark mode</a><a href="#common-mistakes">Common mistakes</a><b>Other components</b><a href="../text/">Text</a><a href="../button/">Button</a><a href="../iconview/">IconView</a><a href="../row-and-column/">Row and Column</a><a href="../stack/">Stack</a><a href="../scrollview/">ScrollView</a><a href="../scrollrow/">ScrollRow</a><a href="../divider/">Divider</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../textarea/">TextArea</a><a href="../select/">Select</a><a href="../datepicker-and-timepicker/">DatePicker and TimePicker</a><a href="../slider/">Slider</a><a href="../checkbox-and-switch/">Checkbox and Switch</a><a href="../progressbar-and-spinner/">ProgressBar and Spinner</a><a href="../dynamic/">Dynamic</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Drawing</h1><p class="lead">A drawing of your own: a chart, a gauge.</p><p>When no component does what you need, draw it. <code>Drawing</code> gives you a canvas and its size.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="drawing-t0" aria-controls="drawing-f0" aria-selected="true" tabindex="0">Sales.java</button><button role="tab" id="drawing-t1" aria-controls="drawing-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="drawing-f0" aria-labelledby="drawing-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Sales</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Integer</span>&gt; days = listSignal(4, 7, 5, 9, 12, 8, 14);
+
+    <span class="kw">public</span> <span class="type">Sales</span>() {
+        title(<span class="str">"Sales"</span>);
+        add(<span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
+            <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; values = days.get();
+            <span class="kw">return</span> (canvas, w, h) -&gt; {
+                float step = w / values.size();
+                for (<span class="kw">int</span> i = 0; i &lt; values.size(); i++) {
+                    float bar = h * values.get(i) / 14;
+                    canvas.fillRoundRect(i * step + 5, h - bar, step - 10, bar, 6, 0xFF006AF5);
+                }
+            };
+        }).addClass(<span class="str">"chart"</span>).label(<span class="str">"Sales of the week"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="drawing-f1" aria-labelledby="drawing-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 220; margin: 16; padding: 16; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/drawing-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/drawing-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The outer lambda reads the signals and the inner one draws, so the chart is drawn again when <code>days</code> changes. If the drawing is always the same, the inner one is enough: <code>new Drawing((canvas, w, h) -&gt; ...)</code>.</p>
+<p>The canvas has rectangles, circles, lines, arcs, text, images and paths. Colors are written <code>0xAARRGGBB</code>: opacity, red, green and blue.</p><section id="the-canvas"><h2>The canvas</h2><p>The measures are in points and start at the top left corner. <code>w</code> and <code>h</code> are the size inside the <code>padding</code>. Among others, the canvas has:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fillRoundRect(x, y, w, h, radius, color)</code></td>
+<td>A rectangle. With <code>strokeRoundRect</code>, only its edge</td>
+</tr>
+<tr>
+<td><code>fillCircle(x, y, radius, color)</code></td>
+<td>A circle</td>
+</tr>
+<tr>
+<td><code>line(x1, y1, x2, y2, width, color)</code></td>
+<td>A line. With <code>polyline</code>, several joined</td>
+</tr>
+<tr>
+<td><code>arc(x, y, radius, start, sweep, width, color)</code></td>
+<td>Part of a circle, in degrees</td>
+</tr>
+<tr>
+<td><code>text(text, x, y, font, color)</code></td>
+<td>A text. <code>y</code> is its base line</td>
+</tr>
+<tr>
+<td><code>path(path, width, color)</code> <code>fillPath(path, color)</code></td>
+<td>A free shape: <code>Path.svg("M4 12h16")</code></td>
+</tr>
+<tr>
+<td><code>save()</code> <code>restore()</code></td>
+<td>Keeps the position, and returns to it after <code>translate</code>, <code>rotate</code> or <code>scale</code></td>
+</tr>
+</tbody>
+</table>
+<p>A <code>Drawing</code> has no size of its own: give it a <code>height</code>.</p></section><section id="a-gauge"><h2>A gauge</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-drawing_gauge-t0" aria-controls="piece-drawing_gauge-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-drawing_gauge-f0" aria-labelledby="piece-drawing_gauge-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; battery = signal(72);
+add(<span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
+    <span class="kw">int</span> value = battery.get();
+    <span class="kw">return</span> (canvas, w, h) -&gt; {
+        float x = w / 2, y = h / 2, radius = h / 2 - 10;
+        canvas.arc(x, y, radius, 0, 360, 12, 0x33888888);
+        canvas.arc(x, y, radius, -90, 3.6f * value, 12, 0xFF16A34A);
+        canvas.text(value + <span class="str">"%"</span>, x - 26, y + 9, <span class="kw">new</span> <span class="type">Font</span>(26, 700), 0xFF16A34A);
+    };
+}).style(<span class="str">"height: 160"</span>).label(() -&gt; <span class="str">"Battery: "</span> + battery.get() + <span class="str">"%"</span>));</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-drawing_gauge-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-drawing_gauge-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The angles start at the right and advance clockwise, so <code>-90</code> is the top.</p></section><section id="a-line-chart"><h2>A line chart</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-drawing_line-t0" aria-controls="piece-drawing_line-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-drawing_line-t1" aria-controls="piece-drawing_line-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-drawing_line-f0" aria-labelledby="piece-drawing_line-t0"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">Integer</span>&gt; values = <span class="type">List</span>.of(12, 18, 9, 22, 17, 26, 24);
+add(<span class="kw">new</span> <span class="type">Drawing</span>((canvas, w, h) -&gt; {
+    float[] points = <span class="kw">new</span> float[values.size() * 2];
+    for (<span class="kw">int</span> i = 0; i &lt; values.size(); i++) {
+        points[i * 2] = 6 + (w - 12) * i / (values.size() - 1);
+        points[i * 2 + 1] = h - 6 - (h - 12) * values.get(i) / 26;
+    }
+    canvas.polyline(points, 3, 0xFF006AF5);
+    canvas.fillCircle(points[points.length - 2], points[points.length - 1], 6, 0xFF006AF5);
+}).addClass(<span class="str">"chart"</span>).label(<span class="str">"Visits of the week"</span>));</code></pre></div><div class="block" role="tabpanel" id="piece-drawing_line-f1" aria-labelledby="piece-drawing_line-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 160; padding: 14; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-drawing_line-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-drawing_line-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div></section><section id="colors-in-dark-mode"><h2>Colors in dark mode</h2><p>The colors of a drawing are numbers, so they do not follow the theme by themselves. <code>Theme.isDark()</code> is read like a signal:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
+    <span class="kw">int</span> ink = <span class="type">Theme</span>.isDark() ? 0xFFEEF3F9 : 0xFF18273A;
+    <span class="kw">return</span> (canvas, w, h) -&gt; canvas.line(0, h / 2, w, h / 2, 2, ink);
+});</code></pre></div></section><section id="common-mistakes"><h2>Common mistakes</h2><ul>
+<li><strong>Nothing is seen.</strong> It has no <code>height</code>, or the color does not have the opacity: <code>0xFF006AF5</code> is seen and <code>0x006AF5</code> is transparent.</li>
+<li><strong>It does not change with the signal.</strong> Read the signal in the outer lambda, not in the one that draws.</li>
+<li><strong>A screen reader skips it.</strong> Add a <code>label(...)</code> that says what the drawing shows.</li>
+</ul></section></article>
+</main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>
