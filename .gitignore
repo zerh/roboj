@@ -5,3 +5,4 @@ examples/*/build/
 examples/*/android/
 examples/*/ios/
 examples/*/lib/
+__pycache__/
