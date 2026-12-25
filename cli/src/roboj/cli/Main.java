@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
@@ -47,9 +48,11 @@ public final class Main {
               roboj dev [folder]              open the simulator and reload on save
               roboj check [folder]            find errors and APIs that phones do not have
               roboj test [folder]             run the tests in test/
-              roboj add <library> [folder]    download a library to lib/, with what it needs
+              roboj add <library> [folder]    download a library to lib/, with what it needs:
+                                              group:name, or group:name:version
               roboj remove <library> [folder] take it out, with what came with it
               roboj run android [folder]      install the app on a phone or emulator
+              roboj run iphone [folder]       install the app on your iPhone (Mac only)
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
               roboj prepare android|ios       only generate the project, without building it
               roboj update                    get the latest RoboJ
@@ -77,9 +80,14 @@ public final class Main {
             case "add", "remove" -> libraries(command, args);
             case "prepare", "run" -> {
                 String platform = args.length > 1 ? args[1] : "";
-                if (!platform.equals("android") && !platform.equals("ios")) throw new Stop("Tell me the platform: roboj " + command + " android, or roboj " + command + " ios");
-                Path dir = prepare(project(args, 2), platform);
-                if (command.equals("run")) launch(project(args, 2), platform, dir);
+                boolean iphone = command.equals("run") && platform.equals("iphone");
+                if (!iphone && !platform.equals("android") && !platform.equals("ios")) {
+                    throw new Stop("Tell me the platform: " + (command.equals("run") ? "roboj run android, roboj run iphone, or roboj run ios for the simulator" : "roboj prepare android, or roboj prepare ios"));
+                }
+                Project p = project(args, 2);
+                Path dir = prepare(p, iphone ? "ios" : platform);
+                if (iphone) runIPhone(p, dir);
+                else if (command.equals("run")) launch(p, platform, dir);
                 else System.out.println("Project ready in " + dir);
             }
             case "version", "--version", "-v" -> System.out.println("RoboJ " + Main.class.getPackage().getImplementationVersion());
@@ -335,16 +343,28 @@ public final class Main {
 
     private static void launch(Project p, String platform, Path dir) throws IOException, InterruptedException {
         if (platform.equals("ios")) {
-            if (!System.getProperty("os.name").startsWith("Mac")) throw new Stop("Building for iOS needs a Mac with Xcode. The project is ready in " + dir + "; you can also build it on GitHub Actions.");
-            gradle(dir, "launchIPhoneSimulator");
+            needsMac(dir);
+            execute(dir, gradleCommand("launchIPhoneSimulator"), Map.of());
             return;
         }
         Path sdk = androidSdk();
         if (sdk == null) throw new Stop("Android SDK not found. Install Android Studio or set ANDROID_HOME. The project is ready in " + dir);
         if (!Files.exists(dir.resolve("local.properties"))) Files.writeString(dir.resolve("local.properties"), "sdk.dir=" + sdk.toString().replace("\\", "\\\\").replace(":", "\\:") + "\n");
-        gradle(dir, "installDebug");
         String adb = sdk.resolve("platform-tools").resolve(windows() ? "adb.exe" : "adb").toString();
-        execute(dir, List.of(adb, "shell", "am", "start", "-n", p.settings.getProperty("id") + "/roboj.android.MainActivity"));
+        AndroidPhone phone = AndroidPhone.choose(AndroidPhone.read(Shell.REAL.ask(adb, "devices").text()));
+        // Gradle and adb both read it. Without it they fail, or install it in all of them, when there are several.
+        Map<String, String> only = Map.of("ANDROID_SERIAL", phone.serial());
+        execute(dir, gradleCommand("installDebug"), only);
+        execute(dir, List.of(adb, "shell", "am", "start", "-n", p.settings.getProperty("id") + "/roboj.android.MainActivity"), only);
+    }
+
+    private static void runIPhone(Project p, Path dir) throws IOException, InterruptedException {
+        needsMac(dir);
+        new IPhoneRunner(Shell.REAL, new AppleSigning(Shell.REAL, p.dir.resolve("build/signing"))).run(dir, p.settings.getProperty(AppleSigning.KEY));
+    }
+
+    private static void needsMac(Path dir) {
+        if (!System.getProperty("os.name").startsWith("Mac")) throw new Stop("Building for iOS needs a Mac with Xcode. The project is ready in " + dir + "; you can also build it on GitHub Actions.");
     }
 
     private static Path androidSdk() {
@@ -355,19 +375,16 @@ public final class Main {
         return null;
     }
 
-    private static void gradle(Path dir, String task) throws IOException, InterruptedException {
-        execute(dir, gradleCommand(task));
-    }
-
     static List<String> gradleCommand(String... arguments) {
         List<String> out = new ArrayList<>(windows() ? List.of("cmd", "/c", "gradlew.bat") : List.of("./gradlew"));
         out.addAll(List.of(arguments));
         return out;
     }
 
-    private static void execute(Path dir, List<String> command) throws IOException, InterruptedException {
+    private static void execute(Path dir, List<String> command, Map<String, String> environment) throws IOException, InterruptedException {
         ProcessBuilder b = new ProcessBuilder(command).directory(dir.toFile()).inheritIO();
         b.environment().put("JAVA_HOME", System.getProperty("java.home"));
+        b.environment().putAll(environment);
         if (b.start().waitFor() != 0) throw new Stop("Failed: " + String.join(" ", command));
     }
 

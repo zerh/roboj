@@ -1913,14 +1913,92 @@ roboj remove gson</code></pre></div>
 </table>
 <p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos viven en memoria con un SQLite de verdad.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
 <div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
+<p>Hay tres comandos para ver la app fuera del simulador de RoboJ:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dónde se abre</th>
+<th>Qué necesita</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>roboj run android</code></td>
+<td>Tu teléfono Android, o un emulador</td>
+<td>Windows, macOS o Linux</td>
+</tr>
+<tr>
+<td><code>roboj run iphone</code></td>
+<td>Tu iPhone o iPad</td>
+<td>Una Mac con Xcode</td>
+</tr>
+<tr>
+<td><code>roboj run ios</code></td>
+<td>El simulador de iPhone de Apple</td>
+<td>Una Mac con Xcode</td>
+</tr>
+</tbody>
+</table>
+<p>Instalan la app tal como está en ese momento. Cuando cambies el código, repite el comando: la recarga al guardar es solo de <code>roboj dev</code>.</p>
 <h3 id="en-un-telefono-android">Android</h3>
-<p>Instala <a href="https://developer.android.com/studio">Android Studio</a>, y abre un emulador o conecta un teléfono con la depuración USB activada. Luego:</p>
+<p>Instala <a href="https://developer.android.com/studio">Android Studio</a>. No tienes que abrirlo: RoboJ solo usa sus herramientas. Luego, en el teléfono, una sola vez:</p>
+<ol>
+<li>En <em>Ajustes &gt; Información del teléfono</em>, toca 7 veces <em>Número de compilación</em>. Eso muestra las opciones de desarrollador.</li>
+<li>En <em>Ajustes &gt; Sistema &gt; Opciones para desarrolladores</em>, activa <em>Depuración por USB</em>. En algunas marcas estos menús tienen otros nombres.</li>
+<li>Conecta el teléfono con un cable y acepta lo que pregunta.</li>
+</ol>
 <div class="block"><pre tabindex="0"><code>roboj run android</code></pre></div>
-<p>Funciona desde Windows, macOS y Linux, y el teléfono necesita Android 8 o posterior.</p>
+<p>Necesita Android 8 o posterior. Si hay un teléfono y un emulador a la vez, la app va al teléfono.</p>
+<p><strong>Sin cable</strong>, desde Android 11 y en el mismo wifi: en las opciones de desarrollador, activa <em>Depuración inalámbrica</em> y toca <em>Vincular dispositivo con código</em>. Luego escribe lo que muestra el teléfono, con el <code>adb</code> que está en la carpeta <code>platform-tools</code> del SDK de Android:</p>
+<div class="block"><pre tabindex="0"><code>adb pair 192.168.1.20:37123
+adb connect 192.168.1.20:41555</code></pre></div>
+<p>Los dos números que van después de <code>:</code> son distintos: el segundo está en la pantalla principal de esa opción.</p>
 <h3 id="en-un-telefono-iphone">iPhone</h3>
-<p>Necesitas una Mac con Xcode. Esto compila la app y la abre en el simulador:</p>
+<p>Necesitas una Mac con Xcode y una cuenta de Apple. Una gratis alcanza para probar tus apps. Una sola vez:</p>
+<ol>
+<li>Abre Xcode, y en <em>Settings &gt; Accounts</em> pulsa <em>+</em> e inicia sesión.</li>
+<li>Conecta el iPhone con el cable, desbloquéalo y toca <em>Confiar</em>.</li>
+<li>En el iPhone, activa <em>Ajustes &gt; Privacidad y seguridad &gt; Modo de desarrollador</em>. Se reinicia.</li>
+</ol>
+<div class="block"><pre tabindex="0"><code>roboj run iphone</code></pre></div>
+<p>Antes de compilar, RoboJ revisa el teléfono y le pide la firma a Apple, sin abrir Xcode. Si falta algo, te dice qué es y cómo arreglarlo. La primera vez compila durante varios minutos, porque todo el código Java se convierte para el procesador del iPhone. Las siguientes son mucho más rápidas.</p>
+<p>Mientras la app está abierta, lo que escribe con <code>System.out.println</code> aparece en la terminal. <code>Ctrl + C</code> sale.</p>
+<ul>
+<li><strong>La primera vez con una cuenta gratis</strong>, el iPhone te pide que confíes en ti: <em>Ajustes &gt; General &gt; VPN y gestión de dispositivos</em>, tu cuenta, <em>Confiar</em>.</li>
+<li><strong>Si la Mac pide su contraseña</strong> para usar una clave llamada <em>Apple Development</em>, escríbela y elige <em>Permitir siempre</em>. Es <code>codesign</code>, el programa de Apple que firma.</li>
+<li><strong>Si estás en más de un equipo</strong>, RoboJ te los muestra y escribes cuál firma, en <code>roboj.properties</code>: <code>apple.team=ABCDE12345</code>.</li>
+<li><strong>El <code>id</code> de la app tiene que ser tuyo.</strong> Si otra persona ya lo registró, elige otro, con tu nombre o tu dominio.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cuenta gratis</th>
+<th>Apple Developer Program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probar la app en tu iPhone</td>
+<td>Sí, durante 7 días. Luego repites el comando</td>
+<td>Sí, durante un año</td>
+</tr>
+<tr>
+<td>Apps nuevas</td>
+<td>10 por semana</td>
+<td>Sin límite</td>
+</tr>
+<tr>
+<td>Publicar en la App Store</td>
+<td>No</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<h3 id="en-un-telefono-simulador-de-iphone">Simulador de iPhone</h3>
 <div class="block"><pre tabindex="0"><code>roboj run ios</code></pre></div>
-<p>La primera vez tarda varios minutos, porque todo el código Java se compila para el procesador del iPhone.</p>
+<p>Abre la app en el simulador de Xcode, sin cuenta ni firma. No tiene cámara real, no vibra, y no muestra qué tan rápida es la app en un iPhone.</p>
 <p>Si no tienes una Mac, GitHub puede compilarla por ti. El <a href="https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml">workflow</a> del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.</p></section><section id="publicar"><h2>Publicar</h2><p>En las dos tiendas, la versión que ve la gente y un número interno deben subir con cada entrega. La <code>version</code> de <code>roboj.properties</code> solo se usa la primera vez que se crean los proyectos de los teléfonos. Después, cámbiala aquí:</p>
 <table>
 <thead>
@@ -1948,7 +2026,7 @@ roboj remove gson</code></pre></div>
 <li>Lo que no se puede convertir, como los hilos virtuales o <code>HttpClient</code>, es un error con su línea y, cuando la hay, una alternativa:</li>
 </ul>
 <div class="block"><pre tabindex="0"><code>HomeScreen.java:18  Thread.ofVirtual is not available on phones. Use Tasks.run(...).</code></pre></div>
-<p>El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpresas al final.</p></section><section id="vs-code"><h2>VS Code</h2><p>Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En <em>Terminal &gt; Run Task</em> están <em>RoboJ: Android</em>, <em>RoboJ: iOS</em> y <em>RoboJ: check for phones</em>.</p>
+<p>El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpresas al final.</p></section><section id="vs-code"><h2>VS Code</h2><p>Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En <em>Terminal &gt; Run Task</em> están <em>RoboJ: Android</em>, <em>RoboJ: iPhone</em>, <em>RoboJ: iPhone simulator</em> y <em>RoboJ: check for phones</em>.</p>
 <p>Cualquier otro editor de Java también sirve. Agrega <code>lib/roboj.jar</code> al proyecto y deja <code>roboj dev</code> abierto en una terminal.</p></section><p class="part">Ayuda</p><section id="problemas-comunes"><h2>Problemas comunes</h2><p><strong>Un texto no cambia cuando cambio el signal.</strong> Seguramente le falta la lambda: <code>new Text(() -&gt; "" + count.get())</code>. Mira <a href="#estado">Estado</a>.</p>
 <p><strong>Cambié un objeto y no pasó nada.</strong> El signal sigue teniendo el mismo objeto. Dale uno nuevo con <code>set</code>, o con <code>replace</code> en una lista.</p>
 <p><strong>"ListView: the key ... is repeated".</strong> Dos elementos dieron la misma clave. Usa un id en lugar del nombre.</p>
@@ -1982,7 +2060,7 @@ roboj remove gson</code></pre></div>
 <td>Corre las pruebas</td>
 </tr>
 <tr>
-<td><code>roboj add grupo:nombre</code></td>
+<td><code>roboj add grupo:nombre[:versión]</code></td>
 <td>Agrega o actualiza <a href="#librerias">una librería</a>, con lo que necesita</td>
 </tr>
 <tr>
@@ -1992,6 +2070,10 @@ roboj remove gson</code></pre></div>
 <tr>
 <td><code>roboj run android</code></td>
 <td>Instala la app en un teléfono o emulador</td>
+</tr>
+<tr>
+<td><code>roboj run iphone</code></td>
+<td>La instala en <a href="#en-un-telefono">tu iPhone</a></td>
 </tr>
 <tr>
 <td><code>roboj run ios</code></td>

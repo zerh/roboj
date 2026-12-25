@@ -1156,23 +1156,68 @@ Primero, comprueba que tu código solo usa lo que tienen los teléfonos:
 ```=
 ```
 
+Hay tres comandos para ver la app fuera del simulador de RoboJ:
+
+| | Dónde se abre | Qué necesita |
+|---|---|---|
+| `roboj run android` | Tu teléfono Android, o un emulador | Windows, macOS o Linux |
+| `roboj run iphone` | Tu iPhone o iPad | Una Mac con Xcode |
+| `roboj run ios` | El simulador de iPhone de Apple | Una Mac con Xcode |
+
+Instalan la app tal como está en ese momento. Cuando cambies el código, repite el comando: la recarga al guardar es solo de `roboj dev`.
+
 ### Android
 
-Instala [Android Studio](https://developer.android.com/studio), y abre un emulador o conecta un teléfono con la depuración USB activada. Luego:
+Instala [Android Studio](https://developer.android.com/studio). No tienes que abrirlo: RoboJ solo usa sus herramientas. Luego, en el teléfono, una sola vez:
+
+1. En *Ajustes > Información del teléfono*, toca 7 veces *Número de compilación*. Eso muestra las opciones de desarrollador.
+2. En *Ajustes > Sistema > Opciones para desarrolladores*, activa *Depuración por USB*. En algunas marcas estos menús tienen otros nombres.
+3. Conecta el teléfono con un cable y acepta lo que pregunta.
 
 ```=
 ```
 
-Funciona desde Windows, macOS y Linux, y el teléfono necesita Android 8 o posterior.
+Necesita Android 8 o posterior. Si hay un teléfono y un emulador a la vez, la app va al teléfono.
+
+**Sin cable**, desde Android 11 y en el mismo wifi: en las opciones de desarrollador, activa *Depuración inalámbrica* y toca *Vincular dispositivo con código*. Luego escribe lo que muestra el teléfono, con el `adb` que está en la carpeta `platform-tools` del SDK de Android:
+
+```=
+```
+
+Los dos números que van después de `:` son distintos: el segundo está en la pantalla principal de esa opción.
 
 ### iPhone
 
-Necesitas una Mac con Xcode. Esto compila la app y la abre en el simulador:
+Necesitas una Mac con Xcode y una cuenta de Apple. Una gratis alcanza para probar tus apps. Una sola vez:
+
+1. Abre Xcode, y en *Settings > Accounts* pulsa *+* e inicia sesión.
+2. Conecta el iPhone con el cable, desbloquéalo y toca *Confiar*.
+3. En el iPhone, activa *Ajustes > Privacidad y seguridad > Modo de desarrollador*. Se reinicia.
 
 ```=
 ```
 
-La primera vez tarda varios minutos, porque todo el código Java se compila para el procesador del iPhone.
+Antes de compilar, RoboJ revisa el teléfono y le pide la firma a Apple, sin abrir Xcode. Si falta algo, te dice qué es y cómo arreglarlo. La primera vez compila durante varios minutos, porque todo el código Java se convierte para el procesador del iPhone. Las siguientes son mucho más rápidas.
+
+Mientras la app está abierta, lo que escribe con `System.out.println` aparece en la terminal. `Ctrl + C` sale.
+
+- **La primera vez con una cuenta gratis**, el iPhone te pide que confíes en ti: *Ajustes > General > VPN y gestión de dispositivos*, tu cuenta, *Confiar*.
+- **Si la Mac pide su contraseña** para usar una clave llamada *Apple Development*, escríbela y elige *Permitir siempre*. Es `codesign`, el programa de Apple que firma.
+- **Si estás en más de un equipo**, RoboJ te los muestra y escribes cuál firma, en `roboj.properties`: `apple.team=ABCDE12345`.
+- **El `id` de la app tiene que ser tuyo.** Si otra persona ya lo registró, elige otro, con tu nombre o tu dominio.
+
+| | Cuenta gratis | Apple Developer Program |
+|---|---|---|
+| Probar la app en tu iPhone | Sí, durante 7 días. Luego repites el comando | Sí, durante un año |
+| Apps nuevas | 10 por semana | Sin límite |
+| Publicar en la App Store | No | Sí |
+
+### Simulador de iPhone
+
+```=
+```
+
+Abre la app en el simulador de Xcode, sin cuenta ni firma. No tiene cámara real, no vibra, y no muestra qué tan rápida es la app en un iPhone.
 
 Si no tienes una Mac, GitHub puede compilarla por ti. El [workflow](https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml) del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.
 
@@ -1204,7 +1249,7 @@ El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpre
 
 ## VS Code
 
-Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En *Terminal > Run Task* están *RoboJ: Android*, *RoboJ: iOS* y *RoboJ: check for phones*.
+Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En *Terminal > Run Task* están *RoboJ: Android*, *RoboJ: iPhone*, *RoboJ: iPhone simulator* y *RoboJ: check for phones*.
 
 Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto y deja `roboj dev` abierto en una terminal.
 
@@ -1238,9 +1283,10 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 | `roboj dev` | Abre el simulador |
 | `roboj check` | Busca errores y cosas que los teléfonos no tienen |
 | `roboj test` | Corre las pruebas |
-| `roboj add grupo:nombre` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
+| `roboj add grupo:nombre[:versión]` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
 | `roboj remove nombre` | La quita, con lo que vino con ella |
 | `roboj run android` | Instala la app en un teléfono o emulador |
+| `roboj run iphone` | La instala en [tu iPhone](#en-un-telefono) |
 | `roboj run ios` | La abre en el simulador de iPhone |
 | `roboj prepare android` | Solo genera el proyecto, sin compilar. También `ios` |
 | `roboj update` | Trae la última versión de RoboJ |

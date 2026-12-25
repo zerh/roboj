@@ -69,7 +69,8 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 
 ```bash
 roboj run android    # needs Android Studio or its SDK
-roboj run ios        # needs a Mac with Xcode
+roboj run iphone     # your iPhone; needs a Mac with Xcode
+roboj run ios        # the iPhone simulator
 ```
 
 Without a Mac, copy [the workflow](.github/workflows/roboj.yml): it builds both apps on GitHub and opens them in simulators.

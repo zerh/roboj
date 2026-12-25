@@ -98,6 +98,11 @@ jobs:
       - run: python3 tools/ci-ios-walk.py examples/shop/ios/src/main/java/roboj/ios/RobojView.java
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace
         working-directory: examples/shop/ios
+      - name: roboj run iphone says that there is none, and Xcode takes the project of the signature
+        run: |
+          ./roboj run iphone examples/shop 2>&1 | tee /dev/stderr | grep -q "There is no iPhone"
+          cp -r cli/res/roboj/signing /tmp/signing && cd /tmp/signing
+          xcrun xcodebuild -quiet -project Signing.xcodeproj -scheme Signing -configuration Debug -derivedDataPath out -destination generic/platform=iOS PRODUCT_BUNDLE_IDENTIFIER=app.roboj.test CODE_SIGNING_ALLOWED=NO build
       - name: Open the app on an iPhone simulator
         run: bash tools/ci-ios.sh
       - name: Check the data services on the other versions of iOS

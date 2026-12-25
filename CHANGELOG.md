@@ -2,6 +2,17 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.11.0] - 2026-12-25
+
+### Added
+
+- `roboj run iphone` installs the app on your iPhone or iPad and opens it. Before building, it looks at the phone and gets the signature from Apple, also with a free account, without opening Xcode. If something is missing, it says what to do.
+- `apple.team`, in `roboj.properties`, says which team signs the app, for those who are in more than one.
+
+### Changed
+
+- `roboj run android` with several devices installs the app in the phone, and not in the emulators. If there is none, or it has not accepted the computer yet, it says so before building.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added
