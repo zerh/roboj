@@ -1,6 +1,8 @@
-"""Generates docs/ (English) and docs/es/ (Spanish). Usage: pip install markdown && python3 tools/site/build.py"""
+"""Generates docs/ (English) and docs/es/ (Spanish). Usage: pip install markdown pillow && python3 tools/site/build.py"""
 import html, pathlib, re, unicodedata
 import markdown
+from PIL import Image
+import pieces
 
 HERE = pathlib.Path(__file__).parent
 DOCS = HERE.parent.parent / 'docs'
@@ -45,7 +47,7 @@ T = {
         end='Make your first app', endp='Four lines from here to a phone on your screen.', full='Read the guide',
         status='RoboJ is experimental: every change is opened on an iPhone simulator and an Android emulator, but it still needs testing on many real phones.',
         foot='MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.',
-        guideh='Guide', contents='Contents', shut='Close', result='What this code shows', search='Search', app='my-app'),
+        guideh='Guide', parts='Components', more='More about {}', others='Other components', contents='Contents', shut='Close', result='What this code shows', search='Search', app='my-app'),
     'es': dict(
         title='RoboJ: apps para iOS y Android en Java',
         description='Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.',
@@ -75,7 +77,7 @@ T = {
         end='Haz tu primera app', endp='Cuatro líneas entre tú y un teléfono en tu pantalla.', full='Leer la guía',
         status='RoboJ es experimental: cada cambio se abre en un simulador de iPhone y un emulador de Android, pero falta probarlo en muchos teléfonos reales.',
         foot='Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.',
-        guideh='Guía', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
+        guideh='Guía', parts='Componentes', more='Ver más sobre {}', others='Otros componentes', contents='Contenido', shut='Cerrar', result='Lo que muestra este código', search='Buscar', app='mi-app'),
 }
 
 EXAMPLES = {
@@ -89,8 +91,8 @@ EXAMPLES = {
                  es=('Chat', 'Burbujas a cada lado y el campo abajo. El teclado lo sube solo.', 'La lista tiene <code>grow()</code>, así que toma todo el espacio que deja la fila de abajo. <code>max-width</code> evita que las burbujas toquen los dos bordes.')),
     'signin': dict(en=('Sign in', 'Everything centered, and a button that waits until there is something to send.', 'Written with its name, <code>TextField</code> changes every field of the app. <code>enabled</code> follows the signals.'),
                    es=('Inicio de sesión', 'Todo centrado, y un botón que espera hasta que haya algo que enviar.', 'Escrito con su nombre, <code>TextField</code> cambia todos los campos de la app. <code>enabled</code> sigue a los signals.')),
-    'profile': dict(en=('Profile', 'A cover, a round photo between the two halves, and the numbers in a row.', 'A negative <code>margin</code> puts one thing on top of another. For a real photo, use an <code>Image</code> with the same <code>.photo</code>.'),
-                    es=('Perfil', 'Una portada, una foto redonda entre las dos mitades y los números en fila.', 'Un <code>margin</code> negativo pone una cosa encima de otra. Para una foto de verdad, usa un <code>Image</code> con la misma <code>.photo</code>.')),
+    'profile': dict(en=('Profile', 'A cover, a round photo between the two halves, and the numbers in a row.', 'A negative <code>margin</code> puts one component over another. For a real photo, use an <code>Image</code> with the same <code>.photo</code>.'),
+                    es=('Perfil', 'Una portada, una foto redonda entre las dos mitades y los números en fila.', 'Un <code>margin</code> negativo pone un componente encima de otro. Para una foto real, usa un <code>Image</code> con la misma <code>.photo</code>.')),
     'prices': dict(en=('Plans and prices', 'Tap one to choose it, and the button says which.', '<code>addClass("chosen", () -> ...)</code> puts the class on and takes it off by itself. <code>spring</code> gives it a small bounce.'),
                    es=('Planes y precios', 'Toca uno para elegirlo, y el botón dice cuál.', '<code>addClass("chosen", () -> ...)</code> pone y quita la clase por su cuenta. <code>spring</code> le da un pequeño rebote.')),
     'summary': dict(en=('Summary of the day', 'One big number and four small ones.', 'The two cards of each row have <code>grow()</code>, so they share the width. The same color with 15% opacity makes the background of each icon.'),
@@ -103,8 +105,8 @@ EXAMPLES = {
                    es=('Reproductor de música', 'Una portada, una barra que sigue la canción y sus botones. Sigue sonando con el teléfono bloqueado.', 'El estado del <code>Player</code> son signals: la barra y el botón lo siguen sin código extra.')),
     'floating': dict(en=('Floating button', 'Round buttons above, and one that stays over the list.', '<code>Stack</code> puts the button over the list, and <code>Place</code> says in which corner. The list has <code>padding</code> at the end, so the last note is never hidden.'),
                      es=('Botón flotante', 'Botones redondos arriba, y uno que se queda sobre la lista.', '<code>Stack</code> pone el botón sobre la lista, y <code>Place</code> dice en qué esquina. La lista tiene <code>padding</code> al final, así la última nota nunca queda tapada.')),
-    'motion': dict(en=('Animations', 'A heartbeat, someone writing, syncing, a bell and content that is loading.', 'Each one is a <code>@keyframes</code> of one line. If the person asked for less motion on their phone, they do not play.'),
-                   es=('Animaciones', 'Un latido, alguien escribiendo, sincronizar, una campana y contenido que está cargando.', 'Cada una es un <code>@keyframes</code> de una línea. Si la persona pidió menos movimiento en su teléfono, no se reproducen.')),
+    'motion': dict(en=('Animations', 'A heartbeat, someone writing, syncing, a bell and content that is loading.', 'Each one is a <code>@keyframes</code> of one line. If the user turned on reduced motion on the phone, they do not play.'),
+                   es=('Animaciones', 'Un latido, alguien escribiendo, sincronizar, una campana y contenido que está cargando.', 'Cada una es un <code>@keyframes</code> de una línea. Si el usuario activó la reducción de movimiento en su teléfono, no se reproducen.')),
 }
 
 PERMISSIONS = {
@@ -162,12 +164,12 @@ def block(code, language):
     return f'<div class="block"><pre tabindex="0"><code>{paint(code, language)}</code></pre></div>'
 
 
-def page(lang, name, body, depth):
+def page(lang, name, body, depth, title=None):
     t, up = T[lang], '../' * depth
     here = '' if name == 'home' else name + '/'
     en, es = up + here, up + 'es/' + here
     home = up + ('es/' if lang == 'es' else '')
-    title = t['title'] if name == 'home' else f"{t['guideh' if name == 'guide' else 'examples']} · RoboJ"
+    title = f'{title} · RoboJ' if title else t['title'] if name == 'home' else f"{t['guideh' if name == 'guide' else 'examples']} · RoboJ"
     current = lambda on: ' aria-current="page"' if on else ''
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -185,10 +187,10 @@ def page(lang, name, body, depth):
 <link rel="icon" href="{up}assets/icon.svg">
 <link rel="stylesheet" href="{up}assets/style.css">
 </head>
-<body data-copy="{t['copy']}" class="{name}">
+<body data-copy="{t['copy']}" class="{'guide' if name.startswith('components/') else name}">
 <header class="bar"><nav>
   <a class="brand" href="{home or './'}">{MARK}RoboJ</a>
-  <a href="{home}guide/"{current(name == 'guide')}>{t['guide']}</a>
+  <a href="{home}guide/"{current(name == 'guide' or name.startswith('components/'))}>{t['guide']}</a>
   <a href="{home}examples/"{current(name == 'examples')}>{t['examples']}</a>
   <a class="code" href="{REPO}">GitHub</a>
   <span class="lang"><a href="{en or './'}" lang="en" hreflang="en"{current(lang == 'en')}>EN</a><a href="{es}" lang="es" hreflang="es"{current(lang == 'es')}>ES</a></span>
@@ -208,11 +210,14 @@ def words(text, lang):
 def files(key, main, lang, java=None):
     """A code panel with two files: the screen and its styles."""
     source = lambda f: words((HERE / 'samples' / key / f).read_text(), lang).rstrip('\n')
-    java = java or paint(source(main + '.java'), 'java')
-    tab = lambda i, name: f'<button role="tab" id="{key}-t{i}" aria-controls="{key}-f{i}" aria-selected="{str(i == 0).lower()}" tabindex="{-i}">{name}</button>'
-    pane = lambda i, code: f'<div class="block" role="tabpanel" id="{key}-f{i}" aria-labelledby="{key}-t{i}"{" hidden" if i else ""}><pre tabindex="0"><code>{code}</code></pre></div>'
-    return (f'<div class="files"><div class="names" role="tablist">{tab(0, main + ".java")}{tab(1, "styles.css")}</div>'
-            f'{pane(0, java)}{pane(1, paint(source("styles.css"), "css"))}</div>')
+    return panel(key, [(main + '.java', java or paint(source(main + '.java'), 'java')), ('styles.css', paint(source('styles.css'), 'css'))])
+
+
+def panel(key, codes):
+    """Files with a tab for each one."""
+    tabs = ''.join(f'<button role="tab" id="{key}-t{i}" aria-controls="{key}-f{i}" aria-selected="{str(i == 0).lower()}" tabindex="{-i}">{name}</button>' for i, (name, _) in enumerate(codes))
+    panes = ''.join(f'<div class="block" role="tabpanel" id="{key}-f{i}" aria-labelledby="{key}-t{i}"{" hidden" if i else ""}><pre tabindex="0"><code>{code}</code></pre></div>' for i, (_, code) in enumerate(codes))
+    return f'<div class="files"><div class="names" role="tablist">{tabs}</div>{panes}</div>'
 
 
 def typed(lang):
@@ -314,20 +319,111 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if not unicodedata.combining(c))).strip('-')
 
 
-FENCE = re.compile(r'^```([\w=]*)\n(.*?)^```$', re.S | re.M)
+FENCE = pieces.FENCE
 
 
-def guide_source(lang):
-    """The guide's text. The code is written once, in English; ```= in another language takes the block in the same place."""
-    english = (HERE / 'guide.en.md').read_text()
+def read(name, lang):
+    """A text of the site. The code is written once, in English; ```= in another language takes the block in the same place."""
+    english = (HERE / f'{name}.en.md').read_text()
     if lang == 'en':
         return words(english, lang)
     blocks = [m.group() for m in FENCE.finditer(english)]
-    text = (HERE / f'guide.{lang}.md').read_text()
+    text = (HERE / f'{name}.{lang}.md').read_text()
     mine = FENCE.findall(text)
-    assert len(mine) == len(blocks), f'guide.{lang}.md has {len(mine)} blocks and the English one {len(blocks)}'
+    assert len(mine) == len(blocks), f'{name}.{lang}.md has {len(mine)} blocks and the English one {len(blocks)}'
     left = iter(blocks)
     return words(FENCE.sub(lambda m: (lambda b: b if m.group(1) == '=' else m.group())(next(left)), text), lang)
+
+
+def split(text, titles):
+    """The parts that begin with a title. A # that opens a line of code is not one."""
+    text = FENCE.sub(lambda m: re.sub(r'^#', '\0#', m.group(), flags=re.M), text)
+    return [p for p in re.split(rf'^(?={titles} )', text, flags=re.M) if p.strip()]
+
+
+def render(text, lang, root):
+    """From markdown to HTML. {root} goes from this page to the first one of its language."""
+    up, blocks = root + ('../' if lang == 'es' else ''), []
+
+    def keep(m):
+        kind, code = m.group(4), (m.group(2) or m.group(5) or '').rstrip('\n').replace('\0', '')
+        if m.group(1):
+            blocks.append(piece(m.group(1).removeprefix('piece_'), code, (m.group(3) or '').replace('\0', ''), lang, up))
+        else:
+            blocks.append(sample(code, lang) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind))
+        return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
+    body = markdown.markdown(pieces.WITH_STYLES.sub(keep, text), extensions=['tables'])
+    body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)
+    return body.replace('href="/', f'href="{root}')
+
+
+def piece(name, java, css, lang, up):
+    """A few lines of code under the picture of what they show."""
+    shot = f'{up}assets/shots/piece-{name}-{lang}'
+    w, h = Image.open(DOCS / f'assets/shots/piece-{name}-{lang}.webp').size
+    codes = [('Java', paint(java, 'java'))] + ([('styles.css', paint(css.rstrip('\n'), 'css'))] if css else [])
+    return (f'<div class="piece"><picture><source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
+            f'<img src="{shot}.webp" width="{w}" height="{h}" loading="lazy" alt="{T[lang]["result"]}"></picture>{panel('piece-' + name, codes)}</div>')
+
+
+class Part:
+    """One of the components: what goes in the guide, and the rest, which has a page of its own."""
+    def __init__(self, text, key):
+        head, body = text.lstrip('# ').split('\n', 1)
+        self.name, self.about = head.split(' | ')
+        self.short, _, self.long = body.partition('<!-- page -->')
+        self.key = key
+
+
+def components(lang):
+    """The components in groups: [(group, [Part])]. Their keys are the English names, so links are the same in both languages."""
+    keys = iter([slug(p.lstrip('# ').split(' | ')[0]) for p in split(read('components', 'en'), '##?') if p.startswith('## ')])
+    groups = []
+    for text in split(read('components', lang), '##?'):
+        if text.startswith('# '):
+            groups.append((text.lstrip('# ').strip(), []))
+        else:
+            groups[-1][1].append(Part(text, next(keys)))
+    return groups
+
+
+def linked(text, lang, root, inside):
+    """[ListView](@listview) goes to its page, or to its place in the guide; (#lists) to a section of the guide."""
+    pages = {p.key for _, parts in components(lang) for p in parts if p.long}
+    guide = '' if inside else f'{root}guide/'
+    here = slug(T[lang]['parts'])
+
+    def to(m):
+        key, anchor = m.group(1), m.group(2) or ''
+        assert key in KEYS, key
+        return f']({root}components/{key}/{anchor})' if key in pages and (anchor or not inside) else f']({guide}#{here}-{key})'
+    return re.sub(r'\]\(@([\w-]+)(#[\w-]+)?\)', to, text if inside else text.replace('](#', f']({guide}#'))
+
+
+def shelf(lang):
+    """All the components of the guide, closed."""
+    t, out = T[lang], []
+    for group, parts in components(lang):
+        rows = []
+        for p in parts:
+            more = f'<p><a href="../components/{p.key}/">{t["more"].format(p.name)}</a></p>' if p.long else ''
+            name = re.sub(r'\b[A-Z]\w+', lambda m: f'<code>{m.group()}</code>', p.name)
+            rows.append(f'<details id="{slug(t["parts"])}-{p.key}"><summary><b>{name}</b> <span>{p.about}</span></summary><div>{render(linked(p.short, lang, "../", True), lang, "../")}{more}</div></details>')
+        out.append(f'<h3>{group}</h3><div class="shelf">{"".join(rows)}</div>')
+    return ''.join(out)
+
+
+def component(p, lang):
+    """The page of a component that has a lot to tell."""
+    t, root = T[lang], '../../'
+    body = render(linked(p.short + p.long, lang, root, False), lang, root)
+    body = re.sub(r'<h3>(.*?)</h3>', lambda m: f'<h2 id="{slug(m.group(1))}">{m.group(1)}</h2>', body)
+    others = ''.join(f'<a href="../{o.key}/">{o.name}</a>' for _, parts in components(lang) for o in parts if o.long and o.key != p.key)
+    return f'''<main class="wrap docs single"><article>
+<p class="up"><a href="{root}guide/#{slug(t['parts'])}">{t['parts']}</a></p>
+<h1>{p.name}</h1><p class="lead">{p.about}.</p>{body}
+<nav class="others" aria-label="{t['others']}"><b>{t['others']}</b>{others}</nav>
+</article></main>'''
 
 
 def sample(name, lang):
@@ -369,26 +465,15 @@ def examples(lang):
 def guide(lang):
     t = T[lang]
     links, sections = [], []
-    # A # that opens a line of code is not a title.
-    source = FENCE.sub(lambda m: re.sub(r'^#', '\0#', m.group(), flags=re.M), guide_source(lang))
-    for part in re.split(r'^(?=##? )', source, flags=re.M):
-        if not part.strip():
-            continue
+    for part in split(read('guide', lang), '##?'):
         title, text = part.lstrip('# ').split('\n', 1)
         if part.startswith('# '):
             links.append(f'<b>{title}</b>')
             sections.append(f'<p class="part">{title}</p>')
             continue
-        blocks = []
-
-        def keep(m):
-            code = m.group(2).rstrip('\n').replace('\0', '')
-            blocks.append(sample(code, lang) if m.group(1) == 'sample' else before(code, lang) if m.group(1) == 'before' else block(code, m.group(1)))
-            return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
-        text = FENCE.sub(keep, text)
-        body = markdown.markdown(text, extensions=['tables'])
+        body = render(linked(text, lang, '../', True), lang, '../')
         body = re.sub(r'<h3>(.*?)</h3>', lambda m: f'<h3 id="{slug(title)}-{slug(m.group(1))}">{m.group(1)}</h3>', body)
-        body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)
+        body = body.replace('<p>COMPONENTS</p>', shelf(lang))
         links.append(f'<a href="#{slug(title)}">{title}</a>')
         sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{body}</section>')
     return f'''<main class="wrap docs">
@@ -398,12 +483,16 @@ def guide(lang):
 </main>'''
 
 
+KEYS = {p.key for _, parts in components('en') for p in parts}
 for lang in T:
     root = DOCS if lang == 'en' else DOCS / 'es'
     base = 0 if lang == 'en' else 1
     (root / 'guide').mkdir(parents=True, exist_ok=True)
     (root / 'index.html').write_text(page(lang, 'home', home(lang), base))
     (root / 'guide/index.html').write_text(page(lang, 'guide', guide(lang), base + 1))
+    for p in (p for _, parts in components(lang) for p in parts if p.long):
+        (root / 'components' / p.key).mkdir(parents=True, exist_ok=True)
+        (root / 'components' / p.key / 'index.html').write_text(page(lang, f'components/{p.key}', component(p, lang), base + 2, p.name))
     (root / 'examples').mkdir(exist_ok=True)
     (root / 'examples/index.html').write_text(page(lang, 'examples', examples(lang), base + 1))
 (DOCS / 'assets/icon.svg').write_text(MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))

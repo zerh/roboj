@@ -638,27 +638,13 @@ Return it from `start()` instead of a screen. `ProductsScreen::new` means "creat
 gallery
 ```
 
-| | |
-|---|---|
-| `Text(text)` | `maxLines(2)` cuts with an ellipsis |
-| `Button(text, action)` | Also `Button(Icon.PLUS, text, action)`, or only the icon |
-| `Row(...)`, `Column(...)` | Side by side, or stacked |
-| `Stack(base)` | Puts others on top with `.over(component, Place.CENTER)` |
-| `ScrollView(...)` | Scrolls when the content does not fit |
-| `ScrollRow(...)` | Scrolls to the sides |
-| `ListView(items, key, row)` | Long lists |
-| `Image(source, description)` | A file in `res/`, a URL, or a photo |
-| `IconView(Icon.HEART)` | One of the built-in icons |
-| `TextField(hint)`, `TextArea(hint)` | One line, or several |
-| `Select(hint, options)` | Choose from a list |
-| `DatePicker(hint)` | Calendar |
-| `TimePicker(hint)` | Hour and minutes |
-| `Slider(min, max)` | A number, or a range |
-| `Checkbox(label)`, `Switch(label)` | On or off |
-| `ProgressBar(() -> 0.4)`, `Spinner()` | Progress, and waiting |
-| `Dynamic(() -> component)` | Swaps its content when a signal changes |
-| `Drawing((canvas, w, h) -> ...)` | Whatever you want to draw |
-| `Divider()` | A line |
+Tap one to see an example.
+
+COMPONENTS
+
+There are also [maps](#maps), [video](#video) and [dialogs](#dialogs), and you can create [your own](#your-own-components).
+
+### What they have in common
 
 All of them accept these methods, which return the component so you can chain them:
 
@@ -673,8 +659,6 @@ new Row()
     .grow()                                      // {takes the free space|toma el espacio libre}
     .label("{Remove item|Quitar}");              // {for screen readers|para lectores de pantalla}
 ```
-
-Your editor shows every icon when you type `Icon.`. They come from [Lucide](https://lucide.dev).
 
 ## Lists
 
@@ -709,53 +693,7 @@ A row is created again only when its item changes. If something in it depends on
 
 For an empty list, add a message with `visible(() -> products.get().isEmpty())`, as in [your first app](#your-first-app).
 
-### Swipe a row
-
-A row can do something when it is swiped to each side. It takes the same as a button: an icon, a text and what to do with that element.
-
-```java
-new ListView<>(messages, m -> m, m -> new Text(m).addClass("card"))
-    .onSwipeLeft(Icon.TRASH, "{Delete|Borrar}", m -> {
-        int at = messages.get().indexOf(m);
-        messages.remove(m);
-        toast("{Deleted|Borrado}", "{Undo|Deshacer}", () -> messages.add(at, m));
-    })
-    .onSwipeRight(Icon.SAVE, "{Archive|Archivar}", m -> archive(m));
-```
-
-Past the middle, or with a quick movement, the row leaves and your action runs. If the action takes the element out of the list, the rest close the gap. If not, the row comes back to its place.
-
-It is easy to swipe by accident, so when deleting, offer to undo it, as in the example. Also provide another way to do the same, such as a button in the detail screen, because not all users discover the gesture. For screen readers it is also an action with its name.
-
-The colors are `.swipe-left` and `.swipe-right` in `styles.css`. To show something else under the row, give it a component of your own instead of the icon and the text. It has the size of the row, and it is seen but not tapped:
-
-```java
-new ListView<>(products, Product::id, p -> new Text(p.name()).addClass("card"))
-    .onSwipeRight(p -> new Text("{Add|Agregar} " + p.name()).addClass("add"), p -> cart.add(p.name()));
-```
-
-### Sideways
-
-`ScrollRow` is a row that scrolls to the sides: categories, photos of a product or cards.
-
-```java
-new ScrollRow(new Image("one.jpg", "{Front|Frente}"), new Image("two.jpg", "{Back|Atrás}"))
-    .snap()
-    .style("gap: 12; padding: 0 16");
-```
-
-With `snap()` it always stops at the beginning of one. A `width` of 80% leaves part of the next one in sight, which shows that there is more content. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ detects the direction of the gesture.
-
-### Pull to refresh
-
-```java
-new ListView<>(products, Product::id, p -> new Text(p.name()))
-    .onRefresh(done -> Http.get("https://api.example.com/products",
-        body -> { products.set(parse(body)); done.run(); },
-        error -> { toast("{No connection|Sin conexión}"); done.run(); }));
-```
-
-Pulling down from the top runs your lambda, and the circle turns until you run `done`. Run it after an error too. If it is not called, the circle stops by itself after 30 seconds and a notice appears in the console. It also works in a `ScrollView`, and in tests it is `app.refresh()`.
+A list also has actions when [a row is swiped](@listview#swipe-a-row), [refreshes when pulled down](@listview#pull-to-refresh) and can have [section titles](@listview#with-section-titles).
 
 ## Forms
 
@@ -780,27 +718,6 @@ Useful details:
 - Fields always hold text. To get a number, use `Integer.parseInt(text)` and handle the case of a text that is not a number.
 
 On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a `ScrollView`.
-
-### Numbers and times
-
-`Slider` chooses a number by moving the finger, and with two signals it chooses a range:
-
-```java
-new Slider(0, 100).step(5).bindWhole(volume);
-
-new Slider(0, 500).step(10).bindWhole(from, to)
-    .show(v -> "$" + (int) v)          // {written over each thumb|escrito encima de cada punto}
-    .onRelease(() -> search());        // {when the finger leaves|cuando se levanta el dedo}
-```
-
-`bindWhole` is for a `Signal<Integer>`, and `bind` for a `Signal<Double>`. The signal changes while the finger moves, so leave what is expensive, such as asking a server, for `onRelease`.
-
-`TimePicker` is the `DatePicker` of hours. It uses 12 or 24 hours like the phone, and `every(15)` says which minutes can be chosen:
-
-```java
-Signal<LocalTime> at = signal(LocalTime.of(19, 30));
-Component time = new TimePicker("{Time|Hora}").every(15).bind(at);
-```
 
 ## Changing content
 
@@ -853,32 +770,6 @@ A short message at the bottom is `toast("...")`. It can have a button, and then 
 ```java
 toast("{Order sent|Pedido enviado}", "{Undo|Deshacer}", () -> cancelOrder());
 ```
-
-## Images
-
-```java
-new Image("logo.png", "{Logo|Logo}");                                 // {a file in res/|un archivo de res/}
-new Image("https://example.com/store.jpg", "{Our store|La tienda}");  // {from the internet|de internet}
-new Image(photo, "{Profile photo|Foto de perfil}");                   // {a Signal<Photo>|un Signal<Photo>}
-```
-
-The second text describes the image for screen readers.
-
-If you set only `width` or only `height`, it keeps its proportions. If you set both, `object-fit: cover` fills the space and crops what is left over, and `contain` shows the whole image.
-
-Images from the internet load in the background, and the most recent ones stay in memory.
-
-## Drawing
-
-When no component does what you need, draw it. `Drawing` gives you a canvas and its size.
-
-```sample
-drawing
-```
-
-The outer lambda reads the signals and the inner one draws, so the chart redraws when `days` changes. If the drawing is always the same, the inner one is enough: `new Drawing((canvas, w, h) -> ...)`.
-
-The canvas has rectangles, circles, lines, arcs, text, images and paths. Colors are written `0xAARRGGBB`: opacity, red, green and blue.
 
 ## Your own components
 

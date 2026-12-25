@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="Dynamic · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/dynamic/">
+<link rel="alternate" hreflang="es" href="../../../es/components/dynamic/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/dynamic/" lang="en" hreflang="en">EN</a><a href="../../../es/components/dynamic/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs single"><article>
+<p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Dynamic</h1><p class="lead">Cambia su contenido según el estado.</p><div class="piece"><picture><source srcset="../../../assets/shots/piece-dynamic-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dynamic-es.webp" width="786" height="142" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic-t0" aria-controls="piece-dynamic-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dynamic-f0" aria-labelledby="piece-dynamic-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">false</span>);
+add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; loading.get()
+    ? <span class="kw">new</span> <span class="type">Spinner</span>()
+    : <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Cargar de nuevo"</span>, () -&gt; loading.set(<span class="kw">true</span>))));</code></pre></div></div></div>
+<p>Ejecuta la lambda de nuevo cuando cambia un signal que lee, y reemplaza lo que mostraba. Para mostrar u ocultar algo que siempre existe, basta con <code>visible(...)</code>. <a href="../../guide/#contenido-que-cambia">Contenido que cambia</a> los compara.</p>
+<h2 id="cargar-fallar-y-mostrar">Cargar, fallar y mostrar</h2>
+<p>Describe los estados con un tipo <code>sealed</code>. Java exige entonces dibujarlos todos, y no es posible mostrar los datos y el error a la vez:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Loading</span>() <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Failed</span>(<span class="type">String</span> reason) <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Ready</span>(<span class="type">List</span>&lt;<span class="type">String</span>&gt; names) <span class="kw">implements</span> <span class="type">State</span> {}
+
+<span class="kw">class</span> <span class="type">TeamScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">State</span>&gt; state = signal(<span class="kw">new</span> <span class="type">Loading</span>());
+
+    <span class="type">TeamScreen</span>() {
+        title(<span class="str">"Equipo"</span>);
+        add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">switch</span> (state.get()) {
+            <span class="kw">case</span> <span class="type">Loading</span>() -&gt; <span class="kw">new</span> <span class="type">Spinner</span>();
+            <span class="kw">case</span> <span class="type">Failed</span>(<span class="kw">var</span> reason) -&gt; <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(reason), <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Reintentar"</span>, this::load));
+            <span class="kw">case</span> <span class="type">Ready</span>(<span class="kw">var</span> names) -&gt; <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(() -&gt; names, n -&gt; n, n -&gt; <span class="kw">new</span> <span class="type">Text</span>(n));
+        }).grow());
+        load();
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> load() {
+        state.set(<span class="kw">new</span> <span class="type">Loading</span>());
+        <span class="type">Http</span>.get(<span class="str">"https://api.example.com/team"</span>, body -&gt; state.set(<span class="kw">new</span> <span class="type">Ready</span>(<span class="type">List</span>.of(body.split(<span class="str">"\n"</span>)))), error -&gt; state.set(<span class="kw">new</span> <span class="type">Failed</span>(<span class="str">"Sin conexión"</span>)));
+    }
+}</code></pre></div>
+<p>El <code>grow()</code> le da el espacio libre al <code>Dynamic</code>, que la lista necesita para desplazarse.</p>
+<h2 id="un-formulario-por-pasos">Un formulario por pasos</h2>
+<div class="piece"><picture><source srcset="../../../assets/shots/piece-dynamic_steps-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-dynamic_steps-es.webp" width="786" height="318" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic_steps-t0" aria-controls="piece-dynamic_steps-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-dynamic_steps-t1" aria-controls="piece-dynamic_steps-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f0" aria-labelledby="piece-dynamic_steps-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; step = signal(1);
+<span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), address = signal(<span class="str">""</span>);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Paso "</span> + step.get() + <span class="str">" de 2"</span>).addClass(<span class="str">"step"</span>),
+    <span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; step.get() == 1
+        ? <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Nombre"</span>).bind(name)
+        : <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Dirección"</span>).bind(address)),
+    <span class="kw">new</span> <span class="type">Row</span>(
+        <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Atrás"</span>, () -&gt; step.set(1)).addClass(<span class="str">"secondary"</span>).enabled(() -&gt; step.get() == 2),
+        <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Siguiente"</span>, () -&gt; step.set(2)).enabled(() -&gt; step.get() == 1).grow()
+    )
+);</code></pre></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f1" aria-labelledby="piece-dynamic_steps-t1" hidden><pre tabindex="0"><code><span class="type">.step</span> { color: var(<span class="kw">--muted</span>); font-size: 14; }</code></pre></div></div></div>
+<p>Los signals están fuera del <code>Dynamic</code>. Al volver atrás, el campo se crea de nuevo, pero lo escrito sigue ahí. Si se crearan dentro, empezarían vacíos cada vez.</p>
+<h2 id="leer-solo-lo-que-decide">Leer solo lo que decide</h2>
+<p>Todo lo que la lambda lee directamente hace que se ejecute de nuevo. Si solo cambia un texto, lee ese signal en una lambda interior, para que lo demás quede como está:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Hola, "</span> + name.get()));        <span class="note">// crea todo de nuevo con cada letra</span>
+<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; open.get() ? <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Hola, "</span> + name.get()) : <span class="kw">null</span>);  <span class="note">// solo cuando se abre</span></code></pre></div>
+<p>Devolver <code>null</code> no muestra nada.</p>
+<h2 id="cuando-usar-otra-cosa">Cuándo usar otra cosa</h2>
+<ul>
+<li>Para mostrar u ocultar, <code>visible(...)</code>. Conserva lo que tenía el componente y acepta una animación: <code>visible(open, Motion.FADE)</code>.</li>
+<li>Para una lista de datos, un <a href="../../components/listview/"><code>ListView</code></a>, que solo crea las filas que cambian.</li>
+</ul>
+<nav class="others" aria-label="Otros componentes"><b>Otros componentes</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a></nav>
+</article></main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

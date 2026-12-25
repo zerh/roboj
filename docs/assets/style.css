@@ -293,3 +293,31 @@ footer .wrap { padding: 28px 0 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .docs h3 { scroll-margin-top: 28px; }
+
+/* Components: a closed list in the guide, and a page for the ones with more to tell */
+.shelf { border-top: 1px solid var(--line); }
+.shelf details { border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+.shelf summary { display: flex; align-items: baseline; gap: 4px 16px; padding: 13px 34px 13px 0; cursor: pointer; list-style: none; position: relative; }
+.shelf summary::-webkit-details-marker { display: none; }
+.shelf summary b { font-weight: 400; flex: 0 0 250px; }
+.shelf summary b code { font-weight: 600; color: var(--link); }
+.shelf summary span { color: var(--soft); font-size: 15.5px; }
+.shelf summary::after { content: ""; position: absolute; right: 8px; top: 20px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 160ms var(--out); }
+.shelf [open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.shelf summary:hover span, .shelf [open] > summary span { color: var(--ink); }
+.shelf details > div { padding: 6px 0 16px; }
+.piece { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 8px 0 24px; }
+.piece picture { display: block; background: #f5f7fa; border-bottom: 1px solid var(--line); }
+.piece img { width: min(100%, 393px); height: auto; margin: 0 auto; }
+.piece .files { border-radius: 0; }
+.docs .piece pre { margin: 0; }
+.docs.single { display: block; max-width: 800px; }
+.single .up { margin: 0 0 8px; font-size: 15px; }
+.docs article .lead { font-size: 1.15rem; color: var(--soft); margin: 14px 0 28px; }
+.single h2 { margin: 56px 0 12px; }
+.others { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
+.others b { font-weight: 600; flex-basis: 100%; }
+@media (prefers-color-scheme: dark) { .piece picture { background: #101721; } }
+@media (max-width: 560px) { .shelf summary { flex-direction: column; } .shelf summary b { flex: none; } }
+.shelf + p { margin-top: 28px; }
+.docs td code { overflow-wrap: anywhere; }

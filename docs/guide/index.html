@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -864,6 +864,13 @@ simulator.location=18.48,-69.93</code></pre></div>
     }
 }</code></pre></div><div class="block" role="tabpanel" id="gallery-f1" aria-labelledby="gallery-t1" hidden><pre tabindex="0"><code><span class="type">.page</span> { padding: 12 16; gap: 16; }
 <span class="type">Row</span>   { gap: 12; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/gallery-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/gallery-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>Tap one to see an example.</p>
+<h3>Text and buttons</h3><div class="shelf"><details id="components-text"><summary><b><code>Text</code></b> <span>Shows text of one or several lines</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-text-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-text-en.webp" width="786" height="300" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-text-t0" aria-controls="piece-text-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-text-t1" aria-controls="piece-text-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-text-f0" aria-labelledby="piece-text-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Fresh coffee"</span>).addClass(<span class="str">"title"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Roasted this week in small batches, and delivered to your door."</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"A long description that only takes one line of the screen"</span>).maxLines(1)
+);</code></pre></div><div class="block" role="tabpanel" id="piece-text-f1" aria-labelledby="piece-text-t1" hidden><pre tabindex="0"><code><span class="type">.title</span> { font-size: 24; font-weight: 700; }</code></pre></div></div></div>
+<p>If the text can change, write it as a lambda: <code>new Text(() -&gt; "Total: " + total.get())</code>.</p>
 <table>
 <thead>
 <tr>
@@ -873,83 +880,236 @@ simulator.location=18.48,-69.93</code></pre></div>
 </thead>
 <tbody>
 <tr>
-<td><code>Text(text)</code></td>
-<td><code>maxLines(2)</code> cuts with an ellipsis</td>
+<td><code>maxLines(2)</code></td>
+<td>Cuts with an ellipsis after that many lines</td>
 </tr>
 <tr>
-<td><code>Button(text, action)</code></td>
-<td>Also <code>Button(Icon.PLUS, text, action)</code>, or only the icon</td>
+<td><code>font-size</code> <code>font-weight</code> <code>line-height</code></td>
+<td>Size, thickness and space between lines</td>
 </tr>
 <tr>
-<td><code>Row(...)</code>, <code>Column(...)</code></td>
-<td>Side by side, or stacked</td>
+<td><code>text-align</code> <code>text-decoration</code></td>
+<td>Alignment, underline and line-through</td>
+</tr>
+</tbody>
+</table></div></details><details id="components-button"><summary><b><code>Button</code></b> <span>Runs an action when it is tapped</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-button-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-button-en.webp" width="786" height="323" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button-t0" aria-controls="piece-button-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button-f0" aria-labelledby="piece-button-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; cups = signal(2);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; cups.get() + <span class="str">" cups"</span>),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, <span class="str">"Add one"</span>, () -&gt; cups.update(n -&gt; n + 1)),
+    <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Start over"</span>, () -&gt; cups.set(0)).addClass(<span class="str">"secondary"</span>)
+);</code></pre></div></div></div>
+<p>It accepts a text, an icon with text, or only an icon. With only an icon, describe it with <code>label(...)</code> for screen readers.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addClass("secondary")</code></td>
+<td>Without a background, for the less important action</td>
 </tr>
 <tr>
-<td><code>Stack(base)</code></td>
-<td>Puts others on top with <code>.over(component, Place.CENTER)</code></td>
+<td><code>addClass("danger")</code></td>
+<td>Red, for deleting</td>
 </tr>
 <tr>
-<td><code>ScrollView(...)</code></td>
-<td>Scrolls when the content does not fit</td>
+<td><code>enabled(() -&gt; ...)</code></td>
+<td>Can only be tapped while the condition is true</td>
+</tr>
+</tbody>
+</table><p><a href="../components/button/">More about Button</a></p></div></details><details id="components-iconview"><summary><b><code>IconView</code></b> <span>One of the icons that RoboJ includes</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-icon-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-icon-en.webp" width="786" height="124" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-icon-t0" aria-controls="piece-icon-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-icon-f0" aria-labelledby="piece-icon-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HOME</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">HEART</span>).style(<span class="str">"color: #e02424"</span>),
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CAMERA</span>).style(<span class="str">"width: 40; height: 40; color: var(--primary)"</span>)
+));</code></pre></div></div></div>
+<p><code>color</code> changes its color, and <code>width</code> and <code>height</code> its size. Your editor shows all of them when you type <code>Icon.</code>. They come from <a href="https://lucide.dev">Lucide</a>.</p></div></details></div><h3>Layout</h3><div class="shelf"><details id="components-row-and-column"><summary><b><code>Row</code> and <code>Column</code></b> <span>Place their contents side by side, or stacked</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-boxes-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-boxes-en.webp" width="786" height="204" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-boxes-t0" aria-controls="piece-boxes-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-boxes-t1" aria-controls="piece-boxes-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-boxes-f0" aria-labelledby="piece-boxes-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">TRUCK</span>),
+    <span class="kw">new</span> <span class="type">Column</span>(
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Order 1042"</span>).style(<span class="str">"font-weight: 600"</span>),
+        <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Arrives today"</span>)
+    ).grow(),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"$24"</span>)
+).addClass(<span class="str">"order"</span>));</code></pre></div><div class="block" role="tabpanel" id="piece-boxes-f1" aria-labelledby="piece-boxes-t1" hidden><pre tabindex="0"><code><span class="type">.order</span>  { background: var(<span class="kw">--surface</span>); padding: 14; gap: 12; border-radius: 12; }
+<span class="type">Column</span>  { gap: 2; }</code></pre></div></div></div>
+<p><code>grow()</code> gives the free space to the middle one, and that sends the price to the edge. The rest is in <a href="#layout">Layout</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gap</code> <code>padding</code></td>
+<td>Space between the contents, and around them</td>
 </tr>
 <tr>
-<td><code>ScrollRow(...)</code></td>
-<td>Scrolls to the sides</td>
+<td><code>align-items</code> <code>justify-content</code></td>
+<td>How they are aligned across, and distributed along</td>
 </tr>
 <tr>
-<td><code>ListView(items, key, row)</code></td>
-<td>Long lists</td>
+<td><code>flex-wrap: wrap</code></td>
+<td>In a <code>Row</code>, continues on another line when they do not fit</td>
+</tr>
+</tbody>
+</table></div></details><details id="components-stack"><summary><b><code>Stack</code></b> <span>Places components over another one</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-stack-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-stack-en.webp" width="786" height="143" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-stack-t0" aria-controls="piece-stack-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-stack-t1" aria-controls="piece-stack-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-stack-f0" aria-labelledby="piece-stack-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Stack</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CART</span>).addClass(<span class="str">"cart"</span>))
+    .over(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"3"</span>).addClass(<span class="str">"count"</span>), <span class="type">Place</span>.TOP_RIGHT)
+    .style(<span class="str">"align-self: flex-start"</span>));</code></pre></div><div class="block" role="tabpanel" id="piece-stack-f1" aria-labelledby="piece-stack-t1" hidden><pre tabindex="0"><code><span class="type">.cart</span>  { width: 40; height: 40; margin: 6 10 0 0; }
+<span class="type">.count</span> { background: var(<span class="kw">--danger</span>); color: white; font-size: 12; font-weight: 700; padding: 1 7; border-radius: 10; }</code></pre></div></div></div>
+<p>The first component decides the size, and <code>Place</code> says where each of the others goes: a corner, a side, <code>CENTER</code>, or <code>FILL</code> to cover everything. For a complete example, see the <a href="../examples/#floating">floating button</a>.</p></div></details><details id="components-scrollview"><summary><b><code>ScrollView</code></b> <span>Scrolls when the content does not fit</span></summary><div><div class="block"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">ScrollView</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Terms"</span>).style(<span class="str">"font-weight: 700"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(text)
+).style(<span class="str">"padding: 16; gap: 12"</span>));</code></pre></div>
+<p>It takes the free space of the screen, and it keeps the field that is being typed in above the keyboard. It creates everything it contains, so for many similar elements use a <a href="#components-listview"><code>ListView</code></a>. It also accepts <a href="../components/listview/#pull-to-refresh"><code>onRefresh</code></a>.</p></div></details><details id="components-scrollrow"><summary><b><code>ScrollRow</code></b> <span>Scrolls to the sides</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-scrollrow-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-scrollrow-en.webp" width="786" height="135" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-scrollrow-t0" aria-controls="piece-scrollrow-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-scrollrow-t1" aria-controls="piece-scrollrow-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-scrollrow-f0" aria-labelledby="piece-scrollrow-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">ScrollRow</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Coffee"</span>).addClass(<span class="str">"tag"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Bakery"</span>).addClass(<span class="str">"tag"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Fruit"</span>).addClass(<span class="str">"tag"</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Drinks"</span>).addClass(<span class="str">"tag"</span>),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Cleaning"</span>).addClass(<span class="str">"tag"</span>)
+));</code></pre></div><div class="block" role="tabpanel" id="piece-scrollrow-f1" aria-labelledby="piece-scrollrow-t1" hidden><pre tabindex="0"><code><span class="type">.tag</span> { background: var(<span class="kw">--surface</span>); border: 1px solid var(<span class="kw">--border</span>); padding: 8 16; border-radius: 20; }</code></pre></div></div></div>
+<p>With <code>snap()</code> it always stops at the beginning of one, as in a photo gallery. A <code>width</code> of 80% leaves part of the next one in sight, which shows that there is more content.</p>
+<p>If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a <code>ScrollView</code>: RoboJ detects the direction of the gesture.</p></div></details><details id="components-divider"><summary><b><code>Divider</code></b> <span>A line that separates</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-divider-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-divider-en.webp" width="786" height="187" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-divider-t0" aria-controls="piece-divider-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-divider-f0" aria-labelledby="piece-divider-t0"><pre tabindex="0"><code>add(
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Subtotal: $20"</span>),
+    <span class="kw">new</span> <span class="type">Divider</span>(),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Total: $24"</span>).style(<span class="str">"font-weight: 700"</span>)
+);</code></pre></div></div></div>
+<p><code>background</code> changes its color, and <code>height</code> its thickness.</p></div></details></div><h3>Lists and images</h3><div class="shelf"><details id="components-listview"><summary><b><code>ListView</code></b> <span>A long list that only creates what is visible</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-list-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-list-en.webp" width="786" height="388" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list-t0" aria-controls="piece-list-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list-t1" aria-controls="piece-list-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list-f0" aria-labelledby="piece-list-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Product</span>(<span class="kw">int</span> id, <span class="type">String</span> name, <span class="kw">int</span> stock) {}
+<span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; products = listSignal(
+    <span class="kw">new</span> <span class="type">Product</span>(1, <span class="str">"Rice"</span>, 12), <span class="kw">new</span> <span class="type">Product</span>(2, <span class="str">"Coffee"</span>, 5), <span class="kw">new</span> <span class="type">Product</span>(3, <span class="str">"Soap"</span>, 0));
+
+add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Row</span>(
+    <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
+    <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + p.stock())
+).addClass(<span class="str">"card"</span>)));</code></pre></div><div class="block" role="tabpanel" id="piece-list-f1" aria-labelledby="piece-list-t1" hidden><pre tabindex="0"><code><span class="type">.card</span>    { background: var(<span class="kw">--surface</span>); padding: 14; border-radius: 12; }
+<span class="type">ListView</span> { gap: 8; }</code></pre></div></div></div>
+<p>It takes the data, the key of each element, and how to draw a row. <a href="#lists">Lists</a> explains each one.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onSwipeLeft(...)</code> <code>onSwipeRight(...)</code></td>
+<td>Actions when a row is swiped</td>
 </tr>
 <tr>
-<td><code>Image(source, description)</code></td>
-<td>A file in <code>res/</code>, a URL, or a photo</td>
+<td><code>onRefresh(...)</code></td>
+<td>Pull down to refresh</td>
 </tr>
 <tr>
-<td><code>IconView(Icon.HEART)</code></td>
-<td>One of the built-in icons</td>
+<td><code>scrollTo(index)</code></td>
+<td>Scrolls to an element</td>
+</tr>
+</tbody>
+</table><p><a href="../components/listview/">More about ListView</a></p></div></details><details id="components-image"><summary><b><code>Image</code></b> <span>A file, an image from the internet or a photo</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-image-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-image-en.webp" width="786" height="414" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-image-t0" aria-controls="piece-image-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-image-t1" aria-controls="piece-image-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-image-f0" aria-labelledby="piece-image-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"photo.png"</span>, <span class="str">"Coffee and bread"</span>).addClass(<span class="str">"photo"</span>));</code></pre></div><div class="block" role="tabpanel" id="piece-image-f1" aria-labelledby="piece-image-t1" hidden><pre tabindex="0"><code><span class="type">.photo</span> { height: 180; border-radius: 16; }</code></pre></div></div></div>
+<p>The second text describes the image for screen readers. The source can be a file in <code>res/</code>, an address that starts with <code>https://</code>, or a <code>Signal&lt;Photo&gt;</code>.</p>
+<p>If you set only <code>width</code> or only <code>height</code>, it keeps its proportions. If you set both, <code>object-fit: cover</code> fills the space and crops what is left over, and <code>contain</code> shows the whole image.</p><p><a href="../components/image/">More about Image</a></p></div></details></div><h3>Forms</h3><div class="shelf"><details id="components-textfield"><summary><b><code>TextField</code></b> <span>A field of one line</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-field-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-field-en.webp" width="786" height="254" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field-t0" aria-controls="piece-field-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-field-f0" aria-labelledby="piece-field-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), phone = signal(<span class="str">""</span>);
+add(
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Name"</span>).bind(name),
+    <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Phone"</span>).bind(phone).keyboard(<span class="type">Keyboard</span>.<span class="type">PHONE</span>)
+);</code></pre></div></div></div>
+<p><code>bind</code> connects it with a signal in both directions. <a href="#forms">Forms</a> shows a complete one, with validation.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keyboard(...)</code></td>
+<td><code>TEXT</code>, <code>NUMBER</code>, <code>EMAIL</code>, <code>PHONE</code> or <code>URL</code></td>
 </tr>
 <tr>
-<td><code>TextField(hint)</code>, <code>TextArea(hint)</code></td>
-<td>One line, or several</td>
+<td><code>password()</code></td>
+<td>Hides what is typed, with an eye to see it</td>
 </tr>
 <tr>
-<td><code>Select(hint, options)</code></td>
-<td>Choose from a list</td>
+<td><code>onSubmit(...)</code></td>
+<td>Runs with the keyboard's Enter</td>
+</tr>
+</tbody>
+</table><p><a href="../components/textfield/">More about TextField</a></p></div></details><details id="components-textarea"><summary><b><code>TextArea</code></b> <span>A field of several lines, which grows as it is typed in</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-area-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-area-en.webp" width="786" height="246" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-area-t0" aria-controls="piece-area-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-area-f0" aria-labelledby="piece-area-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; note = signal(<span class="str">"Leave it at the front desk.\nThank you!"</span>);
+add(<span class="kw">new</span> <span class="type">TextArea</span>(<span class="str">"Notes for the delivery"</span>).bind(note));</code></pre></div></div></div>
+<p>It has the same methods as <a href="#components-textfield"><code>TextField</code></a>, except <code>password()</code> and <code>onSubmit(...)</code>, because Enter starts another line. <code>min-height</code> is its initial height, and with <code>max-height</code> it scrolls after that point.</p></div></details><details id="components-select"><summary><b><code>Select</code></b> <span>Chooses one option from a list</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-select-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-select-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select-t0" aria-controls="piece-select-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select-f0" aria-labelledby="piece-select-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
+add(<span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Size"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>, <span class="str">"XL"</span>)).bind(size));</code></pre></div></div></div>
+<p>When tapped, it shows the options in a panel at the bottom. While nothing has been chosen, the signal is <code>null</code>. If the options are not text, <code>show(...)</code> says how to write them: <code>.show(Category::name)</code>.</p><p><a href="../components/select/">More about Select</a></p></div></details><details id="components-datepicker-and-timepicker"><summary><b><code>DatePicker</code> and <code>TimePicker</code></b> <span>Choose a day, or a time</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-dates-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-dates-en.webp" width="786" height="254" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dates-t0" aria-controls="piece-dates-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dates-f0" aria-labelledby="piece-dates-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalDate</span>&gt; day = signal(<span class="type">LocalDate</span>.of(2027, 3, 9));
+<span class="type">Signal</span>&lt;<span class="type">LocalTime</span>&gt; at = signal(<span class="type">LocalTime</span>.of(19, 30));
+add(
+    <span class="kw">new</span> <span class="type">DatePicker</span>(<span class="str">"Day"</span>).bind(day),
+    <span class="kw">new</span> <span class="type">TimePicker</span>(<span class="str">"Time"</span>).every(15).bind(at)
+);</code></pre></div></div></div>
+<p>The calendar and the clock are in the language of the phone, and the time uses 12 or 24 hours as the phone does. <code>every(15)</code> says which minutes can be chosen: 5 by default, or 10, 15, 20, 30 or 60.</p></div></details><details id="components-slider"><summary><b><code>Slider</code></b> <span>Chooses a number, or a range</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-slider-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-slider-en.webp" width="786" height="253" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-slider-t0" aria-controls="piece-slider-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-slider-f0" aria-labelledby="piece-slider-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; volume = signal(40), from = signal(100), to = signal(350);
+add(
+    <span class="kw">new</span> <span class="type">Slider</span>(0, 100).step(5).bindWhole(volume),
+    <span class="kw">new</span> <span class="type">Slider</span>(0, 500).step(10).bindWhole(from, to).show(v -&gt; <span class="str">"$"</span> + (<span class="kw">int</span>) v)
+);</code></pre></div></div></div>
+<p>With two signals it has two points, and they do not cross. <code>bindWhole</code> is for a <code>Signal&lt;Integer&gt;</code>, and <code>bind</code> for a <code>Signal&lt;Double&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step(5)</code></td>
+<td>Only goes through multiples of 5</td>
 </tr>
 <tr>
-<td><code>DatePicker(hint)</code></td>
-<td>Calendar</td>
+<td><code>show(...)</code></td>
+<td>Writes the value over each point</td>
 </tr>
 <tr>
-<td><code>TimePicker(hint)</code></td>
-<td>Hour and minutes</td>
-</tr>
-<tr>
-<td><code>Slider(min, max)</code></td>
-<td>A number, or a range</td>
-</tr>
-<tr>
-<td><code>Checkbox(label)</code>, <code>Switch(label)</code></td>
-<td>On or off</td>
-</tr>
-<tr>
-<td><code>ProgressBar(() -&gt; 0.4)</code>, <code>Spinner()</code></td>
-<td>Progress, and waiting</td>
-</tr>
-<tr>
-<td><code>Dynamic(() -&gt; component)</code></td>
-<td>Swaps its content when a signal changes</td>
-</tr>
-<tr>
-<td><code>Drawing((canvas, w, h) -&gt; ...)</code></td>
-<td>Whatever you want to draw</td>
-</tr>
-<tr>
-<td><code>Divider()</code></td>
-<td>A line</td>
+<td><code>onRelease(...)</code></td>
+<td>Runs when the finger is lifted</td>
 </tr>
 </tbody>
 </table>
+<p>The signal changes while the finger moves, so leave what is expensive, such as asking a server, for <code>onRelease</code>.</p></div></details><details id="components-checkbox-and-switch"><summary><b><code>Checkbox</code> and <code>Switch</code></b> <span>Turn something on or off</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-toggles-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-toggles-en.webp" width="786" height="212" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-toggles-t0" aria-controls="piece-toggles-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-toggles-f0" aria-labelledby="piece-toggles-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; gift = signal(<span class="kw">true</span>), alerts = signal(<span class="kw">true</span>);
+add(
+    <span class="kw">new</span> <span class="type">Checkbox</span>(<span class="str">"Gift wrap"</span>).bind(gift),
+    <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Notifications"</span>).bind(alerts)
+);</code></pre></div></div></div>
+<p>They are used in the same way. Use <code>Checkbox</code> in forms that are sent with a button, and <code>Switch</code> for a setting that applies at once. In <code>styles.css</code>, <code>:checked</code> is the one that is on.</p></div></details></div><h3>Progress and content</h3><div class="shelf"><details id="components-progressbar-and-spinner"><summary><b><code>ProgressBar</code> and <code>Spinner</code></b> <span>Show how much is done, or that something is loading</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-progress-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-progress-en.webp" width="786" height="218" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-progress-t0" aria-controls="piece-progress-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-progress-f0" aria-labelledby="piece-progress-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; done = signal(3);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; done.get() + <span class="str">" of 5 steps"</span>),
+    <span class="kw">new</span> <span class="type">ProgressBar</span>(() -&gt; done.get() / 5.0),
+    <span class="kw">new</span> <span class="type">Spinner</span>()
+);</code></pre></div></div></div>
+<p><code>ProgressBar</code> goes from <code>0</code> to <code>1</code> and moves smoothly to each new value. When there is no way to know how much is left, use <code>Spinner</code>. In both, <code>color</code> is what moves.</p></div></details><details id="components-dynamic"><summary><b><code>Dynamic</code></b> <span>Changes its contents according to the state</span></summary><div><div class="piece"><picture><source srcset="../assets/shots/piece-dynamic-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/piece-dynamic-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic-t0" aria-controls="piece-dynamic-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dynamic-f0" aria-labelledby="piece-dynamic-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">false</span>);
+add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; loading.get()
+    ? <span class="kw">new</span> <span class="type">Spinner</span>()
+    : <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Load again"</span>, () -&gt; loading.set(<span class="kw">true</span>))));</code></pre></div></div></div>
+<p>It runs the lambda again when a signal that it reads changes, and replaces what it showed. To show or hide something that always exists, <code>visible(...)</code> is enough. <a href="#changing-content">Changing content</a> compares them.</p><p><a href="../components/dynamic/">More about Dynamic</a></p></div></details><details id="components-drawing"><summary><b><code>Drawing</code></b> <span>A drawing of your own: a chart, a gauge</span></summary><div><p>When no component does what you need, draw it. <code>Drawing</code> gives you a canvas and its size.</p>
+<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="drawing-t0" aria-controls="drawing-f0" aria-selected="true" tabindex="0">Sales.java</button><button role="tab" id="drawing-t1" aria-controls="drawing-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="drawing-f0" aria-labelledby="drawing-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Sales</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Integer</span>&gt; days = listSignal(4, 7, 5, 9, 12, 8, 14);
+
+    <span class="kw">public</span> <span class="type">Sales</span>() {
+        title(<span class="str">"Sales"</span>);
+        add(<span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
+            <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; values = days.get();
+            <span class="kw">return</span> (canvas, w, h) -&gt; {
+                float step = w / values.size();
+                for (<span class="kw">int</span> i = 0; i &lt; values.size(); i++) {
+                    float bar = h * values.get(i) / 14;
+                    canvas.fillRoundRect(i * step + 5, h - bar, step - 10, bar, 6, 0xFF006AF5);
+                }
+            };
+        }).addClass(<span class="str">"chart"</span>).label(<span class="str">"Sales of the week"</span>));
+    }
+}</code></pre></div><div class="block" role="tabpanel" id="drawing-f1" aria-labelledby="drawing-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 220; margin: 16; padding: 16; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/drawing-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/drawing-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The outer lambda reads the signals and the inner one draws, so the chart is drawn again when <code>days</code> changes. If the drawing is always the same, the inner one is enough: <code>new Drawing((canvas, w, h) -&gt; ...)</code>.</p>
+<p>The canvas has rectangles, circles, lines, arcs, text, images and paths. Colors are written <code>0xAARRGGBB</code>: opacity, red, green and blue.</p></div></details></div>
+<p>There are also <a href="#maps">maps</a>, <a href="#video">video</a> and <a href="#dialogs">dialogs</a>, and you can create <a href="#your-own-components">your own</a>.</p>
+<h3 id="components-what-they-have-in-common">What they have in common</h3>
 <p>All of them accept these methods, which return the component so you can chain them:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Row</span>()
     .addClass(<span class="str">"card"</span>)                            <span class="note">// styles.css</span>
@@ -959,8 +1119,7 @@ simulator.location=18.48,-69.93</code></pre></div>
     .enabled(() -&gt; !name.get().isBlank())
     .onTap(() -&gt; toast(<span class="str">"Hello"</span>))
     .grow()                                      <span class="note">// takes the free space</span>
-    .label(<span class="str">"Remove item"</span>);              <span class="note">// for screen readers</span></code></pre></div>
-<p>Your editor shows every icon when you type <code>Icon.</code>. They come from <a href="https://lucide.dev">Lucide</a>.</p></section><section id="lists"><h2>Lists</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
+    .label(<span class="str">"Remove item"</span>);              <span class="note">// for screen readers</span></code></pre></div></section><section id="lists"><h2>Lists</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt;
     <span class="kw">new</span> <span class="type">Row</span>(
         <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
         <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + p.stock())
@@ -981,32 +1140,7 @@ simulator.location=18.48,-69.93</code></pre></div>
         .toList());</code></pre></div>
 <p>A row is created again only when its item changes. If something in it depends on another signal, write it as a lambda: <code>new Text(() -&gt; p.price() * rate.get() + " DOP")</code>.</p>
 <p>For an empty list, add a message with <code>visible(() -&gt; products.get().isEmpty())</code>, as in <a href="#your-first-app">your first app</a>.</p>
-<h3 id="lists-swipe-a-row">Swipe a row</h3>
-<p>A row can do something when it is swiped to each side. It takes the same as a button: an icon, a text and what to do with that element.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(messages, m -&gt; m, m -&gt; <span class="kw">new</span> <span class="type">Text</span>(m).addClass(<span class="str">"card"</span>))
-    .onSwipeLeft(<span class="type">Icon</span>.<span class="type">TRASH</span>, <span class="str">"Delete"</span>, m -&gt; {
-        <span class="kw">int</span> at = messages.get().indexOf(m);
-        messages.remove(m);
-        toast(<span class="str">"Deleted"</span>, <span class="str">"Undo"</span>, () -&gt; messages.add(at, m));
-    })
-    .onSwipeRight(<span class="type">Icon</span>.<span class="type">SAVE</span>, <span class="str">"Archive"</span>, m -&gt; archive(m));</code></pre></div>
-<p>Past the middle, or with a quick movement, the row leaves and your action runs. If the action takes the element out of the list, the rest close the gap. If not, the row comes back to its place.</p>
-<p>It is easy to swipe by accident, so when deleting, offer to undo it, as in the example. Also provide another way to do the same, such as a button in the detail screen, because not all users discover the gesture. For screen readers it is also an action with its name.</p>
-<p>The colors are <code>.swipe-left</code> and <code>.swipe-right</code> in <code>styles.css</code>. To show something else under the row, give it a component of your own instead of the icon and the text. It has the size of the row, and it is seen but not tapped:</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()).addClass(<span class="str">"card"</span>))
-    .onSwipeRight(p -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Add "</span> + p.name()).addClass(<span class="str">"add"</span>), p -&gt; cart.add(p.name()));</code></pre></div>
-<h3 id="lists-sideways">Sideways</h3>
-<p><code>ScrollRow</code> is a row that scrolls to the sides: categories, photos of a product or cards.</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ScrollRow</span>(<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"one.jpg"</span>, <span class="str">"Front"</span>), <span class="kw">new</span> <span class="type">Image</span>(<span class="str">"two.jpg"</span>, <span class="str">"Back"</span>))
-    .snap()
-    .style(<span class="str">"gap: 12; padding: 0 16"</span>);</code></pre></div>
-<p>With <code>snap()</code> it always stops at the beginning of one. A <code>width</code> of 80% leaves part of the next one in sight, which shows that there is more content. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a <code>ScrollView</code>: RoboJ detects the direction of the gesture.</p>
-<h3 id="lists-pull-to-refresh">Pull to refresh</h3>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
-    .onRefresh(done -&gt; <span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
-        body -&gt; { products.set(parse(body)); done.run(); },
-        error -&gt; { toast(<span class="str">"No connection"</span>); done.run(); }));</code></pre></div>
-<p>Pulling down from the top runs your lambda, and the circle turns until you run <code>done</code>. Run it after an error too. If it is not called, the circle stops by itself after 30 seconds and a notice appears in the console. It also works in a <code>ScrollView</code>, and in tests it is <code>app.refresh()</code>.</p></section><section id="forms"><h2>Forms</h2><p><code>bind</code> connects a field and a signal in both directions: typing changes the signal, and changing the signal changes the field.</p>
+<p>A list also has actions when <a href="../components/listview/#swipe-a-row">a row is swiped</a>, <a href="../components/listview/#pull-to-refresh">refreshes when pulled down</a> and can have <a href="../components/listview/#with-section-titles">section titles</a>.</p></section><section id="forms"><h2>Forms</h2><p><code>bind</code> connects a field and a signal in both directions: typing changes the signal, and changing the signal changes the field.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="signup-t0" aria-controls="signup-f0" aria-selected="true" tabindex="0">SignUp.java</button><button role="tab" id="signup-t1" aria-controls="signup-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="signup-f0" aria-labelledby="signup-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">SignUp</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
@@ -1040,18 +1174,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <li>For options that are not text, tell <code>Select</code> how to write them: <code>.show(Category::name)</code>.</li>
 <li>Fields always hold text. To get a number, use <code>Integer.parseInt(text)</code> and handle the case of a text that is not a number.</li>
 </ul>
-<p>On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a <code>ScrollView</code>.</p>
-<h3 id="forms-numbers-and-times">Numbers and times</h3>
-<p><code>Slider</code> chooses a number by moving the finger, and with two signals it chooses a range:</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Slider</span>(0, 100).step(5).bindWhole(volume);
-
-<span class="kw">new</span> <span class="type">Slider</span>(0, 500).step(10).bindWhole(from, to)
-    .show(v -&gt; <span class="str">"$"</span> + (<span class="kw">int</span>) v)          <span class="note">// written over each thumb</span>
-    .onRelease(() -&gt; search());        <span class="note">// when the finger leaves</span></code></pre></div>
-<p><code>bindWhole</code> is for a <code>Signal&lt;Integer&gt;</code>, and <code>bind</code> for a <code>Signal&lt;Double&gt;</code>. The signal changes while the finger moves, so leave what is expensive, such as asking a server, for <code>onRelease</code>.</p>
-<p><code>TimePicker</code> is the <code>DatePicker</code> of hours. It uses 12 or 24 hours like the phone, and <code>every(15)</code> says which minutes can be chosen:</p>
-<div class="block"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">LocalTime</span>&gt; at = signal(<span class="type">LocalTime</span>.of(19, 30));
-<span class="type">Component</span> time = <span class="kw">new</span> <span class="type">TimePicker</span>(<span class="str">"Time"</span>).every(15).bind(at);</code></pre></div></section><section id="changing-content"><h2>Changing content</h2><p><code>visible</code> shows or hides something that always exists. <code>Dynamic</code> builds a different thing depending on the state. It is the right tool for a screen that loads:</p>
+<p>On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a <code>ScrollView</code>.</p></section><section id="changing-content"><h2>Changing content</h2><p><code>visible</code> shows or hides something that always exists. <code>Dynamic</code> builds a different thing depending on the state. It is the right tool for a screen that loads:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">State</span> {}
 <span class="kw">record</span> <span class="type">Loading</span>() <span class="kw">implements</span> <span class="type">State</span> {}
 <span class="kw">record</span> <span class="type">Failed</span>(<span class="type">String</span> reason) <span class="kw">implements</span> <span class="type">State</span> {}
@@ -1080,31 +1203,7 @@ simulator.location=18.48,-69.93</code></pre></div>
     <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"On sale"</span>).bind(onSale)
 ).open();</code></pre></div>
 <p>A short message at the bottom is <code>toast("...")</code>. It can have a button, and then it stays for five seconds:</p>
-<div class="block"><pre tabindex="0"><code>toast(<span class="str">"Order sent"</span>, <span class="str">"Undo"</span>, () -&gt; cancelOrder());</code></pre></div></section><section id="images"><h2>Images</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(<span class="str">"logo.png"</span>, <span class="str">"Logo"</span>);                                 <span class="note">// a file in res/</span>
-<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/store.jpg"</span>, <span class="str">"Our store"</span>);  <span class="note">// from the internet</span>
-<span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Profile photo"</span>);                   <span class="note">// a Signal&lt;Photo&gt;</span></code></pre></div>
-<p>The second text describes the image for screen readers.</p>
-<p>If you set only <code>width</code> or only <code>height</code>, it keeps its proportions. If you set both, <code>object-fit: cover</code> fills the space and crops what is left over, and <code>contain</code> shows the whole image.</p>
-<p>Images from the internet load in the background, and the most recent ones stay in memory.</p></section><section id="drawing"><h2>Drawing</h2><p>When no component does what you need, draw it. <code>Drawing</code> gives you a canvas and its size.</p>
-<div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="drawing-t0" aria-controls="drawing-f0" aria-selected="true" tabindex="0">Sales.java</button><button role="tab" id="drawing-t1" aria-controls="drawing-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="drawing-f0" aria-labelledby="drawing-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Sales</span> <span class="kw">extends</span> <span class="type">Screen</span> {
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Integer</span>&gt; days = listSignal(4, 7, 5, 9, 12, 8, 14);
-
-    <span class="kw">public</span> <span class="type">Sales</span>() {
-        title(<span class="str">"Sales"</span>);
-        add(<span class="kw">new</span> <span class="type">Drawing</span>(() -&gt; {
-            <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; values = days.get();
-            <span class="kw">return</span> (canvas, w, h) -&gt; {
-                float step = w / values.size();
-                for (<span class="kw">int</span> i = 0; i &lt; values.size(); i++) {
-                    float bar = h * values.get(i) / 14;
-                    canvas.fillRoundRect(i * step + 5, h - bar, step - 10, bar, 6, 0xFF006AF5);
-                }
-            };
-        }).addClass(<span class="str">"chart"</span>).label(<span class="str">"Sales of the week"</span>));
-    }
-}</code></pre></div><div class="block" role="tabpanel" id="drawing-f1" aria-labelledby="drawing-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 220; margin: 16; padding: 16; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../assets/shots/drawing-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../assets/shots/drawing-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
-<p>The outer lambda reads the signals and the inner one draws, so the chart redraws when <code>days</code> changes. If the drawing is always the same, the inner one is enough: <code>new Drawing((canvas, w, h) -&gt; ...)</code>.</p>
-<p>The canvas has rectangles, circles, lines, arcs, text, images and paths. Colors are written <code>0xAARRGGBB</code>: opacity, red, green and blue.</p></section><section id="your-own-components"><h2>Your own components</h2><p>When you repeat the same combination of components, give it a name. Extend <code>Composite</code> and say what it shows with <code>content(...)</code>:</p>
+<div class="block"><pre tabindex="0"><code>toast(<span class="str">"Order sent"</span>, <span class="str">"Undo"</span>, () -&gt; cancelOrder());</code></pre></div></section><section id="your-own-components"><h2>Your own components</h2><p>When you repeat the same combination of components, give it a name. Extend <code>Composite</code> and say what it shows with <code>content(...)</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
     <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
         content(<span class="kw">new</span> <span class="type">Row</span>(

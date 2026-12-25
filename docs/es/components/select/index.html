@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select · RoboJ</title>
+<meta name="description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:title" content="Select · RoboJ">
+<meta property="og:description" content="Escribe una sola app en Java y mírala en tu escritorio mientras la haces. Funciona en iOS y Android. Soporta hasta Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../../components/select/">
+<link rel="alternate" hreflang="es" href="../../../es/components/select/">
+<link rel="icon" href="../../../assets/icon.svg">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-copy="Copiar" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../../es/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../../es/guide/" aria-current="page">Guía</a>
+  <a href="../../../es/examples/">Ejemplos</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../../components/select/" lang="en" hreflang="en">EN</a><a href="../../../es/components/select/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+</nav></header>
+<main class="wrap docs single"><article>
+<p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Select</h1><p class="lead">Elige una opción de una lista.</p><div class="piece"><picture><source srcset="../../../assets/shots/piece-select-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-select-es.webp" width="786" height="142" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select-t0" aria-controls="piece-select-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select-f0" aria-labelledby="piece-select-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
+add(<span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>, <span class="str">"XL"</span>)).bind(size));</code></pre></div></div></div>
+<p>Al tocarlo, muestra las opciones en un panel en la parte de abajo. Mientras no se haya elegido nada, el signal es <code>null</code>. Si las opciones no son texto, <code>show(...)</code> indica cómo escribirlas: <code>.show(Category::name)</code>.</p>
+<h2 id="el-panel">El panel</h2>
+<div class="piece"><picture><source srcset="../../../assets/shots/piece-select_open-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-select_open-es.webp" width="786" height="592" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select_open-t0" aria-controls="piece-select_open-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select_open-f0" aria-labelledby="piece-select_open-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="str">"M"</span>);
+add(<span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Talla"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>, <span class="str">"XL"</span>)).bind(size));</code></pre></div></div></div>
+<p>La opción elegida tiene una marca. Con más de siete opciones, el panel se desplaza. En <code>styles.css</code> el panel es <code>Sheet</code>, y cada opción es <code>.option</code>.</p>
+<h2 id="opciones-con-mas-datos">Opciones con más datos</h2>
+<p>Usa un record o un <code>enum</code>, y el signal guarda el objeto completo, no solo su texto:</p>
+<div class="piece"><picture><source srcset="../../../assets/shots/piece-select_record-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-select_record-es.webp" width="786" height="207" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select_record-t0" aria-controls="piece-select_record-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select_record-f0" aria-labelledby="piece-select_record-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Shipping</span>(<span class="type">String</span> name, <span class="kw">int</span> days, <span class="kw">int</span> price) {}
+<span class="type">List</span>&lt;<span class="type">Shipping</span>&gt; ways = <span class="type">List</span>.of(<span class="kw">new</span> <span class="type">Shipping</span>(<span class="str">"Normal"</span>, 5, 0), <span class="kw">new</span> <span class="type">Shipping</span>(<span class="str">"Rápido"</span>, 1, 9));
+<span class="type">Signal</span>&lt;<span class="type">Shipping</span>&gt; chosen = signal(ways.get(1));
+
+add(
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Envío"</span>, ways).bind(chosen).show(s -&gt; s.name() + <span class="str">", $"</span> + s.price()),
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Días de entrega: "</span> + chosen.get().days())
+);</code></pre></div></div></div>
+<p>Para empezar con una ya elegida, dale ese valor al signal. La opción se reconoce con <code>equals</code>, así que basta un record igual, sin que tenga que ser el mismo objeto.</p>
+<h2 id="opciones-que-dependen-de-otra">Opciones que dependen de otra</h2>
+<p>Las opciones no cambian después de crear el campo. Para cambiarlas, crea el campo dentro de un <a href="../../components/dynamic/"><code>Dynamic</code></a> y borra la elección que ya no es válida:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">String</span>&gt;&gt; cities = <span class="type">Map</span>.of(<span class="str">"República Dominicana"</span>, <span class="type">List</span>.of(<span class="str">"Santo Domingo"</span>, <span class="str">"Santiago"</span>), <span class="str">"España"</span>, <span class="type">List</span>.of(<span class="str">"Madrid"</span>, <span class="str">"Sevilla"</span>));
+<span class="type">Signal</span>&lt;<span class="type">String</span>&gt; country = signal(<span class="kw">null</span>), city = signal(<span class="kw">null</span>);
+bind(() -&gt; { country.get(); city.set(<span class="kw">null</span>); });
+
+add(
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"País"</span>, <span class="type">List</span>.copyOf(cities.keySet())).bind(country),
+    <span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; country.get() == <span class="kw">null</span> ? <span class="kw">null</span> : <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Ciudad"</span>, cities.get(country.get())).bind(city))
+);</code></pre></div>
+<h2 id="cuando-usar-otra-cosa">Cuándo usar otra cosa</h2>
+<ul>
+<li>Para sí o no, un <a href="../../guide/#componentes-checkbox-and-switch"><code>Switch</code></a>.</li>
+<li>Para elegir una acción y no un valor, <code>Dialog.choose(...)</code>, en <a href="../../guide/#dialogos">Diálogos</a>.</li>
+<li>Para cientos de opciones, una pantalla con un <a href="../../components/listview/"><code>ListView</code></a> y un campo de búsqueda.</li>
+</ul>
+<nav class="others" aria-label="Otros componentes"><b>Otros componentes</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../dynamic/">Dynamic</a></nav>
+</article></main>
+<footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

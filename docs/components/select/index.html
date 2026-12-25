@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Select · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/select/">
+<link rel="alternate" hreflang="es" href="../../es/components/select/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/select/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/select/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs single"><article>
+<p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Select</h1><p class="lead">Chooses one option from a list.</p><div class="piece"><picture><source srcset="../../assets/shots/piece-select-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-select-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select-t0" aria-controls="piece-select-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select-f0" aria-labelledby="piece-select-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
+add(<span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Size"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>, <span class="str">"XL"</span>)).bind(size));</code></pre></div></div></div>
+<p>When tapped, it shows the options in a panel at the bottom. While nothing has been chosen, the signal is <code>null</code>. If the options are not text, <code>show(...)</code> says how to write them: <code>.show(Category::name)</code>.</p>
+<h2 id="the-panel">The panel</h2>
+<div class="piece"><picture><source srcset="../../assets/shots/piece-select_open-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-select_open-en.webp" width="786" height="592" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select_open-t0" aria-controls="piece-select_open-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select_open-f0" aria-labelledby="piece-select_open-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="str">"M"</span>);
+add(<span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Size"</span>, <span class="type">List</span>.of(<span class="str">"S"</span>, <span class="str">"M"</span>, <span class="str">"L"</span>, <span class="str">"XL"</span>)).bind(size));</code></pre></div></div></div>
+<p>The chosen one has a check mark. With more than seven options, the panel scrolls. In <code>styles.css</code> the panel is <code>Sheet</code>, and each option is <code>.option</code>.</p>
+<h2 id="options-with-more-data">Options with more data</h2>
+<p>Use a record or an <code>enum</code>, and the signal keeps the whole object, not only its text:</p>
+<div class="piece"><picture><source srcset="../../assets/shots/piece-select_record-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-select_record-en.webp" width="786" height="207" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-select_record-t0" aria-controls="piece-select_record-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-select_record-f0" aria-labelledby="piece-select_record-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Shipping</span>(<span class="type">String</span> name, <span class="kw">int</span> days, <span class="kw">int</span> price) {}
+<span class="type">List</span>&lt;<span class="type">Shipping</span>&gt; ways = <span class="type">List</span>.of(<span class="kw">new</span> <span class="type">Shipping</span>(<span class="str">"Standard"</span>, 5, 0), <span class="kw">new</span> <span class="type">Shipping</span>(<span class="str">"Express"</span>, 1, 9));
+<span class="type">Signal</span>&lt;<span class="type">Shipping</span>&gt; chosen = signal(ways.get(1));
+
+add(
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Shipping"</span>, ways).bind(chosen).show(s -&gt; s.name() + <span class="str">", $"</span> + s.price()),
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Arrives in days: "</span> + chosen.get().days())
+);</code></pre></div></div></div>
+<p>To start with one already chosen, give the signal that value. The option is recognized with <code>equals</code>, so an equal record is enough and it does not have to be the same object.</p>
+<h2 id="options-that-depend-on-another-one">Options that depend on another one</h2>
+<p>The options do not change after the field is created. To change them, create the field inside a <a href="../../components/dynamic/"><code>Dynamic</code></a>, and clear the choice that is no longer valid:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">String</span>&gt;&gt; cities = <span class="type">Map</span>.of(<span class="str">"Dominican Republic"</span>, <span class="type">List</span>.of(<span class="str">"Santo Domingo"</span>, <span class="str">"Santiago"</span>), <span class="str">"Spain"</span>, <span class="type">List</span>.of(<span class="str">"Madrid"</span>, <span class="str">"Sevilla"</span>));
+<span class="type">Signal</span>&lt;<span class="type">String</span>&gt; country = signal(<span class="kw">null</span>), city = signal(<span class="kw">null</span>);
+bind(() -&gt; { country.get(); city.set(<span class="kw">null</span>); });
+
+add(
+    <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"Country"</span>, <span class="type">List</span>.copyOf(cities.keySet())).bind(country),
+    <span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; country.get() == <span class="kw">null</span> ? <span class="kw">null</span> : <span class="kw">new</span> <span class="type">Select</span>&lt;&gt;(<span class="str">"City"</span>, cities.get(country.get())).bind(city))
+);</code></pre></div>
+<h2 id="when-to-use-something-else">When to use something else</h2>
+<ul>
+<li>For yes or no, a <a href="../../guide/#components-checkbox-and-switch"><code>Switch</code></a>.</li>
+<li>For choosing an action and not a value, <code>Dialog.choose(...)</code>, in <a href="../../guide/#dialogs">Dialogs</a>.</li>
+<li>For hundreds of options, a screen with a <a href="../../components/listview/"><code>ListView</code></a> and a search field.</li>
+</ul>
+<nav class="others" aria-label="Other components"><b>Other components</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../dynamic/">Dynamic</a></nav>
+</article></main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -88,6 +88,14 @@ if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }, { threshold: .35 }).observe(stage);
 }
 
+// A link to a component opens it
+const unfold = () => {
+  const part = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest('details');
+  if (part) part.open = true;
+};
+addEventListener('hashchange', unfold);
+unfold();
+
 // Guide: search and highlight the visible section
 const search = document.querySelector('.toc input');
 if (search) {
@@ -95,9 +103,13 @@ if (search) {
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const text = sections.map(s => plain(s.textContent));
+  const parts = [...document.querySelectorAll('.shelf details')].map(d => [d, plain(d.textContent)]);
   search.oninput = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     sections.forEach((s, i) => { s.hidden = links[i].hidden = !words.every(w => text[i].includes(w)); });
+    // Open the components that match, unless there are too many.
+    const found = parts.filter(([, own]) => words.length && words.every(w => own.includes(w))).map(([d]) => d);
+    parts.forEach(([d]) => { d.open = found.length < 6 && found.includes(d); });
     document.querySelectorAll('.toc b, .part').forEach(e => { e.hidden = words.length > 0; });
   };
   const mark = () => {

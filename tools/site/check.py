@@ -1,5 +1,6 @@
 """Compiles every piece of Java in the guide, so no example lies. Usage: java tools/Build.java && python3 tools/site/check.py"""
 import os, pathlib, re, shutil, subprocess, sys
+import pieces
 
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
@@ -60,18 +61,20 @@ def words(text):
 
 
 shutil.rmtree(WORK, ignore_errors=True)
-guide = words((HERE / 'guide.en.md').read_text())
 count = 0
-for m in re.finditer(r'^```java\n(.*?)^```$', guide, re.S | re.M):
+blocks = []
+for name in ('guide', 'components'):
+    text = words((HERE / f'{name}.en.md').read_text())
+    blocks += [(f'{name}{text[:m.start()].count(chr(10)) + 2}', m.group(1)) for m in re.finditer(r'^```java\n(.*?)^```$', text, re.S | re.M)]
+for line, code in blocks:
     count += 1
-    line, code = guide[:m.start()].count('\n') + 2, m.group(1)
     if re.search(r'^(public |final |abstract )*(class|sealed interface) ', code, re.M):
         body = code
     elif re.search(r'^(private|static|public|record) ', code, re.M):
         body = f'class Piece extends Context {{\n{code.replace("public CounterScreen()", "Piece()")}\n}}'
     else:
         body = f'class Piece extends Context {{ void run() {{\n{code}\n}} }}'
-    d = WORK / f'src/line{line}'
+    d = WORK / f'src/{line}'
     d.mkdir(parents=True)
     context = CONTEXT
     inside = 'class Piece ' in body
@@ -79,7 +82,7 @@ for m in re.finditer(r'^```java\n(.*?)^```$', guide, re.S | re.M):
         name = ''.join(name)
         context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
         context = re.sub(rf' class {name} extends Screen {{}}', '', context)
-    (d / 'All.java').write_text(f'package line{line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
+    (d / 'All.java').write_text(f'package {line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
 # The guide shows Gson, and these are the shapes that it uses.
 (WORK / 'src/com/google/gson').mkdir(parents=True)
 (WORK / 'src/com/google/gson/Gson.java').write_text('package com.google.gson; public class Gson { public <T> T fromJson(String s, Class<T> t) { return null; } public String toJson(Object o) { return null; } }')
@@ -90,6 +93,11 @@ for f in sorted((HERE / 'samples').glob('*/*.java')):
     d.mkdir(parents=True)
     extra = 'class Orders extends Screen {} class Settings extends Screen {}' if f.parent.name == 'layout' else ''
     (d / f.name).write_text(f'package sample_{f.parent.name};\n{IMPORTS}{words(f.read_text())}{extra}')
+for name, java, _ in pieces.pieces():
+    count += 1
+    d = WORK / f'src/piece_{name}'
+    d.mkdir(parents=True)
+    (d / 'Piece.java').write_text(f'package piece_{name};\n{IMPORTS}{words(pieces.screen(java))}')
 (WORK / 'roboj.properties').write_text('name=Guide\nid=app.guide\nmain=Start\n')
 java = pathlib.Path(os.environ['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in os.environ else 'java'
 print(f'{count} examples')

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic · RoboJ</title>
+<meta name="description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:title" content="Dynamic · RoboJ">
+<meta property="og:description" content="Write one app in Java and see it on your desktop as you type. Runs on iOS and Android. Supports up to Java 25.">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../../components/dynamic/">
+<link rel="alternate" hreflang="es" href="../../es/components/dynamic/">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-copy="Copy" class="guide">
+<header class="bar"><nav>
+  <a class="brand" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>RoboJ</a>
+  <a href="../../guide/" aria-current="page">Guide</a>
+  <a href="../../examples/">Examples</a>
+  <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
+  <span class="lang"><a href="../../components/dynamic/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/dynamic/" lang="es" hreflang="es">ES</a></span>
+</nav></header>
+<main class="wrap docs single"><article>
+<p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Dynamic</h1><p class="lead">Changes its contents according to the state.</p><div class="piece"><picture><source srcset="../../assets/shots/piece-dynamic-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic-t0" aria-controls="piece-dynamic-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dynamic-f0" aria-labelledby="piece-dynamic-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">false</span>);
+add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; loading.get()
+    ? <span class="kw">new</span> <span class="type">Spinner</span>()
+    : <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Load again"</span>, () -&gt; loading.set(<span class="kw">true</span>))));</code></pre></div></div></div>
+<p>It runs the lambda again when a signal that it reads changes, and replaces what it showed. To show or hide something that always exists, <code>visible(...)</code> is enough. <a href="../../guide/#changing-content">Changing content</a> compares them.</p>
+<h2 id="load-fail-and-show">Load, fail and show</h2>
+<p>Describe the states with a <code>sealed</code> type. Java then requires you to draw them all, and it is not possible to show the data and the error at the same time:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Loading</span>() <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Failed</span>(<span class="type">String</span> reason) <span class="kw">implements</span> <span class="type">State</span> {}
+<span class="kw">record</span> <span class="type">Ready</span>(<span class="type">List</span>&lt;<span class="type">String</span>&gt; names) <span class="kw">implements</span> <span class="type">State</span> {}
+
+<span class="kw">class</span> <span class="type">TeamScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">State</span>&gt; state = signal(<span class="kw">new</span> <span class="type">Loading</span>());
+
+    <span class="type">TeamScreen</span>() {
+        title(<span class="str">"Team"</span>);
+        add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">switch</span> (state.get()) {
+            <span class="kw">case</span> <span class="type">Loading</span>() -&gt; <span class="kw">new</span> <span class="type">Spinner</span>();
+            <span class="kw">case</span> <span class="type">Failed</span>(<span class="kw">var</span> reason) -&gt; <span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(reason), <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Try again"</span>, this::load));
+            <span class="kw">case</span> <span class="type">Ready</span>(<span class="kw">var</span> names) -&gt; <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(() -&gt; names, n -&gt; n, n -&gt; <span class="kw">new</span> <span class="type">Text</span>(n));
+        }).grow());
+        load();
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> load() {
+        state.set(<span class="kw">new</span> <span class="type">Loading</span>());
+        <span class="type">Http</span>.get(<span class="str">"https://api.example.com/team"</span>, body -&gt; state.set(<span class="kw">new</span> <span class="type">Ready</span>(<span class="type">List</span>.of(body.split(<span class="str">"\n"</span>)))), error -&gt; state.set(<span class="kw">new</span> <span class="type">Failed</span>(<span class="str">"No connection"</span>)));
+    }
+}</code></pre></div>
+<p>The <code>grow()</code> gives the free space to the <code>Dynamic</code>, which the list inside needs in order to scroll.</p>
+<h2 id="a-form-in-steps">A form in steps</h2>
+<div class="piece"><picture><source srcset="../../assets/shots/piece-dynamic_steps-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic_steps-en.webp" width="786" height="318" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic_steps-t0" aria-controls="piece-dynamic_steps-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-dynamic_steps-t1" aria-controls="piece-dynamic_steps-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f0" aria-labelledby="piece-dynamic_steps-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; step = signal(1);
+<span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), address = signal(<span class="str">""</span>);
+add(
+    <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Step "</span> + step.get() + <span class="str">" of 2"</span>).addClass(<span class="str">"step"</span>),
+    <span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; step.get() == 1
+        ? <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Name"</span>).bind(name)
+        : <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Address"</span>).bind(address)),
+    <span class="kw">new</span> <span class="type">Row</span>(
+        <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Back"</span>, () -&gt; step.set(1)).addClass(<span class="str">"secondary"</span>).enabled(() -&gt; step.get() == 2),
+        <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Next"</span>, () -&gt; step.set(2)).enabled(() -&gt; step.get() == 1).grow()
+    )
+);</code></pre></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f1" aria-labelledby="piece-dynamic_steps-t1" hidden><pre tabindex="0"><code><span class="type">.step</span> { color: var(<span class="kw">--muted</span>); font-size: 14; }</code></pre></div></div></div>
+<p>The signals are outside the <code>Dynamic</code>. When going back, the field is created again, but what was typed is still there. If they were created inside, they would start empty each time.</p>
+<h2 id="read-only-what-decides">Read only what decides</h2>
+<p>All that the lambda reads directly makes it run again. If only a text changes, read that signal in a lambda inside, so that the rest stays as it is:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Hello, "</span> + name.get()));        <span class="note">// creates everything again with each letter</span>
+<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; open.get() ? <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Hello, "</span> + name.get()) : <span class="kw">null</span>);  <span class="note">// only when it opens</span></code></pre></div>
+<p>Returning <code>null</code> shows nothing.</p>
+<h2 id="when-to-use-something-else">When to use something else</h2>
+<ul>
+<li>To show or hide, <code>visible(...)</code>. It keeps what the component had, and accepts an animation: <code>visible(open, Motion.FADE)</code>.</li>
+<li>For a list of data, a <a href="../../components/listview/"><code>ListView</code></a>, which only creates the rows that change.</li>
+</ul>
+<nav class="others" aria-label="Other components"><b>Other components</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a></nav>
+</article></main>
+<footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

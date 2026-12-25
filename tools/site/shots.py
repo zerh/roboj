@@ -1,7 +1,8 @@
 """Draws each sample in tools/site/samples with the simulator, in both languages, into docs/assets/shots.
 Usage: java tools/Build.java && pip install pillow cairocffi && python3 tools/site/shots.py"""
 import os, pathlib, re, shutil, subprocess, sys
-from PIL import Image
+from PIL import Image, ImageChops
+import pieces
 
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
@@ -92,6 +93,37 @@ SHOP = {'My shop': 'Mi tienda', 'Products': 'Productos', 'Orders': 'Pedidos', 'S
         'Passion fruit juice': 'Jugo de chinola', 'Soap': 'Jabón'}
 
 
+# What is touched before taking the picture, and what part of the screen it is. Without a part, all that is not empty.
+TOUCH = {'list_swipe': ['hold:330,100,215,100'], 'select_open': ['tap:196,97', 'wait:500'], 'field_password': [], 'image': ['wait:500'], 'image_shapes': ['wait:500']}
+PART = {'select_open': (510, 806)}
+
+
+def draw_piece(name, java, css, lang):
+    """The piece without the phone around it."""
+    d = WORK / f'piece_{name}'
+    shutil.rmtree(d, ignore_errors=True)
+    (d / 'src').mkdir(parents=True)
+    (d / 'res').mkdir()
+    (d / 'src/Piece.java').write_text(IMPORTS + 'import java.util.*;\n' + words(pieces.screen(java), lang))
+    (d / 'src/Start.java').write_text('public class Start extends roboj.ui.App { public roboj.ui.Page start() { return new Piece(); } }')
+    (d / 'res/styles.css').write_text('Screen { padding: 16; gap: 12; }\n' + words(css, lang))
+    shutil.copy(HERE / 'samples/camera/photo.png', d / 'res')
+    (d / 'roboj.properties').write_text('name=App\nid=app.sample\nmain=Start\n')
+    light, dark = WORK / 'light.png', WORK / 'dark.png'
+    draw(d, lang, [*TOUCH.get(name, []), f'save:{light}', 'dark', f'save:{dark}'])
+    part = PART.get(name)
+    for png, end in ((light, ''), (dark, '-dark')):
+        # Twice the size, with 20 points around the phone and the clock above.
+        screen = Image.open(png).convert('RGB').crop((40, 40 + 59 * 2, 40 + 393 * 2, 40 + 760 * 2))
+        if part:
+            screen = Image.open(png).convert('RGB').crop((40, 40 + part[0] * 2, 40 + 393 * 2, 40 + part[1] * 2))
+        else:
+            empty = Image.new('RGB', screen.size, screen.getpixel((4, 4)))
+            seen = ImageChops.difference(screen, empty).convert('L').point(lambda v: 255 if v > 3 else 0)
+            screen = screen.crop((0, 0, screen.width, seen.getbbox()[3] + 32))
+        screen.save(OUT / f'piece-{name}-{lang}{end}.webp', quality=88, method=6)
+
+
 def shop(lang, steps):
     d = WORK / f'shop-{lang}'
     if not d.exists():
@@ -112,6 +144,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 subprocess.run([JAVA / 'javac', '-cp', ROOT / 'roboj.jar', '-d', WORK / 'tool', HERE / 'roboj/desktop/Shots.java'], check=True, stderr=subprocess.STDOUT)
 tmp = WORK / 'x.png'
 for lang in ('en', 'es'):
+    for name, java, css in pieces.pieces():
+        if not ONLY or 'pieces' in ONLY or f'piece-{name}' in ONLY:
+            draw_piece(name, java, css, lang)
     for name, steps in STEPS.items():
         if ONLY and name not in ONLY:
             continue

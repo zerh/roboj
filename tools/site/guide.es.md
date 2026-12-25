@@ -480,34 +480,18 @@ Devuélvelo en `start()` en lugar de una pantalla. `ProductsScreen::new` signifi
 ```=
 ```
 
-| | |
-|---|---|
-| `Text(texto)` | `maxLines(2)` corta con puntos suspensivos |
-| `Button(texto, acción)` | También `Button(Icon.PLUS, texto, acción)`, o solo el icono |
-| `Row(...)`, `Column(...)` | Uno al lado del otro, o apilados |
-| `Stack(base)` | Pone otros encima con `.over(componente, Place.CENTER)` |
-| `ScrollView(...)` | Se desplaza cuando el contenido no cabe |
-| `ScrollRow(...)` | Se desplaza hacia los lados |
-| `ListView(datos, clave, fila)` | Listas largas |
-| `Image(origen, descripción)` | Un archivo de `res/`, una URL o una foto |
-| `IconView(Icon.HEART)` | Uno de los iconos incluidos |
-| `TextField(pista)`, `TextArea(pista)` | Una línea, o varias |
-| `Select(pista, opciones)` | Elegir de una lista |
-| `DatePicker(pista)` | Calendario |
-| `TimePicker(pista)` | Hora y minutos |
-| `Slider(min, max)` | Un número, o un rango |
-| `Checkbox(texto)`, `Switch(texto)` | Encendido o apagado |
-| `ProgressBar(() -> 0.4)`, `Spinner()` | Progreso, y espera |
-| `Dynamic(() -> componente)` | Cambia su contenido cuando cambia un signal |
-| `Drawing((canvas, w, h) -> ...)` | Un dibujo propio |
-| `Divider()` | Una línea |
+Toca uno para ver un ejemplo.
+
+COMPONENTS
+
+También hay [mapas](#mapas), [video](#video) y [diálogos](#dialogos), y puedes crear [los tuyos](#tus-propios-componentes).
+
+### Lo que tienen en común
 
 Todos aceptan estos métodos, que devuelven el componente para que puedas encadenarlos:
 
 ```=
 ```
-
-Tu editor muestra todos los iconos cuando escribes `Icon.`. Vienen de [Lucide](https://lucide.dev).
 
 ## Listas
 
@@ -531,37 +515,7 @@ Una fila solo se crea de nuevo cuando cambia su elemento. Si algo en ella depend
 
 Para una lista vacía, agrega un mensaje con `visible(() -> products.get().isEmpty())`, como en [tu primera app](#tu-primera-app).
 
-### Deslizar una fila
-
-Una fila puede hacer algo cuando se desliza hacia cada lado. Recibe lo mismo que un botón: un icono, un texto y qué hacer con ese elemento.
-
-```=
-```
-
-Pasada la mitad, o con un movimiento rápido, la fila sale y corre tu acción. Si la acción saca el elemento de la lista, las demás cierran el hueco. Si no, la fila vuelve a su lugar.
-
-Es fácil deslizar por accidente, así que al borrar conviene ofrecer la opción de deshacer, como en el ejemplo. Ofrece también otra forma de hacer lo mismo, como un botón en la pantalla de detalle, porque no todos los usuarios descubren el gesto. Para los lectores de pantalla también es una acción con su nombre.
-
-Los colores son `.swipe-left` y `.swipe-right` en `styles.css`. Para mostrar otra cosa debajo de la fila, dale un componente tuyo en vez del icono y el texto. Ocupa el tamaño de la fila y no responde a los toques:
-
-```=
-```
-
-### Hacia los lados
-
-`ScrollRow` es una fila que se desplaza hacia los lados: categorías, fotos de un producto o tarjetas.
-
-```=
-```
-
-Con `snap()` siempre se detiene al principio de uno. Un `width` de 80% deja ver parte del siguiente, lo que indica que hay más contenido. Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un `ScrollView`: RoboJ distingue la dirección del gesto.
-
-### Deslizar para actualizar
-
-```=
-```
-
-Tirar hacia abajo desde el principio corre tu lambda, y el círculo gira hasta que llames a `done`. Llámalo también después de un error. Si no se llama, se detiene solo a los 30 segundos y lo avisa en la consola. También funciona en un `ScrollView`, y en las pruebas es `app.refresh()`.
+Una lista también tiene acciones [al deslizar una fila](@listview#deslizar-una-fila), [se actualiza al deslizar hacia abajo](@listview#deslizar-para-actualizar) y puede tener [títulos de sección](@listview#con-titulos-de-seccion).
 
 ## Formularios
 
@@ -583,20 +537,6 @@ Detalles útiles:
 - Los campos siempre contienen texto. Para obtener un número, usa `Integer.parseInt(text)` y contempla el caso de un texto que no sea un número.
 
 En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un `ScrollView`.
-
-### Números y horas
-
-`Slider` elige un número moviendo el dedo, y con dos signals elige un rango:
-
-```=
-```
-
-`bindWhole` es para un `Signal<Integer>`, y `bind` para un `Signal<Double>`. El signal cambia mientras el dedo se mueve, así que deja lo costoso, como preguntarle a un servidor, para `onRelease`.
-
-`TimePicker` es el `DatePicker` de las horas. Usa 12 o 24 horas como el teléfono, y `every(15)` dice qué minutos se pueden elegir:
-
-```=
-```
 
 ## Contenido que cambia
 
@@ -623,28 +563,6 @@ Un mensaje corto abajo es `toast("...")`. Puede tener un botón, y entonces se q
 
 ```=
 ```
-
-## Imágenes
-
-```=
-```
-
-El segundo texto describe la imagen para los lectores de pantalla.
-
-Si pones solo `width` o solo `height`, conserva sus proporciones. Si pones los dos, `object-fit: cover` llena el espacio y recorta lo que sobra, y `contain` muestra la imagen entera.
-
-Las imágenes de internet cargan en segundo plano, y las más recientes se quedan en memoria.
-
-## Dibujar
-
-Cuando ningún componente hace lo que necesitas, dibújalo. `Drawing` te da un lienzo y su tamaño.
-
-```=
-```
-
-La lambda de afuera lee los signals y la de adentro dibuja, así que el gráfico se vuelve a dibujar cuando cambia `days`. Si el dibujo siempre es el mismo, basta con la de adentro: `new Drawing((canvas, w, h) -> ...)`.
-
-El lienzo tiene rectángulos, círculos, líneas, arcos, texto, imágenes y trazos. Los colores se escriben `0xAARRGGBB`: opacidad, rojo, verde y azul.
 
 ## Tus propios componentes
 
