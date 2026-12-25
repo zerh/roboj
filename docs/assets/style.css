@@ -294,30 +294,43 @@ footer .wrap { padding: 28px 0 40px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .docs h3 { scroll-margin-top: 28px; }
 
-/* Components: a closed list in the guide, and a page for the ones with more to tell */
-.shelf { border-top: 1px solid var(--line); }
-.shelf details { border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
-.shelf summary { display: flex; align-items: baseline; gap: 4px 16px; padding: 13px 34px 13px 0; cursor: pointer; list-style: none; position: relative; }
+/* The table of components: each row opens and becomes a card with its example */
+.shelf { margin: 0 0 20px; font-size: 15.5px; }
+.shelf details { border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+.shelf summary { display: grid; grid-template-columns: 40% minmax(0, 1fr) 20px; align-items: start; padding: 11px 0; cursor: pointer; list-style: none; }
 .shelf summary::-webkit-details-marker { display: none; }
-.shelf summary b { font-weight: 400; flex: 0 0 250px; }
-.shelf summary b code { font-weight: 600; color: var(--link); }
-.shelf summary span { color: var(--soft); font-size: 15.5px; }
-.shelf summary::after { content: ""; position: absolute; right: 8px; top: 20px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 160ms var(--out); }
+.shelf summary span { padding-right: 16px; }
+.shelf code { overflow-wrap: anywhere; }
+.shelf summary code { transition: color 120ms; }
+.shelf summary::after { content: ""; justify-self: center; margin-top: 6px; width: 7px; height: 7px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 200ms var(--out), border-color 120ms; }
+.shelf summary:hover code { color: var(--link); }
+.shelf summary:hover::after { border-color: var(--link); }
+.shelf [open] { border-color: transparent; background: var(--code); border-radius: 18px; margin: 12px -20px; padding: 6px 20px 20px; }
+.shelf [open] > summary code { background: var(--wash); color: var(--link); }
 .shelf [open] > summary::after { transform: translateY(4px) rotate(225deg); }
-.shelf summary:hover span, .shelf [open] > summary span { color: var(--ink); }
-.shelf details > div { padding: 6px 0 16px; }
-.piece { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 8px 0 24px; }
-.piece picture { display: block; background: #f5f7fa; border-bottom: 1px solid var(--line); }
-.piece img { width: min(100%, 393px); height: auto; margin: 0 auto; }
-.piece .files { border-radius: 0; }
-.docs .piece pre { margin: 0; }
-.docs.single { display: block; max-width: 800px; }
-.single .up { margin: 0 0 8px; font-size: 15px; }
+.shelf details > div > :last-child { margin-bottom: 0; }
+.shelf [open] .files, .shelf [open] .block:not(.files .block) pre { background: var(--bg); }
+.shelf [open] p code, .shelf [open] td code { background: var(--bg); }
+.shelf table { font-size: 14.5px; }
+.shelf table td { padding: 8px 16px 8px 0; }
+.shelf .more a { font-weight: 600; text-decoration: none; }
+.shelf .more a::after { content: " →"; }
+.shelf .more a:hover { text-decoration: underline; }
+@supports (interpolate-size: allow-keywords) {
+  .shelf { interpolate-size: allow-keywords; }
+  .shelf details::details-content { block-size: 0; overflow: clip; transition: block-size 260ms var(--out), content-visibility 260ms allow-discrete; }
+  .shelf [open]::details-content { block-size: auto; }
+}
+
+/* A short example: the phone has the size of the others, and only its part with something is seen */
+.piece .view { position: relative; max-height: none; min-height: 300px; }
+.piece .view img { position: absolute; inset: 28px 32px auto; width: calc(100% - 64px); }
+.piece.low .view img { inset: auto 32px 24px; }
+@media (max-width: 1100px) {
+  .piece .view { min-height: 340px; }
+  .piece .view img { left: max(32px, 50% - 150px); width: min(100% - 64px, 300px); }
+}
+.docs .up { margin: 0 0 8px; font-size: 15px; }
 .docs article .lead { font-size: 1.15rem; color: var(--soft); margin: 14px 0 28px; }
-.single h2 { margin: 56px 0 12px; }
-.others { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
-.others b { font-weight: 600; flex-basis: 100%; }
-@media (prefers-color-scheme: dark) { .piece picture { background: #101721; } }
-@media (max-width: 560px) { .shelf summary { flex-direction: column; } .shelf summary b { flex: none; } }
-.shelf + p { margin-top: 28px; }
 .docs td code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .shelf [open] { margin: 10px -12px; padding: 4px 12px 14px; } }

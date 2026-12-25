@@ -98,13 +98,13 @@ unfold();
 
 // Guide: search and highlight the visible section
 const search = document.querySelector('.toc input');
-if (search) {
-  const links = [...document.querySelectorAll('.toc a')];
+if (document.querySelector('.toc')) {
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const text = sections.map(s => plain(s.textContent));
   const parts = [...document.querySelectorAll('.shelf details')].map(d => [d, plain(d.textContent)]);
-  search.oninput = () => {
+  if (search) search.oninput = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     sections.forEach((s, i) => { s.hidden = links[i].hidden = !words.every(w => text[i].includes(w)); });
     // Open the components that match, unless there are too many.
@@ -113,10 +113,12 @@ if (search) {
     document.querySelectorAll('.toc b, .part').forEach(e => { e.hidden = words.length > 0; });
   };
   const mark = () => {
-    let current = 0;
+    // A page that begins before its first section has none.
+    let current = search ? 0 : -1;
     sections.forEach((s, i) => { if (!s.hidden && s.getBoundingClientRect().top < 140) current = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === current));
-    document.querySelector('.contents i').textContent = links[current].textContent;
+    document.querySelector('.contents i').textContent = links[current]?.textContent ?? '';
+    if (current < 0) return;
     // The list is longer than the window: keep the current section in view.
     const toc = document.querySelector('.toc'), a = links[current].getBoundingClientRect(), box = toc.getBoundingClientRect();
     if (toc.scrollHeight > toc.clientHeight && (a.top < box.top || a.bottom > box.bottom)) toc.scrollTop += a.top - box.top - box.height / 2;
@@ -136,7 +138,7 @@ if (search) {
   };
   opener.onclick = () => show(true);
   // A result was chosen: bring back the rest of the guide around it.
-  panel.querySelector('nav').addEventListener('click', e => { if (search.value && root.classList.contains('panel') && e.target.closest('a')) { search.value = ''; search.oninput(); } });
+  panel.querySelector('nav').addEventListener('click', e => { if (search?.value && root.classList.contains('panel') && e.target.closest('a')) { search.value = ''; search.oninput(); } });
   document.addEventListener('click', e => { if (root.classList.contains('panel') && (e.target.closest('.shut, .toc a') || !e.target.closest('.toc, .contents'))) show(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
   matchMedia('(max-width: 1100px)').addEventListener('change', () => show(false));

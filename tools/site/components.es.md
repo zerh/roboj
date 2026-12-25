@@ -1,6 +1,4 @@
-# Texto y botones
-
-## Text | Muestra un texto de una o varias líneas
+## Text | `Text(texto)` | Muestra un texto de una o varias líneas
 
 ```=
 ```
@@ -16,7 +14,7 @@ Si el texto puede cambiar, escríbelo como lambda: `new Text(() -> "Total: " + t
 | `font-size` `font-weight` `line-height` | Tamaño, grosor y espacio entre líneas |
 | `text-align` `text-decoration` | Alineación, subrayado y tachado |
 
-## Button | Ejecuta una acción al tocarlo
+## Button | `Button(texto, acción)` | Ejecuta una acción al tocarlo
 
 ```=
 ```
@@ -77,16 +75,14 @@ Escrito con su nombre, `Button` cambia todos los botones de la app. Una clase ca
 - Para elegir una de varias opciones, un [`Select`](@select).
 - Para tocar una tarjeta entera, `onTap(...)` en la `Row` o la `Column`.
 
-## IconView | Uno de los iconos que incluye RoboJ
+## IconView | `IconView(Icon.HEART)` | Uno de los iconos que incluye RoboJ
 
 ```=
 ```
 
 `color` cambia su color, y `width` y `height`, su tamaño. Tu editor los muestra todos cuando escribes `Icon.`. Vienen de [Lucide](https://lucide.dev).
 
-# Distribución
-
-## Row y Column | Colocan su contenido en horizontal o en vertical
+## Row y Column | `Row(...)`, `Column(...)` | Colocan su contenido en horizontal o en vertical
 
 ```=
 ```
@@ -102,7 +98,7 @@ Escrito con su nombre, `Button` cambia todos los botones de la app. Una clase ca
 | `align-items` `justify-content` | Cómo se alinean y cómo se reparten |
 | `flex-wrap: wrap` | En una `Row`, continúa en otra línea cuando no caben |
 
-## Stack | Coloca componentes encima de otro
+## Stack | `Stack(base)` | Coloca componentes encima de otro
 
 ```=
 ```
@@ -112,14 +108,14 @@ Escrito con su nombre, `Button` cambia todos los botones de la app. Una clase ca
 
 El primer componente decide el tamaño, y `Place` indica dónde va cada uno de los demás: una esquina, un lado, `CENTER`, o `FILL` para cubrirlo todo. Para un ejemplo completo, consulta el [botón flotante](/examples/#floating).
 
-## ScrollView | Se desplaza cuando el contenido no cabe
+## ScrollView | `ScrollView(...)` | Se desplaza cuando el contenido no cabe
 
 ```=
 ```
 
 Ocupa el espacio libre de la pantalla y mantiene por encima del teclado el campo en el que se escribe. Crea todo lo que contiene, así que para muchos elementos parecidos usa un [`ListView`](@listview). También acepta [`onRefresh`](@listview#deslizar-para-actualizar).
 
-## ScrollRow | Se desplaza hacia los lados
+## ScrollRow | `ScrollRow(...)` | Se desplaza hacia los lados
 
 ```=
 ```
@@ -131,16 +127,14 @@ Con `snap()` siempre se detiene al principio de uno, como en una galería de fot
 
 Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un `ScrollView`: RoboJ distingue la dirección del gesto.
 
-## Divider | Una línea que separa
+## Divider | `Divider()` | Una línea que separa
 
 ```=
 ```
 
 `background` cambia su color, y `height`, su grosor.
 
-# Listas e imágenes
-
-## ListView | Una lista larga que solo crea lo que se ve
+## ListView | `ListView(datos, clave, fila)` | Una lista larga que solo crea lo que se ve
 
 ```=
 ```
@@ -228,7 +222,7 @@ Guarda la lista en una variable para llamar a `scrollTo` con la posición:
 - **Una lista dentro de un `ScrollView`.** La lista ya se desplaza y ocupa el espacio libre. Coloca lo que va encima directamente en la pantalla.
 - **Una lista para cuatro opciones fijas.** Una `Column` es más sencilla.
 
-## Image | Un archivo, una imagen de internet o una foto
+## Image | `Image(origen, descripción)` | Un archivo, una imagen de internet o una foto
 
 ```=
 ```
@@ -278,9 +272,7 @@ Las imágenes se cargan en segundo plano, y las más recientes se quedan en memo
 - Para un gráfico, [`Drawing`](@drawing).
 - Para colocar un texto sobre la imagen, un [`Stack`](@stack).
 
-# Formularios
-
-## TextField | Un campo de una línea
+## TextField | `TextField(pista)` | Un campo de una línea
 
 ```=
 ```
@@ -344,14 +336,14 @@ Mientras se escribe, RoboJ usa el campo del propio sistema, con su teclado, su a
 ```=
 ```
 
-## TextArea | Un campo de varias líneas, que crece al escribir
+## TextArea | `TextArea(pista)` | Un campo de varias líneas, que crece al escribir
 
 ```=
 ```
 
 Tiene los mismos métodos que [`TextField`](@textfield), excepto `password()` y `onSubmit(...)`, porque Enter empieza otra línea. `min-height` es su altura inicial, y con `max-height` se desplaza a partir de ese punto.
 
-## Select | Elige una opción de una lista
+## Select | `Select(pista, opciones)` | Elige una opción de una lista
 
 ```=
 ```
@@ -389,14 +381,14 @@ Las opciones no cambian después de crear el campo. Para cambiarlas, crea el cam
 - Para elegir una acción y no un valor, `Dialog.choose(...)`, en [Diálogos](#dialogos).
 - Para cientos de opciones, una pantalla con un [`ListView`](@listview) y un campo de búsqueda.
 
-## DatePicker y TimePicker | Eligen un día o una hora
+## DatePicker y TimePicker | `DatePicker(pista)`, `TimePicker(pista)` | Eligen un día o una hora
 
 ```=
 ```
 
 El calendario y el reloj están en el idioma del teléfono, y la hora usa 12 o 24 horas igual que él. `every(15)` indica qué minutos se pueden elegir: de 5 en 5 si no se indica, o 10, 15, 20, 30 o 60.
 
-## Slider | Elige un número o un rango
+## Slider | `Slider(min, max)` | Elige un número o un rango
 
 ```=
 ```
@@ -411,23 +403,21 @@ Con dos signals tiene dos puntos, que no se cruzan. `bindWhole` es para un `Sign
 
 El signal cambia mientras el dedo se mueve, así que deja lo costoso, como consultar un servidor, para `onRelease`.
 
-## Checkbox y Switch | Encienden o apagan algo
+## Checkbox y Switch | `Checkbox(texto)`, `Switch(texto)` | Encienden o apagan algo
 
 ```=
 ```
 
 Se usan de la misma forma. Usa `Checkbox` en formularios que se envían con un botón, y `Switch` para un ajuste que se aplica al momento. En `styles.css`, `:checked` es el que está encendido.
 
-# Progreso y contenido
-
-## ProgressBar y Spinner | Muestran cuánto falta o que algo está cargando
+## ProgressBar y Spinner | `ProgressBar(() -> 0.4)`, `Spinner()` | Muestran cuánto falta o que algo está cargando
 
 ```=
 ```
 
 `ProgressBar` va de `0` a `1` y se mueve con suavidad hasta cada valor nuevo. Cuando no se sabe cuánto falta, usa `Spinner`. En ambos, `color` es lo que se mueve.
 
-## Dynamic | Cambia su contenido según el estado
+## Dynamic | `Dynamic(() -> componente)` | Cambia su contenido según el estado
 
 ```=
 ```
@@ -469,7 +459,7 @@ Devolver `null` no muestra nada.
 - Para mostrar u ocultar, `visible(...)`. Conserva lo que tenía el componente y acepta una animación: `visible(open, Motion.FADE)`.
 - Para una lista de datos, un [`ListView`](@listview), que solo crea las filas que cambian.
 
-## Drawing | Un dibujo propio: un gráfico, un medidor
+## Drawing | `Drawing((canvas, w, h) -> ...)` | Un dibujo propio: un gráfico, un medidor
 
 Cuando ningún componente hace lo que necesitas, dibújalo. `Drawing` te da un lienzo y su tamaño.
 

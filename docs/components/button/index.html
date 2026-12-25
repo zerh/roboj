@@ -22,14 +22,16 @@
   <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../components/button/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/button/" lang="es" hreflang="es">ES</a></span>
 </nav></header>
-<main class="wrap docs single"><article>
-<p class="up"><a href="../../guide/#components">Components</a></p>
-<h1>Button</h1><p class="lead">Runs an action when it is tapped.</p><div class="piece"><picture><source srcset="../../assets/shots/piece-button-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button-en.webp" width="786" height="323" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button-t0" aria-controls="piece-button-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button-f0" aria-labelledby="piece-button-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; cups = signal(2);
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>Button</b><a href="#icon-text-or-both">Icon, text or both</a><a href="#width">Width</a><a href="#while-something-is-being-sent">While something is being sent</a><a href="#your-own-look">Your own look</a><a href="#when-to-use-something-else">When to use something else</a><b>Other components</b><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Button</h1><p class="lead">Runs an action when it is tapped.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button-t0" aria-controls="piece-button-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button-f0" aria-labelledby="piece-button-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; cups = signal(2);
 add(
     <span class="kw">new</span> <span class="type">Text</span>(() -&gt; cups.get() + <span class="str">" cups"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, <span class="str">"Add one"</span>, () -&gt; cups.update(n -&gt; n + 1)),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Start over"</span>, () -&gt; cups.set(0)).addClass(<span class="str">"secondary"</span>)
-);</code></pre></div></div></div>
+);</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-button-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
 <p>It accepts a text, an icon with text, or only an icon. With only an icon, describe it with <code>label(...)</code> for screen readers.</p>
 <table>
 <thead>
@@ -52,52 +54,41 @@ add(
 <td>Can only be tapped while the condition is true</td>
 </tr>
 </tbody>
-</table>
-<h2 id="icon-text-or-both">Icon, text or both</h2>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-button_icons-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_icons-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_icons-t0" aria-controls="piece-button_icons-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_icons-t1" aria-controls="piece-button_icons-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_icons-f0" aria-labelledby="piece-button_icons-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+</table><section id="icon-text-or-both"><h2>Icon, text or both</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_icons-t0" aria-controls="piece-button_icons-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_icons-t1" aria-controls="piece-button_icons-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_icons-f0" aria-labelledby="piece-button_icons-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Save"</span>, () -&gt; toast(<span class="str">"Saved"</span>)),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">SHARE</span>, <span class="str">"Share"</span>, () -&gt; toast(<span class="str">"Shared"</span>)).addClass(<span class="str">"secondary"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">TRASH</span>, () -&gt; toast(<span class="str">"Deleted"</span>)).addClass(<span class="str">"danger"</span>, <span class="str">"square"</span>).label(<span class="str">"Delete"</span>)
-));</code></pre></div><div class="block" role="tabpanel" id="piece-button_icons-f1" aria-labelledby="piece-button_icons-t1" hidden><pre tabindex="0"><code><span class="type">.square</span> { width: 44; padding: 0; }</code></pre></div></div></div>
-<p>The space at the sides is made for a text. For a square button, set the <code>width</code> and remove the <code>padding</code>, as in this example. Do not make a button smaller than 44 points: it is hard to tap.</p>
-<h2 id="width">Width</h2>
-<p>In a <code>Column</code>, a button takes the whole width. To take only what it needs, use <code>align-self</code>. In a <code>Row</code> it is the opposite: it takes what it needs, and <code>grow()</code> makes it share the free space.</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-button_width-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_width-en.webp" width="786" height="366" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_width-t0" aria-controls="piece-button_width-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_width-f0" aria-labelledby="piece-button_width-t0"><pre tabindex="0"><code>add(
+));</code></pre></div><div class="block" role="tabpanel" id="piece-button_icons-f1" aria-labelledby="piece-button_icons-t1" hidden><pre tabindex="0"><code><span class="type">.square</span> { width: 44; padding: 0; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-button_icons-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_icons-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The space at the sides is made for a text. For a square button, set the <code>width</code> and remove the <code>padding</code>, as in this example. Do not make a button smaller than 44 points: it is hard to tap.</p></section><section id="width"><h2>Width</h2><p>In a <code>Column</code>, a button takes the whole width. To take only what it needs, use <code>align-self</code>. In a <code>Row</code> it is the opposite: it takes what it needs, and <code>grow()</code> makes it share the free space.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_width-t0" aria-controls="piece-button_width-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_width-f0" aria-labelledby="piece-button_width-t0"><pre tabindex="0"><code>add(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Pay"</span>, () -&gt; {}),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"See the details"</span>, () -&gt; {}).addClass(<span class="str">"secondary"</span>).style(<span class="str">"align-self: flex-start"</span>),
     <span class="kw">new</span> <span class="type">Row</span>(
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Cancel"</span>, () -&gt; {}).addClass(<span class="str">"secondary"</span>).grow(),
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Accept"</span>, () -&gt; {}).grow()
     )
-);</code></pre></div></div></div>
-<p>The text of a button takes a single line, so keep it short. One or two words with a verb are usually enough.</p>
-<h2 id="while-something-is-being-sent">While something is being sent</h2>
-<p>An action that takes time can be tapped twice. Keep a signal that says whether it is in progress, and use it for the text and to disable the button:</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-button_busy-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_busy-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_busy-t0" aria-controls="piece-button_busy-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_busy-f0" aria-labelledby="piece-button_busy-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; sending = signal(<span class="kw">false</span>);
+);</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-button_width-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_width-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The text of a button takes a single line, so keep it short. One or two words with a verb are usually enough.</p></section><section id="while-something-is-being-sent"><h2>While something is being sent</h2><p>An action that takes time can be tapped twice. Keep a signal that says whether it is in progress, and use it for the text and to disable the button:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_busy-t0" aria-controls="piece-button_busy-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_busy-f0" aria-labelledby="piece-button_busy-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; sending = signal(<span class="kw">false</span>);
 add(<span class="kw">new</span> <span class="type">Button</span>(() -&gt; sending.get() ? <span class="str">"Sending..."</span> : <span class="str">"Send order"</span>, () -&gt; {
     sending.set(<span class="kw">true</span>);
     <span class="type">Http</span>.get(<span class="str">"https://api.example.com/order"</span>,
         answer -&gt; { sending.set(<span class="kw">false</span>); toast(<span class="str">"Order sent"</span>); },
         error -&gt; { sending.set(<span class="kw">false</span>); toast(<span class="str">"No connection"</span>); });
-}).enabled(() -&gt; !sending.get()));</code></pre></div></div></div>
-<p>Set it back to <code>false</code> after an error too. Otherwise, the user cannot try again.</p>
-<h2 id="your-own-look">Your own look</h2>
-<p>Written with its name, <code>Button</code> changes all the buttons of the app. A class changes only the ones that have it.</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-button_look-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_look-en.webp" width="786" height="254" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_look-t0" aria-controls="piece-button_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_look-t1" aria-controls="piece-button_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_look-f0" aria-labelledby="piece-button_look-t0"><pre tabindex="0"><code>add(
+}).enabled(() -&gt; !sending.get()));</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-button_busy-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_busy-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>Set it back to <code>false</code> after an error too. Otherwise, the user cannot try again.</p></section><section id="your-own-look"><h2>Your own look</h2><p>Written with its name, <code>Button</code> changes all the buttons of the app. A class changes only the ones that have it.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_look-t0" aria-controls="piece-button_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_look-t1" aria-controls="piece-button_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_look-f0" aria-labelledby="piece-button_look-t0"><pre tabindex="0"><code>add(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Buy now"</span>, () -&gt; {}).addClass(<span class="str">"round"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">HEART</span>, <span class="str">"Add to favorites"</span>, () -&gt; {}).addClass(<span class="str">"soft"</span>)
 );</code></pre></div><div class="block" role="tabpanel" id="piece-button_look-f1" aria-labelledby="piece-button_look-t1" hidden><pre tabindex="0"><code><span class="type">.round</span> { border-radius: 22; background: <span class="str">#18273a</span>; color: white; }
 <span class="type">.round</span><span class="type">:active</span> { transform: scale(0.95); }
-<span class="type">.soft</span> { background: <span class="str">#ffe4ea</span>; color: <span class="str">#be123c</span>; }</code></pre></div></div></div>
-<p><code>:active</code> is the button while it is pressed, and <code>:disabled</code> when it cannot be tapped. The icon takes the <code>color</code> of the text and grows with <code>font-size</code>.</p>
-<h2 id="when-to-use-something-else">When to use something else</h2>
-<ul>
+<span class="type">.soft</span> { background: <span class="str">#ffe4ea</span>; color: <span class="str">#be123c</span>; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-button_look-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-button_look-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p><code>:active</code> is the button while it is pressed, and <code>:disabled</code> when it cannot be tapped. The icon takes the <code>color</code> of the text and grows with <code>font-size</code>.</p></section><section id="when-to-use-something-else"><h2>When to use something else</h2><ul>
 <li>To turn something on or off, a <a href="../../guide/#components-checkbox-and-switch"><code>Switch</code></a>.</li>
 <li>To choose one of several options, a <a href="../../components/select/"><code>Select</code></a>.</li>
 <li>To tap a whole card, <code>onTap(...)</code> on the <code>Row</code> or <code>Column</code>.</li>
-</ul>
-<nav class="others" aria-label="Other components"><b>Other components</b><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav>
-</article></main>
+</ul></section></article>
+</main>
 <footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
 <script src="../../assets/site.js" defer></script>
 </body>

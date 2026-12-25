@@ -22,9 +22,11 @@
   <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../components/listview/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/listview/" lang="es" hreflang="es">ES</a></span>
 </nav></header>
-<main class="wrap docs single"><article>
-<p class="up"><a href="../../guide/#components">Components</a></p>
-<h1>ListView</h1><p class="lead">A long list that only creates what is visible.</p><div class="piece"><picture><source srcset="../../assets/shots/piece-list-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list-en.webp" width="786" height="388" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list-t0" aria-controls="piece-list-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list-t1" aria-controls="piece-list-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list-f0" aria-labelledby="piece-list-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Product</span>(<span class="kw">int</span> id, <span class="type">String</span> name, <span class="kw">int</span> stock) {}
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>ListView</b><a href="#search-and-sort">Search and sort</a><a href="#when-a-row-is-drawn-again">When a row is drawn again</a><a href="#with-section-titles">With section titles</a><a href="#swipe-a-row">Swipe a row</a><a href="#pull-to-refresh">Pull to refresh</a><a href="#go-to-an-element">Go to an element</a><a href="#common-mistakes">Common mistakes</a><b>Other components</b><a href="../button/">Button</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>ListView</h1><p class="lead">A long list that only creates what is visible.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list-t0" aria-controls="piece-list-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list-t1" aria-controls="piece-list-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list-f0" aria-labelledby="piece-list-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Product</span>(<span class="kw">int</span> id, <span class="type">String</span> name, <span class="kw">int</span> stock) {}
 <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; products = listSignal(
     <span class="kw">new</span> <span class="type">Product</span>(1, <span class="str">"Rice"</span>, 12), <span class="kw">new</span> <span class="type">Product</span>(2, <span class="str">"Coffee"</span>, 5), <span class="kw">new</span> <span class="type">Product</span>(3, <span class="str">"Soap"</span>, 0));
 
@@ -32,7 +34,7 @@ add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(produ
     <span class="kw">new</span> <span class="type">Text</span>(p.name()).grow(),
     <span class="kw">new</span> <span class="type">Text</span>(<span class="str">""</span> + p.stock())
 ).addClass(<span class="str">"card"</span>)));</code></pre></div><div class="block" role="tabpanel" id="piece-list-f1" aria-labelledby="piece-list-t1" hidden><pre tabindex="0"><code><span class="type">.card</span>    { background: var(<span class="kw">--surface</span>); padding: 14; border-radius: 12; }
-<span class="type">ListView</span> { gap: 8; }</code></pre></div></div></div>
+<span class="type">ListView</span> { gap: 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-list-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
 <p>It takes the data, the key of each element, and how to draw a row. <a href="../../guide/#lists">Lists</a> explains each one.</p>
 <table>
 <thead>
@@ -55,10 +57,8 @@ add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(produ
 <td>Scrolls to an element</td>
 </tr>
 </tbody>
-</table>
-<h2 id="search-and-sort">Search and sort</h2>
-<p>Do not change the original list. Show a <code>computed</code> that calculates what is seen, and the list animates the difference:</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-list_search-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_search-en.webp" width="786" height="617" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_search-t0" aria-controls="piece-list_search-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_search-t1" aria-controls="piece-list_search-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_search-f0" aria-labelledby="piece-list_search-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Product</span>(<span class="kw">int</span> id, <span class="type">String</span> name) {}
+</table><section id="search-and-sort"><h2>Search and sort</h2><p>Do not change the original list. Show a <code>computed</code> that calculates what is seen, and the list animates the difference:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_search-t0" aria-controls="piece-list_search-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_search-t1" aria-controls="piece-list_search-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_search-f0" aria-labelledby="piece-list_search-t0"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">Product</span>(<span class="kw">int</span> id, <span class="type">String</span> name) {}
 <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; products = listSignal(
     <span class="kw">new</span> <span class="type">Product</span>(1, <span class="str">"Rice"</span>), <span class="kw">new</span> <span class="type">Product</span>(2, <span class="str">"Coffee"</span>), <span class="kw">new</span> <span class="type">Product</span>(3, <span class="str">"Soap"</span>), <span class="kw">new</span> <span class="type">Product</span>(4, <span class="str">"Sugar"</span>));
 <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
@@ -72,11 +72,9 @@ add(
     <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Nothing matches"</span>).visible(() -&gt; found.get().isEmpty()),
     <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(found, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()).addClass(<span class="str">"card"</span>))
 );</code></pre></div><div class="block" role="tabpanel" id="piece-list_search-f1" aria-labelledby="piece-list_search-t1" hidden><pre tabindex="0"><code><span class="type">.card</span>    { background: var(<span class="kw">--surface</span>); padding: 14; border-radius: 12; }
-<span class="type">ListView</span> { gap: 8; }</code></pre></div></div></div>
-<h2 id="when-a-row-is-drawn-again">When a row is drawn again</h2>
-<p>A row is created again only when its element changes, that is, when <code>equals</code> says that it is another one. With records this works without additional code: <code>products.replace(p, new Product(...))</code> updates that row and no other.</p>
+<span class="type">ListView</span> { gap: 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-list_search-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_search-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div></section><section id="when-a-row-is-drawn-again"><h2>When a row is drawn again</h2><p>A row is created again only when its element changes, that is, when <code>equals</code> says that it is another one. With records this works without additional code: <code>products.replace(p, new Product(...))</code> updates that row and no other.</p>
 <p>If something in the row depends on another signal, such as the one that is chosen, write it as a lambda:</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-list_chosen-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_chosen-en.webp" width="786" height="422" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_chosen-t0" aria-controls="piece-list_chosen-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_chosen-t1" aria-controls="piece-list_chosen-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_chosen-f0" aria-labelledby="piece-list_chosen-t0"><pre tabindex="0"><code><span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; sizes = listSignal(<span class="str">"Small"</span>, <span class="str">"Medium"</span>, <span class="str">"Large"</span>);
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_chosen-t0" aria-controls="piece-list_chosen-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_chosen-t1" aria-controls="piece-list_chosen-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_chosen-f0" aria-labelledby="piece-list_chosen-t0"><pre tabindex="0"><code><span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; sizes = listSignal(<span class="str">"Small"</span>, <span class="str">"Medium"</span>, <span class="str">"Large"</span>);
 <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; chosen = signal(<span class="str">"Medium"</span>);
 
 add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(sizes, s -&gt; s, s -&gt; <span class="kw">new</span> <span class="type">Row</span>(
@@ -84,9 +82,7 @@ add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(sizes
     <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">CHECK</span>).visible(() -&gt; s.equals(chosen.get()))
 ).addClass(<span class="str">"card"</span>).addClass(<span class="str">"chosen"</span>, () -&gt; s.equals(chosen.get())).onTap(() -&gt; chosen.set(s))));</code></pre></div><div class="block" role="tabpanel" id="piece-list_chosen-f1" aria-labelledby="piece-list_chosen-t1" hidden><pre tabindex="0"><code><span class="type">.card</span>    { background: var(<span class="kw">--surface</span>); padding: 14; border-radius: 12; border: 2px solid transparent; min-height: 56; }
 <span class="type">.chosen</span>  { border-color: var(<span class="kw">--primary</span>); }
-<span class="type">ListView</span> { gap: 8; }</code></pre></div></div></div>
-<h2 id="with-section-titles">With section titles</h2>
-<p>A list can have rows of different kinds. Describe them with a <code>sealed</code> type, and draw each one with a <code>switch</code>:</p>
+<span class="type">ListView</span> { gap: 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-list_chosen-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_chosen-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div></section><section id="with-section-titles"><h2>With section titles</h2><p>A list can have rows of different kinds. Describe them with a <code>sealed</code> type, and draw each one with a <code>switch</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">Line</span> {}
 <span class="kw">record</span> <span class="type">Title</span>(<span class="type">String</span> text) <span class="kw">implements</span> <span class="type">Line</span> {}
 <span class="kw">record</span> <span class="type">Contact</span>(<span class="kw">int</span> id, <span class="type">String</span> name) <span class="kw">implements</span> <span class="type">Line</span> {}
@@ -104,10 +100,8 @@ add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(sizes
         };
     }
 }</code></pre></div>
-<p>Here the key is the element itself, because a record with the same data is equal to another one. It works as long as there are no two identical.</p>
-<h2 id="swipe-a-row">Swipe a row</h2>
-<p>A row can run an action when it is swiped to each side. It takes the same as a button: an icon, a text, and what to do with that element.</p>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-list_swipe-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_swipe-en.webp" width="786" height="388" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_swipe-t0" aria-controls="piece-list_swipe-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_swipe-t1" aria-controls="piece-list_swipe-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_swipe-f0" aria-labelledby="piece-list_swipe-t0"><pre tabindex="0"><code><span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; messages = listSignal(<span class="str">"Your order is ready"</span>, <span class="str">"New prices"</span>, <span class="str">"Welcome"</span>);
+<p>Here the key is the element itself, because a record with the same data is equal to another one. It works as long as there are no two identical.</p></section><section id="swipe-a-row"><h2>Swipe a row</h2><p>A row can run an action when it is swiped to each side. It takes the same as a button: an icon, a text, and what to do with that element.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-list_swipe-t0" aria-controls="piece-list_swipe-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-list_swipe-t1" aria-controls="piece-list_swipe-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-list_swipe-f0" aria-labelledby="piece-list_swipe-t0"><pre tabindex="0"><code><span class="type">ListSignal</span>&lt;<span class="type">String</span>&gt; messages = listSignal(<span class="str">"Your order is ready"</span>, <span class="str">"New prices"</span>, <span class="str">"Welcome"</span>);
 
 add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(messages, m -&gt; m, m -&gt; <span class="kw">new</span> <span class="type">Text</span>(m).addClass(<span class="str">"card"</span>))
     .onSwipeLeft(<span class="type">Icon</span>.<span class="type">TRASH</span>, <span class="str">"Delete"</span>, m -&gt; {
@@ -117,30 +111,23 @@ add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(messa
     })
     .onSwipeRight(<span class="type">Icon</span>.<span class="type">CHECK</span>, <span class="str">"Done"</span>, m -&gt; messages.remove(m)));</code></pre></div><div class="block" role="tabpanel" id="piece-list_swipe-f1" aria-labelledby="piece-list_swipe-t1" hidden><pre tabindex="0"><code><span class="type">.card</span>    { background: var(<span class="kw">--surface</span>); padding: 14; border-radius: 12; }
 <span class="type">.swipe</span>   { border-radius: 12; }
-<span class="type">ListView</span> { gap: 8; }</code></pre></div></div></div>
+<span class="type">ListView</span> { gap: 8; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-list_swipe-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-list_swipe-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
 <p>Past the middle, or with a quick movement, the row leaves and your action runs. If the action takes the element out of the list, the rest close the gap. If not, the row comes back to its place.</p>
 <p>It is easy to swipe by accident, so when deleting, offer to undo it. Also provide another way to do the same, such as a button in the detail screen, because not all users discover the gesture. For screen readers it is also an action with its name.</p>
 <p>The colors are <code>.swipe-left</code> and <code>.swipe-right</code> in <code>styles.css</code>. To show something else under the row, give it a component of your own instead of the icon and the text. It has the size of the row, and it does not respond to taps:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()).addClass(<span class="str">"card"</span>))
-    .onSwipeRight(p -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Add "</span> + p.name()).addClass(<span class="str">"add"</span>), p -&gt; cart.add(p.name()));</code></pre></div>
-<h2 id="pull-to-refresh">Pull to refresh</h2>
-<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
+    .onSwipeRight(p -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Add "</span> + p.name()).addClass(<span class="str">"add"</span>), p -&gt; cart.add(p.name()));</code></pre></div></section><section id="pull-to-refresh"><h2>Pull to refresh</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
     .onRefresh(done -&gt; <span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
         body -&gt; { products.set(parse(body)); done.run(); },
         error -&gt; { toast(<span class="str">"No connection"</span>); done.run(); }));</code></pre></div>
-<p>Pulling down from the top runs your lambda, and the circle turns until you run <code>done</code>. Run it after an error too. If it is not called, the circle stops by itself after 30 seconds and a notice appears in the console. It also works in a <code>ScrollView</code>, and in tests it is <code>app.refresh()</code>.</p>
-<h2 id="go-to-an-element">Go to an element</h2>
-<p>Keep the list in a variable to call <code>scrollTo</code> with the position:</p>
+<p>Pulling down from the top runs your lambda, and the circle turns until you run <code>done</code>. Run it after an error too. If it is not called, the circle stops by itself after 30 seconds and a notice appears in the console. It also works in a <code>ScrollView</code>, and in tests it is <code>app.refresh()</code>.</p></section><section id="go-to-an-element"><h2>Go to an element</h2><p>Keep the list in a variable to call <code>scrollTo</code> with the position:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">ListView</span>&lt;<span class="type">String</span>&gt; chat = <span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(messages, m -&gt; m, m -&gt; <span class="kw">new</span> <span class="type">Text</span>(m));
-add(chat, <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Latest"</span>, () -&gt; chat.scrollTo(messages.get().size() - 1)));</code></pre></div>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
+add(chat, <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Latest"</span>, () -&gt; chat.scrollTo(messages.get().size() - 1)));</code></pre></div></section><section id="common-mistakes"><h2>Common mistakes</h2><ul>
 <li><strong>Repeated keys.</strong> The app fails with the error <code>the key ... is repeated</code>. Use an id, not a name.</li>
 <li><strong>A list inside a <code>ScrollView</code>.</strong> The list already scrolls and takes the free space. Place what goes above it directly on the screen.</li>
 <li><strong>A list for four fixed options.</strong> A <code>Column</code> is simpler.</li>
-</ul>
-<nav class="others" aria-label="Other components"><b>Other components</b><a href="../button/">Button</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav>
-</article></main>
+</ul></section></article>
+</main>
 <footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
 <script src="../../assets/site.js" defer></script>
 </body>

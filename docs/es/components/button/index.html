@@ -22,14 +22,16 @@
   <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../../components/button/" lang="en" hreflang="en">EN</a><a href="../../../es/components/button/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
-<main class="wrap docs single"><article>
-<p class="up"><a href="../../guide/#componentes">Componentes</a></p>
-<h1>Button</h1><p class="lead">Ejecuta una acción al tocarlo.</p><div class="piece"><picture><source srcset="../../../assets/shots/piece-button-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button-es.webp" width="786" height="323" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button-t0" aria-controls="piece-button-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button-f0" aria-labelledby="piece-button-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; cups = signal(2);
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>Button</b><a href="#icono-texto-o-ambos">Icono, texto o ambos</a><a href="#ancho">Ancho</a><a href="#mientras-se-envia-algo">Mientras se envía algo</a><a href="#un-aspecto-propio">Un aspecto propio</a><a href="#cuando-usar-otra-cosa">Cuándo usar otra cosa</a><b>Otros componentes</b><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>Button</h1><p class="lead">Ejecuta una acción al tocarlo.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button-t0" aria-controls="piece-button-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button-f0" aria-labelledby="piece-button-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; cups = signal(2);
 add(
     <span class="kw">new</span> <span class="type">Text</span>(() -&gt; cups.get() + <span class="str">" tazas"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">PLUS</span>, <span class="str">"Agregar una"</span>, () -&gt; cups.update(n -&gt; n + 1)),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Empezar de nuevo"</span>, () -&gt; cups.set(0)).addClass(<span class="str">"secondary"</span>)
-);</code></pre></div></div></div>
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-button-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
 <p>Acepta un texto, un icono con texto o solo un icono. Si solo tiene un icono, descríbelo con <code>label(...)</code> para los lectores de pantalla.</p>
 <table>
 <thead>
@@ -52,52 +54,41 @@ add(
 <td>Solo se puede tocar mientras se cumple la condición</td>
 </tr>
 </tbody>
-</table>
-<h2 id="icono-texto-o-ambos">Icono, texto o ambos</h2>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-button_icons-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_icons-es.webp" width="786" height="142" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_icons-t0" aria-controls="piece-button_icons-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_icons-t1" aria-controls="piece-button_icons-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_icons-f0" aria-labelledby="piece-button_icons-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
+</table><section id="icono-texto-o-ambos"><h2>Icono, texto o ambos</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_icons-t0" aria-controls="piece-button_icons-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_icons-t1" aria-controls="piece-button_icons-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_icons-f0" aria-labelledby="piece-button_icons-t0"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Row</span>(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Guardar"</span>, () -&gt; toast(<span class="str">"Guardado"</span>)),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">SHARE</span>, <span class="str">"Compartir"</span>, () -&gt; toast(<span class="str">"Compartido"</span>)).addClass(<span class="str">"secondary"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">TRASH</span>, () -&gt; toast(<span class="str">"Borrado"</span>)).addClass(<span class="str">"danger"</span>, <span class="str">"square"</span>).label(<span class="str">"Borrar"</span>)
-));</code></pre></div><div class="block" role="tabpanel" id="piece-button_icons-f1" aria-labelledby="piece-button_icons-t1" hidden><pre tabindex="0"><code><span class="type">.square</span> { width: 44; padding: 0; }</code></pre></div></div></div>
-<p>El espacio a los lados está pensado para un texto. Para un botón cuadrado, define el <code>width</code> y quita el <code>padding</code>, como en este ejemplo. No hagas un botón de menos de 44 puntos, porque es difícil de tocar.</p>
-<h2 id="ancho">Ancho</h2>
-<p>En una <code>Column</code>, un botón ocupa todo el ancho. Para que ocupe solo lo necesario, usa <code>align-self</code>. En una <code>Row</code> ocurre lo contrario: ocupa lo necesario, y con <code>grow()</code> se reparte el espacio libre.</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-button_width-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_width-es.webp" width="786" height="366" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_width-t0" aria-controls="piece-button_width-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_width-f0" aria-labelledby="piece-button_width-t0"><pre tabindex="0"><code>add(
+));</code></pre></div><div class="block" role="tabpanel" id="piece-button_icons-f1" aria-labelledby="piece-button_icons-t1" hidden><pre tabindex="0"><code><span class="type">.square</span> { width: 44; padding: 0; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-button_icons-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_icons-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El espacio a los lados está pensado para un texto. Para un botón cuadrado, define el <code>width</code> y quita el <code>padding</code>, como en este ejemplo. No hagas un botón de menos de 44 puntos, porque es difícil de tocar.</p></section><section id="ancho"><h2>Ancho</h2><p>En una <code>Column</code>, un botón ocupa todo el ancho. Para que ocupe solo lo necesario, usa <code>align-self</code>. En una <code>Row</code> ocurre lo contrario: ocupa lo necesario, y con <code>grow()</code> se reparte el espacio libre.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_width-t0" aria-controls="piece-button_width-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_width-f0" aria-labelledby="piece-button_width-t0"><pre tabindex="0"><code>add(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Pagar"</span>, () -&gt; {}),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Ver el detalle"</span>, () -&gt; {}).addClass(<span class="str">"secondary"</span>).style(<span class="str">"align-self: flex-start"</span>),
     <span class="kw">new</span> <span class="type">Row</span>(
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Cancelar"</span>, () -&gt; {}).addClass(<span class="str">"secondary"</span>).grow(),
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Aceptar"</span>, () -&gt; {}).grow()
     )
-);</code></pre></div></div></div>
-<p>El texto de un botón ocupa una sola línea, así que conviene que sea corto. Una o dos palabras con un verbo suelen bastar.</p>
-<h2 id="mientras-se-envia-algo">Mientras se envía algo</h2>
-<p>Una acción que tarda se puede tocar dos veces. Guarda en un signal si está en curso, y úsalo para el texto y para desactivar el botón:</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-button_busy-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_busy-es.webp" width="786" height="142" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_busy-t0" aria-controls="piece-button_busy-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_busy-f0" aria-labelledby="piece-button_busy-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; sending = signal(<span class="kw">false</span>);
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-button_width-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_width-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>El texto de un botón ocupa una sola línea, así que conviene que sea corto. Una o dos palabras con un verbo suelen bastar.</p></section><section id="mientras-se-envia-algo"><h2>Mientras se envía algo</h2><p>Una acción que tarda se puede tocar dos veces. Guarda en un signal si está en curso, y úsalo para el texto y para desactivar el botón:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_busy-t0" aria-controls="piece-button_busy-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-button_busy-f0" aria-labelledby="piece-button_busy-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; sending = signal(<span class="kw">false</span>);
 add(<span class="kw">new</span> <span class="type">Button</span>(() -&gt; sending.get() ? <span class="str">"Enviando..."</span> : <span class="str">"Enviar pedido"</span>, () -&gt; {
     sending.set(<span class="kw">true</span>);
     <span class="type">Http</span>.get(<span class="str">"https://api.example.com/order"</span>,
         answer -&gt; { sending.set(<span class="kw">false</span>); toast(<span class="str">"Pedido enviado"</span>); },
         error -&gt; { sending.set(<span class="kw">false</span>); toast(<span class="str">"Sin conexión"</span>); });
-}).enabled(() -&gt; !sending.get()));</code></pre></div></div></div>
-<p>Devuélvelo a <code>false</code> también después de un error. De lo contrario, el usuario no puede intentarlo de nuevo.</p>
-<h2 id="un-aspecto-propio">Un aspecto propio</h2>
-<p>Escrito con su nombre, <code>Button</code> cambia todos los botones de la app. Una clase cambia solo los que la tienen.</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-button_look-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_look-es.webp" width="786" height="254" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_look-t0" aria-controls="piece-button_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_look-t1" aria-controls="piece-button_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_look-f0" aria-labelledby="piece-button_look-t0"><pre tabindex="0"><code>add(
+}).enabled(() -&gt; !sending.get()));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-button_busy-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_busy-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p>Devuélvelo a <code>false</code> también después de un error. De lo contrario, el usuario no puede intentarlo de nuevo.</p></section><section id="un-aspecto-propio"><h2>Un aspecto propio</h2><p>Escrito con su nombre, <code>Button</code> cambia todos los botones de la app. Una clase cambia solo los que la tienen.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-button_look-t0" aria-controls="piece-button_look-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-button_look-t1" aria-controls="piece-button_look-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-button_look-f0" aria-labelledby="piece-button_look-t0"><pre tabindex="0"><code>add(
     <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Comprar ahora"</span>, () -&gt; {}).addClass(<span class="str">"round"</span>),
     <span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">HEART</span>, <span class="str">"Agregar a favoritos"</span>, () -&gt; {}).addClass(<span class="str">"soft"</span>)
 );</code></pre></div><div class="block" role="tabpanel" id="piece-button_look-f1" aria-labelledby="piece-button_look-t1" hidden><pre tabindex="0"><code><span class="type">.round</span> { border-radius: 22; background: <span class="str">#18273a</span>; color: white; }
 <span class="type">.round</span><span class="type">:active</span> { transform: scale(0.95); }
-<span class="type">.soft</span> { background: <span class="str">#ffe4ea</span>; color: <span class="str">#be123c</span>; }</code></pre></div></div></div>
-<p><code>:active</code> es el botón mientras se presiona, y <code>:disabled</code> cuando no se puede tocar. El icono toma el <code>color</code> del texto y crece con <code>font-size</code>.</p>
-<h2 id="cuando-usar-otra-cosa">Cuándo usar otra cosa</h2>
-<ul>
+<span class="type">.soft</span> { background: <span class="str">#ffe4ea</span>; color: <span class="str">#be123c</span>; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-button_look-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-button_look-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>:active</code> es el botón mientras se presiona, y <code>:disabled</code> cuando no se puede tocar. El icono toma el <code>color</code> del texto y crece con <code>font-size</code>.</p></section><section id="cuando-usar-otra-cosa"><h2>Cuándo usar otra cosa</h2><ul>
 <li>Para encender o apagar algo, un <a href="../../guide/#componentes-checkbox-and-switch"><code>Switch</code></a>.</li>
 <li>Para elegir una de varias opciones, un <a href="../../components/select/"><code>Select</code></a>.</li>
 <li>Para tocar una tarjeta entera, <code>onTap(...)</code> en la <code>Row</code> o la <code>Column</code>.</li>
-</ul>
-<nav class="others" aria-label="Otros componentes"><b>Otros componentes</b><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav>
-</article></main>
+</ul></section></article>
+</main>
 <footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
 <script src="../../../assets/site.js" defer></script>
 </body>

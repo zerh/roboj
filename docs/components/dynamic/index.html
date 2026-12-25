@@ -22,15 +22,15 @@
   <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../components/dynamic/" lang="en" hreflang="en" aria-current="page">EN</a><a href="../../es/components/dynamic/" lang="es" hreflang="es">ES</a></span>
 </nav></header>
-<main class="wrap docs single"><article>
-<p class="up"><a href="../../guide/#components">Components</a></p>
-<h1>Dynamic</h1><p class="lead">Changes its contents according to the state.</p><div class="piece"><picture><source srcset="../../assets/shots/piece-dynamic-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic-en.webp" width="786" height="142" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic-t0" aria-controls="piece-dynamic-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dynamic-f0" aria-labelledby="piece-dynamic-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">false</span>);
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contents"><b>Dynamic</b><a href="#load-fail-and-show">Load, fail and show</a><a href="#a-form-in-steps">A form in steps</a><a href="#read-only-what-decides">Read only what decides</a><a href="#when-to-use-something-else">When to use something else</a><b>Other components</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a></nav></aside>
+<article><p class="up"><a href="../../guide/#components">Components</a></p>
+<h1>Dynamic</h1><p class="lead">Changes its contents according to the state.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic-t0" aria-controls="piece-dynamic-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-dynamic-f0" aria-labelledby="piece-dynamic-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; loading = signal(<span class="kw">false</span>);
 add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; loading.get()
     ? <span class="kw">new</span> <span class="type">Spinner</span>()
-    : <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Load again"</span>, () -&gt; loading.set(<span class="kw">true</span>))));</code></pre></div></div></div>
-<p>It runs the lambda again when a signal that it reads changes, and replaces what it showed. To show or hide something that always exists, <code>visible(...)</code> is enough. <a href="../../guide/#changing-content">Changing content</a> compares them.</p>
-<h2 id="load-fail-and-show">Load, fail and show</h2>
-<p>Describe the states with a <code>sealed</code> type. Java then requires you to draw them all, and it is not possible to show the data and the error at the same time:</p>
+    : <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Load again"</span>, () -&gt; loading.set(<span class="kw">true</span>))));</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-dynamic-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>It runs the lambda again when a signal that it reads changes, and replaces what it showed. To show or hide something that always exists, <code>visible(...)</code> is enough. <a href="../../guide/#changing-content">Changing content</a> compares them.</p><section id="load-fail-and-show"><h2>Load, fail and show</h2><p>Describe the states with a <code>sealed</code> type. Java then requires you to draw them all, and it is not possible to show the data and the error at the same time:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="type">State</span> {}
 <span class="kw">record</span> <span class="type">Loading</span>() <span class="kw">implements</span> <span class="type">State</span> {}
 <span class="kw">record</span> <span class="type">Failed</span>(<span class="type">String</span> reason) <span class="kw">implements</span> <span class="type">State</span> {}
@@ -54,9 +54,7 @@ add(<span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; loadi
         <span class="type">Http</span>.get(<span class="str">"https://api.example.com/team"</span>, body -&gt; state.set(<span class="kw">new</span> <span class="type">Ready</span>(<span class="type">List</span>.of(body.split(<span class="str">"\n"</span>)))), error -&gt; state.set(<span class="kw">new</span> <span class="type">Failed</span>(<span class="str">"No connection"</span>)));
     }
 }</code></pre></div>
-<p>The <code>grow()</code> gives the free space to the <code>Dynamic</code>, which the list inside needs in order to scroll.</p>
-<h2 id="a-form-in-steps">A form in steps</h2>
-<div class="piece"><picture><source srcset="../../assets/shots/piece-dynamic_steps-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic_steps-en.webp" width="786" height="318" loading="lazy" alt="What this code shows"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic_steps-t0" aria-controls="piece-dynamic_steps-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-dynamic_steps-t1" aria-controls="piece-dynamic_steps-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f0" aria-labelledby="piece-dynamic_steps-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; step = signal(1);
+<p>The <code>grow()</code> gives the free space to the <code>Dynamic</code>, which the list inside needs in order to scroll.</p></section><section id="a-form-in-steps"><h2>A form in steps</h2><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-dynamic_steps-t0" aria-controls="piece-dynamic_steps-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-dynamic_steps-t1" aria-controls="piece-dynamic_steps-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f0" aria-labelledby="piece-dynamic_steps-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; step = signal(1);
 <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), address = signal(<span class="str">""</span>);
 add(
     <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Step "</span> + step.get() + <span class="str">" of 2"</span>).addClass(<span class="str">"step"</span>),
@@ -67,20 +65,15 @@ add(
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Back"</span>, () -&gt; step.set(1)).addClass(<span class="str">"secondary"</span>).enabled(() -&gt; step.get() == 2),
         <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Next"</span>, () -&gt; step.set(2)).enabled(() -&gt; step.get() == 1).grow()
     )
-);</code></pre></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f1" aria-labelledby="piece-dynamic_steps-t1" hidden><pre tabindex="0"><code><span class="type">.step</span> { color: var(<span class="kw">--muted</span>); font-size: 14; }</code></pre></div></div></div>
-<p>The signals are outside the <code>Dynamic</code>. When going back, the field is created again, but what was typed is still there. If they were created inside, they would start empty each time.</p>
-<h2 id="read-only-what-decides">Read only what decides</h2>
-<p>All that the lambda reads directly makes it run again. If only a text changes, read that signal in a lambda inside, so that the rest stays as it is:</p>
+);</code></pre></div><div class="block" role="tabpanel" id="piece-dynamic_steps-f1" aria-labelledby="piece-dynamic_steps-t1" hidden><pre tabindex="0"><code><span class="type">.step</span> { color: var(<span class="kw">--muted</span>); font-size: 14; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/piece-dynamic_steps-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/piece-dynamic_steps-en.webp" width="866" height="1784" loading="lazy" alt="What this code shows"></picture></div></div>
+<p>The signals are outside the <code>Dynamic</code>. When going back, the field is created again, but what was typed is still there. If they were created inside, they would start empty each time.</p></section><section id="read-only-what-decides"><h2>Read only what decides</h2><p>All that the lambda reads directly makes it run again. If only a text changes, read that signal in a lambda inside, so that the rest stays as it is:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Hello, "</span> + name.get()));        <span class="note">// creates everything again with each letter</span>
 <span class="kw">new</span> <span class="type">Dynamic</span>(() -&gt; open.get() ? <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Hello, "</span> + name.get()) : <span class="kw">null</span>);  <span class="note">// only when it opens</span></code></pre></div>
-<p>Returning <code>null</code> shows nothing.</p>
-<h2 id="when-to-use-something-else">When to use something else</h2>
-<ul>
+<p>Returning <code>null</code> shows nothing.</p></section><section id="when-to-use-something-else"><h2>When to use something else</h2><ul>
 <li>To show or hide, <code>visible(...)</code>. It keeps what the component had, and accepts an animation: <code>visible(open, Motion.FADE)</code>.</li>
 <li>For a list of data, a <a href="../../components/listview/"><code>ListView</code></a>, which only creates the rows that change.</li>
-</ul>
-<nav class="others" aria-label="Other components"><b>Other components</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../textfield/">TextField</a><a href="../select/">Select</a></nav>
-</article></main>
+</ul></section></article>
+</main>
 <footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
 <script src="../../assets/site.js" defer></script>
 </body>

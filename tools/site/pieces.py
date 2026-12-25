@@ -6,6 +6,9 @@ FENCE = re.compile(r'^```([\w=]*)\n(.*?)^```$', re.S | re.M)
 # A piece and the styles that come right after it, or any other block.
 WITH_STYLES = re.compile(r'^```(piece_\w+)\n(.*?)^```$(?:\n\n```css\n(.*?)^```$)?|^```([\w=]*)\n(.*?)^```$', re.S | re.M)
 
+# Those that show something at the bottom of the screen.
+LOW = {'select_open'}
+
 
 def pieces():
     """(name, java, css) of each one, with the texts still in both languages."""

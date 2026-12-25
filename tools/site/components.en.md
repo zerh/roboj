@@ -1,6 +1,4 @@
-# Text and buttons
-
-## Text | Shows text of one or several lines
+## Text | `Text(text)` | Shows text of one or several lines
 
 ```piece_text
 add(
@@ -22,7 +20,7 @@ If the text can change, write it as a lambda: `new Text(() -> "Total: " + total.
 | `font-size` `font-weight` `line-height` | Size, thickness and space between lines |
 | `text-align` `text-decoration` | Alignment, underline and line-through |
 
-## Button | Runs an action when it is tapped
+## Button | `Button(text, action)` | Runs an action when it is tapped
 
 ```piece_button
 Signal<Integer> cups = signal(2);
@@ -117,7 +115,7 @@ add(
 - To choose one of several options, a [`Select`](@select).
 - To tap a whole card, `onTap(...)` on the `Row` or `Column`.
 
-## IconView | One of the icons that RoboJ includes
+## IconView | `IconView(Icon.HEART)` | One of the icons that RoboJ includes
 
 ```piece_icon
 add(new Row(
@@ -129,9 +127,7 @@ add(new Row(
 
 `color` changes its color, and `width` and `height` its size. Your editor shows all of them when you type `Icon.`. They come from [Lucide](https://lucide.dev).
 
-# Layout
-
-## Row and Column | Place their contents side by side, or stacked
+## Row and Column | `Row(...)`, `Column(...)` | Place their contents side by side, or stacked
 
 ```piece_boxes
 add(new Row(
@@ -157,7 +153,7 @@ Column  { gap: 2; }
 | `align-items` `justify-content` | How they are aligned across, and distributed along |
 | `flex-wrap: wrap` | In a `Row`, continues on another line when they do not fit |
 
-## Stack | Places components over another one
+## Stack | `Stack(base)` | Places components over another one
 
 ```piece_stack
 add(new Stack(new IconView(Icon.CART).addClass("cart"))
@@ -172,7 +168,7 @@ add(new Stack(new IconView(Icon.CART).addClass("cart"))
 
 The first component decides the size, and `Place` says where each of the others goes: a corner, a side, `CENTER`, or `FILL` to cover everything. For a complete example, see the [floating button](/examples/#floating).
 
-## ScrollView | Scrolls when the content does not fit
+## ScrollView | `ScrollView(...)` | Scrolls when the content does not fit
 
 ```java
 add(new ScrollView(
@@ -183,7 +179,7 @@ add(new ScrollView(
 
 It takes the free space of the screen, and it keeps the field that is being typed in above the keyboard. It creates everything it contains, so for many similar elements use a [`ListView`](@listview). It also accepts [`onRefresh`](@listview#pull-to-refresh).
 
-## ScrollRow | Scrolls to the sides
+## ScrollRow | `ScrollRow(...)` | Scrolls to the sides
 
 ```piece_scrollrow
 add(new ScrollRow(
@@ -201,7 +197,7 @@ With `snap()` it always stops at the beginning of one, as in a photo gallery. A 
 
 If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ detects the direction of the gesture.
 
-## Divider | A line that separates
+## Divider | `Divider()` | A line that separates
 
 ```piece_divider
 add(
@@ -213,9 +209,7 @@ add(
 
 `background` changes its color, and `height` its thickness.
 
-# Lists and images
-
-## ListView | A long list that only creates what is visible
+## ListView | `ListView(items, key, row)` | A long list that only creates what is visible
 
 ```piece_list
 record Product(int id, String name, int stock) {}
@@ -376,7 +370,7 @@ add(chat, new Button("{Latest|Último}", () -> chat.scrollTo(messages.get().size
 - **A list inside a `ScrollView`.** The list already scrolls and takes the free space. Place what goes above it directly on the screen.
 - **A list for four fixed options.** A `Column` is simpler.
 
-## Image | A file, an image from the internet or a photo
+## Image | `Image(source, description)` | A file, an image from the internet or a photo
 
 ```piece_image
 add(new Image("photo.png", "{Coffee and bread|Café y pan}").addClass("photo"));
@@ -440,9 +434,7 @@ Images are loaded in the background, and the most recent ones stay in memory. An
 - For a chart, [`Drawing`](@drawing).
 - To place a text over the image, a [`Stack`](@stack).
 
-# Forms
-
-## TextField | A field of one line
+## TextField | `TextField(hint)` | A field of one line
 
 ```piece_field
 Signal<String> name = signal(""), phone = signal("");
@@ -539,7 +531,7 @@ TextField       { height: 50; border-radius: 14; }
 TextField:focus { border-color: #0f766e; }
 ```
 
-## TextArea | A field of several lines, which grows as it is typed in
+## TextArea | `TextArea(hint)` | A field of several lines, which grows as it is typed in
 
 ```piece_area
 Signal<String> note = signal("{Leave it at the front desk.\nThank you!|Dejar en la recepción.\n¡Gracias!}");
@@ -548,7 +540,7 @@ add(new TextArea("{Notes for the delivery|Notas para la entrega}").bind(note));
 
 It has the same methods as [`TextField`](@textfield), except `password()` and `onSubmit(...)`, because Enter starts another line. `min-height` is its initial height, and with `max-height` it scrolls after that point.
 
-## Select | Chooses one option from a list
+## Select | `Select(hint, options)` | Chooses one option from a list
 
 ```piece_select
 Signal<String> size = signal(null);
@@ -606,7 +598,7 @@ add(
 - For choosing an action and not a value, `Dialog.choose(...)`, in [Dialogs](#dialogs).
 - For hundreds of options, a screen with a [`ListView`](@listview) and a search field.
 
-## DatePicker and TimePicker | Choose a day, or a time
+## DatePicker and TimePicker | `DatePicker(hint)`, `TimePicker(hint)` | Choose a day, or a time
 
 ```piece_dates
 Signal<LocalDate> day = signal(LocalDate.of(2027, 3, 9));
@@ -619,7 +611,7 @@ add(
 
 The calendar and the clock are in the language of the phone, and the time uses 12 or 24 hours as the phone does. `every(15)` says which minutes can be chosen: 5 by default, or 10, 15, 20, 30 or 60.
 
-## Slider | Chooses a number, or a range
+## Slider | `Slider(min, max)` | Chooses a number, or a range
 
 ```piece_slider
 Signal<Integer> volume = signal(40), from = signal(100), to = signal(350);
@@ -639,7 +631,7 @@ With two signals it has two points, and they do not cross. `bindWhole` is for a 
 
 The signal changes while the finger moves, so leave what is expensive, such as asking a server, for `onRelease`.
 
-## Checkbox and Switch | Turn something on or off
+## Checkbox and Switch | `Checkbox(label)`, `Switch(label)` | Turn something on or off
 
 ```piece_toggles
 Signal<Boolean> gift = signal(true), alerts = signal(true);
@@ -651,9 +643,7 @@ add(
 
 They are used in the same way. Use `Checkbox` in forms that are sent with a button, and `Switch` for a setting that applies at once. In `styles.css`, `:checked` is the one that is on.
 
-# Progress and content
-
-## ProgressBar and Spinner | Show how much is done, or that something is loading
+## ProgressBar and Spinner | `ProgressBar(() -> 0.4)`, `Spinner()` | Show how much is done, or that something is loading
 
 ```piece_progress
 Signal<Integer> done = signal(3);
@@ -666,7 +656,7 @@ add(
 
 `ProgressBar` goes from `0` to `1` and moves smoothly to each new value. When there is no way to know how much is left, use `Spinner`. In both, `color` is what moves.
 
-## Dynamic | Changes its contents according to the state
+## Dynamic | `Dynamic(() -> component)` | Changes its contents according to the state
 
 ```piece_dynamic
 Signal<Boolean> loading = signal(false);
@@ -750,7 +740,7 @@ Returning `null` shows nothing.
 - To show or hide, `visible(...)`. It keeps what the component had, and accepts an animation: `visible(open, Motion.FADE)`.
 - For a list of data, a [`ListView`](@listview), which only creates the rows that change.
 
-## Drawing | A drawing of your own: a chart, a gauge
+## Drawing | `Drawing((canvas, w, h) -> ...)` | A drawing of your own: a chart, a gauge
 
 When no component does what you need, draw it. `Drawing` gives you a canvas and its size.
 

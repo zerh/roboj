@@ -22,13 +22,15 @@
   <a class="code" href="https://github.com/zerh/roboj">GitHub</a>
   <span class="lang"><a href="../../../components/textfield/" lang="en" hreflang="en">EN</a><a href="../../../es/components/textfield/" lang="es" hreflang="es" aria-current="page">ES</a></span>
 </nav></header>
-<main class="wrap docs single"><article>
-<p class="up"><a href="../../guide/#componentes">Componentes</a></p>
-<h1>TextField</h1><p class="lead">Un campo de una línea.</p><div class="piece"><picture><source srcset="../../../assets/shots/piece-field-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field-es.webp" width="786" height="254" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field-t0" aria-controls="piece-field-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-field-f0" aria-labelledby="piece-field-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), phone = signal(<span class="str">""</span>);
+<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav aria-label="Contenido"><b>TextField</b><a href="#con-un-titulo">Con un título</a><a href="#indicar-que-esta-mal">Indicar qué está mal</a><a href="#contrasenas-y-enter">Contraseñas y Enter</a><a href="#numeros">Números</a><a href="#en-el-telefono">En el teléfono</a><a href="#estilos">Estilos</a><b>Otros componentes</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav></aside>
+<article><p class="up"><a href="../../guide/#componentes">Componentes</a></p>
+<h1>TextField</h1><p class="lead">Un campo de una línea.</p><div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field-t0" aria-controls="piece-field-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-field-f0" aria-labelledby="piece-field-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; name = signal(<span class="str">""</span>), phone = signal(<span class="str">""</span>);
 add(
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Nombre"</span>).bind(name),
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Teléfono"</span>).bind(phone).keyboard(<span class="type">Keyboard</span>.<span class="type">PHONE</span>)
-);</code></pre></div></div></div>
+);</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-field-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
 <p><code>bind</code> lo conecta con un signal en las dos direcciones. <a href="../../guide/#formularios">Formularios</a> muestra uno completo, con validación.</p>
 <table>
 <thead>
@@ -51,33 +53,25 @@ add(
 <td>Se ejecuta con el Enter del teclado</td>
 </tr>
 </tbody>
-</table>
-<h2 id="con-un-titulo">Con un título</h2>
-<p>La pista desaparece cuando el usuario escribe. En un formulario largo, un título encima de cada campo ayuda a recordar para qué es:</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-field_title-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_title-es.webp" width="786" height="239" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_title-t0" aria-controls="piece-field_title-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-field_title-t1" aria-controls="piece-field_title-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-field_title-f0" aria-labelledby="piece-field_title-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
+</table><section id="con-un-titulo"><h2>Con un título</h2><p>La pista desaparece cuando el usuario escribe. En un formulario largo, un título encima de cada campo ayuda a recordar para qué es:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_title-t0" aria-controls="piece-field_title-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-field_title-t1" aria-controls="piece-field_title-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-field_title-f0" aria-labelledby="piece-field_title-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
 add(<span class="kw">new</span> <span class="type">Column</span>(
     <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Correo"</span>).addClass(<span class="str">"title"</span>),
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"ana@mail.com"</span>).bind(email).keyboard(<span class="type">Keyboard</span>.<span class="type">EMAIL</span>).label(<span class="str">"Correo"</span>),
     <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Solo lo usamos para tus recibos"</span>).addClass(<span class="str">"help"</span>)
 ));</code></pre></div><div class="block" role="tabpanel" id="piece-field_title-f1" aria-labelledby="piece-field_title-t1" hidden><pre tabindex="0"><code><span class="type">.title</span> { font-size: 14; font-weight: 600; }
 <span class="type">.help</span>  { font-size: 13; color: var(<span class="kw">--muted</span>); }
-<span class="type">Column</span> { gap: 6; }</code></pre></div></div></div>
-<p><code>label(...)</code> es lo que dice un lector de pantalla. Si no está, lee la pista.</p>
-<h2 id="indicar-que-esta-mal">Indicar qué está mal</h2>
-<p>Muestra el error cuando haya algo que corregir, y no antes de que el usuario empiece:</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-field_error-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_error-es.webp" width="786" height="202" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_error-t0" aria-controls="piece-field_error-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-field_error-t1" aria-controls="piece-field_error-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-field_error-f0" aria-labelledby="piece-field_error-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">"ana.mail.com"</span>);
+<span class="type">Column</span> { gap: 6; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-field_title-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_title-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
+<p><code>label(...)</code> es lo que dice un lector de pantalla. Si no está, lee la pista.</p></section><section id="indicar-que-esta-mal"><h2>Indicar qué está mal</h2><p>Muestra el error cuando haya algo que corregir, y no antes de que el usuario empiece:</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_error-t0" aria-controls="piece-field_error-f0" aria-selected="true" tabindex="0">Java</button><button role="tab" id="piece-field_error-t1" aria-controls="piece-field_error-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="piece-field_error-f0" aria-labelledby="piece-field_error-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">"ana.mail.com"</span>);
 <span class="type">Computed</span>&lt;<span class="type">Boolean</span>&gt; wrong = computed(() -&gt; !email.get().isEmpty() &amp;&amp; !email.get().contains(<span class="str">"@"</span>));
 add(
     <span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Correo"</span>).bind(email).addClass(<span class="str">"wrong"</span>, wrong),
     <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Al correo le falta la @"</span>).addClass(<span class="str">"error"</span>).visible(wrong)
 );</code></pre></div><div class="block" role="tabpanel" id="piece-field_error-f1" aria-labelledby="piece-field_error-t1" hidden><pre tabindex="0"><code><span class="type">.wrong</span> { border-color: var(<span class="kw">--danger</span>); }
-<span class="type">.error</span> { color: var(<span class="kw">--danger</span>); font-size: 14; }</code></pre></div></div></div>
-<h2 id="contrasenas-y-enter">Contraseñas y Enter</h2>
-<p><code>password()</code> oculta el texto y agrega el ojo. <code>onSubmit</code> se ejecuta con el Enter del teclado, así el usuario no tiene que buscar el botón. Sin <code>onSubmit</code>, Enter cierra el teclado.</p>
-<div class="piece"><picture><source srcset="../../../assets/shots/piece-field_password-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_password-es.webp" width="786" height="142" loading="lazy" alt="Lo que muestra este código"></picture><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_password-t0" aria-controls="piece-field_password-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-field_password-f0" aria-labelledby="piece-field_password-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; password = signal(<span class="str">"secret"</span>);
-add(<span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Contraseña"</span>).bind(password).password().onSubmit(() -&gt; toast(<span class="str">"Te damos la bienvenida"</span>)));</code></pre></div></div></div>
-<h2 id="numeros">Números</h2>
-<p>Un campo siempre contiene texto. <code>NUMBER</code> muestra el teclado con dígitos, pero el texto puede estar vacío o tener un punto decimal, así que compruébalo al convertirlo:</p>
+<span class="type">.error</span> { color: var(<span class="kw">--danger</span>); font-size: 14; }</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-field_error-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_error-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div></section><section id="contrasenas-y-enter"><h2>Contraseñas y Enter</h2><p><code>password()</code> oculta el texto y agrega el ojo. <code>onSubmit</code> se ejecuta con el Enter del teclado, así el usuario no tiene que buscar el botón. Sin <code>onSubmit</code>, Enter cierra el teclado.</p>
+<div class="sample piece"><div class="files"><div class="names" role="tablist"><button role="tab" id="piece-field_password-t0" aria-controls="piece-field_password-f0" aria-selected="true" tabindex="0">Java</button></div><div class="block" role="tabpanel" id="piece-field_password-f0" aria-labelledby="piece-field_password-t0"><pre tabindex="0"><code><span class="type">Signal</span>&lt;<span class="type">String</span>&gt; password = signal(<span class="str">"secret"</span>);
+add(<span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Contraseña"</span>).bind(password).password().onSubmit(() -&gt; toast(<span class="str">"Te damos la bienvenida"</span>)));</code></pre></div></div><div class="view"><picture><source srcset="../../../assets/shots/piece-field_password-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../../assets/shots/piece-field_password-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div></section><section id="numeros"><h2>Números</h2><p>Un campo siempre contiene texto. <code>NUMBER</code> muestra el teclado con dígitos, pero el texto puede estar vacío o tener un punto decimal, así que compruébalo al convertirlo:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">int</span> whole(<span class="type">String</span> text, <span class="kw">int</span> otherwise) {
     try {
         <span class="kw">return</span> <span class="type">Integer</span>.parseInt(text.strip());
@@ -85,15 +79,10 @@ add(<span class="kw">new</span> <span class="type">TextField</span>(<span class=
         <span class="kw">return</span> otherwise;
     }
 }</code></pre></div>
-<p>Para elegir dentro de un rango, un <a href="../../guide/#componentes-slider"><code>Slider</code></a> o dos botones evitan escribir.</p>
-<h2 id="en-el-telefono">En el teléfono</h2>
-<p>Mientras se escribe, RoboJ usa el campo del propio sistema, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un <code>ScrollView</code>.</p>
-<h2 id="estilos">Estilos</h2>
-<p><code>:focus</code> es el campo activo, y <code>:disabled</code>, el que no se puede editar. El color de la pista es <code>--muted</code>, y el del cursor, <code>--primary</code>.</p>
+<p>Para elegir dentro de un rango, un <a href="../../guide/#componentes-slider"><code>Slider</code></a> o dos botones evitan escribir.</p></section><section id="en-el-telefono"><h2>En el teléfono</h2><p>Mientras se escribe, RoboJ usa el campo del propio sistema, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un <code>ScrollView</code>.</p></section><section id="estilos"><h2>Estilos</h2><p><code>:focus</code> es el campo activo, y <code>:disabled</code>, el que no se puede editar. El color de la pista es <code>--muted</code>, y el del cursor, <code>--primary</code>.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">TextField</span>       { height: 50; border-radius: 14; }
-<span class="type">TextField</span><span class="type">:focus</span> { border-color: <span class="str">#0f766e</span>; }</code></pre></div>
-<nav class="others" aria-label="Otros componentes"><b>Otros componentes</b><a href="../button/">Button</a><a href="../listview/">ListView</a><a href="../image/">Image</a><a href="../select/">Select</a><a href="../dynamic/">Dynamic</a></nav>
-</article></main>
+<span class="type">TextField</span><span class="type">:focus</span> { border-color: <span class="str">#0f766e</span>; }</code></pre></div></section></article>
+</main>
 <footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>
 <script src="../../../assets/site.js" defer></script>
 </body>

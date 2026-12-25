@@ -1,7 +1,6 @@
-"""Generates docs/ (English) and docs/es/ (Spanish). Usage: pip install markdown pillow && python3 tools/site/build.py"""
+"""Generates docs/ (English) and docs/es/ (Spanish). Usage: pip install markdown && python3 tools/site/build.py"""
 import html, pathlib, re, unicodedata
 import markdown
-from PIL import Image
 import pieces
 
 HERE = pathlib.Path(__file__).parent
@@ -358,38 +357,31 @@ def render(text, lang, root):
 
 
 def piece(name, java, css, lang, up):
-    """A few lines of code under the picture of what they show."""
+    """A few lines of code next to the part of the phone that shows them."""
     shot = f'{up}assets/shots/piece-{name}-{lang}'
-    w, h = Image.open(DOCS / f'assets/shots/piece-{name}-{lang}.webp').size
     codes = [('Java', paint(java, 'java'))] + ([('styles.css', paint(css.rstrip('\n'), 'css'))] if css else [])
-    return (f'<div class="piece"><picture><source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
-            f'<img src="{shot}.webp" width="{w}" height="{h}" loading="lazy" alt="{T[lang]["result"]}"></picture>{panel('piece-' + name, codes)}</div>')
+    return (f'<div class="sample piece{" low" if name in pieces.LOW else ""}">{panel("piece-" + name, codes)}<div class="view"><picture><source srcset="{shot}-dark.webp" media="(prefers-color-scheme: dark)">'
+            f'<img src="{shot}.webp" width="866" height="1784" loading="lazy" alt="{T[lang]["result"]}"></picture></div></div>')
 
 
 class Part:
     """One of the components: what goes in the guide, and the rest, which has a page of its own."""
     def __init__(self, text, key):
         head, body = text.lstrip('# ').split('\n', 1)
-        self.name, self.about = head.split(' | ')
+        self.name, self.written, self.about = head.split(' | ')
         self.short, _, self.long = body.partition('<!-- page -->')
         self.key = key
 
 
 def components(lang):
-    """The components in groups: [(group, [Part])]. Their keys are the English names, so links are the same in both languages."""
-    keys = iter([slug(p.lstrip('# ').split(' | ')[0]) for p in split(read('components', 'en'), '##?') if p.startswith('## ')])
-    groups = []
-    for text in split(read('components', lang), '##?'):
-        if text.startswith('# '):
-            groups.append((text.lstrip('# ').strip(), []))
-        else:
-            groups[-1][1].append(Part(text, next(keys)))
-    return groups
+    """Their keys are the English names, so links are the same in both languages."""
+    keys = [slug(p.lstrip('# ').split(' | ')[0]) for p in split(read('components', 'en'), '##')]
+    return [Part(text, key) for text, key in zip(split(read('components', lang), '##'), keys, strict=True)]
 
 
 def linked(text, lang, root, inside):
     """[ListView](@listview) goes to its page, or to its place in the guide; (#lists) to a section of the guide."""
-    pages = {p.key for _, parts in components(lang) for p in parts if p.long}
+    pages = {p.key for p in components(lang) if p.long}
     guide = '' if inside else f'{root}guide/'
     here = slug(T[lang]['parts'])
 
@@ -401,29 +393,37 @@ def linked(text, lang, root, inside):
 
 
 def shelf(lang):
-    """All the components of the guide, closed."""
-    t, out = T[lang], []
-    for group, parts in components(lang):
-        rows = []
-        for p in parts:
-            more = f'<p><a href="../components/{p.key}/">{t["more"].format(p.name)}</a></p>' if p.long else ''
-            name = re.sub(r'\b[A-Z]\w+', lambda m: f'<code>{m.group()}</code>', p.name)
-            rows.append(f'<details id="{slug(t["parts"])}-{p.key}"><summary><b>{name}</b> <span>{p.about}</span></summary><div>{render(linked(p.short, lang, "../", True), lang, "../")}{more}</div></details>')
-        out.append(f'<h3>{group}</h3><div class="shelf">{"".join(rows)}</div>')
-    return ''.join(out)
+    """The table of the components. Each row opens."""
+    t, rows = T[lang], []
+    for p in components(lang):
+        more = f'<p class="more"><a href="../components/{p.key}/">{t["more"].format(p.name)}</a></p>' if p.long else ''
+        written = re.sub('`(.*?)`', lambda m: f'<code>{html.escape(m.group(1))}</code>', p.written)
+        rows.append(f'<details id="{slug(t["parts"])}-{p.key}"><summary><span>{written}</span><span>{p.about}</span></summary>'
+                    f'<div>{render(linked(p.short, lang, "../", True), lang, "../")}{more}</div></details>')
+    return f'<div class="shelf">{"".join(rows)}</div>'
 
 
 def component(p, lang):
     """The page of a component that has a lot to tell."""
     t, root = T[lang], '../../'
-    body = render(linked(p.short + p.long, lang, root, False), lang, root)
-    body = re.sub(r'<h3>(.*?)</h3>', lambda m: f'<h2 id="{slug(m.group(1))}">{m.group(1)}</h2>', body)
-    others = ''.join(f'<a href="../{o.key}/">{o.name}</a>' for _, parts in components(lang) for o in parts if o.long and o.key != p.key)
-    return f'''<main class="wrap docs single"><article>
-<p class="up"><a href="{root}guide/#{slug(t['parts'])}">{t['parts']}</a></p>
-<h1>{p.name}</h1><p class="lead">{p.about}.</p>{body}
-<nav class="others" aria-label="{t['others']}"><b>{t['others']}</b>{others}</nav>
-</article></main>'''
+    links, sections = [], []
+    for part in split(linked(p.long, lang, root, False).strip(), '###'):
+        title, text = part.lstrip('# ').split('\n', 1)
+        links.append(f'<a href="#{slug(title)}">{title}</a>')
+        sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{render(text, lang, root)}</section>')
+    others = ''.join(f'<a href="../{o.key}/">{o.name}</a>' for o in components(lang) if o.long and o.key != p.key)
+    return frame(lang, f'<b>{p.name}</b>{"".join(links)}<b>{t["others"]}</b>{others}', f'''<p class="up"><a href="{root}guide/#{slug(t['parts'])}">{t['parts']}</a></p>
+<h1>{p.name}</h1><p class="lead">{p.about}.</p>{render(linked(p.short, lang, root, False), lang, root)}{''.join(sections)}''')
+
+
+def frame(lang, links, article, search=''):
+    """A page with its contents at the left."""
+    t = T[lang]
+    return f'''<main class="wrap docs">
+<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>{t['contents']}</span><i></i></button>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="{t['shut']}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>{search}<nav aria-label="{t['contents']}">{links}</nav></aside>
+<article>{article}</article>
+</main>'''
 
 
 def sample(name, lang):
@@ -476,21 +476,18 @@ def guide(lang):
         body = body.replace('<p>COMPONENTS</p>', shelf(lang))
         links.append(f'<a href="#{slug(title)}">{title}</a>')
         sections.append(f'<section id="{slug(title)}"><h2>{title}</h2>{body}</section>')
-    return f'''<main class="wrap docs">
-<button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>{t['contents']}</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="{t['shut']}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="{t['search']}" aria-label="{t['search']}"><nav aria-label="{t['guideh']}">{''.join(links)}</nav></aside>
-<article><h1>{t['guideh']}</h1>{''.join(sections)}</article>
-</main>'''
+    search = f'<input type="search" placeholder="{t["search"]}" aria-label="{t["search"]}">'
+    return frame(lang, ''.join(links), f'<h1>{t["guideh"]}</h1>{"".join(sections)}', search)
 
 
-KEYS = {p.key for _, parts in components('en') for p in parts}
+KEYS = {p.key for p in components('en')}
 for lang in T:
     root = DOCS if lang == 'en' else DOCS / 'es'
     base = 0 if lang == 'en' else 1
     (root / 'guide').mkdir(parents=True, exist_ok=True)
     (root / 'index.html').write_text(page(lang, 'home', home(lang), base))
     (root / 'guide/index.html').write_text(page(lang, 'guide', guide(lang), base + 1))
-    for p in (p for _, parts in components(lang) for p in parts if p.long):
+    for p in (p for p in components(lang) if p.long):
         (root / 'components' / p.key).mkdir(parents=True, exist_ok=True)
         (root / 'components' / p.key / 'index.html').write_text(page(lang, f'components/{p.key}', component(p, lang), base + 2, p.name))
     (root / 'examples').mkdir(exist_ok=True)
