@@ -739,9 +739,19 @@ Un mapa está hecho de imágenes cuadradas que se llaman tiles. Vienen de una di
 ```=
 ```
 
-El segundo texto dice quién hizo el mapa. Es obligatorio y siempre está en pantalla, porque las licencias de los mapas lo piden.
+El segundo texto dice quién hizo el mapa, y siempre está en pantalla. Muchos mapas piden uno, como "© OpenStreetMap contributors". Escribe el que pida el tuyo.
 
-El servidor de OpenStreetMap sirve para empezar y para apps pequeñas. Lo mantienen voluntarios, y [sus reglas](https://operations.osmfoundation.org/policies/tiles/) no permiten ni un uso intenso ni descargar zonas por adelantado. Para una app con mucha gente, contrata un proveedor de tiles: solo cambias la dirección.
+El servidor de OpenStreetMap sirve para empezar y para apps pequeñas. Lo mantienen voluntarios, y [sus reglas](https://operations.osmfoundation.org/policies/tiles/) no permiten ni un uso intenso ni descargar zonas por adelantado. Para una app con mucha gente, contrata un proveedor de tiles o monta tu propio servidor de mapas: solo cambias la dirección. Hay muchas opciones, y estas son algunas:
+
+| | Costo | En tu propio servidor |
+|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org) | Gratis | Sí, con sus datos |
+| [MapTiler](https://www.maptiler.com) | Gratis para empezar | Sí |
+| [Stadia Maps](https://stadiamaps.com) | Gratis para empezar | Sí, pidiéndoselo |
+| [Mapbox](https://www.mapbox.com) | Gratis para empezar | Sí, con otra licencia |
+| [Thunderforest](https://www.thunderforest.com) | Gratis para empezar | No |
+
+Cada uno tiene sus condiciones. Léelas antes de publicar tu app. La dirección tiene que dar imágenes, como `.png`, y no solo datos.
 
 Si la dirección tiene `{r}`, RoboJ pide las imágenes más nítidas que ofrecen algunos proveedores. `dark(...)` recibe la dirección de otro mapa para el modo oscuro, y `zooms(0, 18)` dice qué acercamientos existen. Más cerca que eso, se agranda el último.
 
@@ -757,6 +767,23 @@ Una dirección que no empieza con `https://` es una carpeta dentro de [`res/`](#
 Tiene que estar hecho de imágenes. Los vectoriales, de tipo `pbf`, no funcionan. El archivo se lee entero la primera vez, así que mantenlo por debajo de unos 50 MB. Comprueba que la licencia del mapa te permita distribuirlo.
 
 Si tus tiles vienen de otro lugar, implementa `TileSource`. Es un solo método que recibe el acercamiento, `x` e `y`, y devuelve los bytes de la imagen.
+
+### Ejemplo: descargar Punta Cana
+
+La persona descarga la zona una vez, con wifi, y después tiene el mapa en la calle sin internet. La app busca el archivo en `Files`, así que el mapa sigue ahí después de cerrarla:
+
+```=
+```
+
+Pon el archivo en tu servidor y escribe su dirección donde dice `example.com`.
+
+**Para hacer el archivo** puedes usar [QGIS](https://qgis.org), que es gratis:
+
+1. Descarga los datos del país, por ejemplo [los de Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), que salen de OpenStreetMap, y ábrelos en QGIS.
+2. Elige qué calles, playas y nombres se ven, y con qué colores. Los datos vienen sin estilo.
+3. En *Procesos > Caja de herramientas*, abre *Generar teselas XYZ (MBTiles)*. Para Punta Cana, la extensión es `-68.55,-68.30,18.48,18.75`, y los acercamientos, del 11 al 16. Son unas 3.300 imágenes.
+
+Cada acercamiento más tiene cuatro veces más imágenes, así que no pases de lo que necesitas. Y no hagas el archivo con las imágenes del servidor de otro, como el de OpenStreetMap: casi todos lo prohíben.
 
 ### Dónde está la persona
 

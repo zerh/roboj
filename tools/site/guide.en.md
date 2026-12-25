@@ -1041,9 +1041,19 @@ Tiles streets = new Tiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© 
     .link("https://www.openstreetmap.org/copyright");
 ```
 
-The second text says who made the map. It is required and it is always on screen, because map licenses ask for it.
+The second text says who made the map, and it is always on screen. Many maps ask for one, such as "© OpenStreetMap contributors". Write the one that yours asks for.
 
-OpenStreetMap's server is good for starting and for small apps. It is run by volunteers, and [its rules](https://operations.osmfoundation.org/policies/tiles/) allow neither heavy use nor downloading areas in advance. For an app with many people, hire a tile provider: you only change the address.
+OpenStreetMap's server is good for starting and for small apps. It is run by volunteers, and [its rules](https://operations.osmfoundation.org/policies/tiles/) allow neither heavy use nor downloading areas in advance. For an app with many people, hire a tile provider or run your own map server: you only change the address. There are many options, and these are some:
+
+| | Cost | On your own server |
+|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org) | Free | Yes, with its data |
+| [MapTiler](https://www.maptiler.com) | Free to start | Yes |
+| [Stadia Maps](https://stadiamaps.com) | Free to start | Yes, asking them for it |
+| [Mapbox](https://www.mapbox.com) | Free to start | Yes, with another license |
+| [Thunderforest](https://www.thunderforest.com) | Free to start | No |
+
+Each one has its own conditions. Read them before you publish your app. The address has to give images, such as `.png`, and not only data.
 
 If the address has `{r}`, RoboJ asks for the sharper images that some providers have. `dark(...)` takes the address of another map for dark mode, and `zooms(0, 18)` says which zooms exist. Closer than that, the last one is enlarged.
 
@@ -1060,6 +1070,64 @@ Tiles city = new Tiles(new MbTiles("santiago.mbtiles"), "© OpenStreetMap contri
 It has to be made of images. Vector ones, of type `pbf`, do not work. The file is read whole the first time, so keep it under about 50 MB. Check that the map's license lets you distribute it.
 
 If your tiles come from somewhere else, implement `TileSource`. It is a single method that receives the zoom, `x` and `y`, and returns the bytes of the image.
+
+### Example: download Punta Cana
+
+The person downloads the area once, with Wi-Fi, and then has the map in the street without internet. The app looks for the file in `Files`, so the map is still there after closing it:
+
+```java
+class Maps extends Screen {
+    static final String FILE = "punta-cana.mbtiles";
+    private final Signal<Boolean> here = signal(Files.exists(FILE)), busy = signal(false);
+
+    Maps() {
+        title("{Offline maps|Mapas sin conexión}");
+        add(
+            new Button(() -> busy.get() ? "{Downloading...|Descargando...}" : "{Download Punta Cana|Descargar Punta Cana}", this::download).visible(() -> !here.get()),
+            new Button("{Open the map|Abrir el mapa}", () -> navigate(new PuntaCana())).visible(here::get),
+            new Button("{Delete it|Borrarlo}", this::delete).visible(here::get)
+        );
+    }
+
+    private void download() {
+        if (busy.peek()) return;
+        busy.set(true);
+        Tasks.run(() -> {
+            Files.write(FILE, Http.send("GET", "https://example.com/maps/" + FILE, null));
+            return true;
+        }, done -> {
+            busy.set(false);
+            here.set(true);
+        }, error -> {
+            busy.set(false);
+            toast("{Could not download the map|No se pudo descargar el mapa}");
+        });
+    }
+
+    private void delete() {
+        Files.delete(FILE);
+        here.set(false);
+    }
+}
+
+class PuntaCana extends Screen {
+    PuntaCana() {
+        title("Punta Cana");
+        Tiles map = new Tiles(new MbTiles(Maps.FILE), "© OpenStreetMap contributors").zooms(11, 16);
+        add(new MapView(new Position(18.5601, -68.3725), 13).add(map).zooms(11, 17).grow());
+    }
+}
+```
+
+Put the file in your server, and write its address where it says `example.com`.
+
+**To make the file** you can use [QGIS](https://qgis.org), which is free:
+
+1. Download the data of the country, such as [those of Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), which come from OpenStreetMap, and open them in QGIS.
+2. Choose which streets, beaches and names are seen, and in which colors. The data come without a style.
+3. In *Processing > Toolbox*, open *Generate XYZ tiles (MBTiles)*. For Punta Cana, the extent is `-68.55,-68.30,18.48,18.75`, and the zooms, from 11 to 16. That is about 3,300 images.
+
+Each zoom more has four times as many images, so do not go further than you need. And do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.
 
 ### Where the person is
 
