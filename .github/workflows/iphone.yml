@@ -9,22 +9,16 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
-      - name: Without an iPhone
-        run: |
-          ./roboj run iphone examples/shop 2>&1 | tail -5
-          xcrun devicectl list devices --json-output d.json; cat d.json | head -40; xcrun xctrace list devices 2>&1 | head -8
-          defaults export com.apple.dt.Xcode - | head -20
-      - name: The project of the signature
-        run: |
-          cp -r cli/res/roboj/signing s; cd s
-          A="-project Signing.xcodeproj -scheme Signing -configuration Debug -derivedDataPath out -allowProvisioningUpdates -allowProvisioningDeviceRegistration PRODUCT_BUNDLE_IDENTIFIER=com.zerh.robojtest DEVELOPMENT_TEAM=ABCDE12345"
-          echo "== unsigned"; xcrun xcodebuild $A -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -8; ls out/Build/Products/Debug-iphoneos
-          echo "== no account"; xcrun xcodebuild $A -destination generic/platform=iOS build 2>&1 | tail -12
-          echo "== no phone"; xcrun xcodebuild $A -destination id=00008020-000123412341234E build 2>&1 | tail -20
+      - run: ./roboj prepare ios examples/shop
+      - name: The last step, without a phone
+        continue-on-error: true
+        working-directory: examples/shop/ios
+        run: ./gradlew launchIOSDevice --console=plain -Probovm.device.udid=00008020-0001 -Probovm.iosProvisioningProfile=NOPE 2>&1 | tail -25
       - name: The app, compiled for a real iPhone
+        working-directory: examples/shop/ios
         run: |
-          cd examples/shop/ios
-          ./gradlew robovmInstall --console=plain -Probovm.archs=arm64 -Probovm.iosSkipSigning=true 2>&1 | tail -15
-          A=$(find build -name '*.app' -type d | head -1); du -sh "$A"; du -sh "$A"/* | sort -h | tail -6; file "$A"/Shop
-          (cd "$(dirname "$A")" && zip -qr /tmp/a.zip "$(basename "$A")"); ls -l /tmp/a.zip
-          ./gradlew launchIOSDevice --console=plain -Probovm.device.udid=00008020-0001 -Probovm.iosProvisioningProfile=NOPE 2>&1 | tail -15
+          ./gradlew robovmInstall --console=plain -Probovm.archs=arm64 -Probovm.iosSkipSigning=true 2>&1 | tail -3
+          B=$(find . ~/.robovm -type f -name Shop -size +1M | head -5); echo "$B"
+          A=$(dirname "$(echo "$B" | head -1)"); du -sh "$A"; du -sh "$A"/* | sort -h | tail -8; file "$A/Shop"
+          cp "$A/Shop" /tmp/s; strip -x /tmp/s; ls -l "$A/Shop" /tmp/s
+          (cd "$A" && zip -qr /tmp/a.zip .); ls -l /tmp/a.zip
