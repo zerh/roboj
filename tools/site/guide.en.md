@@ -1073,17 +1073,26 @@ If your tiles come from somewhere else, implement `TileSource`. It is a single m
 
 ### Example: download Punta Cana
 
-The person downloads the area once, with Wi-Fi, and then has the map in the street without internet. The app looks for the file in `Files`, so the map is still there after closing it:
+The person downloads the area once, with Wi-Fi, and then has the map in the street without internet.
+
+**1. Make the file, in your computer.** A program such as [QGIS](https://qgis.org), which is free, takes the data of the area, for example [those of Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), and creates `punta-cana.mbtiles` with *Generate XYZ tiles (MBTiles)*. Zooms from 11 to 16 are enough to walk around: each one more has four times as many images.
+
+**2. Upload it to your server.**
+
+**3. The app downloads it and saves it in the phone:**
 
 ```java
 class Maps extends Screen {
-    static final String FILE = "punta-cana.mbtiles";
-    private final Signal<Boolean> here = signal(Files.exists(FILE)), busy = signal(false);
+    static final String NAME = "punta-cana.mbtiles";
+    private static final String ADDRESS = "https://example.com/maps/punta-cana.mbtiles";
+
+    private final Signal<Boolean> here = signal(Files.exists(NAME)), busy = signal(false);
 
     Maps() {
         title("{Offline maps|Mapas sin conexión}");
         add(
-            new Button(() -> busy.get() ? "{Downloading...|Descargando...}" : "{Download Punta Cana|Descargar Punta Cana}", this::download).visible(() -> !here.get()),
+            new Button(() -> busy.get() ? "{Downloading...|Descargando...}" : "{Download Punta Cana|Descargar Punta Cana}", this::download)
+                .visible(() -> !here.get()),
             new Button("{Open the map|Abrir el mapa}", () -> navigate(new PuntaCana())).visible(here::get),
             new Button("{Delete it|Borrarlo}", this::delete).visible(here::get)
         );
@@ -1093,7 +1102,8 @@ class Maps extends Screen {
         if (busy.peek()) return;
         busy.set(true);
         Tasks.run(() -> {
-            Files.write(FILE, Http.send("GET", "https://example.com/maps/" + FILE, null));
+            byte[] map = Http.send("GET", ADDRESS, null);   // {downloads it from your server|lo descarga de tu servidor}
+            Files.write(NAME, map);                         // {saves it in the phone|lo guarda en el teléfono}
             return true;
         }, done -> {
             busy.set(false);
@@ -1105,7 +1115,7 @@ class Maps extends Screen {
     }
 
     private void delete() {
-        Files.delete(FILE);
+        Files.delete(NAME);
         here.set(false);
     }
 }
@@ -1113,21 +1123,13 @@ class Maps extends Screen {
 class PuntaCana extends Screen {
     PuntaCana() {
         title("Punta Cana");
-        Tiles map = new Tiles(new MbTiles(Maps.FILE), "© OpenStreetMap contributors").zooms(11, 16);
+        Tiles map = new Tiles(new MbTiles(Maps.NAME), "© OpenStreetMap contributors").zooms(11, 16);
         add(new MapView(new Position(18.5601, -68.3725), 13).add(map).zooms(11, 17).grow());
     }
 }
 ```
 
-Put the file in your server, and write its address where it says `example.com`.
-
-**To make the file** you can use [QGIS](https://qgis.org), which is free:
-
-1. Download the data of the country, such as [those of Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), which come from OpenStreetMap, and open them in QGIS.
-2. Choose which streets, beaches and names are seen, and in which colors. The data come without a style.
-3. In *Processing > Toolbox*, open *Generate XYZ tiles (MBTiles)*. For Punta Cana, the extent is `-68.55,-68.30,18.48,18.75`, and the zooms, from 11 to 16. That is about 3,300 images.
-
-Each zoom more has four times as many images, so do not go further than you need. And do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.
+Do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.
 
 ### Where the person is
 

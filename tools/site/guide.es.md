@@ -770,20 +770,18 @@ Si tus tiles vienen de otro lugar, implementa `TileSource`. Es un solo método q
 
 ### Ejemplo: descargar Punta Cana
 
-La persona descarga la zona una vez, con wifi, y después tiene el mapa en la calle sin internet. La app busca el archivo en `Files`, así que el mapa sigue ahí después de cerrarla:
+La persona descarga la zona una vez, con wifi, y después tiene el mapa en la calle sin internet.
+
+**1. Haz el archivo, en tu computadora.** Un programa como [QGIS](https://qgis.org), que es gratis, toma los datos de la zona, por ejemplo [los de Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), y crea `punta-cana.mbtiles` con *Generar teselas XYZ (MBTiles)*. Los acercamientos del 11 al 16 bastan para caminar por ahí: cada uno más tiene cuatro veces más imágenes.
+
+**2. Súbelo a tu servidor.**
+
+**3. La app lo descarga y lo guarda en el teléfono:**
 
 ```=
 ```
 
-Pon el archivo en tu servidor y escribe su dirección donde dice `example.com`.
-
-**Para hacer el archivo** puedes usar [QGIS](https://qgis.org), que es gratis:
-
-1. Descarga los datos del país, por ejemplo [los de Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), que salen de OpenStreetMap, y ábrelos en QGIS.
-2. Elige qué calles, playas y nombres se ven, y con qué colores. Los datos vienen sin estilo.
-3. En *Procesos > Caja de herramientas*, abre *Generar teselas XYZ (MBTiles)*. Para Punta Cana, la extensión es `-68.55,-68.30,18.48,18.75`, y los acercamientos, del 11 al 16. Son unas 3.300 imágenes.
-
-Cada acercamiento más tiene cuatro veces más imágenes, así que no pases de lo que necesitas. Y no hagas el archivo con las imágenes del servidor de otro, como el de OpenStreetMap: casi todos lo prohíben.
+No hagas el archivo con las imágenes del servidor de otro, como el de OpenStreetMap: casi todos lo prohíben.
 
 ### Dónde está la persona
 

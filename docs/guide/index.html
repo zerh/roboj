@@ -1277,15 +1277,21 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <p>It has to be made of images. Vector ones, of type <code>pbf</code>, do not work. The file is read whole the first time, so keep it under about 50 MB. Check that the map's license lets you distribute it.</p>
 <p>If your tiles come from somewhere else, implement <code>TileSource</code>. It is a single method that receives the zoom, <code>x</code> and <code>y</code>, and returns the bytes of the image.</p>
 <h3 id="maps-example-download-punta-cana">Example: download Punta Cana</h3>
-<p>The person downloads the area once, with Wi-Fi, and then has the map in the street without internet. The app looks for the file in <code>Files</code>, so the map is still there after closing it:</p>
+<p>The person downloads the area once, with Wi-Fi, and then has the map in the street without internet.</p>
+<p><strong>1. Make the file, in your computer.</strong> A program such as <a href="https://qgis.org">QGIS</a>, which is free, takes the data of the area, for example <a href="https://download.geofabrik.de/central-america/haiti-and-domrep.html">those of Geofabrik</a>, and creates <code>punta-cana.mbtiles</code> with <em>Generate XYZ tiles (MBTiles)</em>. Zooms from 11 to 16 are enough to walk around: each one more has four times as many images.</p>
+<p><strong>2. Upload it to your server.</strong></p>
+<p><strong>3. The app downloads it and saves it in the phone:</strong></p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Maps</span> <span class="kw">extends</span> <span class="type">Screen</span> {
-    <span class="kw">static</span> <span class="kw">final</span> <span class="type">String</span> <span class="type">FILE</span> = <span class="str">"punta-cana.mbtiles"</span>;
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; here = signal(<span class="type">Files</span>.exists(<span class="type">FILE</span>)), busy = signal(<span class="kw">false</span>);
+    <span class="kw">static</span> <span class="kw">final</span> <span class="type">String</span> <span class="type">NAME</span> = <span class="str">"punta-cana.mbtiles"</span>;
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">final</span> <span class="type">String</span> <span class="type">ADDRESS</span> = <span class="str">"https://example.com/maps/punta-cana.mbtiles"</span>;
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Boolean</span>&gt; here = signal(<span class="type">Files</span>.exists(<span class="type">NAME</span>)), busy = signal(<span class="kw">false</span>);
 
     <span class="type">Maps</span>() {
         title(<span class="str">"Offline maps"</span>);
         add(
-            <span class="kw">new</span> <span class="type">Button</span>(() -&gt; busy.get() ? <span class="str">"Downloading..."</span> : <span class="str">"Download Punta Cana"</span>, this::download).visible(() -&gt; !here.get()),
+            <span class="kw">new</span> <span class="type">Button</span>(() -&gt; busy.get() ? <span class="str">"Downloading..."</span> : <span class="str">"Download Punta Cana"</span>, this::download)
+                .visible(() -&gt; !here.get()),
             <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Open the map"</span>, () -&gt; navigate(<span class="kw">new</span> <span class="type">PuntaCana</span>())).visible(here::get),
             <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Delete it"</span>, this::delete).visible(here::get)
         );
@@ -1295,7 +1301,8 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
         if (busy.peek()) <span class="kw">return</span>;
         busy.set(<span class="kw">true</span>);
         <span class="type">Tasks</span>.run(() -&gt; {
-            <span class="type">Files</span>.write(<span class="type">FILE</span>, <span class="type">Http</span>.send(<span class="str">"GET"</span>, <span class="str">"https://example.com/maps/"</span> + <span class="type">FILE</span>, <span class="kw">null</span>));
+            <span class="kw">byte</span>[] map = <span class="type">Http</span>.send(<span class="str">"GET"</span>, <span class="type">ADDRESS</span>, <span class="kw">null</span>);   <span class="note">// downloads it from your server</span>
+            <span class="type">Files</span>.write(<span class="type">NAME</span>, map);                         <span class="note">// saves it in the phone</span>
             <span class="kw">return</span> <span class="kw">true</span>;
         }, done -&gt; {
             busy.set(<span class="kw">false</span>);
@@ -1307,7 +1314,7 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
     }
 
     <span class="kw">private</span> <span class="kw">void</span> delete() {
-        <span class="type">Files</span>.delete(<span class="type">FILE</span>);
+        <span class="type">Files</span>.delete(<span class="type">NAME</span>);
         here.set(<span class="kw">false</span>);
     }
 }
@@ -1315,18 +1322,11 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <span class="kw">class</span> <span class="type">PuntaCana</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="type">PuntaCana</span>() {
         title(<span class="str">"Punta Cana"</span>);
-        <span class="type">Tiles</span> map = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="kw">new</span> <span class="type">MbTiles</span>(<span class="type">Maps</span>.<span class="type">FILE</span>), <span class="str">"© OpenStreetMap contributors"</span>).zooms(11, 16);
+        <span class="type">Tiles</span> map = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="kw">new</span> <span class="type">MbTiles</span>(<span class="type">Maps</span>.<span class="type">NAME</span>), <span class="str">"© OpenStreetMap contributors"</span>).zooms(11, 16);
         add(<span class="kw">new</span> <span class="type">MapView</span>(<span class="kw">new</span> <span class="type">Position</span>(18.5601, -68.3725), 13).add(map).zooms(11, 17).grow());
     }
 }</code></pre></div>
-<p>Put the file in your server, and write its address where it says <code>example.com</code>.</p>
-<p><strong>To make the file</strong> you can use <a href="https://qgis.org">QGIS</a>, which is free:</p>
-<ol>
-<li>Download the data of the country, such as <a href="https://download.geofabrik.de/central-america/haiti-and-domrep.html">those of Geofabrik</a>, which come from OpenStreetMap, and open them in QGIS.</li>
-<li>Choose which streets, beaches and names are seen, and in which colors. The data come without a style.</li>
-<li>In <em>Processing &gt; Toolbox</em>, open <em>Generate XYZ tiles (MBTiles)</em>. For Punta Cana, the extent is <code>-68.55,-68.30,18.48,18.75</code>, and the zooms, from 11 to 16. That is about 3,300 images.</li>
-</ol>
-<p>Each zoom more has four times as many images, so do not go further than you need. And do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.</p>
+<p>Do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.</p>
 <h3 id="maps-where-the-person-is">Where the person is</h3>
 <p><code>location</code> draws the blue dot with its margin of error. The place comes from <a href="#location"><code>Location.watch</code></a>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Nearby</span> <span class="kw">extends</span> <span class="type">Screen</span> {
