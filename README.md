@@ -57,6 +57,7 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 
 - **Up to Java 25 on both phones.** Records, sealed types and pattern matching are converted before the Android and iOS compilers run.
 - **One interface.** Components, lists, dialogs, forms and an `AppLayout` that adapts from phone to tablet, styled with a strict subset of CSS.
+- **A simulator for what a phone goes through.** Another language, larger text, no internet, a denied permission or the phone on its side, and an inspector that tells where each style comes from.
 - **Phone services in one line.** Camera, gallery, notifications, location, sharing and more.
 - **Data without ceremony.** Signals that save themselves, files, and the SQLite of each phone with your own SQL.
 - **Maps.** Tiles from any provider or from a file inside the app, markers that are ordinary components, routes, areas and GeoJSON.

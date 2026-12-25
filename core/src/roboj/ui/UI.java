@@ -35,7 +35,9 @@ public final class UI {
     /** What the app decided, or null to follow the phone. */
     private Boolean forcedDark;
     private Map<String, String> inLight = Map.of(), inDark = Map.of();
-    float width, height, insetTop, insetBottom;
+    float width, height, insetTop, insetBottom, insetLeft, insetRight;
+    /** How much bigger than normal the person asked the phone to write. */
+    private float textScale = 1;
     private String css;
     private boolean styleDirty = true, layoutDirty = true, forceStyle, moving, lessMotion;
     final List<Video> videos = new ArrayList<>();
@@ -109,13 +111,32 @@ public final class UI {
     // ---- window ----
 
     public void resize(float w, float h, float top, float bottom) {
-        if (w == width && h == height && top == insetTop && bottom == insetBottom) return;
+        resize(w, h, top, bottom, 0, 0);
+    }
+
+    /** {@code left} and {@code right} are what the camera and the system's bars cover when the phone is turned. */
+    public void resize(float w, float h, float top, float bottom, float left, float right) {
+        if (w == width && h == height && top == insetTop && bottom == insetBottom && left == insetLeft && right == insetRight) return;
         width = w;
         height = h;
         insetTop = top;
         insetBottom = bottom;
+        insetLeft = left;
+        insetRight = right;
         reveal = true;
         invalidateLayout();
+    }
+
+    /** The size of the letters in the phone's settings: 1 is normal. More than double leaves no room for anything else. */
+    public void textScale(float scale) {
+        float next = Math.max(0.8f, Math.min(2, scale));
+        if (next == textScale) return;
+        textScale = next;
+        theme(sheet(css, inLight, inDark));
+    }
+
+    float textScale() {
+        return textScale;
     }
 
     /** What the phone says. The app can decide otherwise with {@link Theme#dark}. */
@@ -143,7 +164,7 @@ public final class UI {
         a.put(name, light);
         b.put(name, dark);
         // Both are tried, so that a mistake is noticed now and not when night falls.
-        new StyleSheet(css, !wantsDark(), wantsDark() ? a : b);
+        new StyleSheet(css, !wantsDark(), wantsDark() ? a : b, textScale);
         theme(sheet(css, a, b));
         inLight = a;
         inDark = b;
@@ -155,7 +176,7 @@ public final class UI {
     }
 
     private StyleSheet sheet(String source, Map<String, String> light, Map<String, String> dark) {
-        return new StyleSheet(source, wantsDark(), wantsDark() ? dark : light);
+        return new StyleSheet(source, wantsDark(), wantsDark() ? dark : light, textScale);
     }
 
     /** Changes the styles without restarting. Throws {@link CssException} and keeps the previous ones on error. */

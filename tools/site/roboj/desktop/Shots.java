@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (device:TABLET | dark | light | tap:x,y | hold:x1,y1,x2,y2 | type:text | wait:ms | film:folder,ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | turn | skin:BLUE | text:1.6 | language:es | internet:OFF | dark | light | inspect | tap:x,y | hold:x1,y1,x2,y2 | type:text | wait:ms | film:folder,ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -36,6 +36,12 @@ public final class Shots {
             switch (step[0]) {
                 case "device" -> { use(Device.valueOf(step[1])); pause(500); }
                 case "dark", "light" -> { SwingUtilities.invokeAndWait(() -> phone.setDark(step[0].equals("dark"))); pause(500); }
+                case "turn" -> { SwingUtilities.invokeAndWait(() -> phone.turn(!phone.landscape())); fit(); pause(500); }
+                case "skin" -> SwingUtilities.invokeAndWait(() -> phone.setSkin(Skin.valueOf(step[1])));
+                case "text" -> { SwingUtilities.invokeAndWait(() -> phone.setTextScale(Float.parseFloat(step[1]))); pause(300); }
+                case "language" -> { SwingUtilities.invokeAndWait(() -> phone.setLanguage(java.util.Locale.forLanguageTag(step[1]))); pause(500); }
+                case "internet" -> phone.conditions.network.speed(SimulatedNetwork.Speed.valueOf(step[1]));
+                case "inspect" -> SwingUtilities.invokeAndWait(() -> phone.inspect(n -> {}));
                 case "wait" -> pause(Integer.parseInt(step[1]));
                 case "tap" -> {
                     String[] p = step[1].split(",");
@@ -85,9 +91,13 @@ public final class Shots {
 
     private static void use(Device device) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            phone.setSize(device.width + 40, device.height + 40);
             phone.setDevice(device);
         });
+        fit();
+    }
+
+    private static void fit() throws Exception {
+        SwingUtilities.invokeAndWait(() -> phone.setSize(phone.screen().width() + 40, phone.screen().height() + 40));
         image = new BufferedImage(phone.getWidth() * SCALE, phone.getHeight() * SCALE, BufferedImage.TYPE_INT_ARGB);
     }
 

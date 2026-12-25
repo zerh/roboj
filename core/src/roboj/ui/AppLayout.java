@@ -209,13 +209,16 @@ public abstract class AppLayout extends Page {
         @Override
         void paintContent(Canvas c) {
             int bg = visual(Prop.BACKGROUND_COLOR, 0), line = ui.theme.color("--border");
-            float top = ui.insetTop, bottom = ui.insetBottom;
+            float top = ui.insetTop, bottom = ui.insetBottom, left = ui.insetLeft, right = ui.insetRight;
             if (isBar()) {
                 c.fillRect(0, h, w, bottom, bg);
-                c.fillRect(0, 0, w, 1, line);
+                c.fillRect(-left, 0, left, h + bottom, bg);
+                c.fillRect(w, 0, right, h + bottom, bg);
+                c.fillRect(-left, 0, left + w + right, 1, line);
             } else {
                 c.fillRect(0, -top, w, top, bg);
                 c.fillRect(0, h, w, bottom, bg);
+                c.fillRect(-left, -top, left, h + top + bottom, bg);
                 c.fillRect(w - 1, -top, 1, h + top + bottom, line);
             }
         }

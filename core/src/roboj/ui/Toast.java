@@ -5,8 +5,6 @@ import roboj.anim.Curve;
 
 /** The short message at the bottom, which can have a button. A new one replaces the previous. */
 final class Toast {
-    private static final Font LETTER = new Font(15, 400), BUTTON = new Font(15, 700);
-
     private final UI ui;
     private String message, button;
     private Runnable action;
@@ -37,24 +35,36 @@ final class Toast {
         return message == null ? null : button;
     }
 
+    private Font letter() {
+        return new Font(15 * ui.textScale(), 400);
+    }
+
+    private Font bold() {
+        return new Font(15 * ui.textScale(), 700);
+    }
+
+    private float line() {
+        return 21 * ui.textScale();
+    }
+
     private List<String> lines() {
-        float side = button == null ? 0 : ui.textWidth(button, BUTTON) + 20;
-        return Text.breakLines(ui.platform.texts(), message, LETTER, ui.width - 80 - side, 3);
+        float side = button == null ? 0 : ui.textWidth(button, bold()) + 20;
+        return Text.breakLines(ui.platform.texts(), message, letter(), ui.width - ui.insetLeft - ui.insetRight - 80 - side, 3);
     }
 
     /** x, y, width and height in the window. */
     float[] box() {
         float text = 0;
         List<String> lines = lines();
-        for (String l : lines) text = Math.max(text, ui.textWidth(l, LETTER));
-        float w = text + 32 + (button == null ? 0 : ui.textWidth(button, BUTTON) + 20), h = lines.size() * 21 + (button == null ? 20 : 26);
-        return new float[] {(ui.width - w) / 2, ui.height - ui.insetBottom - h - 20, w, h};
+        for (String l : lines) text = Math.max(text, ui.textWidth(l, letter()));
+        float w = text + 32 + (button == null ? 0 : ui.textWidth(button, bold()) + 20), h = lines.size() * line() + (button == null ? 20 : 26);
+        return new float[] {ui.insetLeft + (ui.width - ui.insetLeft - ui.insetRight - w) / 2, ui.height - ui.insetBottom - h - 20, w, h};
     }
 
     /** The part that is tapped, a bit bigger than its letters. */
     float[] buttonBox() {
         float[] b = box();
-        float w = ui.textWidth(button, BUTTON) + 32;
+        float w = ui.textWidth(button, bold()) + 32;
         return new float[] {b[0] + b[2] - w, b[1], w, b[3]};
     }
 
@@ -95,9 +105,9 @@ final class Toast {
         c.beginLayer(this);
         c.shadow(x, y + 3, w, h, 14, 14, 0x40000000);
         c.fillRoundRect(x, y, w, h, 14, dark ? 0xFFE5E7EB : 0xFF1F2937);
-        float base = y + (h - lines.size() * 21) / 2 + 16;
-        for (int i = 0; i < lines.size(); i++) c.text(lines.get(i), x + 16, base + i * 21, LETTER, dark ? 0xFF111827 : 0xFFFFFFFF);
-        if (button != null) c.text(button, x + w - 16 - ui.textWidth(button, BUTTON), y + h / 2 + 5.5f, BUTTON, dark ? 0xFF0059D1 : 0xFF82B4FF);
+        float base = y + (h - lines.size() * line()) / 2 + line() * 0.76f;
+        for (int i = 0; i < lines.size(); i++) c.text(lines.get(i), x + 16, base + i * line(), letter(), dark ? 0xFF111827 : 0xFFFFFFFF);
+        if (button != null) c.text(button, x + w - 16 - ui.textWidth(button, bold()), y + h / 2 + bold().size() * 0.36f, bold(), dark ? 0xFF0059D1 : 0xFF82B4FF);
         c.endLayer();
         c.restore();
     }

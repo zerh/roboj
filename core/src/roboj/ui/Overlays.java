@@ -64,21 +64,21 @@ final class Overlays {
     private void layout(Overlay o, boolean force) {
         Component p = o.panel;
         p.applyStyle(force);
-        float width = ui.width, free = ui.height - ui.insetTop - ui.insetBottom;
+        float side = ui.insetLeft, width = ui.width - side - ui.insetRight, free = ui.height - ui.insetTop - ui.insetBottom;
         switch (o.kind) {
             case DIALOG -> {
                 p.layout(Math.min(width - 40, 380), true, free - 24, false);
-                p.x = (width - p.w) / 2;
+                p.x = side + (width - p.w) / 2;
                 p.y = ui.insetTop + (free - p.h) / 2;
             }
             case SHEET -> {
                 p.layout(Math.min(width, 560), true, free * 0.9f, false);
-                p.x = (width - p.w) / 2;
+                p.x = side + (width - p.w) / 2;
                 p.y = ui.height - ui.insetBottom - p.h;
             }
             case DRAWER -> {
                 p.layout(Math.min(width * 0.82f, 300), true, free, true);
-                p.x = 0;
+                p.x = side;
                 p.y = ui.insetTop;
             }
         }
@@ -102,9 +102,10 @@ final class Overlays {
             case DIALOG -> {
                 c.alpha(o.progress);
                 float s = 0.94f + 0.06f * o.progress;
-                c.translate(width / 2, p.y + p.h / 2);
+                float middle = p.x + p.w / 2;
+                c.translate(middle, p.y + p.h / 2);
                 c.scale(s);
-                c.translate(-width / 2, -p.y - p.h / 2);
+                c.translate(-middle, -p.y - p.h / 2);
                 c.beginLayer(p);
             }
             case SHEET -> {
@@ -114,7 +115,7 @@ final class Overlays {
                 c.fillRoundRect(p.x, p.y, p.w, p.h + ui.insetBottom + 40, 20, p.visual(Prop.BACKGROUND_COLOR, 0));
             }
             case DRAWER -> {
-                c.translate(-p.w * (1 - o.progress), 0);
+                c.translate(-(p.x + p.w) * (1 - o.progress), 0);
                 c.beginLayer(p);
             }
         }

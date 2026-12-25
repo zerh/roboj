@@ -101,6 +101,7 @@ def shop(lang, steps):
                 text = f.read_text()
                 for a, b in SHOP.items():
                     text = text.replace(f'"{a}"', f'"{b}"')
+                    text = text.replace(f"'{a}'", f"'{b}'")  # In the SQL.
                 f.write_text(text)
     shutil.rmtree(d / 'build', ignore_errors=True)
     draw(d, lang, steps)

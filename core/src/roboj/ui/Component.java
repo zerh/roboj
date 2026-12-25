@@ -26,11 +26,11 @@ public abstract class Component {
     float x, y, w, h;
     Style style = new Style();
 
-    private final Set<String> classes = new HashSet<>();
+    final Set<String> classes = new HashSet<>();
     final Set<String> states = new HashSet<>();
     private static final List<Css.Decl> GROW = Css.inline("flex-grow: 1");
 
-    private List<Css.Decl> inline = List.of();
+    List<Css.Decl> inline = List.of();
     private boolean grows;
     private final List<Runnable> bindings = new ArrayList<>();
     private final List<Effect> effects = new ArrayList<>();

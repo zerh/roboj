@@ -134,9 +134,9 @@ final class Navigator {
     void layout(boolean restyle, boolean force) {
         for (Page p : visible()) {
             if (restyle || force) p.applyStyle(force);
-            p.x = 0;
+            p.x = ui.insetLeft;
             p.y = ui.insetTop;
-            p.layout(ui.width, true, ui.height - ui.insetTop - ui.insetBottom, true);
+            p.layout(ui.width - ui.insetLeft - ui.insetRight, true, ui.height - ui.insetTop - ui.insetBottom, true);
         }
     }
 

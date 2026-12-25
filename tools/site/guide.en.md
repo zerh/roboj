@@ -7,9 +7,9 @@ RoboJ is a framework for making iPhone and Android apps in Java. You write one a
 Four ideas explain most of it:
 
 - **The interface is Java code.** There is no XML and no second language. A screen is a class, and a button is an object.
-- **State updates the screen.** You change a value and whatever shows it redraws. You never look up a label to change its text.
+- **State updates the screen.** You change a value and whatever shows it redraws. There is no need to look up a label to change its text.
 - **RoboJ draws every component.** That is why an app looks the same on both phones, and why your desktop shows what you will get. Typing, permissions, the camera and screen readers use each system's own.
-- **Looks live in `styles.css`.** It is a small part of the CSS you may already know, with errors when something is misspelled.
+- **Looks live in `styles.css`.** It is a subset of CSS that reports an error when something is misspelled.
 
 You need to know basic Java: classes, constructors and lambdas (`() -> ...`). You do not need to have made a phone app before.
 
@@ -39,7 +39,7 @@ cd my-app
 roboj dev
 ```
 
-A window opens with a phone and a counter. That is your app, already running.
+A window opens with a phone and a counter. That is your app, running.
 
 RoboJ lives in `~/.roboj`. `roboj update` gets the latest version. To uninstall it, delete that folder.
 
@@ -47,7 +47,7 @@ For the desktop simulator you need nothing else. Android Studio and Xcode come l
 
 ## Your first app
 
-Let's make a grocery list, in three steps. Leave `roboj dev` running, so you see each change when you save.
+This section builds a grocery list in three steps. Leave `roboj dev` running to see each change when you save.
 
 ### 1. A screen
 
@@ -72,40 +72,40 @@ public class Main extends App {
 
 ### 2. State
 
-So far nothing happens. A list needs to remember things, and that is what signals are for:
+The screen does nothing yet. A list needs to keep data, and that is what signals are for:
 
 ```sample
 first2
 ```
 
-Follow what happens when you type "Milk" and press Add:
+This is what happens when you type "Milk" and press Add:
 
 1. `bind(name)` ties the field to the signal, so `name` now holds "Milk".
-2. The button was reading `name` to know whether to be enabled. As it changed, the button turns on.
-3. `save()` adds an item to `items`. The list was reading `items`, so it shows one more row.
-4. `name.set("")` empties the field, and the button turns off again.
+2. The button reads `name` to know whether it should be enabled. As the value changed, the button is enabled.
+3. `save()` adds an item to `items`. The list reads `items`, so it shows one more row.
+4. `name.set("")` empties the field, and the button is disabled again.
 
-Nobody told the button or the list to refresh. That is the whole idea of RoboJ: **you change the state, and the screen follows**.
+At no point was the button or the list updated explicitly. That is the principle of RoboJ: **the code changes the state, and the screen reflects it**.
 
 `Item::id` is the key of each row. With it, the list knows which row is which when something moves or disappears, so each item needs a different one.
 
 ### 3. Finish it
 
-A useful list lets you cross things off, remove them, and is still there tomorrow:
+A useful list lets you mark items, remove them, and keep them after the app closes:
 
 ```sample
 first3
 ```
 
-What is new:
+These are the changes:
 
 - `Storage.list` replaces `listSignal`. It is the same kind of list, but it saves itself on the phone. `encode` and `decode` say how to write an item as text and how to read it back.
 - `row(item)` is an ordinary method that returns a component. When a screen grows, split it into methods like this one, or into [your own components](#your-own-components).
-- Tapping a row replaces the item with a copy that has `done` changed. A `record` cannot be modified, and that is good here: replacing it is what tells the list to update.
+- Tapping a row replaces the item with a copy that has `done` changed. A `record` cannot be modified, and that is an advantage: when it is replaced, the list detects the change.
 - `label("Remove")` is what a screen reader says, because the button only has an icon.
 - `.card:active` in the styles is the card while a finger is on it.
 
-Your test can use the app like a person would. Put this in `test/app/GroceriesTest.java` and run `roboj test`:
+A test can use the app as a user would. Write this in `test/app/GroceriesTest.java` and run `roboj test`:
 
 ```java
 class GroceriesTest {
@@ -120,7 +120,7 @@ class GroceriesTest {
 }
 ```
 
-That is a complete app. The rest of this guide explains each part, and you can read it in any order.
+The app is now complete. The rest of this guide explains each part and can be read in any order.
 
 ## Your project
 
@@ -149,14 +149,14 @@ This is everything it accepts:
 |---|---|
 | `name` | The name under the icon |
 | `id` | Identifies your app in both stores. Choose it before you publish, because it cannot change afterwards |
-| `version` | The one people see. It is only used [the first time](#publish) |
+| `version` | The one users see. It is only used [the first time](#publish) |
 | `main` | The class that extends `App` |
 | `camera` | Why the app wants the camera. The iPhone shows it when it [asks for the permission](#permissions) |
 | `location` | Why it wants the location |
 | `simulator.photo` | The photo the camera returns in [the simulator](#the-simulator) |
-| `simulator.location` | Where the simulator is: latitude and longitude, with a comma |
+| `simulator.location` | Where the simulated phone is: latitude and longitude, separated by a comma |
 
-The names on the left are always in English, like code. `name`, `camera` and `location` are read by people, so you can write them in each language by adding its code:
+The names on the left are always in English, like code. `name`, `camera` and `location` are texts that the user sees, so you can write them in each language by adding its code:
 
 ```properties
 name=My shop
@@ -166,7 +166,7 @@ location=To find the nearest store.
 location.es=Para encontrar la tienda más cercana.
 ```
 
-The line without a language is for everyone else, so write it in English. Save the file as UTF-8.
+The line without a language is used for all the others, so it is best written in English. Save the file as UTF-8.
 
 For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes the ones each system needs.
 
@@ -200,10 +200,36 @@ If the code does not compile, the error shows up on the phone with its file and 
 | Drag from the left edge | Go back, as on iOS |
 | `Esc` | Close or go back |
 | `Ctrl/Cmd + D` | Dark mode |
+| `Ctrl/Cmd + T` | Turn the phone |
+| `Ctrl/Cmd + I` | Inspect components |
+| `Ctrl/Cmd + ,` | Phone settings |
 | `Ctrl/Cmd + M` | Less motion, as in the phone's accessibility settings |
 | `Ctrl/Cmd + R` | Restart without keeping state |
 
-The menu at the top changes the device: iPhone, Android or tablet. The phone's services work here too. The camera opens a file, notifications appear over the phone, and permissions are asked as they would be on a real one. Two lines in `roboj.properties` make it quicker:
+The menu at the top changes the device: iPhone, Android or tablet. The buttons next to it do the same as the shortcuts.
+
+### Phone settings
+
+This panel changes what the app does not control, to check that it is ready for it:
+
+| | |
+|---|---|
+| Color | The body of the phone: black, silver or blue |
+| Language | The app starts again in that language, as on a phone. It includes those of your [text files](#languages-more-languages) |
+| Text size | The one the user chooses on their phone, up to twice the normal size |
+| Connection | Normal, slow or without internet. It affects `Http`, the images, the maps and the sockets. Without internet, open connections are cut |
+| Permissions | Ask, allow or deny the camera, the location and the notifications |
+| Place | Where the phone is: latitude and longitude |
+
+While the app follows the location with [`Location.watch`](#location), the arrow keys move the phone 10 meters, or 100 with `Shift`.
+
+### Inspector
+
+The inspector explains the look of each component. Turn it on and click on the phone. The panel shows the component and those that contain it, its size, its position and its styles. Each style says where it was written, with the line of `styles.css`. Meanwhile the app does not receive the clicks.
+
+### Phone services
+
+The camera opens a file, notifications appear over the phone, and permissions are asked as they would be on a real one. Two lines in `roboj.properties` set the photo and the starting location:
 
 ```properties
 simulator.photo=photo.jpg
@@ -255,7 +281,7 @@ class PickColor extends Screen {
 }
 ```
 
-The screen underneath stays alive, with its state, until you return. `toast("Saved")` shows a short message at the bottom.
+The previous screen keeps its state until you return. `toast("Saved")` shows a short message at the bottom.
 
 A screen does not scroll by itself. If its content can be taller than the phone, put it in a `ScrollView`, or use a `ListView`, which already scrolls.
 
@@ -272,11 +298,11 @@ class OrderScreen extends Screen {
 }
 ```
 
-One or two with an icon fit well. Always give them a `label`, because a screen reader cannot see the icon.
+One or two, with an icon, are recommended. Always include a `label`, because a screen reader cannot interpret the icon.
 
 ## State
 
-A `Signal` is a box with a value that knows who is reading it. When the value changes, those readers update.
+A `Signal` holds a value and keeps track of what reads it. When the value changes, those readers update.
 
 ```java
 private final Signal<Integer> count = signal(0);
@@ -290,7 +316,7 @@ public CounterScreen() {
 }
 ```
 
-The difference between the first and the last `Text` is the most important thing in this guide. With `() -> ...`, RoboJ can run your code again when `count` changes. Without it, Java calculates the text once and passes a fixed word.
+The difference between the first and the last `Text` is the most important thing in this guide. With `() -> ...`, RoboJ can run your code again when `count` changes. Without the lambda, Java calculates the text only once and passes a fixed value.
 
 So the rule is: **if it can change, write it as a lambda**. It works for a text, for `visible`, `enabled`, `style` and `addClass`, and for the contents of a `Dynamic`.
 
@@ -302,7 +328,7 @@ So the rule is: **if it can change, write it as a lambda**. It works for a text,
 | `peek()` | Reads without following later changes |
 | `Reactive.batch(() -> ...)` | Several changes, one update |
 
-`computed` avoids keeping two values in agreement by hand:
+`computed` avoids synchronizing two values by hand:
 
 ```java
 private final ListSignal<Product> cart = listSignal();
@@ -310,7 +336,7 @@ private final Computed<Integer> total = computed(() ->
     cart.stream().mapToInt(Product::price).sum());
 ```
 
-**Replace, do not modify.** RoboJ notices when a signal receives another value, not when something changes inside an object. Records make this natural:
+**Replace, do not modify.** RoboJ detects that a signal receives another value, not that something changes inside an object. Records make this pattern easy:
 
 ```java
 record User(String name, int points) {}
@@ -335,7 +361,7 @@ Change signals only on the UI thread, where your buttons and lambdas already run
 
 ## Layout
 
-Everything is placed with two boxes. `Row` puts things side by side and `Column` stacks them. You combine them to make any design.
+Layout is based on two containers. `Row` places its contents horizontally and `Column` vertically. Combined, they can build any design.
 
 ```sample
 boxes
@@ -357,7 +383,7 @@ new Column(new Text("{Nothing here|No hay nada}"))
     .style("justify-content: center; align-items: center");
 ```
 
-### One thing on top of another
+### Placing one component over another
 
 `Stack` puts components over the first one, which decides the size:
 
@@ -399,9 +425,9 @@ Button { height: 50; }
 .card:active { opacity: 0.8; }
 ```
 
-When two rules give the same property, the later one in this order wins: component, class, state, and finally `style("...")` in Java. If two are of the same kind, the one written last wins. There is nothing else to learn about priority.
+When two rules give the same property, the later one in this order wins: component, class, state, and finally `style("...")` in Java. If two are of the same kind, the one written last wins. There are no other priority rules.
 
-It is a small part of CSS, on purpose. Anything outside [this list](#styles-every-property) is an error with its line and, if it looks like a typo, a suggestion. Nothing is ignored in silence.
+It is a subset of CSS, by design. Anything outside [this list](#styles-every-property) is an error with its line and, if it looks like a typo, a suggestion. No property is ignored without notice.
 
 ### Colors and dark mode
 
@@ -425,13 +451,13 @@ RoboJ comes with a theme made of variables, and every built-in component uses th
 | `--border` | Lines |
 | `--danger` | Deleting and errors |
 
-If you use these variables instead of fixed colors, dark mode comes for free. You can also add your own: `--sale: #f97316`.
+If you use these variables instead of fixed colors, dark mode works without additional effort. You can also add your own: `--sale: #f97316`.
 
 `Button` has two ready-made variants: `.addClass("secondary")` and `.addClass("danger")`.
 
 ### Changing the theme while it runs
 
-`Theme` changes a variable for the whole app at once. It is for the color that a person chooses, or for one app with the brand of several clients:
+`Theme` changes a variable for the whole app at once. It is for the color that the user chooses, or for one app with the brand of several clients:
 
 ```java
 Theme.set("--primary", "#e11d62");
@@ -454,6 +480,10 @@ class Shop extends App {
     }
 }
 ```
+
+### Text size
+
+Users can choose a larger text in the settings of their phone, and RoboJ respects it: every `font-size` grows in the same proportion, and so does the height of buttons and fields. For your own components, avoid a fixed `height` if they contain text, and use `min-height` instead. Check it with *Text size*, in the [settings of the simulator](#the-simulator-phone-settings).
 
 ### Every property
 
@@ -488,17 +518,17 @@ Numbers are points, and `px` means the same: `16` and `16px`. Only `width` and `
 
 **Colors** are written `#0f766e`, `#0a7`, `#0f766e80` with opacity at the end, `rgb(15, 118, 110)` or `rgba(15, 118, 110, 0.5)`. There are also a few names: `transparent`, `white`, `black`, `red`, `orange`, `yellow`, `green`, `blue`, `purple` and `gray`.
 
-### If you come from the web
+### Differences from CSS on the web
 
 - **Nothing is inherited.** A `color` on a `Column` does not reach the texts inside. Give the class to the `Text`.
-- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and [`Stack`](#layout-one-thing-on-top-of-another) when something goes over another thing.
-- There is no `:hover`, because fingers do not hover. Use `:active`.
+- There is no `display`, `position`, `float` or `grid`. Everything is `Row` and `Column`, and [`Stack`](#layout-placing-one-component-over-another) when one component goes over another.
+- There is no `:hover`, because a touch screen has no pointer. Use `:active`.
 - Selectors are not combined: `.card .title` and `.card.big` do not exist. Give each thing its own class. Two classes on the same component do work: `addClass("label", "paid")`.
 - No gradients, blur or your own fonts yet.
 
-### Changing what RoboJ brings
+### Customizing the included components
 
-What RoboJ draws also has a name, and you can style it like the rest:
+The components that RoboJ includes also have a name and accept styles:
 
 | | |
 |---|---|
@@ -561,7 +591,7 @@ Each percentage is a moment of the animation, and `from` and `to` are 0% and 100
 | `alternate` | Every other turn goes backwards |
 | `forwards`, `backwards`, `both` | Keeps the last step at the end, shows the first one during the delay, or both |
 
-An animation starts when its class arrives. This shakes a field when the password is wrong:
+An animation starts when its class is applied. This shakes a field when the password is wrong:
 
 ```css
 @keyframes shake {
@@ -577,7 +607,7 @@ new TextField("{Password|Clave}").password().bind(password).addClass("wrong", ()
 
 You can move `opacity`, `transform`, `background`, `color`, `border-color` and `border-radius`. `transform` takes `translate`, `translateX`, `translateY`, `scale` and `rotate`. None of them changes the position of the neighbors.
 
-RoboJ stops repeating animations while they are off screen. If the person asked the phone for less motion, `@keyframes` do not play and only the final style remains. Try it in the simulator with `Ctrl/Cmd + M`.
+RoboJ stops repeating animations while they are off screen. If the user turned on reduced motion on the phone, `@keyframes` do not play and only the final style remains. Try it in the simulator with `Ctrl/Cmd + M`.
 
 ## App structure
 
@@ -695,7 +725,7 @@ new ListView<>(messages, m -> m, m -> new Text(m).addClass("card"))
 
 Past the middle, or with a quick movement, the row leaves and your action runs. If the action takes the element out of the list, the rest close the gap. If not, the row comes back to its place.
 
-It is easy to swipe without meaning to, so when you delete, offer to undo it as above. And have another way to do the same, such as a button in the detail screen, because not everybody discovers the gesture. For screen readers it is also an action with its name.
+It is easy to swipe by accident, so when deleting, offer to undo it, as in the example. Also provide another way to do the same, such as a button in the detail screen, because not all users discover the gesture. For screen readers it is also an action with its name.
 
 The colors are `.swipe-left` and `.swipe-right` in `styles.css`. To show something else under the row, give it a component of your own instead of the icon and the text. It has the size of the row, and it is seen but not tapped:
 
@@ -714,7 +744,7 @@ new ScrollRow(new Image("one.jpg", "{Front|Frente}"), new Image("two.jpg", "{Bac
     .style("gap: 12; padding: 0 16");
 ```
 
-With `snap()` it always stops at the beginning of one. A `width` of 80% leaves a piece of the next one in sight, so people know that there is more. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ looks at which way the finger goes.
+With `snap()` it always stops at the beginning of one. A `width` of 80% leaves part of the next one in sight, which shows that there is more content. If the contents come from a signal, give it a lambda that returns the list of components. It can go inside a `ScrollView`: RoboJ detects the direction of the gesture.
 
 ### Pull to refresh
 
@@ -725,7 +755,7 @@ new ListView<>(products, Product::id, p -> new Text(p.name()))
         error -> { toast("{No connection|Sin conexión}"); done.run(); }));
 ```
 
-Pulling down from the top runs your lambda, and the circle turns until you run `done`. Run it after an error too. If you forget, it stops by itself after 30 seconds and says so in the console. It also works in a `ScrollView`, and in tests it is `app.refresh()`.
+Pulling down from the top runs your lambda, and the circle turns until you run `done`. Run it after an error too. If it is not called, the circle stops by itself after 30 seconds and a notice appears in the console. It also works in a `ScrollView`, and in tests it is `app.refresh()`.
 
 ## Forms
 
@@ -747,7 +777,7 @@ Useful details:
 - `keyboard(...)` chooses the right one: `TEXT`, `NUMBER`, `EMAIL`, `PHONE` or `URL`.
 - `password()` hides what is typed and adds an eye to see it, and `onSubmit(...)` runs with the keyboard's Enter.
 - For options that are not text, tell `Select` how to write them: `.show(Category::name)`.
-- Fields always hold text. To get a number, use `Integer.parseInt(text)` and be ready for something that is not a number.
+- Fields always hold text. To get a number, use `Integer.parseInt(text)` and handle the case of a text that is not a number.
 
 On a phone, RoboJ uses the system's own field while you type, with its keyboard, autocorrect and dictation. The keyboard never covers the active field if it is inside a `ScrollView`.
 
@@ -796,7 +826,7 @@ class ProfileScreen extends Screen {
 }
 ```
 
-The type is `sealed`, so Java knows all the cases. If tomorrow you add `Empty` and forget to draw it, the app does not compile. That is better than finding out on a phone.
+The type is `sealed`, so Java knows all the cases. If tomorrow you add `Empty` and forget to draw it, the app does not compile. The error appears when compiling, and not on a phone.
 
 ## Dialogs
 
@@ -807,7 +837,7 @@ Dialog.prompt("{Rename|Cambiar nombre}", p.name(), name -> rename(p, name));
 Dialog.choose("{Sort by|Ordenar por}", List.of("{Name|Nombre}", "{Price|Precio}"), option -> sort(option));
 ```
 
-None of them stops the code: what goes inside the lambda runs later, when the person answers. If they cancel, nothing runs.
+None of them stops the code: what goes inside the lambda runs later, when the user answers. If they cancel, nothing runs.
 
 For something of your own, fill a dialog with components:
 
@@ -832,7 +862,7 @@ new Image("https://example.com/store.jpg", "{Our store|La tienda}");  // {from t
 new Image(photo, "{Profile photo|Foto de perfil}");                   // {a Signal<Photo>|un Signal<Photo>}
 ```
 
-The second text describes the image to people who cannot see it.
+The second text describes the image for screen readers.
 
 If you set only `width` or only `height`, it keeps its proportions. If you set both, `object-fit: cover` fills the space and crops what is left over, and `contain` shows the whole image.
 
@@ -873,9 +903,9 @@ You use it like any other, and in `styles.css` it has its own name: `Counter { p
 new Counter("{Coffee|Café}", coffees).addClass("wide");
 ```
 
-The inside is private. Whoever uses `Counter` cannot add to it or take it apart: they can only call the methods you write. That way you can change it later without breaking other screens.
+Its contents are private. The code that uses `Counter` cannot modify it: it can only call the methods you define. That way you can change it later without affecting other screens.
 
-Notice that it receives the signal instead of a number. That is what lets the component change a value that belongs to the screen.
+Notice that it receives the signal instead of a number. This lets the component change a value that belongs to the screen.
 
 Screens and your own components also have these:
 
@@ -885,11 +915,11 @@ Screens and your own components also have these:
 | `onUnmount()` | Runs when it leaves: stop what you started |
 | `bind(() -> ...)` | Runs now, and again when a signal it reads changes |
 | `navigate` `back` `toast` | As in any screen |
-| `platform()` | `IOS`, `ANDROID` or `DESKTOP`, for the rare case when you need to know |
+| `platform()` | `IOS`, `ANDROID` or `DESKTOP`, for the cases when you need to tell them apart |
 
 ## Languages
 
-An app starts in the language of the phone, and the person can choose another one. For two languages, a method of your own is enough:
+An app starts in the language of the phone, and the user can choose another one. For two languages, a method of your own is enough:
 
 ```java
 class CartScreen extends Screen {
@@ -938,7 +968,7 @@ new Text(() -> Language.say("cart.items", cart.get().size(), "$40"));
 
 If a text is not translated, the one of `texts.properties` is used. `roboj check` tells you which ones are missing in each language. For what changes in one country there can be another file, such as `texts.pt-BR.properties`, with only the differences.
 
-This lets people choose:
+This example lets the user choose:
 
 ```java
 List<String> codes = List.of("en", "es", "fr");
@@ -963,7 +993,7 @@ The name of the app and the reasons of the permissions are shown by the phone, a
 
 ## Camera and more
 
-Each service is one line. When there is an answer, your lambda runs with it.
+Each service takes one line. When there is an answer, your lambda receives it.
 
 ```java
 Camera.takePhoto(photo -> picture.set(photo));
@@ -981,13 +1011,13 @@ Clipboard.copy("ABC-123");
 Vibration.tap();
 ```
 
-If the person closes the camera without taking a photo, your lambda does not run. If something fails, RoboJ shows a message.
+If the user closes the camera without taking a photo, your lambda does not run. If something fails, RoboJ shows a message.
 
 `Links.open` also opens `https:`, `mailto:` and the addresses of other apps. `Notifications.after` works even if the app is closed.
 
 ## Permissions
 
-There is nothing to do. RoboJ looks at your code: if it uses `Camera`, it declares the permission on each system and asks for it the first time. If you stop using it, the permission disappears. When someone says no, RoboJ explains what it was for and offers to open the settings.
+Permissions need no configuration. RoboJ analyzes your code: if it uses `Camera`, it declares the permission on each system and asks for it the first time. If you stop using it, the permission disappears. If the user denies it, RoboJ explains why it is needed and offers to open the settings.
 
 The only thing you should write is the reason iOS shows, because Apple reviews it. It goes in [`roboj.properties`](#your-project), and it can be in several languages:
 
@@ -999,7 +1029,7 @@ location.es=Para encontrar la tienda más cercana.
 
 ## Location
 
-`Location.get` answers once. To follow someone who is moving, use `Location.watch`, which calls your lambda each time and gives you a `Watch` to stop it:
+`Location.get` answers once. To follow the phone as it moves, use `Location.watch`, which calls your lambda each time and gives you a `Watch` to stop it:
 
 ```java
 class Trip extends Screen {
@@ -1013,13 +1043,13 @@ class Trip extends Screen {
 }
 ```
 
-Stop it when the screen leaves, because the GPS uses battery. A `Position` has `latitude()`, `longitude()` and `accuracy()`, the margin of error in meters.
+Stop it when the screen closes, because the GPS uses battery. A `Position` has `latitude()`, `longitude()` and `accuracy()`, the margin of error in meters.
 
 It works while the app is open. RoboJ does not follow the location in the background.
 
 ## Maps
 
-`MapView` is a map that moves with one finger and zooms with two, or with two quick taps. You tell it where to look and where its images come from:
+`MapView` is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:
 
 ```sample
 map
@@ -1030,7 +1060,7 @@ map
 - A **shape** is `Shape.line`, `Shape.area` or `Shape.circle`, which is measured in meters. Colors are written as in `styles.css`, and `onTap` works here too.
 - `fit` moves the map so that all those places can be seen.
 
-Inside a list, dragging the map moves the map. Leave some space next to it, so people can scroll the list.
+Inside a list, dragging the map moves the map. Leave some space next to it, so that the list can be scrolled.
 
 ### Where the images come from
 
@@ -1041,9 +1071,9 @@ Tiles streets = new Tiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© 
     .link("https://www.openstreetmap.org/copyright");
 ```
 
-The second text says who made the map, and it is always on screen. Many maps ask for one, such as "© OpenStreetMap contributors". Write the one that yours asks for.
+The second text says who made the map, and it is always on screen. Many maps ask for one, such as "© OpenStreetMap contributors". Write the one that yours requires.
 
-OpenStreetMap's server is good for starting and for small apps. It is run by volunteers, and [its rules](https://operations.osmfoundation.org/policies/tiles/) allow neither heavy use nor downloading areas in advance. For an app with many people, hire a tile provider or run your own map server: you only change the address. There are many options, and these are some:
+OpenStreetMap's server is good for starting and for small apps. It is run by volunteers, and [its rules](https://operations.osmfoundation.org/policies/tiles/) allow neither heavy use nor downloading areas in advance. For an app with many users, hire a tile provider or run your own map server: you only change the address. There are many options, and these are some:
 
 | | Cost | On your own server |
 |---|---|---|
@@ -1057,7 +1087,7 @@ Each one has its own conditions. Read them before you publish your app. The addr
 
 If the address has `{r}`, RoboJ asks for the sharper images that some providers have. `dark(...)` takes the address of another map for dark mode, and `zooms(0, 18)` says which zooms exist. Closer than that, the last one is enlarged.
 
-What people have already seen is kept on the phone, up to 60 MB for each map, and it is what they see without connection. If something is missing, the map says there is no connection and tries again by itself.
+The areas already seen are kept on the phone, up to 60 MB for each map, and are still available without a connection. If something is missing, the map says there is no connection and tries again by itself.
 
 ### Without connection
 
@@ -1073,9 +1103,9 @@ If your tiles come from somewhere else, implement `TileSource`. It is a single m
 
 ### Example: download Punta Cana
 
-The person downloads the area once, with Wi-Fi, and then has the map in the street without internet.
+The user downloads the area once, with Wi-Fi, and can then see the map without internet.
 
-**1. Make the file, in your computer.** A program such as [QGIS](https://qgis.org), which is free, takes the data of the area, for example [those of Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), and creates `punta-cana.mbtiles` with *Generate XYZ tiles (MBTiles)*. Zooms from 11 to 16 are enough to walk around: each one more has four times as many images.
+**1. Create the file on your computer.** A program such as [QGIS](https://qgis.org), which is free, takes the data of the area, for example [those of Geofabrik](https://download.geofabrik.de/central-america/haiti-and-domrep.html), and creates `punta-cana.mbtiles` with *Generate XYZ tiles (MBTiles)*. Zooms from 11 to 16 are enough to explore the area on foot. Each additional level has four times as many images.
 
 **2. Upload it to your server.**
 
@@ -1129,11 +1159,11 @@ class PuntaCana extends Screen {
 }
 ```
 
-Do not make the file from the images of someone else's server, such as OpenStreetMap's: almost all of them forbid it.
+Do not create the file from the images of a third-party server, such as OpenStreetMap's: almost all of them forbid it.
 
-### Where the person is
+### The location of the phone
 
-`location` draws the blue dot with its margin of error. The place comes from [`Location.watch`](#location):
+`location` draws the blue dot with its margin of error. The position comes from [`Location.watch`](#location):
 
 ```java
 class Nearby extends Screen {
@@ -1173,23 +1203,23 @@ for (GeoJson.Feature f : GeoJson.read(text, json -> new Gson().fromJson(json, Ma
 | `moveTo(place)` `moveTo(place, zoom)` | Goes there, with an animation |
 | `fit(places)` | Shows them all |
 | `center()` `zoom()` | Where it is looking |
-| `zooms(min, max)` | How far people can zoom |
+| `zooms(min, max)` | How far the user can zoom |
 | `onTap(place -> ...)` | The map was tapped, but not a marker or a shape with `onTap` |
 | `onMove(() -> ...)` | It moved |
 | `shapes(() -> list)` | Shapes that change with your signals |
 | `remove(shape)` `removeMarker(component)` | Takes them away |
 
-The map does not rotate or tilt, and it does not calculate routes or search for addresses. For that, ask a service with `Http` and draw its answer.
+The map does not rotate or tilt, and it does not calculate routes or search for addresses. For that, query a service with `Http` and draw its answer.
 
 ## Sound and music
 
-A short sound is one line. It does not stop the music the person was listening to, and it respects the silent switch:
+A short sound takes one line. It does not stop the music that is playing, and it respects the silent switch:
 
 ```java
 Audio.play("ding.mp3");
 ```
 
-For something longer, `Audio.open` gives you a `Player`. Its state are signals, so the buttons and a `Slider` follow it by themselves:
+For something longer, `Audio.open` gives you a `Player`. Its state is held in signals, so the buttons and a `Slider` follow it by themselves:
 
 ```sample
 player
@@ -1208,7 +1238,7 @@ player
 
 The sound can be in `res/`, in `Files` or at an `https://` address. MP3, M4A and WAV work on both phones.
 
-**Outside of the app.** Normally the sound stops when the person leaves. With `background(new NowPlaying(title, artist))` it goes on, also with the phone locked, with its controls on the lock screen. RoboJ declares what each system asks for. If it stops because of a phone call, or because the headphones are unplugged, `playing()` finds out.
+**Outside of the app.** Normally the sound stops when the user leaves the app. With `background(new NowPlaying(title, artist))` it goes on, also with the phone locked, with its controls on the lock screen. RoboJ declares what each system asks for. If it stops because of a phone call, or because the headphones are unplugged, `playing()` reflects it.
 
 In the simulator, Java only plays WAV. The rest advances in silence, as if it lasted three minutes.
 
@@ -1223,9 +1253,9 @@ It is the player of each phone, with its controls, so it hardly adds to the size
 
 The phone draws it over what RoboJ draws. That is why it hides by itself while there is a dialog or a menu open, and why you cannot put anything on top with `Stack`. In the simulator you see a black box, and a tap opens the video outside.
 
-YouTube does not give the file of its videos: open them with `Links.open`.
+YouTube does not provide the file of its videos: open them with `Links.open`.
 
-## When the person leaves the app
+## When the user leaves the app
 
 A phone stops what an app was doing shortly after it is closed. `Background.finish` asks for time to end something that had already started:
 
@@ -1309,7 +1339,7 @@ Product one = db.first(Product.class, "SELECT * FROM product WHERE id = ?", id);
 int total = db.first(Integer.class, "SELECT count(*) FROM product");
 ```
 
-**Always pass values with `?`**, never by joining texts. That way a name with a quote does not break the SQL, and nobody can slip in their own.
+**Always pass values with `?`**, never by joining texts. That way a name with a quote does not break the SQL, and code injection is prevented.
 
 **A record is the result of a query, not a table.** Each component takes the column with the same name, and `unitPrice` also takes `unit_price`. That is why it works the same for a `JOIN` or a sum: write a record with what you ask for. For a single column, use its type, as with the `count(*)`.
 
@@ -1348,7 +1378,7 @@ It is also much faster for saving many rows.
 
 ### Versions
 
-One day you will need another column, and there will be phones with your previous tables. Each `version` says how to get there from the one before:
+In time you will need another column, and there will be phones with the previous tables. Each `version` says how to get there from the one before:
 
 ```java
 static final Database db = Database.open("shop")
@@ -1371,7 +1401,7 @@ To delete a table you no longer use, add a version with `DROP TABLE`. To delete 
 Database.delete("old-shop");
 ```
 
-If it does not exist, nothing happens. You can leave that line in the app's `start()` to clean the phones that still have it.
+If it does not exist, it has no effect. You can leave that line in the app's `start()` to clean the phones that still have it.
 
 ### Good to know
 
@@ -1382,7 +1412,7 @@ If it does not exist, nothing happens. You can leave that line in the app's `sta
 
 ### SQLite versions
 
-Each phone uses the SQLite of its system, and an old phone does not know the newest things. The usual ones work on all of them: `SELECT`, `JOIN`, `GROUP BY`, `WITH`, indexes, triggers and transactions. Before using something from this list, look at what your phones have:
+Each phone uses the SQLite of its system, and an old phone does not include the most recent features. The usual ones work on all of them: `SELECT`, `JOIN`, `GROUP BY`, `WITH`, indexes, triggers and transactions. Before using something from this list, check which version the phones you support have:
 
 | SQL | SQLite | Android | iOS |
 |---|---|---|---|
@@ -1404,7 +1434,7 @@ Each phone uses the SQLite of its system, and an old phone does not know the new
 
 They are the versions each system started with, according to [Google](https://developer.android.com/reference/android/database/sqlite/package-summary) and, as Apple does not publish them, to the lists of [GRDB](https://github.com/groue/GRDB.swift/wiki/SQLite-versions) and [YapDatabase](https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29). Some Android manufacturers use a different one. To know for sure: `db.first(String.class, "SELECT sqlite_version()")`.
 
-Your computer has a newer one, so the simulator accepts things that an old phone does not. If you use something from this list, try it on the oldest phone you want to support.
+Your computer has a newer one, so the simulator accepts statements that an old phone rejects. If you use something from this list, try it on the oldest phone you want to support.
 
 ## Libraries
 
@@ -1464,7 +1494,7 @@ lib/
 
 - **The `.jar` files are what counts.** Building the app only looks at them, so it does not download anything.
 - **`libraries.txt` is written by the commands.** It is what lets them update and remove. If you change it by hand, or a file is missing, `roboj add` with nothing else leaves the folder as the list says.
-- **Keep the folder with your project**, in Git too. Whoever opens it has everything, without internet.
+- **Keep the folder with your project**, in Git too. That way anyone can open it without internet.
 - **A `.jar` that is not in Maven Central**, such as one of your company, is copied there by hand. RoboJ uses it like the others, and `roboj add` and `roboj remove` never touch it. To take it out, delete the file.
 
 If your company has its own repository, write it in `init.gradle`, in the `.gradle` folder of your user. Gradle reads it always, and `roboj add` looks there too:
@@ -1487,7 +1517,7 @@ RoboJ converts libraries like your own code, so they can be made with a recent J
 
 To know before you depend on one:
 
-1. Run `roboj check`. It tells you if your app gets to a part of the library that uses something phones do not have. It is a tip and not an error, because libraries usually know how to live without it.
+1. Run `roboj check`. It tells you if your app gets to a part of the library that uses something phones do not have. It is a warning and not an error, because libraries usually work without it.
 2. Try it on both phones. On iPhone, only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.
 
 For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more).
@@ -1558,7 +1588,7 @@ class CatalogScreen extends Screen {
 
 The names have to be the same, but not their order: each phone writes them in its own.
 
-What the JSON does not have is left as `null`, or as `0`. On phones Gson fills the record without going through its constructor, so do not count on what you check there. Dates travel as text: keep them as `String` and read them with `LocalDate.parse`.
+What the JSON does not have is left as `null`, or as `0`. On phones Gson fills the record without going through its constructor, so any validation there does not run. Dates travel as text: keep them as `String` and read them with `LocalDate.parse`.
 
 ## Background work
 
@@ -1571,7 +1601,7 @@ Tasks.run(
     error -> toast(error.getMessage()));
 ```
 
-It has four threads for the whole app, so it is for work that ends. For something that keeps waiting, such as a connection, create your own `Thread` and use `Tasks.ui` when you want to touch the screen:
+It has four threads for the whole app, so it is for work that ends. For something that keeps waiting, such as a connection, create your own `Thread` and use `Tasks.ui` to update the screen:
 
 ```java
 Tasks.ui(() -> messages.add(text));
@@ -1653,7 +1683,7 @@ Tasks.run(() -> {
 }, sent -> toast("{Sent|Enviado}"), error -> toast("{The kitchen does not answer|La cocina no responde}"));
 ```
 
-Three things about phones, whatever the framework:
+Phones have three limits, with any framework:
 
 - When the app goes to the background, the system soon stops it. A phone works as a server while its app is open, not as a permanent one.
 - Over mobile data, other phones cannot reach it. It has to be the same Wi-Fi, or a server on the internet that both connect to.
@@ -1665,7 +1695,7 @@ WebSocket is not in Java's phone libraries, and RoboJ does not have it yet.
 
 ## Testing
 
-`roboj test` runs your app on a phone in memory, without a window. Every method of a class in `test/` whose name ends in `Test` is a test, and `assert` checks things.
+`roboj test` runs your app on a phone in memory, without a window. Every method of a class in `test/` whose name ends in `Test` is a test, and `assert` checks the results.
 
 ```java
 class ProductsTest {
@@ -1688,22 +1718,22 @@ class ProductsTest {
 }
 ```
 
-`tap` finds things by their text, as a person does. If it cannot, the error lists what is on screen.
+`tap` finds components by their text, as a user would. If it cannot, the error lists what is on screen.
 
 | | |
 |---|---|
-| `tap(text)` `type(text)` `back()` | What the person does |
+| `tap(text)` `type(text)` `back()` | The actions of the user |
 | `shows(text)` `texts()` | What is visible |
 | `settle(millis)` | Lets time pass |
 | `swipeLeft(text)`, `swipeRight(text)` | Swipes the row that has that text |
 | `refresh()` | Pulls the list down to load it again |
 | `phone.nextPhoto`, `phone.position` | What the camera and the location will answer |
-| `phone.moveTo(latitude, longitude)` | The person moves, for `Location.watch` |
+| `phone.moveTo(latitude, longitude)` | Moves the phone, for `Location.watch` |
 | `phone.players`, `phone.sounds` | What it played, to move it with `at(seconds)` and `end()` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
-Each `AppTester` is a new phone: it has no files, and its databases live in memory with a real SQLite.
+Each `AppTester` is a new phone: it has no files, and its databases are in memory, with a real SQLite.
 
 ## On a phone
 
@@ -1729,7 +1759,7 @@ Install [Android Studio](https://developer.android.com/studio). You do not have 
 
 1. In *Settings > About phone*, tap *Build number* 7 times. That shows the developer options.
 2. In *Settings > System > Developer options*, turn on *USB debugging*. In some brands these menus have other names.
-3. Connect the phone with a cable and accept what it asks.
+3. Connect the phone with a cable and accept the authorization that it shows.
 
 ```bash
 roboj run android
@@ -1762,10 +1792,10 @@ Before building, RoboJ looks at the phone and asks Apple for the signature, with
 
 While the app is open, what it writes with `System.out.println` appears in the terminal. `Ctrl + C` leaves it.
 
-- **The first time with a free account**, the iPhone asks you to trust yourself: *Settings > General > VPN & Device Management*, your account, *Trust*.
+- **The first time with a free account**, the iPhone asks you to authorize your developer account: *Settings > General > VPN & Device Management*, your account, *Trust*.
 - **If the Mac asks for its password** to use a key called *Apple Development*, write it and choose *Always Allow*. It is `codesign`, the program of Apple that signs.
 - **If you are in more than one team**, RoboJ shows them and you write which one signs, in `roboj.properties`: `apple.team=ABCDE12345`.
-- **The `id` of the app has to be yours.** If someone else already registered it, choose another one, with your name or your domain.
+- **The `id` of the app must be unique.** If it is already registered, choose another one, with your name or your domain.
 
 | | Free account | Apple Developer Program |
 |---|---|---|
@@ -1785,7 +1815,7 @@ If you do not have a Mac, GitHub can build it for you. RoboJ's own [workflow](ht
 
 ## Publish
 
-On both stores, the version people see and an internal number must go up with each release. The `version` in `roboj.properties` is only used the first time the phone projects are created. After that, change it here:
+On both stores, the version users see and an internal number must go up with each release. The `version` in `roboj.properties` is only used the first time the phone projects are created. After that, change it here:
 
 | | |
 |---|---|
@@ -1808,7 +1838,7 @@ You write modern Java, up to version 25. Phones do not run it, so RoboJ converts
 HomeScreen.java:18  Thread.ofVirtual is not available on phones. Use Tasks.run(...).
 ```
 
-The simulator shows the same warnings while you work, so there are no surprises at the end.
+The simulator shows the same warnings while you work, so problems are found from the beginning.
 
 ## VS Code
 
@@ -1822,7 +1852,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 
 **A text does not change when I change the signal.** It is probably missing the lambda: `new Text(() -> "" + count.get())`. See [State](#state).
 
-**I changed an object and nothing happened.** The signal still holds the same object. Give it a new one with `set`, or `replace` in a list.
+**I changed an object and the screen did not update.** The signal still holds the same object. Give it a new one with `set`, or `replace` in a list.
 
 **"ListView: the key ... is repeated".** Two items gave the same key. Use an id instead of the name.
 
@@ -1836,7 +1866,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 
 **The simulator kept old data.** Press `Ctrl/Cmd + R`, or delete `build/data` for what was saved.
 
-**It works in the simulator and not on the phone.** Run `roboj check`. If it says all is good, [open an issue](https://github.com/zerh/roboj/issues) with your phone's model: that is exactly the kind of report this project needs.
+**It works in the simulator and not on the phone.** Run `roboj check`. If it says all is good, [open an issue](https://github.com/zerh/roboj/issues) with your phone's model. Those reports help to improve the project.
 
 ## Commands
 
@@ -1844,7 +1874,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 |---|---|
 | `roboj create my-app` | Creates a project |
 | `roboj dev` | Opens the simulator |
-| `roboj check` | Looks for errors and for things phones do not have |
+| `roboj check` | Looks for errors and for code that phones do not support |
 | `roboj test` | Runs the tests |
 | `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
 | `roboj remove name` | Takes it out, with what came with it |
@@ -1857,13 +1887,13 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 
 All of them work on the current folder, or on the one you write at the end.
 
-Your projects are built with the RoboJ you installed, so `roboj update` updates them all. The copy in `lib/roboj.jar` is for your editor, and for people who open the project without installing anything: after updating, replace it with `~/.roboj/roboj.jar`. The [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) says what changed. Until 1.0, a new minor version such as 0.5 can break existing code, and a patch such as 0.5.1 cannot.
+Your projects are built with the RoboJ you installed, so `roboj update` updates them all. The copy in `lib/roboj.jar` is for your editor, and for those who open the project without installing anything: after updating, replace it with `~/.roboj/roboj.jar`. The [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) says what changed. Until 1.0, a new minor version such as 0.5 can break existing code, and a patch such as 0.5.1 cannot.
 
 ## Inside RoboJ
 
-This part is for the curious and for those who want to contribute.
+This section describes the architecture, for those who want to contribute.
 
-The core has the components, the state, the layout, the CSS and the gestures, and it only knows interfaces. Each platform implements them. Nothing else in RoboJ knows which one it is running on.
+The core has the components, the state, the layout, the CSS and the gestures, and it only knows interfaces. Each platform implements them. The rest of RoboJ does not depend on any of them.
 
 | Interface | What it does |
 |---|---|
@@ -1884,7 +1914,7 @@ The core has the components, the state, the layout, the CSS and the gestures, an
 
 In each frame, RoboJ reads the touches, updates what changed, calculates the layout if needed, and draws. When nothing moves, it draws nothing.
 
-What moves does not need to be drawn again either. Android already draws with the GPU. On iOS, RoboJ separates each frame into layers: the rows of a list, a screen that slides in, a dialog, or whatever has a `transform`. Core Graphics draws each one once, and the GPU moves it. To know what changed, RoboJ compares what each layer draws with the previous frame, so you have nothing to configure.
+What moves does not need to be drawn again either. Android already draws with the GPU. On iOS, RoboJ separates each frame into layers: the rows of a list, a screen that slides in, a dialog, or whatever has a `transform`. Core Graphics draws each one once, and the GPU moves it. To know what changed, RoboJ compares what each layer draws with the previous frame, so it needs no configuration.
 
 ## Project status
 

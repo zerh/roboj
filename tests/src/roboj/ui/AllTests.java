@@ -444,6 +444,7 @@ public final class AllTests {
         roboj.cli.LibraryTests.all((name, body) -> test(name, body::run));
         roboj.cli.PhoneTests.all((name, body) -> test(name, body::run));
         LanguageTests.all((name, body) -> test(name, body::run));
+        roboj.desktop.SimulatorTests.all((name, body) -> test(name, body::run));
         SwipeTests.all((name, body) -> test(name, body::run));
         MediaTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));

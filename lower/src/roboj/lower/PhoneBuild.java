@@ -146,7 +146,8 @@ public final class PhoneBuild {
 
     private static void framework(AppCode.Sink sink) throws IOException {
         AppCode.Sink runtime = (name, bytes) -> {
-            if (name.endsWith(".class") && RUNTIME.stream().anyMatch(name::startsWith)) sink.accept(name, bytes);
+            // The inspector only works in the simulator.
+            if (name.endsWith(".class") && !name.startsWith("roboj/ui/Inspector") && RUNTIME.stream().anyMatch(name::startsWith)) sink.accept(name, bytes);
         };
         Path home = home();
         if (Files.isDirectory(home)) AppCode.read(home, runtime);

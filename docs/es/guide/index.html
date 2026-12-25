@@ -24,14 +24,14 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#idiomas">Idiomas</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#ubicacion">Ubicación</a><a href="#mapas">Mapas</a><a href="#sonido-y-musica">Sonido y música</a><a href="#video">Video</a><a href="#cuando-la-persona-sale-de-la-app">Cuando la persona sale de la app</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#librerias">Librerías</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Guía"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#imagenes">Imágenes</a><a href="#dibujar">Dibujar</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#idiomas">Idiomas</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#ubicacion">Ubicación</a><a href="#mapas">Mapas</a><a href="#sonido-y-musica">Sonido y música</a><a href="#video">Video</a><a href="#cuando-el-usuario-sale-de-la-app">Cuando el usuario sale de la app</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#librerias">Librerías</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
 <p>Cuatro ideas explican casi todo:</p>
 <ul>
 <li><strong>La interfaz es código Java.</strong> No hay XML ni un segundo lenguaje. Una pantalla es una clase y un botón es un objeto.</li>
-<li><strong>El estado actualiza la pantalla.</strong> Cambias un valor y lo que lo muestra se vuelve a dibujar. Nunca buscas una etiqueta para cambiarle el texto.</li>
+<li><strong>El estado actualiza la pantalla.</strong> Cambias un valor y lo que lo muestra se vuelve a dibujar. No hace falta buscar una etiqueta para cambiar su texto.</li>
 <li><strong>RoboJ dibuja cada componente.</strong> Por eso la app se ve igual en ambos teléfonos, y por eso tu escritorio muestra lo que vas a obtener. Para escribir, pedir permisos, usar la cámara y leer la pantalla en voz alta usa lo propio de cada sistema.</li>
-<li><strong>El aspecto vive en <code>styles.css</code>.</strong> Es una parte pequeña del CSS que quizás ya conoces, con errores cuando algo está mal escrito.</li>
+<li><strong>El aspecto vive en <code>styles.css</code>.</strong> Es un subconjunto de CSS, que informa un error cuando algo está mal escrito.</li>
 </ul>
 <p>Necesitas saber Java básico: clases, constructores y lambdas (<code>() -&gt; ...</code>). No hace falta que hayas hecho antes una app para teléfonos.</p>
 <p>RoboJ es nuevo y experimental. <a href="#estado-del-proyecto">Estado del proyecto</a> dice qué se ha probado y qué falta.</p></section><section id="instalar"><h2>Instalar</h2><p>Necesitas un JDK, versión 21 o posterior. RoboJ soporta hasta Java 25 y usa el que ya tienes. Para ver cuál es, ejecuta <code>java -version</code>.</p>
@@ -43,9 +43,9 @@
 <div class="block"><pre tabindex="0"><code>roboj create my-app
 cd my-app
 roboj dev</code></pre></div>
-<p>Se abre una ventana con un teléfono y un contador. Esa es tu app, ya funcionando.</p>
+<p>Se abre una ventana con un teléfono y un contador. Esa es tu app en ejecución.</p>
 <p>RoboJ vive en <code>~/.roboj</code>. <code>roboj update</code> trae la última versión. Para desinstalarlo, borra esa carpeta.</p>
-<p>Para el simulador de escritorio no necesitas nada más. Android Studio y Xcode vienen después, cuando quieras <a href="#en-un-telefono">abrir la app en un teléfono</a>.</p></section><section id="tu-primera-app"><h2>Tu primera app</h2><p>Vamos a hacer una lista de compras, en tres pasos. Deja <code>roboj dev</code> abierto, así ves cada cambio al guardar.</p>
+<p>Para el simulador de escritorio no necesitas nada más. Android Studio y Xcode vienen después, cuando quieras <a href="#en-un-telefono">abrir la app en un teléfono</a>.</p></section><section id="tu-primera-app"><h2>Tu primera app</h2><p>En esta sección se construye una lista de compras en tres pasos. Deja <code>roboj dev</code> abierto para ver cada cambio al guardar.</p>
 <h3 id="tu-primera-app-1-una-pantalla">1. Una pantalla</h3>
 <p>Crea <code>src/app/Groceries.java</code> con esto. Aquí no aparecen los imports: tu editor los agrega, y todos vienen de <code>roboj.ui</code>, <code>roboj.signal</code>, <code>roboj.data</code> y <code>roboj.device</code>.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first1-t0" aria-controls="first1-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first1-t1" aria-controls="first1-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first1-f0" aria-labelledby="first1-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -68,7 +68,7 @@ roboj dev</code></pre></div>
     }
 }</code></pre></div>
 <h3 id="tu-primera-app-2-estado">2. Estado</h3>
-<p>Hasta ahora no pasa nada. Una lista necesita recordar cosas, y para eso están los signals:</p>
+<p>La pantalla todavía no hace nada. Una lista necesita conservar datos, y para eso existen los signals:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first2-t0" aria-controls="first2-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first2-t1" aria-controls="first2-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first2-f0" aria-labelledby="first2-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">record</span> <span class="type">Item</span>(long id, <span class="type">String</span> name) {}
 
@@ -101,17 +101,17 @@ roboj dev</code></pre></div>
   border: 1px solid var(<span class="kw">--border</span>);
   border-radius: 12;
 }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/first2-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/first2-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
-<p>Mira lo que ocurre cuando escribes "Leche" y tocas Agregar:</p>
+<p>Esto es lo que ocurre cuando escribes "Leche" y tocas Agregar:</p>
 <ol>
 <li><code>bind(name)</code> conecta el campo con el signal, así que <code>name</code> ahora contiene "Leche".</li>
-<li>El botón estaba leyendo <code>name</code> para saber si debe estar activo. Como cambió, el botón se enciende.</li>
-<li><code>save()</code> agrega un elemento a <code>items</code>. La lista estaba leyendo <code>items</code>, así que muestra una fila más.</li>
-<li><code>name.set("")</code> vacía el campo, y el botón se apaga de nuevo.</li>
+<li>El botón lee <code>name</code> para saber si debe estar activo. Como el valor cambió, el botón se activa.</li>
+<li><code>save()</code> agrega un elemento a <code>items</code>. La lista lee <code>items</code>, así que muestra una fila más.</li>
+<li><code>name.set("")</code> vacía el campo, y el botón se desactiva de nuevo.</li>
 </ol>
-<p>Nadie le pidió al botón ni a la lista que se refrescaran. Esa es toda la idea de RoboJ: <strong>tú cambias el estado y la pantalla lo sigue</strong>.</p>
-<p><code>Item::id</code> es la clave de cada fila. Con ella, la lista sabe cuál es cuál cuando algo se mueve o desaparece, así que cada elemento necesita una distinta.</p>
+<p>En ningún momento se actualizó el botón o la lista de forma explícita. Ese es el principio de RoboJ: <strong>el código cambia el estado y la pantalla lo refleja</strong>.</p>
+<p><code>Item::id</code> es la clave de cada fila. Con ella, la lista identifica cada elemento cuando algo se mueve o desaparece, así que debe ser distinta para cada uno.</p>
 <h3 id="tu-primera-app-3-terminarla">3. Terminarla</h3>
-<p>Una lista útil deja tachar cosas, quitarlas, y mañana sigue ahí:</p>
+<p>Una lista útil permite marcar elementos, quitarlos y conservarlos al cerrar la app:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="first3-t0" aria-controls="first3-f0" aria-selected="true" tabindex="0">Groceries.java</button><button role="tab" id="first3-t1" aria-controls="first3-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="first3-f0" aria-labelledby="first3-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Groceries</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">record</span> <span class="type">Item</span>(long id, <span class="type">String</span> name, <span class="kw">boolean</span> done) {
         <span class="type">String</span> encode() { <span class="kw">return</span> id + <span class="str">"\t"</span> + done + <span class="str">"\t"</span> + name; }
@@ -169,15 +169,15 @@ roboj dev</code></pre></div>
 <span class="type">.card</span><span class="type">:active</span> { transform: scale(0.98); }
 <span class="type">.done</span>  { opacity: 0.5; }
 <span class="type">.trash</span> { width: 40; height: 40; padding: 0; background: transparent; color: var(<span class="kw">--muted</span>); }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/first3-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/first3-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
-<p>Lo nuevo:</p>
+<p>Estos son los cambios:</p>
 <ul>
 <li><code>Storage.list</code> reemplaza a <code>listSignal</code>. Es el mismo tipo de lista, pero se guarda sola en el teléfono. <code>encode</code> y <code>decode</code> dicen cómo escribir un elemento como texto y cómo volver a leerlo.</li>
 <li><code>row(item)</code> es un método normal que devuelve un componente. Cuando una pantalla crezca, divídela en métodos como este o en <a href="#tus-propios-componentes">tus propios componentes</a>.</li>
-<li>Al tocar una fila, se reemplaza el elemento por una copia con <code>done</code> cambiado. Un <code>record</code> no se puede modificar, y aquí eso ayuda: reemplazarlo es lo que le avisa a la lista.</li>
+<li>Al tocar una fila, se reemplaza el elemento por una copia con <code>done</code> cambiado. Un <code>record</code> no se puede modificar, y eso es una ventaja: al reemplazarlo, la lista detecta el cambio.</li>
 <li><code>label("Quitar")</code> es lo que dice un lector de pantalla, porque el botón solo tiene un icono.</li>
-<li><code>.card:active</code> en los estilos es la tarjeta mientras tiene un dedo encima.</li>
+<li><code>.card:active</code> en los estilos es la tarjeta mientras se toca.</li>
 </ul>
-<p>Tu prueba puede usar la app como lo haría una persona. Pon esto en <code>test/app/GroceriesTest.java</code> y ejecuta <code>roboj test</code>:</p>
+<p>Una prueba puede usar la app como lo haría un usuario. Escribe esto en <code>test/app/GroceriesTest.java</code> y ejecuta <code>roboj test</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">GroceriesTest</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Main</span>());
 
@@ -188,7 +188,7 @@ roboj dev</code></pre></div>
         <span class="kw">assert</span> app.shows(<span class="str">"Leche"</span>);
     }
 }</code></pre></div>
-<p>Eso ya es una app completa. El resto de la guía explica cada parte, y puedes leerlo en cualquier orden.</p></section><section id="tu-proyecto"><h2>Tu proyecto</h2><div class="block"><pre tabindex="0"><code>my-app/
+<p>Con esto la app está completa. El resto de la guía explica cada parte y se puede leer en cualquier orden.</p></section><section id="tu-proyecto"><h2>Tu proyecto</h2><div class="block"><pre tabindex="0"><code>my-app/
   roboj.properties     nombre, id, versión, clase principal
   src/                 tu código Java
   test/                tus pruebas
@@ -219,7 +219,7 @@ main=app.Main</code></pre></div>
 </tr>
 <tr>
 <td><code>version</code></td>
-<td>La que ve la gente. Solo se usa <a href="#publicar">la primera vez</a></td>
+<td>La que ven los usuarios. Solo se usa <a href="#publicar">la primera vez</a></td>
 </tr>
 <tr>
 <td><code>main</code></td>
@@ -239,17 +239,17 @@ main=app.Main</code></pre></div>
 </tr>
 <tr>
 <td><code>simulator.location</code></td>
-<td>Dónde está el simulador: latitud y longitud, separadas por una coma</td>
+<td>Dónde se encuentra el teléfono simulado: latitud y longitud, separadas por una coma</td>
 </tr>
 </tbody>
 </table>
-<p>Los nombres de la izquierda van siempre en inglés, como el código. <code>name</code>, <code>camera</code> y <code>location</code> los lee la gente, así que puedes escribirlos en cada idioma agregando su código:</p>
+<p>Los nombres de la izquierda van siempre en inglés, como el código. <code>name</code>, <code>camera</code> y <code>location</code> son textos que ve el usuario, así que puedes escribirlos en cada idioma agregando su código:</p>
 <div class="block"><pre tabindex="0"><code>name=My shop
 name.es=Mi tienda
 name.pt-BR=Minha loja
 location=To find the nearest store.
 location.es=Para encontrar la tienda más cercana.</code></pre></div>
-<p>La línea sin idioma es para todos los demás, así que escríbela en inglés. Guarda el archivo en UTF-8.</p>
+<p>La línea sin idioma se usa en todos los demás, por lo que conviene escribirla en inglés. Guarda el archivo en UTF-8.</p>
 <p>Para el icono, pon una imagen cuadrada de 1024 × 1024 en <code>res/icon.png</code>. RoboJ hace los que necesita cada sistema.</p>
 <p><code>android/</code> e <code>ios/</code> son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono, el bloque marcado <code>roboj:permissions</code> y sus propias clases, en <code>java/roboj</code>. Si habías cambiado una de ellas, la tuya queda al lado con <code>.old</code> al final.</p>
 <h3 id="tu-proyecto-la-carpeta-res">La carpeta res</h3>
@@ -288,6 +288,18 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <td>Modo oscuro</td>
 </tr>
 <tr>
+<td><code>Ctrl/Cmd + T</code></td>
+<td>Girar el teléfono</td>
+</tr>
+<tr>
+<td><code>Ctrl/Cmd + I</code></td>
+<td>Inspeccionar componentes</td>
+</tr>
+<tr>
+<td><code>Ctrl/Cmd + ,</code></td>
+<td>Ajustes del teléfono</td>
+</tr>
+<tr>
 <td><code>Ctrl/Cmd + M</code></td>
 <td>Menos movimiento, como en los ajustes de accesibilidad</td>
 </tr>
@@ -297,7 +309,48 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>El menú de arriba cambia el dispositivo: iPhone, Android o tableta. Los servicios del teléfono también funcionan aquí. La cámara abre un archivo, las notificaciones aparecen sobre el teléfono y los permisos se piden como en uno real. Dos líneas en <code>roboj.properties</code> lo hacen más rápido:</p>
+<p>El menú de arriba cambia el dispositivo: iPhone, Android o tableta. Los botones que están al lado hacen lo mismo que los atajos.</p>
+<h3 id="el-simulador-ajustes-del-telefono">Ajustes del teléfono</h3>
+<p>Este panel cambia lo que la app no controla, para comprobar que está preparada:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Color</td>
+<td>El cuerpo del teléfono: negro (<em>Black</em>), plateado (<em>Silver</em>) o azul (<em>Blue</em>)</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>La app empieza de nuevo en ese idioma, como en un teléfono. Incluye los de tus <a href="#idiomas-mas-idiomas">archivos de textos</a></td>
+</tr>
+<tr>
+<td>Text size</td>
+<td>El tamaño de letra que el usuario elige en su teléfono, hasta el doble del normal</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td>Normal, lenta (<em>Slow</em>) o sin internet (<em>No internet</em>). Afecta a <code>Http</code>, las imágenes, los mapas y los sockets. Sin internet, las conexiones abiertas se cortan</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Preguntar (<em>Ask</em>), permitir (<em>Allow</em>) o negar (<em>Deny</em>) la cámara, la ubicación y las notificaciones</td>
+</tr>
+<tr>
+<td>Place</td>
+<td>Dónde se encuentra el teléfono: latitud y longitud</td>
+</tr>
+</tbody>
+</table>
+<p>Mientras la app sigue la ubicación con <a href="#ubicacion"><code>Location.watch</code></a>, las flechas del teclado mueven el teléfono 10 metros, o 100 con <code>Shift</code>.</p>
+<h3 id="el-simulador-inspector">Inspector</h3>
+<p>El inspector explica el aspecto de cada componente. Actívalo y haz clic en el teléfono. El panel muestra el componente y los que lo contienen, su tamaño, su posición y sus estilos. Cada estilo indica dónde se escribió, con la línea de <code>styles.css</code>. Mientras tanto, la app no recibe los clics.</p>
+<h3 id="el-simulador-servicios-del-telefono">Servicios del teléfono</h3>
+<p>La cámara abre un archivo, las notificaciones aparecen sobre el teléfono y los permisos se piden como en uno real. Dos líneas en <code>roboj.properties</code> indican la foto y la ubicación inicial:</p>
 <div class="block"><pre tabindex="0"><code>simulator.photo=photo.jpg
 simulator.location=18.48,-69.93</code></pre></div>
 <p>Lo que la app guarda va a <code>build/data</code>. Borra esa carpeta para empezar como un usuario nuevo.</p></section><p class="part">Lo básico</p><section id="pantallas"><h2>Pantallas</h2><p>Una pantalla es una clase que extiende <code>Screen</code>. Todo lo que muestra se agrega en el constructor.</p>
@@ -330,7 +383,7 @@ simulator.location=18.48,-69.93</code></pre></div>
         }
     }
 }</code></pre></div>
-<p>La pantalla de abajo sigue viva, con su estado, hasta que vuelves. <code>toast("Guardado")</code> muestra un mensaje corto abajo.</p>
+<p>La pantalla anterior conserva su estado hasta que vuelves. <code>toast("Guardado")</code> muestra un mensaje corto abajo.</p>
 <p>Una pantalla no se desplaza sola. Si su contenido puede ser más alto que el teléfono, ponlo en un <code>ScrollView</code>, o usa un <code>ListView</code>, que ya se desplaza.</p>
 <h3 id="pantallas-botones-en-el-titulo">Botones en el título</h3>
 <p><code>actions</code> los pone a la derecha del título:</p>
@@ -340,7 +393,7 @@ simulator.location=18.48,-69.93</code></pre></div>
         actions(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">SHARE</span>, () -&gt; <span class="type">Share</span>.text(<span class="str">"Pedido 7"</span>)).label(<span class="str">"Compartir"</span>));
     }
 }</code></pre></div>
-<p>Uno o dos con icono quedan bien. Ponles siempre un <code>label</code>, porque un lector de pantalla no ve el icono.</p></section><section id="estado"><h2>Estado</h2><p>Un <code>Signal</code> es una caja con un valor que sabe quién lo está leyendo. Cuando el valor cambia, esos lectores se actualizan.</p>
+<p>Se recomienda usar uno o dos, con icono. Incluye siempre un <code>label</code>, porque un lector de pantalla no puede interpretar el icono.</p></section><section id="estado"><h2>Estado</h2><p>Un <code>Signal</code> contiene un valor y registra quién lo lee. Cuando el valor cambia, esos lectores se actualizan.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count = signal(0);
 
 <span class="kw">public</span> <span class="type">CounterScreen</span>() {
@@ -350,7 +403,7 @@ simulator.location=18.48,-69.93</code></pre></div>
         <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Total: "</span> + count.get())                        <span class="note">// se queda en 0: no hay lambda</span>
     );
 }</code></pre></div>
-<p>La diferencia entre el primer <code>Text</code> y el último es lo más importante de esta guía. Con <code>() -&gt; ...</code>, RoboJ puede volver a ejecutar tu código cuando <code>count</code> cambia. Sin eso, Java calcula el texto una vez y pasa una palabra fija.</p>
+<p>La diferencia entre el primer <code>Text</code> y el último es lo más importante de esta guía. Con <code>() -&gt; ...</code>, RoboJ puede volver a ejecutar tu código cuando <code>count</code> cambia. Sin la lambda, Java calcula el texto una sola vez y pasa un valor fijo.</p>
 <p>La regla es: <strong>si puede cambiar, escríbelo como lambda</strong>. Sirve para un texto, para <code>visible</code>, <code>enabled</code>, <code>style</code> y <code>addClass</code>, y para el contenido de un <code>Dynamic</code>.</p>
 <table>
 <thead>
@@ -382,11 +435,11 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p><code>computed</code> evita tener que mantener dos valores de acuerdo a mano:</p>
+<p><code>computed</code> evita sincronizar dos valores a mano:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; cart = listSignal();
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">Integer</span>&gt; total = computed(() -&gt;
     cart.stream().mapToInt(<span class="type">Product</span>::price).sum());</code></pre></div>
-<p><strong>Reemplaza, no modifiques.</strong> RoboJ se da cuenta cuando un signal recibe otro valor, no cuando algo cambia dentro de un objeto. Con records sale natural:</p>
+<p><strong>Reemplaza, no modifiques.</strong> RoboJ detecta que un signal recibe otro valor, no que algo cambia dentro de un objeto. Los records facilitan este patrón:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">User</span>(<span class="type">String</span> name, <span class="kw">int</span> points) {}
 
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">User</span>&gt; user = signal(<span class="kw">new</span> <span class="type">User</span>(<span class="str">"Ana"</span>, 5));
@@ -399,7 +452,7 @@ simulator.location=18.48,-69.93</code></pre></div>
     <span class="kw">static</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">User</span>&gt; user = signal(<span class="kw">null</span>);
     <span class="kw">static</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; cart = listSignal();
 }</code></pre></div>
-<p>Cambia los signals solo en el hilo de la interfaz, que es donde ya corren tus botones y lambdas. Desde otro hilo, usa <code>Tasks.run</code> o <code>Tasks.ui</code>, que se explican en <a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a>.</p></section><section id="distribucion"><h2>Distribución</h2><p>Todo se coloca con dos cajas. <code>Row</code> pone las cosas una al lado de la otra y <code>Column</code> las apila. Combinándolas haces cualquier diseño.</p>
+<p>Cambia los signals solo en el hilo de la interfaz, que es donde ya corren tus botones y lambdas. Desde otro hilo, usa <code>Tasks.run</code> o <code>Tasks.ui</code>, que se explican en <a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a>.</p></section><section id="distribucion"><h2>Distribución</h2><p>La distribución se basa en dos contenedores. <code>Row</code> coloca su contenido en horizontal y <code>Column</code> en vertical. Combinados permiten construir cualquier diseño.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="boxes-t0" aria-controls="boxes-f0" aria-selected="true" tabindex="0">Boxes.java</button><button role="tab" id="boxes-t1" aria-controls="boxes-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="boxes-f0" aria-labelledby="boxes-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Boxes</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">public</span> <span class="type">Boxes</span>() {
         title(<span class="str">"Cajas"</span>);
@@ -431,8 +484,8 @@ simulator.location=18.48,-69.93</code></pre></div>
 }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/boxes-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/boxes-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
 <ul>
 <li><strong><code>grow()</code></strong> toma el espacio que sobra. Si dos componentes crecen, se lo reparten.</li>
-<li><strong><code>gap</code></strong> es el espacio entre los contenidos de una caja. <code>padding</code> es el espacio dentro de sus bordes, y <code>margin</code> el que hay alrededor.</li>
-<li><strong><code>justify-content</code></strong> reparte el contenido a lo largo de la caja: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code> o <code>space-around</code>.</li>
+<li><strong><code>gap</code></strong> es el espacio entre los contenidos de un contenedor. <code>padding</code> es el espacio dentro de sus bordes, y <code>margin</code> el que hay alrededor.</li>
+<li><strong><code>justify-content</code></strong> reparte el contenido a lo largo del contenedor: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code> o <code>space-around</code>.</li>
 <li><strong><code>align-items</code></strong> lo alinea en el otro sentido: <code>stretch</code>, <code>flex-start</code>, <code>center</code> o <code>flex-end</code>. Una fila empieza con <code>center</code> y una columna con <code>stretch</code>. <code>align-self</code> lo cambia para un solo componente.</li>
 <li><strong><code>flex-wrap: wrap</code></strong> deja que una fila siga en otra línea cuando se queda sin espacio.</li>
 </ul>
@@ -441,7 +494,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Column</span>(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"No hay nada"</span>))
     .grow()
     .style(<span class="str">"justify-content: center; align-items: center"</span>);</code></pre></div>
-<h3 id="distribucion-una-cosa-encima-de-otra">Una cosa encima de otra</h3>
+<h3 id="distribucion-superponer-componentes">Superponer componentes</h3>
 <p><code>Stack</code> pone componentes sobre el primero, que es el que decide el tamaño:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Stack</span>(<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"house.jpg"</span>, <span class="str">"La casa"</span>))
     .over(<span class="kw">new</span> <span class="type">Text</span>(<span class="str">"En venta"</span>).addClass(<span class="str">"label"</span>), <span class="type">Place</span>.TOP_LEFT)
@@ -464,8 +517,8 @@ simulator.location=18.48,-69.93</code></pre></div>
 
 <span class="note">/* Una tarjeta mientras tiene un dedo encima */</span>
 <span class="type">.card</span><span class="type">:active</span> { opacity: 0.8; }</code></pre></div>
-<p>Cuando dos reglas dan la misma propiedad, gana la que viene después en este orden: componente, clase, estado y, al final, <code>style("...")</code> en Java. Si son del mismo tipo, gana la última escrita. No hay nada más que aprender sobre prioridades.</p>
-<p>Es una parte pequeña de CSS, a propósito. Lo que no esté en <a href="#estilos-todas-las-propiedades">esta lista</a> da un error con su línea y, si parece un error de escritura, una sugerencia. Nada se ignora en silencio.</p>
+<p>Cuando dos reglas dan la misma propiedad, gana la que viene después en este orden: componente, clase, estado y, al final, <code>style("...")</code> en Java. Si son del mismo tipo, gana la última escrita. No existen otras reglas de prioridad.</p>
+<p>Es un subconjunto de CSS, por diseño. Lo que no esté en <a href="#estilos-todas-las-propiedades">esta lista</a> da un error con su línea y, si parece un error de escritura, una sugerencia. Ninguna propiedad se ignora sin aviso.</p>
 <h3 id="estilos-colores-y-modo-oscuro">Colores y modo oscuro</h3>
 <p>RoboJ trae un tema hecho de variables, y todos sus componentes las usan. Cambia una variable y toda la app la sigue. Dentro de <code>@media (prefers-color-scheme: dark)</code> van los valores del modo oscuro.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">:root</span> { <span class="kw">--primary</span>: <span class="str">#0f766e</span>; }
@@ -511,10 +564,10 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Si usas estas variables en vez de colores fijos, el modo oscuro te sale gratis. También puedes crear las tuyas: <code>--sale: #f97316</code>.</p>
+<p>Si usas estas variables en vez de colores fijos, el modo oscuro funciona sin trabajo adicional. También puedes crear las tuyas: <code>--sale: #f97316</code>.</p>
 <p><code>Button</code> tiene dos variantes listas: <code>.addClass("secondary")</code> y <code>.addClass("danger")</code>.</p>
 <h3 id="estilos-cambiar-el-tema-mientras-corre">Cambiar el tema mientras corre</h3>
-<p><code>Theme</code> cambia una variable en toda la app a la vez. Sirve para el color que elige una persona, o para una misma app con la marca de varios clientes:</p>
+<p><code>Theme</code> cambia una variable en toda la app a la vez. Sirve para el color que elige el usuario, o para una misma app con la marca de varios clientes:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Theme</span>.set(<span class="str">"--primary"</span>, <span class="str">"#e11d62"</span>);
 <span class="type">Theme</span>.set(<span class="str">"--surface"</span>, <span class="str">"#ffffff"</span>, <span class="str">"#1f2430"</span>);    <span class="note">// claro y oscuro</span>
 <span class="type">Theme</span>.dark(<span class="kw">true</span>);                                <span class="note">// oscuro, aunque el teléfono esté en claro</span>
@@ -529,6 +582,8 @@ simulator.location=18.48,-69.93</code></pre></div>
         <span class="kw">return</span> <span class="kw">new</span> <span class="type">Groceries</span>();
     }
 }</code></pre></div>
+<h3 id="estilos-tamano-de-letra">Tamaño de letra</h3>
+<p>El usuario puede elegir una letra más grande en los ajustes de su teléfono, y RoboJ la respeta: cada <code>font-size</code> crece en la misma proporción, y también la altura de los botones y los campos. En tus componentes, evita un <code>height</code> fijo si contienen texto, y usa <code>min-height</code> en su lugar. Compruébalo con <em>Text size</em>, en los <a href="#el-simulador-ajustes-del-telefono">ajustes del simulador</a>.</p>
 <h3 id="estilos-todas-las-propiedades">Todas las propiedades</h3>
 <p>Los números son puntos, y <code>px</code> significa lo mismo: <code>16</code> y <code>16px</code>. Solo <code>width</code> y <code>height</code> aceptan porcentajes, del espacio que da el padre. No hay <code>rem</code>, <code>em</code> ni <code>vh</code>.</p>
 <table>
@@ -633,21 +688,21 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 <tr>
 <td><code>transition</code> <code>animation</code></td>
-<td>Mira <a href="#animaciones">Animaciones</a></td>
+<td>Consulta <a href="#animaciones">Animaciones</a></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Los colores</strong> se escriben <code>#0f766e</code>, <code>#0a7</code>, <code>#0f766e80</code> con la opacidad al final, <code>rgb(15, 118, 110)</code> o <code>rgba(15, 118, 110, 0.5)</code>. También hay algunos nombres: <code>transparent</code>, <code>white</code>, <code>black</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>blue</code>, <code>purple</code> y <code>gray</code>.</p>
-<h3 id="estilos-si-vienes-de-la-web">Si vienes de la web</h3>
+<h3 id="estilos-diferencias-con-el-css-de-la-web">Diferencias con el CSS de la web</h3>
 <ul>
 <li><strong>Nada se hereda.</strong> Un <code>color</code> en un <code>Column</code> no llega a los textos que tiene dentro. Ponle la clase al <code>Text</code>.</li>
-<li>No hay <code>display</code>, <code>position</code>, <code>float</code> ni <code>grid</code>. Todo es <code>Row</code> y <code>Column</code>, y <a href="#distribucion-una-cosa-encima-de-otra"><code>Stack</code></a> cuando algo va encima de otra cosa.</li>
-<li>No hay <code>:hover</code>, porque los dedos no pasan por encima. Usa <code>:active</code>.</li>
+<li>No hay <code>display</code>, <code>position</code>, <code>float</code> ni <code>grid</code>. Todo es <code>Row</code> y <code>Column</code>, y <a href="#distribucion-superponer-componentes"><code>Stack</code></a> cuando un componente va encima de otro.</li>
+<li>No hay <code>:hover</code>, porque una pantalla táctil no tiene puntero. Usa <code>:active</code>.</li>
 <li>Los selectores no se combinan: <code>.card .title</code> y <code>.card.big</code> no existen. Dale a cada cosa su propia clase. Dos clases en el mismo componente sí funcionan: <code>addClass("label", "paid")</code>.</li>
 <li>Todavía no hay degradados, desenfoque ni fuentes propias.</li>
 </ul>
-<h3 id="estilos-cambiar-lo-que-trae-roboj">Cambiar lo que trae RoboJ</h3>
-<p>Lo que dibuja RoboJ también tiene nombre, y le das estilo como a lo demás:</p>
+<h3 id="estilos-personalizar-los-componentes-incluidos">Personalizar los componentes incluidos</h3>
+<p>Los componentes que incluye RoboJ también tienen nombre y aceptan estilos:</p>
 <table>
 <thead>
 <tr>
@@ -759,7 +814,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 <tr>
 <td><code>alternate</code></td>
-<td>Una vuelta sí y otra no va hacia atrás</td>
+<td>Alterna el sentido en cada vuelta</td>
 </tr>
 <tr>
 <td><code>forwards</code>, <code>backwards</code>, <code>both</code></td>
@@ -767,7 +822,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Una animación empieza cuando llega su clase. Esta sacude un campo cuando la clave está mal:</p>
+<p>Una animación empieza cuando se aplica su clase. Esta sacude un campo cuando la contraseña es incorrecta:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">@keyframes</span> <span class="type">shake</span> {
   25% { transform: translateX(-8); }
   75% { transform: translateX(8); }
@@ -775,7 +830,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <span class="type">.wrong</span> { border-color: var(<span class="kw">--danger</span>); animation: shake 120ms linear 3; }</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">TextField</span>(<span class="str">"Clave"</span>).password().bind(password).addClass(<span class="str">"wrong"</span>, () -&gt; error.get());</code></pre></div>
 <p>Puedes mover <code>opacity</code>, <code>transform</code>, <code>background</code>, <code>color</code>, <code>border-color</code> y <code>border-radius</code>. <code>transform</code> acepta <code>translate</code>, <code>translateX</code>, <code>translateY</code>, <code>scale</code> y <code>rotate</code>. Ninguna cambia de lugar a los vecinos.</p>
-<p>RoboJ detiene las animaciones que se repiten mientras están fuera de la pantalla. Si la persona le pidió al teléfono menos movimiento, los <code>@keyframes</code> no corren y solo queda el estilo final. Pruébalo en el simulador con <code>Ctrl/Cmd + M</code>.</p></section><section id="estructura-de-la-app"><h2>Estructura de la app</h2><p>Casi todas las apps tienen unas pocas secciones principales. <code>AppLayout</code> te da esa estructura: pestañas abajo en un teléfono, un menú lateral fijo en una tableta, y uno desplegable cuando hay más de cinco secciones.</p>
+<p>RoboJ detiene las animaciones que se repiten mientras están fuera de la pantalla. Si el usuario activó la reducción de movimiento en el teléfono, los <code>@keyframes</code> no corren y solo queda el estilo final. Pruébalo en el simulador con <code>Ctrl/Cmd + M</code>.</p></section><section id="estructura-de-la-app"><h2>Estructura de la app</h2><p>La mayoría de las apps tienen unas pocas secciones principales. <code>AppLayout</code> ofrece esa estructura: pestañas abajo en un teléfono, un menú lateral fijo en una tableta, y uno desplegable cuando hay más de cinco secciones.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">MainLayout</span> <span class="kw">extends</span> <span class="type">AppLayout</span> {
     <span class="kw">public</span> <span class="type">MainLayout</span>() {
         title(<span class="str">"Mi tienda"</span>);
@@ -887,7 +942,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 <tr>
 <td><code>Drawing((canvas, w, h) -&gt; ...)</code></td>
-<td>Lo que quieras dibujar</td>
+<td>Un dibujo propio</td>
 </tr>
 <tr>
 <td><code>Divider()</code></td>
@@ -917,7 +972,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <li><strong>La fila</strong>: cómo se dibuja un elemento.</li>
 </ol>
 <p>Solo existen las filas que se ven, así que mil se desplazan igual que diez. Cuando la lista cambia, las filas se deslizan a su nuevo lugar.</p>
-<p>Para buscar u ordenar, no toques la lista original. Muestra una calculada:</p>
+<p>Para buscar u ordenar, no modifiques la lista original. Muestra una calculada:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; search = signal(<span class="str">""</span>);
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">List</span>&lt;<span class="type">Product</span>&gt;&gt; found = computed(() -&gt;
     products.stream()
@@ -936,8 +991,8 @@ simulator.location=18.48,-69.93</code></pre></div>
     })
     .onSwipeRight(<span class="type">Icon</span>.<span class="type">SAVE</span>, <span class="str">"Archivar"</span>, m -&gt; archive(m));</code></pre></div>
 <p>Pasada la mitad, o con un movimiento rápido, la fila sale y corre tu acción. Si la acción saca el elemento de la lista, las demás cierran el hueco. Si no, la fila vuelve a su lugar.</p>
-<p>Es fácil deslizar sin querer, así que cuando borres, ofrece deshacerlo como arriba. Y ten otra forma de hacer lo mismo, como un botón en la pantalla de detalle, porque no todos descubren el gesto. Para los lectores de pantalla también es una acción con su nombre.</p>
-<p>Los colores son <code>.swipe-left</code> y <code>.swipe-right</code> en <code>styles.css</code>. Para mostrar otra cosa debajo de la fila, dale un componente tuyo en vez del icono y el texto. Tiene el tamaño de la fila, y se mira pero no se toca:</p>
+<p>Es fácil deslizar por accidente, así que al borrar conviene ofrecer la opción de deshacer, como en el ejemplo. Ofrece también otra forma de hacer lo mismo, como un botón en la pantalla de detalle, porque no todos los usuarios descubren el gesto. Para los lectores de pantalla también es una acción con su nombre.</p>
+<p>Los colores son <code>.swipe-left</code> y <code>.swipe-right</code> en <code>styles.css</code>. Para mostrar otra cosa debajo de la fila, dale un componente tuyo en vez del icono y el texto. Ocupa el tamaño de la fila y no responde a los toques:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()).addClass(<span class="str">"card"</span>))
     .onSwipeRight(p -&gt; <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Agregar "</span> + p.name()).addClass(<span class="str">"add"</span>), p -&gt; cart.add(p.name()));</code></pre></div>
 <h3 id="listas-hacia-los-lados">Hacia los lados</h3>
@@ -945,13 +1000,13 @@ simulator.location=18.48,-69.93</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ScrollRow</span>(<span class="kw">new</span> <span class="type">Image</span>(<span class="str">"one.jpg"</span>, <span class="str">"Frente"</span>), <span class="kw">new</span> <span class="type">Image</span>(<span class="str">"two.jpg"</span>, <span class="str">"Atrás"</span>))
     .snap()
     .style(<span class="str">"gap: 12; padding: 0 16"</span>);</code></pre></div>
-<p>Con <code>snap()</code> siempre se detiene al principio de uno. Un <code>width</code> de 80% deja ver un pedazo del siguiente, y así se sabe que hay más. Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un <code>ScrollView</code>: RoboJ mira hacia dónde va el dedo.</p>
+<p>Con <code>snap()</code> siempre se detiene al principio de uno. Un <code>width</code> de 80% deja ver parte del siguiente, lo que indica que hay más contenido. Si el contenido viene de un signal, dale una lambda que devuelva la lista de componentes. Puede ir dentro de un <code>ScrollView</code>: RoboJ distingue la dirección del gesto.</p>
 <h3 id="listas-deslizar-para-actualizar">Deslizar para actualizar</h3>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(products, <span class="type">Product</span>::id, p -&gt; <span class="kw">new</span> <span class="type">Text</span>(p.name()))
     .onRefresh(done -&gt; <span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
         body -&gt; { products.set(parse(body)); done.run(); },
         error -&gt; { toast(<span class="str">"Sin conexión"</span>); done.run(); }));</code></pre></div>
-<p>Tirar hacia abajo desde el principio corre tu lambda, y el círculo gira hasta que llames a <code>done</code>. Llámalo también después de un error. Si se te olvida, se detiene solo a los 30 segundos y lo avisa en la consola. También funciona en un <code>ScrollView</code>, y en las pruebas es <code>app.refresh()</code>.</p></section><section id="formularios"><h2>Formularios</h2><p><code>bind</code> conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.</p>
+<p>Tirar hacia abajo desde el principio corre tu lambda, y el círculo gira hasta que llames a <code>done</code>. Llámalo también después de un error. Si no se llama, se detiene solo a los 30 segundos y lo avisa en la consola. También funciona en un <code>ScrollView</code>, y en las pruebas es <code>app.refresh()</code>.</p></section><section id="formularios"><h2>Formularios</h2><p><code>bind</code> conecta un campo y un signal en las dos direcciones: escribir cambia el signal, y cambiar el signal cambia el campo.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="signup-t0" aria-controls="signup-f0" aria-selected="true" tabindex="0">SignUp.java</button><button role="tab" id="signup-t1" aria-controls="signup-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="signup-f0" aria-labelledby="signup-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">SignUp</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; email = signal(<span class="str">""</span>);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; size = signal(<span class="kw">null</span>);
@@ -983,7 +1038,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <li><code>keyboard(...)</code> elige el adecuado: <code>TEXT</code>, <code>NUMBER</code>, <code>EMAIL</code>, <code>PHONE</code> o <code>URL</code>.</li>
 <li><code>password()</code> oculta lo que se escribe y agrega un ojo para verlo, y <code>onSubmit(...)</code> corre con el Enter del teclado.</li>
 <li>Si las opciones no son texto, dile a <code>Select</code> cómo escribirlas: <code>.show(Category::name)</code>.</li>
-<li>Los campos siempre contienen texto. Para obtener un número, usa <code>Integer.parseInt(text)</code> y prepárate para algo que no sea un número.</li>
+<li>Los campos siempre contienen texto. Para obtener un número, usa <code>Integer.parseInt(text)</code> y contempla el caso de un texto que no sea un número.</li>
 </ul>
 <p>En un teléfono, RoboJ usa el campo del propio sistema mientras escribes, con su teclado, su autocorrección y su dictado. El teclado nunca tapa el campo activo si está dentro de un <code>ScrollView</code>.</p>
 <h3 id="formularios-numeros-y-horas">Números y horas</h3>
@@ -1014,11 +1069,11 @@ simulator.location=18.48,-69.93</code></pre></div>
         }));
     }
 }</code></pre></div>
-<p>El tipo es <code>sealed</code>, así que Java conoce todos los casos. Si mañana agregas <code>Empty</code> y olvidas dibujarlo, la app no compila. Eso es mejor que descubrirlo en un teléfono.</p></section><section id="dialogos"><h2>Diálogos</h2><div class="block"><pre tabindex="0"><code><span class="type">Dialog</span>.alert(<span class="str">"Guardado"</span>);
+<p>El tipo es <code>sealed</code>, así que Java conoce todos los casos. Si mañana agregas <code>Empty</code> y olvidas dibujarlo, la app no compila. Así el error aparece al compilar y no en un teléfono.</p></section><section id="dialogos"><h2>Diálogos</h2><div class="block"><pre tabindex="0"><code><span class="type">Dialog</span>.alert(<span class="str">"Guardado"</span>);
 <span class="type">Dialog</span>.confirm(<span class="str">"¿Borrar este producto?"</span>, () -&gt; products.remove(p));
 <span class="type">Dialog</span>.prompt(<span class="str">"Cambiar nombre"</span>, p.name(), name -&gt; rename(p, name));
 <span class="type">Dialog</span>.choose(<span class="str">"Ordenar por"</span>, <span class="type">List</span>.of(<span class="str">"Nombre"</span>, <span class="str">"Precio"</span>), option -&gt; sort(option));</code></pre></div>
-<p>Ninguno detiene el código: lo que va dentro de la lambda corre después, cuando la persona responde. Si cancela, no corre nada.</p>
+<p>Ninguno detiene el código: lo que va dentro de la lambda corre después, cuando el usuario responde. Si cancela, no corre nada.</p>
 <p>Para algo tuyo, llena un diálogo con componentes:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Dialog</span>(<span class="str">"Filtros"</span>,
     <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Disponibles"</span>).bind(inStock),
@@ -1028,7 +1083,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 <div class="block"><pre tabindex="0"><code>toast(<span class="str">"Pedido enviado"</span>, <span class="str">"Deshacer"</span>, () -&gt; cancelOrder());</code></pre></div></section><section id="imagenes"><h2>Imágenes</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Image</span>(<span class="str">"logo.png"</span>, <span class="str">"Logo"</span>);                                 <span class="note">// un archivo de res/</span>
 <span class="kw">new</span> <span class="type">Image</span>(<span class="str">"https://example.com/store.jpg"</span>, <span class="str">"La tienda"</span>);  <span class="note">// de internet</span>
 <span class="kw">new</span> <span class="type">Image</span>(photo, <span class="str">"Foto de perfil"</span>);                   <span class="note">// un Signal&lt;Photo&gt;</span></code></pre></div>
-<p>El segundo texto le describe la imagen a quien no puede verla.</p>
+<p>El segundo texto describe la imagen para los lectores de pantalla.</p>
 <p>Si pones solo <code>width</code> o solo <code>height</code>, conserva sus proporciones. Si pones los dos, <code>object-fit: cover</code> llena el espacio y recorta lo que sobra, y <code>contain</code> muestra la imagen entera.</p>
 <p>Las imágenes de internet cargan en segundo plano, y las más recientes se quedan en memoria.</p></section><section id="dibujar"><h2>Dibujar</h2><p>Cuando ningún componente hace lo que necesitas, dibújalo. <code>Drawing</code> te da un lienzo y su tamaño.</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="drawing-t0" aria-controls="drawing-f0" aria-selected="true" tabindex="0">Sales.java</button><button role="tab" id="drawing-t1" aria-controls="drawing-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="drawing-f0" aria-labelledby="drawing-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Sales</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -1049,7 +1104,7 @@ simulator.location=18.48,-69.93</code></pre></div>
     }
 }</code></pre></div><div class="block" role="tabpanel" id="drawing-f1" aria-labelledby="drawing-t1" hidden><pre tabindex="0"><code><span class="type">.chart</span> { height: 220; margin: 16; padding: 16; background: var(<span class="kw">--surface</span>); border-radius: 16; }</code></pre></div></div><div class="view"><picture><source srcset="../../assets/shots/drawing-es-dark.webp" media="(prefers-color-scheme: dark)"><img src="../../assets/shots/drawing-es.webp" width="866" height="1784" loading="lazy" alt="Lo que muestra este código"></picture></div></div>
 <p>La lambda de afuera lee los signals y la de adentro dibuja, así que el gráfico se vuelve a dibujar cuando cambia <code>days</code>. Si el dibujo siempre es el mismo, basta con la de adentro: <code>new Drawing((canvas, w, h) -&gt; ...)</code>.</p>
-<p>El lienzo tiene rectángulos, círculos, líneas, arcos, texto, imágenes y trazos. Los colores se escriben <code>0xAARRGGBB</code>: opacidad, rojo, verde y azul.</p></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Cuando repitas la misma combinación de componentes, ponle un nombre. Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>:</p>
+<p>El lienzo tiene rectángulos, círculos, líneas, arcos, texto, imágenes y trazos. Los colores se escriben <code>0xAARRGGBB</code>: opacidad, rojo, verde y azul.</p></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Cuando una combinación de componentes se repite, conviene convertirla en un componente propio. Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
     <span class="kw">public</span> <span class="type">Counter</span>(<span class="type">String</span> name, <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; count) {
         content(<span class="kw">new</span> <span class="type">Row</span>(
@@ -1062,8 +1117,8 @@ simulator.location=18.48,-69.93</code></pre></div>
 }</code></pre></div>
 <p>Lo usas como cualquier otro, y en <code>styles.css</code> tiene su propio nombre: <code>Counter { padding: 12 }</code>.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Counter</span>(<span class="str">"Café"</span>, coffees).addClass(<span class="str">"wide"</span>);</code></pre></div>
-<p>Por dentro es privado. Quien usa <code>Counter</code> no puede agregarle nada ni desarmarlo: solo puede llamar los métodos que tú escribas. Así puedes cambiarlo después sin romper otras pantallas.</p>
-<p>Fíjate en que recibe el signal y no un número. Eso es lo que le permite al componente cambiar un valor que pertenece a la pantalla.</p>
+<p>Su contenido es privado. El código que usa <code>Counter</code> no puede modificarlo: solo puede llamar los métodos que tú definas. Así puedes cambiarlo después sin afectar otras pantallas.</p>
+<p>Observa que recibe el signal y no un número. Eso permite al componente cambiar un valor que pertenece a la pantalla.</p>
 <p>Las pantallas y tus propios componentes también tienen esto:</p>
 <table>
 <thead>
@@ -1091,10 +1146,10 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 <tr>
 <td><code>platform()</code></td>
-<td><code>IOS</code>, <code>ANDROID</code> o <code>DESKTOP</code>, para el raro caso en que necesites saberlo</td>
+<td><code>IOS</code>, <code>ANDROID</code> o <code>DESKTOP</code>, para los casos en que haga falta distinguirlos</td>
 </tr>
 </tbody>
-</table></section><section id="idiomas"><h2>Idiomas</h2><p>Una app empieza en el idioma del teléfono, y la persona puede elegir otro. Para dos idiomas basta con un método tuyo:</p>
+</table></section><section id="idiomas"><h2>Idiomas</h2><p>Una app empieza en el idioma del teléfono, y el usuario puede elegir otro. Para dos idiomas basta con un método tuyo:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">CartScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">static</span> <span class="type">String</span> say(<span class="type">String</span> en, <span class="type">String</span> es) {
         <span class="kw">return</span> <span class="type">Language</span>.is(<span class="str">"es"</span>) ? es : en;
@@ -1127,7 +1182,7 @@ cart.items={0} produits pour {1}</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">Language</span>.say(<span class="str">"cart.title"</span>));
 <span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">Language</span>.say(<span class="str">"cart.items"</span>, cart.get().size(), <span class="str">"$40"</span>));</code></pre></div>
 <p>Si un texto no está traducido, se usa el de <code>texts.properties</code>. <code>roboj check</code> te dice cuáles faltan en cada idioma. Para lo que cambia en un solo país puede haber otro archivo, como <code>texts.pt-BR.properties</code>, solo con las diferencias.</p>
-<p>Esto deja que la gente elija:</p>
+<p>Este ejemplo permite que el usuario elija:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">String</span>&gt; codes = <span class="type">List</span>.of(<span class="str">"en"</span>, <span class="str">"es"</span>, <span class="str">"fr"</span>);
 <span class="type">List</span>&lt;<span class="type">String</span>&gt; names = <span class="type">List</span>.of(<span class="str">"English"</span>, <span class="str">"Español"</span>, <span class="str">"Français"</span>);
 
@@ -1164,7 +1219,7 @@ cart.items={0} produits pour {1}</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>El nombre de la app y los motivos de los permisos los muestra el teléfono, siempre en su propio idioma. Se traducen en <a href="#tu-proyecto"><code>roboj.properties</code></a>.</p></section><p class="part">Usa el teléfono</p><section id="camara-y-mas"><h2>Cámara y más</h2><p>Cada servicio es una línea. Cuando hay respuesta, tu lambda corre con ella.</p>
+<p>El nombre de la app y los motivos de los permisos los muestra el teléfono, siempre en su propio idioma. Se traducen en <a href="#tu-proyecto"><code>roboj.properties</code></a>.</p></section><p class="part">Usa el teléfono</p><section id="camara-y-mas"><h2>Cámara y más</h2><p>Cada servicio se usa con una línea. Cuando hay respuesta, tu lambda la recibe.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Camera</span>.takePhoto(photo -&gt; picture.set(photo));
 <span class="type">Gallery</span>.pickPhoto(photo -&gt; picture.set(photo));
 
@@ -1178,12 +1233,12 @@ cart.items={0} produits pour {1}</code></pre></div>
 <span class="type">Links</span>.open(<span class="str">"tel:8095550100"</span>);
 <span class="type">Clipboard</span>.copy(<span class="str">"ABC-123"</span>);
 <span class="type">Vibration</span>.tap();</code></pre></div>
-<p>Si la persona cierra la cámara sin tomar una foto, tu lambda no corre. Si algo falla, RoboJ muestra un mensaje.</p>
-<p><code>Links.open</code> también abre <code>https:</code>, <code>mailto:</code> y direcciones de otras apps. <code>Notifications.after</code> funciona aunque la app esté cerrada.</p></section><section id="permisos"><h2>Permisos</h2><p>No hay que hacer nada. RoboJ mira tu código: si usa <code>Camera</code>, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Cuando alguien dice que no, RoboJ le explica para qué era y le ofrece abrir los ajustes.</p>
+<p>Si el usuario cierra la cámara sin tomar una foto, tu lambda no corre. Si algo falla, RoboJ muestra un mensaje.</p>
+<p><code>Links.open</code> también abre <code>https:</code>, <code>mailto:</code> y direcciones de otras apps. <code>Notifications.after</code> funciona aunque la app esté cerrada.</p></section><section id="permisos"><h2>Permisos</h2><p>Los permisos no requieren configuración. RoboJ analiza tu código: si usa <code>Camera</code>, declara el permiso en cada sistema y lo pide la primera vez. Si dejas de usarla, el permiso desaparece. Si el usuario lo rechaza, RoboJ le explica para qué se necesita y le ofrece abrir los ajustes.</p>
 <p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <a href="#tu-proyecto"><code>roboj.properties</code></a>, y puede estar en varios idiomas:</p>
 <div class="block"><pre tabindex="0"><code>camera=To take pictures of your products.
 location=To find the nearest store.
-location.es=Para encontrar la tienda más cercana.</code></pre></div></section><section id="ubicacion"><h2>Ubicación</h2><p><code>Location.get</code> responde una vez. Para seguir a alguien que se mueve, usa <code>Location.watch</code>, que llama a tu lambda cada vez y te da un <code>Watch</code> para detenerlo:</p>
+location.es=Para encontrar la tienda más cercana.</code></pre></div></section><section id="ubicacion"><h2>Ubicación</h2><p><code>Location.get</code> responde una vez. Para seguir el teléfono mientras se mueve, usa <code>Location.watch</code>, que llama a tu lambda cada vez y te da un <code>Watch</code> para detenerlo:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Trip</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; here = signal(<span class="kw">null</span>);
     <span class="kw">private</span> <span class="type">Location</span>.<span class="type">Watch</span> watch;
@@ -1193,8 +1248,8 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
     <span class="kw">protected</span> <span class="kw">void</span> onMount() { watch = <span class="type">Location</span>.watch(here::set); }
     <span class="kw">protected</span> <span class="kw">void</span> onUnmount() { watch.stop(); }
 }</code></pre></div>
-<p>Detenlo cuando la pantalla salga, porque el GPS gasta batería. Una <code>Position</code> tiene <code>latitude()</code>, <code>longitude()</code> y <code>accuracy()</code>, el margen de error en metros.</p>
-<p>Funciona mientras la app está abierta. RoboJ no sigue la ubicación en segundo plano.</p></section><section id="mapas"><h2>Mapas</h2><p><code>MapView</code> es un mapa que se mueve con un dedo y se acerca con dos, o con dos toques rápidos. Le dices adónde mirar y de dónde salen sus imágenes:</p>
+<p>Detenlo cuando la pantalla se cierre, porque el GPS consume batería. Una <code>Position</code> tiene <code>latitude()</code>, <code>longitude()</code> y <code>accuracy()</code>, el margen de error en metros.</p>
+<p>Funciona mientras la app está abierta. RoboJ no sigue la ubicación en segundo plano.</p></section><section id="mapas"><h2>Mapas</h2><p><code>MapView</code> es un mapa que se mueve con un dedo y se acerca con dos, o con dos toques rápidos. Se le indica qué lugar mostrar y de dónde obtener sus imágenes:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="map-t0" aria-controls="map-f0" aria-selected="true" tabindex="0">Delivery.java</button><button role="tab" id="map-t1" aria-controls="map-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="map-f0" aria-labelledby="map-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Delivery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> store = <span class="kw">new</span> <span class="type">Position</span>(18.46107, -69.90123);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> home = <span class="kw">new</span> <span class="type">Position</span>(18.47948, -69.89582);
@@ -1225,13 +1280,13 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <li>Una <strong>figura</strong> es <code>Shape.line</code>, <code>Shape.area</code> o <code>Shape.circle</code>, que se mide en metros. Los colores se escriben como en <code>styles.css</code>, y <code>onTap</code> también funciona aquí.</li>
 <li><code>fit</code> mueve el mapa para que se vean todos esos lugares.</li>
 </ul>
-<p>Dentro de una lista, arrastrar sobre el mapa mueve el mapa. Deja algo de espacio al lado, para que la gente pueda desplazar la lista.</p>
+<p>Dentro de una lista, arrastrar sobre el mapa mueve el mapa. Deja algo de espacio al lado, para que se pueda desplazar la lista.</p>
 <h3 id="mapas-de-donde-salen-las-imagenes">De dónde salen las imágenes</h3>
 <p>Un mapa está hecho de imágenes cuadradas que se llaman tiles. Vienen de una dirección en la que RoboJ escribe el acercamiento y la posición:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tiles</span> streets = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="str">"https://tile.openstreetmap.org/{z}/{x}/{y}.png"</span>, <span class="str">"© OpenStreetMap contributors"</span>)
     .link(<span class="str">"https://www.openstreetmap.org/copyright"</span>);</code></pre></div>
-<p>El segundo texto dice quién hizo el mapa, y siempre está en pantalla. Muchos mapas piden uno, como "© OpenStreetMap contributors". Escribe el que pida el tuyo.</p>
-<p>El servidor de OpenStreetMap sirve para empezar y para apps pequeñas. Lo mantienen voluntarios, y <a href="https://operations.osmfoundation.org/policies/tiles/">sus reglas</a> no permiten ni un uso intenso ni descargar zonas por adelantado. Para una app con mucha gente, contrata un proveedor de tiles o monta tu propio servidor de mapas: solo cambias la dirección. Hay muchas opciones, y estas son algunas:</p>
+<p>El segundo texto dice quién hizo el mapa, y siempre está en pantalla. Muchos mapas piden uno, como "© OpenStreetMap contributors". Escribe el que exija el tuyo.</p>
+<p>El servidor de OpenStreetMap sirve para empezar y para apps pequeñas. Lo mantienen voluntarios, y <a href="https://operations.osmfoundation.org/policies/tiles/">sus reglas</a> no permiten ni un uso intenso ni descargar zonas por adelantado. Para una app con muchos usuarios, contrata un proveedor de tiles o monta tu propio servidor de mapas: solo cambias la dirección. Hay muchas opciones, y estas son algunas:</p>
 <table>
 <thead>
 <tr>
@@ -1270,15 +1325,15 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 </table>
 <p>Cada uno tiene sus condiciones. Léelas antes de publicar tu app. La dirección tiene que dar imágenes, como <code>.png</code>, y no solo datos.</p>
 <p>Si la dirección tiene <code>{r}</code>, RoboJ pide las imágenes más nítidas que ofrecen algunos proveedores. <code>dark(...)</code> recibe la dirección de otro mapa para el modo oscuro, y <code>zooms(0, 18)</code> dice qué acercamientos existen. Más cerca que eso, se agranda el último.</p>
-<p>Lo que la persona ya vio se guarda en el teléfono, hasta 60 MB por mapa, y es lo que ve sin conexión. Si falta algo, el mapa avisa que no hay conexión y lo intenta otra vez solo.</p>
+<p>Las zonas ya vistas se guardan en el teléfono, hasta 60 MB por mapa, y siguen disponibles sin conexión. Si falta algo, el mapa avisa que no hay conexión y lo intenta otra vez solo.</p>
 <h3 id="mapas-sin-conexion">Sin conexión</h3>
 <p>Una dirección que no empieza con <code>https://</code> es una carpeta dentro de <a href="#tu-proyecto-la-carpeta-res"><code>res/</code></a>, como en el ejemplo de arriba. Para una ciudad entera es más cómodo un solo archivo <code>.mbtiles</code>. Ponlo en <code>res/</code>, o deja que la app lo descargue en <code>Files</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tiles</span> city = <span class="kw">new</span> <span class="type">Tiles</span>(<span class="kw">new</span> <span class="type">MbTiles</span>(<span class="str">"santiago.mbtiles"</span>), <span class="str">"© OpenStreetMap contributors"</span>).zooms(10, 16);</code></pre></div>
 <p>Tiene que estar hecho de imágenes. Los vectoriales, de tipo <code>pbf</code>, no funcionan. El archivo se lee entero la primera vez, así que mantenlo por debajo de unos 50 MB. Comprueba que la licencia del mapa te permita distribuirlo.</p>
 <p>Si tus tiles vienen de otro lugar, implementa <code>TileSource</code>. Es un solo método que recibe el acercamiento, <code>x</code> e <code>y</code>, y devuelve los bytes de la imagen.</p>
 <h3 id="mapas-ejemplo-descargar-punta-cana">Ejemplo: descargar Punta Cana</h3>
-<p>La persona descarga la zona una vez, con wifi, y después tiene el mapa en la calle sin internet.</p>
-<p><strong>1. Haz el archivo, en tu computadora.</strong> Un programa como <a href="https://qgis.org">QGIS</a>, que es gratis, toma los datos de la zona, por ejemplo <a href="https://download.geofabrik.de/central-america/haiti-and-domrep.html">los de Geofabrik</a>, y crea <code>punta-cana.mbtiles</code> con <em>Generar teselas XYZ (MBTiles)</em>. Los acercamientos del 11 al 16 bastan para caminar por ahí: cada uno más tiene cuatro veces más imágenes.</p>
+<p>El usuario descarga la zona una vez, con wifi, y después puede consultar el mapa sin internet.</p>
+<p><strong>1. Crea el archivo en tu computadora.</strong> Un programa como <a href="https://qgis.org">QGIS</a>, que es gratis, toma los datos de la zona, por ejemplo <a href="https://download.geofabrik.de/central-america/haiti-and-domrep.html">los de Geofabrik</a>, y crea <code>punta-cana.mbtiles</code> con <em>Generar teselas XYZ (MBTiles)</em>. Los acercamientos del 11 al 16 bastan para recorrer la zona a pie. Cada nivel adicional tiene cuatro veces más imágenes.</p>
 <p><strong>2. Súbelo a tu servidor.</strong></p>
 <p><strong>3. La app lo descarga y lo guarda en el teléfono:</strong></p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Maps</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -1326,9 +1381,9 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
         add(<span class="kw">new</span> <span class="type">MapView</span>(<span class="kw">new</span> <span class="type">Position</span>(18.5601, -68.3725), 13).add(map).zooms(11, 17).grow());
     }
 }</code></pre></div>
-<p>No hagas el archivo con las imágenes del servidor de otro, como el de OpenStreetMap: casi todos lo prohíben.</p>
-<h3 id="mapas-donde-esta-la-persona">Dónde está la persona</h3>
-<p><code>location</code> dibuja el punto azul con su margen de error. El lugar viene de <a href="#ubicacion"><code>Location.watch</code></a>:</p>
+<p>No crees el archivo con las imágenes de un servidor ajeno, como el de OpenStreetMap: casi todos lo prohíben.</p>
+<h3 id="mapas-la-ubicacion-del-telefono">La ubicación del teléfono</h3>
+<p><code>location</code> dibuja el punto azul con su margen de error. La posición viene de <a href="#ubicacion"><code>Location.watch</code></a>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Nearby</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; here = signal(<span class="kw">null</span>);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">MapView</span> map = <span class="kw">new</span> <span class="type">MapView</span>(<span class="kw">new</span> <span class="type">Position</span>(18.4861, -69.9312), 13)
@@ -1378,7 +1433,7 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 </tr>
 <tr>
 <td><code>onTap(lugar -&gt; ...)</code></td>
-<td>Tocaron el mapa, y no un marcador ni una figura con <code>onTap</code></td>
+<td>Se tocó el mapa, y no un marcador ni una figura con <code>onTap</code></td>
 </tr>
 <tr>
 <td><code>onMove(() -&gt; ...)</code></td>
@@ -1394,7 +1449,7 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 </tr>
 </tbody>
 </table>
-<p>El mapa no gira ni se inclina, y no calcula rutas ni busca direcciones. Para eso, pregúntale a un servicio con <code>Http</code> y dibuja su respuesta.</p></section><section id="sonido-y-musica"><h2>Sonido y música</h2><p>Un sonido corto es una línea. No detiene la música que la persona estaba oyendo, y respeta el interruptor de silencio:</p>
+<p>El mapa no gira ni se inclina, y no calcula rutas ni busca direcciones. Para eso, consulta un servicio con <code>Http</code> y dibuja su respuesta.</p></section><section id="sonido-y-musica"><h2>Sonido y música</h2><p>Un sonido corto requiere una línea. No detiene la música que esté sonando, y respeta el interruptor de silencio:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Audio</span>.play(<span class="str">"ding.mp3"</span>);</code></pre></div>
 <p>Para algo más largo, <code>Audio.open</code> te da un <code>Player</code>. Su estado son signals, así que los botones y un <code>Slider</code> lo siguen solos:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="player-t0" aria-controls="player-f0" aria-selected="true" tabindex="0">Listening.java</button><button role="tab" id="player-t1" aria-controls="player-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="player-f0" aria-labelledby="player-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Listening</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -1478,16 +1533,16 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 </tbody>
 </table>
 <p>El sonido puede estar en <code>res/</code>, en <code>Files</code> o en una dirección <code>https://</code>. MP3, M4A y WAV funcionan en los dos teléfonos.</p>
-<p><strong>Fuera de la app.</strong> Normalmente el sonido se detiene cuando la persona sale. Con <code>background(new NowPlaying(titulo, artista))</code> sigue, también con el teléfono bloqueado, con sus controles en la pantalla de bloqueo. RoboJ declara lo que pide cada sistema. Si se detiene por una llamada, o porque desconectaron los audífonos, <code>playing()</code> se entera.</p>
+<p><strong>Fuera de la app.</strong> Normalmente el sonido se detiene cuando el usuario sale de la app. Con <code>background(new NowPlaying(titulo, artista))</code> sigue, también con el teléfono bloqueado, con sus controles en la pantalla de bloqueo. RoboJ declara lo que pide cada sistema. Si se detiene por una llamada, o porque desconectaron los audífonos, <code>playing()</code> lo refleja.</p>
 <p>En el simulador, Java solo reproduce WAV. Lo demás avanza en silencio, como si durara tres minutos.</p></section><section id="video"><h2>Video</h2><div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Video</span>(<span class="str">"https://example.com/intro.mp4"</span>);
 <span class="kw">new</span> <span class="type">Video</span>(<span class="str">"intro.mp4"</span>).autoplay().style(<span class="str">"aspect-ratio: 1"</span>);</code></pre></div>
 <p>Es el reproductor de cada teléfono, con sus controles, así que casi no aumenta el tamaño de la app. Toma todo el ancho, en 16:9 si no dices otra cosa. MP4 con H.264 funciona en todos lados, y también las transmisiones HLS, que terminan en <code>.m3u8</code>. <code>video.player()</code> te da el mismo <code>Player</code> que el sonido, mientras el video está en pantalla.</p>
 <p>El teléfono lo dibuja encima de lo que dibuja RoboJ. Por eso se esconde solo mientras hay un diálogo o un menú abierto, y por eso no puedes ponerle nada encima con <code>Stack</code>. En el simulador ves un recuadro negro, y un toque abre el video afuera.</p>
-<p>YouTube no da el archivo de sus videos: ábrelos con <code>Links.open</code>.</p></section><section id="cuando-la-persona-sale-de-la-app"><h2>Cuando la persona sale de la app</h2><p>Un teléfono detiene lo que hacía una app poco después de cerrarla. <code>Background.finish</code> pide tiempo para terminar algo que ya había empezado:</p>
+<p>YouTube no ofrece el archivo de sus videos: ábrelos con <code>Links.open</code>.</p></section><section id="cuando-el-usuario-sale-de-la-app"><h2>Cuando el usuario sale de la app</h2><p>Un teléfono detiene lo que hacía una app poco después de cerrarla. <code>Background.finish</code> pide tiempo para terminar algo que ya había empezado:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Background</span>.finish(() -&gt; <span class="type">Http</span>.send(<span class="str">"POST"</span>, <span class="str">"https://api.example.com/orders"</span>, data),
     answer -&gt; toast(<span class="str">"Enviado"</span>),
     error -&gt; toast(<span class="str">"No se pudo enviar"</span>));</code></pre></div>
-<p>Es como <a href="#trabajo-en-segundo-plano"><code>Tasks.run</code></a>, y funciona igual en los dos teléfonos: unos 30 segundos en un iPhone y un minuto en Android. No es para un trabajo largo ni para algo que se repite cada cierto tiempo, que RoboJ todavía no hace. Para la música está <a href="#sonido-y-musica"><code>background</code></a>.</p></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera les basta a muchas apps:</p>
+<p>Es como <a href="#trabajo-en-segundo-plano"><code>Tasks.run</code></a>, y funciona igual en los dos teléfonos: unos 30 segundos en un iPhone y un minuto en Android. No es para un trabajo largo ni para algo que se repite cada cierto tiempo, que RoboJ todavía no hace. Para la música está <a href="#sonido-y-musica"><code>background</code></a>.</p></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera es suficiente para muchas apps:</p>
 <table>
 <thead>
 <tr>
@@ -1586,7 +1641,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <span class="type">List</span>&lt;<span class="type">Product</span>&gt; cheap = db.query(<span class="type">Product</span>.<span class="kw">class</span>, <span class="str">"SELECT * FROM product WHERE price &lt; ?"</span>, 100);
 <span class="type">Product</span> one = db.first(<span class="type">Product</span>.<span class="kw">class</span>, <span class="str">"SELECT * FROM product WHERE id = ?"</span>, id);   <span class="note">// o null</span>
 <span class="kw">int</span> total = db.first(<span class="type">Integer</span>.<span class="kw">class</span>, <span class="str">"SELECT count(*) FROM product"</span>);</code></pre></div>
-<p><strong>Pasa siempre los valores con <code>?</code></strong>, nunca pegando textos. Así un nombre con comillas no rompe el SQL y nadie puede colar el suyo.</p>
+<p><strong>Pasa siempre los valores con <code>?</code></strong>, nunca concatenando textos. Así un nombre con comillas no rompe el SQL y se evita la inyección de código.</p>
 <p><strong>Un record es el resultado de una consulta, no una tabla.</strong> Cada componente toma la columna del mismo nombre, y <code>unitPrice</code> también toma <code>unit_price</code>. Por eso funciona igual para un <code>JOIN</code> o una suma: escribe un record con lo que pides. Para una sola columna, usa su tipo, como en el <code>count(*)</code>.</p>
 <p>Si no es un record, o quieres decidir tú qué va en cada sitio, pasa una función que recibe cada fila:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">List</span>&lt;<span class="type">Label</span>&gt; labels = db.query(
@@ -1606,7 +1661,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 });</code></pre></div>
 <p>También es mucho más rápido para guardar muchas filas.</p>
 <h3 id="base-de-datos-versiones">Versiones</h3>
-<p>Un día necesitarás otra columna, y habrá teléfonos con tus tablas anteriores. Cada <code>version</code> dice cómo llegar a ella desde la anterior:</p>
+<p>Con el tiempo hará falta otra columna, y habrá teléfonos con las tablas anteriores. Cada <code>version</code> dice cómo llegar a ella desde la anterior:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">final</span> <span class="type">Database</span> db = <span class="type">Database</span>.open(<span class="str">"shop"</span>)
     .version(1, <span class="str">"CREATE TABLE product (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER)"</span>)
     .version(2, <span class="str">"ALTER TABLE product ADD COLUMN price INTEGER NOT NULL DEFAULT 0"</span>)
@@ -1618,8 +1673,8 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <p>Mientras desarrollas, antes de publicar, puedes cambiar la versión 1 todo lo que quieras: borra <code>build/data</code> y empieza de nuevo.</p>
 <p>Para eliminar una tabla que ya no usas, agrega una versión con <code>DROP TABLE</code>. Para eliminar una base de datos completa:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Database</span>.delete(<span class="str">"old-shop"</span>);</code></pre></div>
-<p>Si no existe, no pasa nada. Puedes dejar esa línea en el <code>start()</code> de la app para limpiar los teléfonos que todavía la tengan.</p>
-<h3 id="base-de-datos-conviene-saber">Conviene saber</h3>
+<p>Si no existe, no tiene efecto. Puedes dejar esa línea en el <code>start()</code> de la app para limpiar los teléfonos que todavía la tengan.</p>
+<h3 id="base-de-datos-detalles-importantes">Detalles importantes</h3>
 <ul>
 <li><strong>Hilos.</strong> Puedes usarla desde cualquier hilo, y <code>live</code> siempre le avisa a la interfaz. Una consulta rápida puede ir directamente en la pantalla. Si lee miles de filas, usa <a href="#trabajo-en-segundo-plano"><code>Tasks.run</code></a>.</li>
 <li><strong>Relaciones.</strong> <code>REFERENCES</code> se respeta: SQLite rechaza la venta de un producto que no existe.</li>
@@ -1627,7 +1682,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <li><strong>En tu computadora.</strong> Java no trae SQLite. La primera vez que un proyecto usa una base de datos, el simulador lo descarga (12 MB) en <code>~/.roboj/lib</code>. No va dentro de tu app.</li>
 </ul>
 <h3 id="base-de-datos-versiones-de-sqlite">Versiones de SQLite</h3>
-<p>Cada teléfono usa el SQLite de su sistema, y uno viejo no conoce lo más nuevo. Lo habitual funciona en todos: <code>SELECT</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>WITH</code>, índices, triggers y transacciones. Antes de usar algo de esta lista, mira qué tienen tus teléfonos:</p>
+<p>Cada teléfono usa el SQLite de su sistema, y uno antiguo no incluye las funciones más recientes. Las habituales funcionan en todos: <code>SELECT</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>WITH</code>, índices, triggers y transacciones. Antes de usar algo de esta lista, comprueba qué versión tienen los teléfonos que soportas:</p>
 <table>
 <thead>
 <tr>
@@ -1733,7 +1788,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </tbody>
 </table>
 <p>Son las versiones con las que empezó cada sistema, según <a href="https://developer.android.com/reference/android/database/sqlite/package-summary">Google</a> y, como Apple no las publica, según las listas de <a href="https://github.com/groue/GRDB.swift/wiki/SQLite-versions">GRDB</a> y <a href="https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29">YapDatabase</a>. Algunos fabricantes de Android usan otra. Para saberlo con certeza: <code>db.first(String.class, "SELECT sqlite_version()")</code>.</p>
-<p>Tu computadora tiene una más nueva, así que el simulador acepta cosas que un teléfono viejo no. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.</p></section><section id="librerias"><h2>Librerías</h2><p>Lo que está en la carpeta <code>lib/</code> es parte de tu app: en el simulador, en las pruebas y en los dos teléfonos. No hay nada más que configurar.</p>
+<p>Tu computadora tiene una más nueva, así que el simulador acepta instrucciones que un teléfono antiguo rechaza. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.</p></section><section id="librerias"><h2>Librerías</h2><p>Lo que está en la carpeta <code>lib/</code> es parte de tu app: en el simulador, en las pruebas y en los dos teléfonos. No hay nada más que configurar.</p>
 <h3 id="librerias-agregar-una">Agregar una</h3>
 <p><code>roboj add</code> descarga una librería desde Maven Central, donde están casi todas las de Java. Busca su nombre en <a href="https://central.sonatype.com">central.sonatype.com</a>: tiene dos partes, separadas por <code>:</code>. Esta es Gson, para JSON:</p>
 <div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
@@ -1762,7 +1817,7 @@ roboj remove gson</code></pre></div>
 <ul>
 <li><strong>Lo que cuenta son los <code>.jar</code>.</strong> Al compilar la app solo se miran ellos, así que no se descarga nada.</li>
 <li><strong><code>libraries.txt</code> lo escriben los comandos.</strong> Es lo que les permite actualizar y quitar. Si lo cambias a mano, o falta un archivo, <code>roboj add</code> sin nada más deja la carpeta como dice la lista.</li>
-<li><strong>Guarda la carpeta con tu proyecto</strong>, también en Git. Quien lo abra lo tiene todo, sin internet.</li>
+<li><strong>Guarda la carpeta con tu proyecto</strong>, también en Git. Así cualquiera puede abrirlo sin internet.</li>
 <li><strong>Un <code>.jar</code> que no está en Maven Central</strong>, como uno de tu empresa, se copia ahí a mano. RoboJ lo usa igual que los demás, y <code>roboj add</code> y <code>roboj remove</code> nunca lo tocan. Para quitarlo, borra el archivo.</li>
 </ul>
 <p>Si tu empresa tiene su propio repositorio, escríbelo en <code>init.gradle</code>, en la carpeta <code>.gradle</code> de tu usuario. Gradle lo lee siempre, y <code>roboj add</code> también buscará ahí:</p>
@@ -1780,7 +1835,7 @@ roboj remove gson</code></pre></div>
 </ul>
 <p>Para saberlo antes de depender de una:</p>
 <ol>
-<li>Ejecuta <code>roboj check</code>. Te dice si tu app llega a una parte de la librería que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.</li>
+<li>Ejecuta <code>roboj check</code>. Te dice si tu app llega a una parte de la librería que usa algo que los teléfonos no tienen. Es un aviso y no un error, porque las librerías suelen funcionar sin eso.</li>
 <li>Pruébala en los dos teléfonos. En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.</li>
 </ol>
 <p>Para la cámara, la ubicación, las notificaciones, el audio o la base de datos no necesitas una librería: <a href="#camara-y-mas">las trae RoboJ</a>.</p>
@@ -1831,7 +1886,7 @@ roboj remove gson</code></pre></div>
 <p>Si necesitas otros métodos o encabezados, usa <code>HttpURLConnection</code> de Java dentro de <code>Tasks.run</code>. El <code>HttpClient</code> más nuevo no existe en los teléfonos.</p>
 <p>Usa <code>https</code>. Los dos sistemas bloquean las direcciones <code>http</code>, salvo que configures una excepción.</p>
 <h3 id="red-json">JSON</h3>
-<p>RoboJ no trae un lector de JSON. <a href="#librerias">Agrega</a> el que te guste, como Gson:</p>
+<p>RoboJ no trae un lector de JSON. <a href="#librerias">Agrega</a> el que prefieras, como Gson:</p>
 <div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
 <p>Basta con un record que tenga los mismos nombres que el JSON:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">CatalogScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -1853,12 +1908,12 @@ roboj remove gson</code></pre></div>
     }
 }</code></pre></div>
 <p>Los nombres tienen que ser iguales, pero no su orden: cada teléfono los escribe en el suyo.</p>
-<p>Lo que el JSON no trae queda en <code>null</code>, o en <code>0</code>. En los teléfonos, Gson llena el record sin pasar por su constructor, así que no cuentes con lo que compruebes ahí. Las fechas viajan como texto: guárdalas como <code>String</code> y léelas con <code>LocalDate.parse</code>.</p></section><section id="trabajo-en-segundo-plano"><h2>Trabajo en segundo plano</h2><p>La interfaz corre en un solo hilo. Si ahí haces algo lento, como leer un archivo grande, la app se congela hasta que termine. <code>Tasks.run</code> lo lleva a otro hilo y trae el resultado:</p>
+<p>Lo que el JSON no trae queda en <code>null</code>, o en <code>0</code>. En los teléfonos, Gson llena el record sin pasar por su constructor, así que las validaciones que hagas ahí no se ejecutan. Las fechas viajan como texto: guárdalas como <code>String</code> y léelas con <code>LocalDate.parse</code>.</p></section><section id="trabajo-en-segundo-plano"><h2>Trabajo en segundo plano</h2><p>La interfaz corre en un solo hilo. Si ahí haces algo lento, como leer un archivo grande, la app se congela hasta que termine. <code>Tasks.run</code> lo lleva a otro hilo y trae el resultado:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.run(
     () -&gt; summarize(bigFile),              <span class="note">// en otro hilo</span>
     summary -&gt; result.set(summary),        <span class="note">// de vuelta en el hilo de la interfaz</span>
     error -&gt; toast(error.getMessage()));</code></pre></div>
-<p>Tiene cuatro hilos para toda la app, así que es para trabajos que terminan. Para algo que se queda esperando, como una conexión, crea tu propio <code>Thread</code> y usa <code>Tasks.ui</code> cuando quieras tocar la pantalla:</p>
+<p>Tiene cuatro hilos para toda la app, así que es para trabajos que terminan. Para algo que se queda esperando, como una conexión, crea tu propio <code>Thread</code> y usa <code>Tasks.ui</code> para actualizar la pantalla:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.ui(() -&gt; messages.add(text));</code></pre></div>
 <p>Nunca cambies un signal o un componente directamente desde otro hilo.</p></section><section id="sockets"><h2>Sockets</h2><p>Java ya los trae, y funcionan en RoboJ: <code>Socket</code> para conectarte y <code>ServerSocket</code> para recibir conexiones. Esta pantalla escucha en el puerto 5055 y muestra cada línea que llega, por ejemplo desde los teléfonos de los camareros en la misma red Wi-Fi:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Kitchen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
@@ -1923,13 +1978,13 @@ roboj remove gson</code></pre></div>
     }
     <span class="kw">return</span> <span class="kw">true</span>;
 }, sent -&gt; toast(<span class="str">"Enviado"</span>), error -&gt; toast(<span class="str">"La cocina no responde"</span>));</code></pre></div>
-<p>Tres cosas de los teléfonos, uses el framework que uses:</p>
+<p>Los teléfonos tienen tres límites, con cualquier framework:</p>
 <ul>
 <li>Cuando la app pasa a segundo plano, el sistema la detiene pronto. Un teléfono sirve como servidor mientras su app está abierta, no como uno permanente.</li>
 <li>Con datos móviles, otros teléfonos no pueden llegar a él. Tiene que ser la misma red Wi-Fi, o un servidor en internet al que ambos se conecten.</li>
 <li>iOS pide permiso para conectarse a dispositivos de la red local. Explica el motivo en <code>ios/Info.plist.xml</code>, con la clave <code>NSLocalNetworkUsageDescription</code>.</li>
 </ul>
-<p>WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía no lo tiene.</p></section><p class="part">Termina la app</p><section id="pruebas"><h2>Pruebas</h2><p><code>roboj test</code> corre tu app en un teléfono en memoria, sin ventana. Cada método de una clase de <code>test/</code> cuyo nombre termine en <code>Test</code> es una prueba, y <code>assert</code> comprueba las cosas.</p>
+<p>WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía no lo tiene.</p></section><p class="part">Termina la app</p><section id="pruebas"><h2>Pruebas</h2><p><code>roboj test</code> corre tu app en un teléfono en memoria, sin ventana. Cada método de una clase de <code>test/</code> cuyo nombre termine en <code>Test</code> es una prueba, y <code>assert</code> comprueba los resultados.</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">ProductsTest</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
 
@@ -1948,7 +2003,7 @@ roboj remove gson</code></pre></div>
         <span class="kw">assert</span> app.shows(<span class="str">"Guardar"</span>);
     }
 }</code></pre></div>
-<p><code>tap</code> encuentra las cosas por su texto, como una persona. Si no puede, el error te dice qué hay en pantalla.</p>
+<p><code>tap</code> busca los componentes por su texto, como lo haría un usuario. Si no lo encuentra, el error indica qué hay en pantalla.</p>
 <table>
 <thead>
 <tr>
@@ -1959,7 +2014,7 @@ roboj remove gson</code></pre></div>
 <tbody>
 <tr>
 <td><code>tap(texto)</code> <code>type(texto)</code> <code>back()</code></td>
-<td>Lo que hace la persona</td>
+<td>Las acciones del usuario</td>
 </tr>
 <tr>
 <td><code>shows(texto)</code> <code>texts()</code></td>
@@ -1983,7 +2038,7 @@ roboj remove gson</code></pre></div>
 </tr>
 <tr>
 <td><code>phone.moveTo(latitud, longitud)</code></td>
-<td>La persona se mueve, para <code>Location.watch</code></td>
+<td>Mueve el teléfono, para <code>Location.watch</code></td>
 </tr>
 <tr>
 <td><code>phone.players</code>, <code>phone.sounds</code></td>
@@ -1999,7 +2054,7 @@ roboj remove gson</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos viven en memoria con un SQLite de verdad.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
+<p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos están en memoria, con un SQLite real.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
 <div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
 <p>Hay tres comandos para ver la app fuera del simulador de RoboJ:</p>
 <table>
@@ -2034,7 +2089,7 @@ roboj remove gson</code></pre></div>
 <ol>
 <li>En <em>Ajustes &gt; Información del teléfono</em>, toca 7 veces <em>Número de compilación</em>. Eso muestra las opciones de desarrollador.</li>
 <li>En <em>Ajustes &gt; Sistema &gt; Opciones para desarrolladores</em>, activa <em>Depuración por USB</em>. En algunas marcas estos menús tienen otros nombres.</li>
-<li>Conecta el teléfono con un cable y acepta lo que pregunta.</li>
+<li>Conecta el teléfono con un cable y acepta la autorización que muestra.</li>
 </ol>
 <div class="block"><pre tabindex="0"><code>roboj run android</code></pre></div>
 <p>Necesita Android 8 o posterior. Si hay un teléfono y un emulador a la vez, la app va al teléfono.</p>
@@ -2053,10 +2108,10 @@ adb connect 192.168.1.20:41555</code></pre></div>
 <p>Antes de compilar, RoboJ revisa el teléfono y le pide la firma a Apple, sin abrir Xcode. Si falta algo, te dice qué es y cómo arreglarlo. La primera vez compila durante varios minutos, porque todo el código Java se convierte para el procesador del iPhone. Las siguientes son mucho más rápidas.</p>
 <p>Mientras la app está abierta, lo que escribe con <code>System.out.println</code> aparece en la terminal. <code>Ctrl + C</code> sale.</p>
 <ul>
-<li><strong>La primera vez con una cuenta gratis</strong>, el iPhone te pide que confíes en ti: <em>Ajustes &gt; General &gt; VPN y gestión de dispositivos</em>, tu cuenta, <em>Confiar</em>.</li>
+<li><strong>La primera vez con una cuenta gratis</strong>, el iPhone pide autorizar tu cuenta de desarrollador: <em>Ajustes &gt; General &gt; VPN y gestión de dispositivos</em>, tu cuenta, <em>Confiar</em>.</li>
 <li><strong>Si la Mac pide su contraseña</strong> para usar una clave llamada <em>Apple Development</em>, escríbela y elige <em>Permitir siempre</em>. Es <code>codesign</code>, el programa de Apple que firma.</li>
 <li><strong>Si estás en más de un equipo</strong>, RoboJ te los muestra y escribes cuál firma, en <code>roboj.properties</code>: <code>apple.team=ABCDE12345</code>.</li>
-<li><strong>El <code>id</code> de la app tiene que ser tuyo.</strong> Si otra persona ya lo registró, elige otro, con tu nombre o tu dominio.</li>
+<li><strong>El <code>id</code> de la app debe ser único.</strong> Si ya está registrado, elige otro, con tu nombre o tu dominio.</li>
 </ul>
 <table>
 <thead>
@@ -2087,7 +2142,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 <h3 id="en-un-telefono-simulador-de-iphone">Simulador de iPhone</h3>
 <div class="block"><pre tabindex="0"><code>roboj run ios</code></pre></div>
 <p>Abre la app en el simulador de Xcode, sin cuenta ni firma. No tiene cámara real, no vibra, y no muestra qué tan rápida es la app en un iPhone.</p>
-<p>Si no tienes una Mac, GitHub puede compilarla por ti. El <a href="https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml">workflow</a> del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.</p></section><section id="publicar"><h2>Publicar</h2><p>En las dos tiendas, la versión que ve la gente y un número interno deben subir con cada entrega. La <code>version</code> de <code>roboj.properties</code> solo se usa la primera vez que se crean los proyectos de los teléfonos. Después, cámbiala aquí:</p>
+<p>Si no tienes una Mac, GitHub puede compilarla por ti. El <a href="https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml">workflow</a> del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.</p></section><section id="publicar"><h2>Publicar</h2><p>En las dos tiendas, la versión que ven los usuarios y un número interno deben subir con cada entrega. La <code>version</code> de <code>roboj.properties</code> solo se usa la primera vez que se crean los proyectos de los teléfonos. Después, cámbiala aquí:</p>
 <table>
 <thead>
 <tr>
@@ -2114,16 +2169,16 @@ adb connect 192.168.1.20:41555</code></pre></div>
 <li>Lo que no se puede convertir, como los hilos virtuales o <code>HttpClient</code>, es un error con su línea y, cuando la hay, una alternativa:</li>
 </ul>
 <div class="block"><pre tabindex="0"><code>HomeScreen.java:18  Thread.ofVirtual is not available on phones. Use Tasks.run(...).</code></pre></div>
-<p>El simulador muestra los mismos avisos mientras trabajas, así que no hay sorpresas al final.</p></section><section id="vs-code"><h2>VS Code</h2><p>Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En <em>Terminal &gt; Run Task</em> están <em>RoboJ: Android</em>, <em>RoboJ: iPhone</em>, <em>RoboJ: iPhone simulator</em> y <em>RoboJ: check for phones</em>.</p>
-<p>Cualquier otro editor de Java también sirve. Agrega <code>lib/roboj.jar</code> al proyecto y deja <code>roboj dev</code> abierto en una terminal.</p></section><p class="part">Ayuda</p><section id="problemas-comunes"><h2>Problemas comunes</h2><p><strong>Un texto no cambia cuando cambio el signal.</strong> Seguramente le falta la lambda: <code>new Text(() -&gt; "" + count.get())</code>. Mira <a href="#estado">Estado</a>.</p>
-<p><strong>Cambié un objeto y no pasó nada.</strong> El signal sigue teniendo el mismo objeto. Dale uno nuevo con <code>set</code>, o con <code>replace</code> en una lista.</p>
+<p>El simulador muestra los mismos avisos mientras trabajas, así que los problemas se detectan desde el principio.</p></section><section id="vs-code"><h2>VS Code</h2><p>Abre la carpeta del proyecto y acepta las extensiones de Java recomendadas. Pulsa F5 para abrir el simulador con puntos de interrupción. En <em>Terminal &gt; Run Task</em> están <em>RoboJ: Android</em>, <em>RoboJ: iPhone</em>, <em>RoboJ: iPhone simulator</em> y <em>RoboJ: check for phones</em>.</p>
+<p>Cualquier otro editor de Java también sirve. Agrega <code>lib/roboj.jar</code> al proyecto y deja <code>roboj dev</code> abierto en una terminal.</p></section><p class="part">Ayuda</p><section id="problemas-comunes"><h2>Problemas comunes</h2><p><strong>Un texto no cambia cuando cambio el signal.</strong> Es probable que falte la lambda: <code>new Text(() -&gt; "" + count.get())</code>. Consulta <a href="#estado">Estado</a>.</p>
+<p><strong>Cambié un objeto y la pantalla no se actualizó.</strong> El signal sigue teniendo el mismo objeto. Dale uno nuevo con <code>set</code>, o con <code>replace</code> en una lista.</p>
 <p><strong>"ListView: the key ... is repeated".</strong> Dos elementos dieron la misma clave. Usa un id en lugar del nombre.</p>
 <p><strong>Una parte de la pantalla queda cortada.</strong> Pon el contenido en un <code>ScrollView</code>.</p>
-<p><strong>Un componente no ocupa todo el ancho.</strong> Dentro de un <code>Row</code>, usa <code>grow()</code>. Dentro de un <code>Column</code>, revisa que nadie haya puesto <code>align-items</code> en algo distinto de <code>stretch</code>.</p>
+<p><strong>Un componente no ocupa todo el ancho.</strong> Dentro de un <code>Row</code>, usa <code>grow()</code>. Dentro de un <code>Column</code>, comprueba que <code>align-items</code> no tenga un valor distinto de <code>stretch</code>.</p>
 <p><strong>"... is not on screen yet".</strong> Llamaste a <code>navigate</code>, <code>back</code> o <code>toast</code> desde el constructor. Hazlo en <code>onMount()</code>, o como respuesta a un toque.</p>
 <p><strong>"Signal cycle".</strong> Un <code>bind</code> cambia un signal que también lee, así que nunca termina. Léelo con <code>peek()</code>, o usa un <code>computed</code>.</p>
-<p><strong>El simulador conservó datos viejos.</strong> Pulsa <code>Ctrl/Cmd + R</code>, o borra <code>build/data</code> si son datos guardados.</p>
-<p><strong>Funciona en el simulador y no en el teléfono.</strong> Ejecuta <code>roboj check</code>. Si dice que todo está bien, <a href="https://github.com/zerh/roboj/issues">abre un issue</a> con el modelo de tu teléfono: es justo el tipo de aviso que este proyecto necesita.</p></section><section id="comandos"><h2>Comandos</h2><table>
+<p><strong>El simulador conservó datos anteriores.</strong> Pulsa <code>Ctrl/Cmd + R</code>, o borra <code>build/data</code> si son datos guardados.</p>
+<p><strong>Funciona en el simulador y no en el teléfono.</strong> Ejecuta <code>roboj check</code>. Si dice que todo está bien, <a href="https://github.com/zerh/roboj/issues">abre un issue</a> con el modelo de tu teléfono. Esos informes ayudan a mejorar el proyecto.</p></section><section id="comandos"><h2>Comandos</h2><table>
 <thead>
 <tr>
 <th></th>
@@ -2141,7 +2196,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </tr>
 <tr>
 <td><code>roboj check</code></td>
-<td>Busca errores y cosas que los teléfonos no tienen</td>
+<td>Busca errores y código que los teléfonos no soportan</td>
 </tr>
 <tr>
 <td><code>roboj test</code></td>
@@ -2182,8 +2237,8 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </tbody>
 </table>
 <p>Todos trabajan sobre la carpeta actual, o sobre la que escribas al final.</p>
-<p>Tus proyectos se compilan con el RoboJ que instalaste, así que <code>roboj update</code> los actualiza todos. La copia de <code>lib/roboj.jar</code> es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por <code>~/.roboj/roboj.jar</code>. El <a href="https://github.com/zerh/roboj/blob/main/CHANGELOG.md">changelog</a> dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.</p></section><section id="roboj-por-dentro"><h2>RoboJ por dentro</h2><p>Esta parte es para curiosos y para quien quiera contribuir.</p>
-<p>El núcleo tiene los componentes, el estado, la distribución, el CSS y los gestos, y solo conoce interfaces. Cada plataforma las implementa. Nada más en RoboJ sabe en cuál está corriendo.</p>
+<p>Tus proyectos se compilan con el RoboJ que instalaste, así que <code>roboj update</code> los actualiza todos. La copia de <code>lib/roboj.jar</code> es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por <code>~/.roboj/roboj.jar</code>. El <a href="https://github.com/zerh/roboj/blob/main/CHANGELOG.md">changelog</a> dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.</p></section><section id="roboj-por-dentro"><h2>RoboJ por dentro</h2><p>Esta sección describe la arquitectura, para quien quiera contribuir.</p>
+<p>El núcleo tiene los componentes, el estado, la distribución, el CSS y los gestos, y solo conoce interfaces. Cada plataforma las implementa. El resto de RoboJ no depende de ninguna.</p>
 <table>
 <thead>
 <tr>
@@ -2249,7 +2304,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </tbody>
 </table>
 <p>En cada cuadro, RoboJ lee los toques, actualiza lo que cambió, calcula la distribución si hace falta y dibuja. Cuando nada se mueve, no dibuja nada.</p>
-<p>Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU. En iOS, RoboJ separa cada cuadro en capas: las filas de una lista, una pantalla que entra, un diálogo o lo que tenga un <code>transform</code>. Core Graphics dibuja cada una una sola vez y la GPU la mueve. Para saber qué cambió, RoboJ compara lo que dibuja cada capa con el cuadro anterior, así que no tienes que configurar nada.</p></section><section id="estado-del-proyecto"><h2>Estado del proyecto</h2><p>RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la <a href="https://github.com/zerh/roboj/tree/screenshots">rama screenshots</a>. Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.</p>
+<p>Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU. En iOS, RoboJ separa cada cuadro en capas: las filas de una lista, una pantalla que entra, un diálogo o lo que tenga un <code>transform</code>. Core Graphics dibuja cada una una sola vez y la GPU la mueve. Para saber qué cambió, RoboJ compara lo que dibuja cada capa con el cuadro anterior, así que no requiere configuración.</p></section><section id="estado-del-proyecto"><h2>Estado del proyecto</h2><p>RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la <a href="https://github.com/zerh/roboj/tree/screenshots">rama screenshots</a>. Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.</p>
 <p>Aún no hay: WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.</p></section></article>
 </main>
 <footer><div class="wrap">Licencia MIT. Sin relación con RoboVM, MobiVM, Vaadin, Google ni Apple.</div></footer>

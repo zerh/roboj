@@ -14,9 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -53,7 +51,6 @@ final class DesktopPlatform implements Platform {
     private final Phone phone;
     private final Project project;
     private final Media media;
-    private final Map<String, Boolean> permissions = new HashMap<>();
     private final List<Timer> scheduled = new ArrayList<>();
 
     DesktopPlatform(Phone phone, Project project) {
@@ -77,11 +74,9 @@ final class DesktopPlatform implements Platform {
         return phone.reduceMotion;
     }
 
-    /** On the desktop, "settings" asks for the permissions again. */
     @Override
     public void openSettings() {
-        permissions.clear();
-        phone.note("Permissions reset: they will be asked again");
+        phone.openSettings();
     }
 
     @Override
@@ -128,10 +123,13 @@ final class DesktopPlatform implements Platform {
 
     private <T> void withPermission(String what, Answer<T> answer, Runnable action) {
         SwingUtilities.invokeLater(() -> {
-            Boolean allowed = permissions.computeIfAbsent(what, k -> GraphicsEnvironment.isHeadless() || JOptionPane.showOptionDialog(phone,
-                    "\"" + project.name() + "\" wants to use " + what + ".", "Permission (simulated)", JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE, null, new Object[] {"Allow", "Don't allow"}, "Allow") == 0);
-            if (allowed) action.run();
+            if (phone.conditions.rule(what) == Conditions.Rule.ASK) {
+                boolean yes = GraphicsEnvironment.isHeadless() || JOptionPane.showOptionDialog(phone,
+                        "\"" + project.name() + "\" wants to use " + what + ".", "Permission (simulated)", JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE, null, new Object[] {"Allow", "Don't allow"}, "Allow") == 0;
+                phone.conditions.rule(what, yes ? Conditions.Rule.ALLOW : Conditions.Rule.DENY);
+            }
+            if (phone.conditions.rule(what) == Conditions.Rule.ALLOW) action.run();
             else answer.denied();
         });
     }
@@ -163,7 +161,7 @@ final class DesktopPlatform implements Platform {
 
     @Override
     public Camera camera() {
-        return answer -> withPermission("the camera", answer, () -> pick("Simulated camera: choose a photo", answer));
+        return answer -> withPermission(Conditions.CAMERA, answer, () -> pick("Simulated camera: choose a photo", answer));
     }
 
     @Override
@@ -176,7 +174,7 @@ final class DesktopPlatform implements Platform {
         return new Notifications() {
             @Override
             public void post(String title, String body, long delayMillis, Answer<Void> answer) {
-                withPermission("notifications", answer, () -> {
+                withPermission(Conditions.NOTIFICATIONS, answer, () -> {
                     if (delayMillis == 0) {
                         phone.banner(title, body);
                     } else {
@@ -200,24 +198,28 @@ final class DesktopPlatform implements Platform {
     @Override
     public Location location() {
         return new Location() {
-            // Change it in roboj.properties with simulator.location=latitude,longitude
             @Override
             public void locate(Answer<Position> answer) {
-                withPermission("your location", answer, () -> {
-                    String[] p = project.settings.getProperty("simulator.location", "18.4861,-69.9312").split("\\s*,\\s*");
-                    try {
-                        answer.ok(new Position(Double.parseDouble(p[0]), Double.parseDouble(p[1]), 10));
-                    } catch (RuntimeException e) {
-                        answer.failed("simulator.location must be latitude,longitude");
-                    }
-                });
+                withPlace(answer, () -> answer.ok(phone.conditions.place.position()));
             }
 
-            /** The simulated phone does not move. */
             @Override
             public Watch follow(Answer<Position> answer) {
-                locate(answer);
-                return () -> {};
+                Watch[] watch = {null};
+                boolean[] stopped = {false};
+                withPlace(answer, () -> {
+                    if (!stopped[0]) watch[0] = phone.conditions.place.follow(answer);
+                });
+                return () -> {
+                    stopped[0] = true;
+                    if (watch[0] != null) watch[0].stop();
+                };
+            }
+
+            private void withPlace(Answer<Position> answer, Runnable action) {
+                String bad = phone.conditions.badPlace;
+                if (bad != null) answer.failed(bad);
+                else withPermission(Conditions.LOCATION, answer, action);
             }
         };
     }

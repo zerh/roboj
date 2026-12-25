@@ -12,6 +12,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         view = new RobojView(this, new @MAIN@(), isDark(getResources().getConfiguration()));
+        view.textScale(getResources().getConfiguration().fontScale);
         setContentView(view);
     }
 
@@ -23,6 +24,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         view.dark(isDark(c));
+        view.textScale(c.fontScale);
     }
 
     @Override

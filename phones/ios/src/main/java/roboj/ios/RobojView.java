@@ -12,6 +12,7 @@ import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSRunLoop;
 import org.robovm.apple.foundation.NSRunLoopMode;
 import org.robovm.apple.foundation.NSSet;
+import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIAccessibilityCustomAction;
 import org.robovm.apple.uikit.UIAccessibilityElement;
 import org.robovm.apple.uikit.UIAccessibilityTraits;
@@ -75,6 +76,7 @@ public class RobojView extends UIView {
         IosPlatform platform = new IosPlatform(this, fonts, new NativeEditor(this, fonts));
         byte[] css = platform.resources().read("styles.css");
         ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), isDark());
+        ui.textScale(textScale());
         ui.start(app);
     }
 
@@ -107,6 +109,26 @@ public class RobojView extends UIView {
         return traits != null && traits.getUserInterfaceStyle() == UIUserInterfaceStyle.Dark;
     }
 
+    /** What Apple's own apps multiply their letters by, for each step of the setting. */
+    private float textScale() {
+        String size = UIApplication.getSharedApplication().getPreferredContentSizeCategory();
+        if (size == null) return 1;
+        // They look like UICTContentSizeCategoryXL and UICTContentSizeCategoryAccessibilityM. The normal one is L.
+        String step = size.substring(size.indexOf("Category") + "Category".length());
+        if (step.startsWith("AccessibilityX")) return 2;
+        switch (step) {
+            case "XS": return 14 / 17f;
+            case "S": return 15 / 17f;
+            case "M": return 16 / 17f;
+            case "XL": return 19 / 17f;
+            case "XXL": return 21 / 17f;
+            case "XXXL": return 23 / 17f;
+            case "AccessibilityM": return 28 / 17f;
+            case "AccessibilityL": return 33 / 17f;
+            default: return 1;
+        }
+    }
+
     /** On the window, because the status bar, the keyboard and the system's dialogs take it from there. */
     void appearance(Boolean dark) {
         appearance = dark == null ? UIUserInterfaceStyle.Unspecified : dark ? UIUserInterfaceStyle.Dark : UIUserInterfaceStyle.Light;
@@ -123,7 +145,9 @@ public class RobojView extends UIView {
     @Override
     public void traitCollectionDidChange(UITraitCollection previous) {
         super.traitCollectionDidChange(previous);
-        if (ui != null) ui.dark(isDark());
+        if (ui == null) return;
+        ui.dark(isDark());
+        ui.textScale(textScale());
     }
 
     @Override
@@ -142,7 +166,7 @@ public class RobojView extends UIView {
         if (ui == null) return;
         CGRect b = getBounds();
         UIEdgeInsets safe = getSafeAreaInsets();
-        if (b.getWidth() > 0) ui.resize((float) b.getWidth(), (float) b.getHeight(), (float) safe.getTop(), (float) Math.max(safe.getBottom(), keyboard));
+        if (b.getWidth() > 0) ui.resize((float) b.getWidth(), (float) b.getHeight(), (float) safe.getTop(), (float) Math.max(safe.getBottom(), keyboard), (float) safe.getLeft(), (float) safe.getRight());
     }
 
     // ---- drawing ----

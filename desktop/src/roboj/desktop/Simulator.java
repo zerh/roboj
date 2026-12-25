@@ -3,11 +3,14 @@ package roboj.desktop;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
 import javax.swing.AbstractAction;
@@ -30,6 +33,10 @@ import roboj.ui.Icon;
 
 /** The simulator window. Watches the app's files and reloads it on save. */
 public final class Simulator {
+    /** A phone with the arrow of turning it, and a target. */
+    private static final roboj.ui.Path TURN = roboj.ui.Path.svg("M6 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M19 7a9 9 0 0 1 0 10 M22 15l-3 2-1-3.4"),
+            INSPECT = roboj.ui.Path.svg("M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M12 2v5 M12 17v5 M2 12h5 M17 12h5");
+
     private Simulator() {}
 
     public static void main(String[] args) throws Exception {
@@ -43,6 +50,8 @@ public final class Simulator {
     }
 
     private static void show(Project project) {
+        // The app changes that of the process when its language changes.
+        Locale computer = Locale.getDefault();
         Look.use(false);
         JLabel status = new JLabel(" ");
         status.setForeground(UIManager.getColor("RoboJ.muted"));
@@ -50,20 +59,59 @@ public final class Simulator {
 
         JFrame frame = new JFrame(project.name() + " · RoboJ");
         JComboBox<Device> devices = new JComboBox<>(Device.values());
-        JToggleButton dark = tool(new JToggleButton(), Icon.MOON, "Dark mode", "D");
-        JButton back = tool(new JButton(), Icon.BACK, "Back", null), restart = tool(new JButton(), Icon.REFRESH, "Start over, without keeping state", "R");
+        JToggleButton dark = tool(new JToggleButton(), Look.glyph(Icon.MOON), "Dark mode", "D"), turned = tool(new JToggleButton(), Look.glyph(TURN), "Turn the phone", "T");
+        JToggleButton inspect = tool(new JToggleButton(), Look.glyph(INSPECT), "Inspect components", "I"), settings = tool(new JToggleButton(), Look.glyph(Icon.SETTINGS), "Phone settings", ",");
+        JButton back = tool(new JButton(), Look.glyph(Icon.BACK), "Back", null), restart = tool(new JButton(), Look.glyph(Icon.REFRESH), "Start over, without keeping state", "R");
         devices.addActionListener(e -> {
             phone.setDevice((Device) devices.getSelectedItem());
-            frame.pack();
+            fit(frame);
             phone.requestFocusInWindow();
         });
+        turned.addActionListener(e -> {
+            phone.turn(turned.isSelected());
+            fit(frame);
+        });
+        // Only one of the two at the side of the phone.
+        PhoneSettings settingsPanel = new PhoneSettings(phone, computer);
+        InspectorPanel inspector = new InspectorPanel(phone);
         dark.addActionListener(e -> {
             phone.setDark(dark.isSelected());
             Look.use(dark.isSelected());
             status.setForeground(UIManager.getColor("RoboJ.muted"));
+            // The one that is not on the window does not hear about it.
+            SwingUtilities.updateComponentTreeUI(settingsPanel);
+            SwingUtilities.updateComponentTreeUI(inspector);
+            inspector.refresh();
         });
         back.addActionListener(e -> phone.goBack());
         restart.addActionListener(e -> phone.reload(false));
+
+        JPanel side = new JPanel(new BorderLayout());
+        side.setPreferredSize(new Dimension(290, 0));
+        side.setVisible(false);
+        Runnable arrange = () -> {
+            side.removeAll();
+            side.add(inspect.isSelected() ? inspector : settingsPanel);
+            boolean before = side.isVisible(), now = inspect.isSelected() || settings.isSelected();
+            side.setVisible(now);
+            phone.inspect(inspect.isSelected() ? inspector::show : null);
+            inspector.show(null);
+            side.revalidate();
+            side.repaint();
+            if (before != now) fit(frame);
+        };
+        inspect.addActionListener(e -> {
+            settings.setSelected(false);
+            arrange.run();
+        });
+        settings.addActionListener(e -> {
+            inspect.setSelected(false);
+            arrange.run();
+        });
+        phone.onSettings(() -> {
+            if (!settings.isSelected()) settings.doClick();
+            phone.note("Here are the permissions: change them and go back to the app");
+        });
 
         JToolBar bar = new JToolBar();
         bar.setFloatable(false);
@@ -71,7 +119,7 @@ public final class Simulator {
         devices.setMaximumSize(devices.getPreferredSize());
         bar.add(devices);
         bar.add(Box.createHorizontalGlue());
-        for (JComponent c : new JComponent[] {back, restart, dark}) bar.add(c);
+        for (JComponent c : new JComponent[] {back, restart, turned, dark, inspect, settings}) bar.add(c);
         JPanel foot = new JPanel(new BorderLayout());
         foot.setBorder(new EmptyBorder(5, 14, 6, 14));
         foot.add(status);
@@ -79,9 +127,13 @@ public final class Simulator {
         JPanel content = new JPanel(new BorderLayout());
         content.add(bar, BorderLayout.NORTH);
         content.add(phone, BorderLayout.CENTER);
+        content.add(side, BorderLayout.EAST);
         content.add(foot, BorderLayout.SOUTH);
         shortcut(content, KeyEvent.VK_R, () -> phone.reload(false));
         shortcut(content, KeyEvent.VK_D, dark::doClick);
+        shortcut(content, KeyEvent.VK_T, turned::doClick);
+        shortcut(content, KeyEvent.VK_I, inspect::doClick);
+        shortcut(content, KeyEvent.VK_COMMA, settings::doClick);
         shortcut(content, KeyEvent.VK_M, phone::toggleMotion);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -89,14 +141,24 @@ public final class Simulator {
         frame.pack();
         frame.setMinimumSize(new Dimension(300, 420));
         frame.setLocationRelativeTo(null);
+        phone.conditions.network.install();
         phone.reload(false);
         frame.setVisible(true);
         phone.requestFocusInWindow();
         watch(project, phone);
     }
 
-    private static <B extends AbstractButton> B tool(B button, Icon icon, String what, String key) {
-        button.setIcon(new Look.Glyph(icon, 18));
+    /** As large as what it shows, without leaving the desk. */
+    private static void fit(JFrame frame) {
+        frame.pack();
+        Rectangle desk = frame.getGraphicsConfiguration().getBounds();
+        Insets bars = Toolkit.getDefaultToolkit().getScreenInsets(frame.getGraphicsConfiguration());
+        int right = desk.x + desk.width - bars.right - frame.getWidth(), bottom = desk.y + desk.height - bars.bottom - frame.getHeight();
+        frame.setLocation(Math.max(desk.x + bars.left, Math.min(right, frame.getX())), Math.max(desk.y + bars.top, Math.min(bottom, frame.getY())));
+    }
+
+    private static <B extends AbstractButton> B tool(B button, javax.swing.Icon icon, String what, String key) {
+        button.setIcon(icon);
         String menu = System.getProperty("os.name").startsWith("Mac") ? "⌘" : "Ctrl+";
         button.setToolTipText(key == null ? what + " (Esc)" : what + " (" + menu + key + ")");
         button.getAccessibleContext().setAccessibleName(what);

@@ -2,6 +2,28 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.12.0] - 2026-12-25
+
+### Added
+
+In the simulator:
+
+- Phone settings, with `Ctrl/Cmd + ,`: the language, the text size, a slow connection or none, the permissions one by one, and the location.
+- An inspector, with `Ctrl/Cmd + I`: click on a component to see what contains it, its size, and each of its styles with the line of `styles.css` that gives it.
+- `Ctrl/Cmd + T` turns the phone.
+- The arrow keys move the phone while the app follows its location.
+- The simulator looks like a phone, in black, silver or blue.
+
+On the phones:
+
+- The text grows with the size that the user chose in the settings of the phone, up to twice. Buttons and fields grow with it.
+- With the phone on its side, the content stays clear of the camera.
+
+### Changed
+
+- When an app opens the settings, the simulator shows its own, instead of forgetting all the permissions.
+- The guide has a more formal tone, in English and in Spanish.
+
 ## [0.11.0] - 2026-12-25
 
 ### Added

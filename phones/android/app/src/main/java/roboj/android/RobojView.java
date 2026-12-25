@@ -26,7 +26,7 @@ public final class RobojView extends FrameLayout {
     private final AndroidCanvas canvas;
     private final UI ui;
     private final float density;
-    private int insetTop, insetBottom;
+    private int insetTop, insetBottom, insetLeft, insetRight;
     private boolean phoneDark;
     private Boolean forcedDark;
 
@@ -55,6 +55,10 @@ public final class RobojView extends FrameLayout {
         phoneDark = on;
         ui.dark(on);
         bars();
+    }
+
+    void textScale(float scale) {
+        ui.textScale(scale);
     }
 
     void appearance(Boolean dark) {
@@ -86,6 +90,9 @@ public final class RobojView extends FrameLayout {
     public WindowInsets onApplyWindowInsets(WindowInsets insets) {
         insetTop = insets.getSystemWindowInsetTop();
         insetBottom = insets.getSystemWindowInsetBottom(); // Includes the keyboard when it is open.
+        // With the phone turned, the camera and the buttons of some phones are at the sides.
+        insetLeft = insets.getSystemWindowInsetLeft();
+        insetRight = insets.getSystemWindowInsetRight();
         resize();
         return insets;
     }
@@ -96,7 +103,7 @@ public final class RobojView extends FrameLayout {
     }
 
     private void resize() {
-        if (getWidth() > 0) ui.resize(getWidth() / density, getHeight() / density, insetTop / density, insetBottom / density);
+        if (getWidth() > 0) ui.resize(getWidth() / density, getHeight() / density, insetTop / density, insetBottom / density, insetLeft / density, insetRight / density);
     }
 
     // ---- drawing ----

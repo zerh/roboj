@@ -13,18 +13,20 @@ final class StyleSheet {
 
     private final Css css;
     private final boolean dark;
+    private final float textScale;
     private final Map<String, String> vars;
     private final Map<String, Map<Prop, List<Playback.Stop>>> tracks = new HashMap<>();
     private final Map<String, Integer> written = new HashMap<>();
     private final Map<Key, Style> cache = new HashMap<>();
 
     StyleSheet(String userCss, boolean dark) {
-        this(userCss, dark, Map.of());
+        this(userCss, dark, Map.of(), 1);
     }
 
     /** {@code changed} are the variables that the app changed while running. */
-    StyleSheet(String userCss, boolean dark, Map<String, String> changed) {
+    StyleSheet(String userCss, boolean dark, Map<String, String> changed, float textScale) {
         this.dark = dark;
+        this.textScale = textScale;
         css = Css.parse("roboj.css", DEFAULTS);
         css.append("styles.css", userCss);
         vars = new HashMap<>(css.light);
@@ -37,6 +39,11 @@ final class StyleSheet {
         vars.putAll(changed);
         css.keyframes.forEach((name, k) -> tracks.put(name, tracks(k)));
         for (Css.Rule r : css.rules) for (Css.Decl d : r.decls()) value(d);
+    }
+
+    /** What is written, with its variables replaced. */
+    String resolved(Css.Decl d) {
+        return Css.resolve(d.value(), vars, d.where(), 0);
     }
 
     private Object value(Css.Decl d) {
@@ -91,20 +98,41 @@ final class StyleSheet {
     Style style(String type, Set<String> classes, Set<String> states, List<Css.Decl> inline) {
         Style base = cache.computeIfAbsent(new Key(type, Set.copyOf(classes), Set.copyOf(states)), k -> {
             Style s = new Style();
-            // First components, then classes, then states: no specificity, no cascade.
-            for (int pass = 0; pass < 4; pass++) {
-                for (Css.Rule r : css.rules) {
-                    int order = (r.cls() != null ? 1 : 0) + (r.state() != null ? 2 : 0);
-                    if (order == pass && r.matches(type, k.classes, k.states)) {
-                        for (Css.Decl d : r.decls()) s.put(d.prop(), value(d));
-                    }
-                }
-            }
+            for (Css.Decl d : written(type, k.classes, k.states)) s.put(d.prop(), value(d));
             return s;
         });
-        if (inline.isEmpty()) return base;
+        if (inline.isEmpty() && textScale == 1) return base;
         Style s = base.copy();
         for (Css.Decl d : inline) s.put(d.prop(), value(d));
+        return scaled(type, s);
+    }
+
+    /** What is written for a component, in order: the last one of each property counts. */
+    List<Css.Decl> written(String type, Set<String> classes, Set<String> states) {
+        List<Css.Decl> out = new ArrayList<>();
+        // First components, then classes, then states: no specificity, no cascade.
+        for (int pass = 0; pass < 4; pass++) {
+            for (Css.Rule r : css.rules) {
+                int order = (r.cls() != null ? 1 : 0) + (r.state() != null ? 2 : 0);
+                if (order == pass && r.matches(type, classes, states)) out.addAll(r.decls());
+            }
+        }
+        return out;
+    }
+
+    /** With an icon above, the names of the sections have no room to grow. The phones do not enlarge theirs either. */
+    private static final Set<String> SAME_TEXT = Set.of("Tab");
+    /** Their height is written for one line of normal text. */
+    private static final Set<String> ONE_LINE = Set.of("Button", "TextField", "Select", "DatePicker", "TimePicker", "Header");
+
+    /** As the person asked the phone to write. What has a fixed height grows as much as its line of text. */
+    private Style scaled(String type, Style s) {
+        if (textScale == 1 || SAME_TEXT.contains(type)) return s;
+        float size = s.num(Prop.FONT_SIZE, 16);
+        s.put(Prop.FONT_SIZE, size * textScale);
+        if (textScale > 1 && ONE_LINE.contains(type) && s.get(Prop.HEIGHT, null) instanceof Style.Size h && !h.percent()) {
+            s.put(Prop.HEIGHT, new Style.Size(h.value() + size * 1.4f * (textScale - 1), false));
+        }
         return s;
     }
 
