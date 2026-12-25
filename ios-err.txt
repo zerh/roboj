@@ -1,84 +1,74 @@
-2026-12-25 00:22:11.900 Shop[10243:34218] LIBRARY FAILED java.lang.AssertionError: [{"stock":{"a":3},"sizes":[{"h":2.5,"w":1}],"kind":"veg","sale":true,"price":4.5,"name":"Café ñ","id":7}]
-2026-12-25 00:22:11.900 Shop[10243:34218] java.lang.AssertionError: [{"stock":{"a":3},"sizes":[{"h":2.5,"w":1}],"kind":"veg","sale":true,"price":4.5,"name":"Café ñ","id":7}]
-2026-12-25 00:22:11.900 Shop[10243:34218] 	at shop.JsonCheck.run(JsonCheck.java:24)
-2026-12-25 00:22:11.900 Shop[10243:34218] 	at shop.Shop.start(Shop.java:12)
-2026-12-25 00:22:11.900 Shop[10243:34218] 	at roboj.ui.UI.start(UI.java:75)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at roboj.ios.RobojView.<init>(RobojView.java:83)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at roboj.ios.Main$SceneDelegate.willConnect(Main.java:35)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at roboj.ios.Main$SceneDelegate.$cb$scene$willConnectToSession$options$(Main.java)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at org.robovm.apple.uikit.UIApplication.main(Native Method)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at org.robovm.apple.uikit.UIApplication.main(UIApplication.java:447)
-2026-12-25 00:22:11.901 Shop[10243:34218] 	at roboj.ios.Main.main(Main.java:44)
-2026-12-25 00:22:12.716 Shop[10243:34218] DATA OK SQLite 3.43.2
-2026-12-25 00:22:17.643 Shop[10243:34218] MEDIA OK audio 3.711354589 of 6.0
-2026-12-25 00:22:21.292 Shop[10243:34218] layers: same before Add product, 0.5922902649225269% (frames 3, pictures 10)
-2026-12-25 00:22:21.294 Shop[10243:34218] walk: tap Add product (frames 3)
-2026-12-25 00:22:29.597 Shop[10243:34218] layers: same before Name, 0.23537916823206623% (frames 26, pictures 15)
-2026-12-25 00:22:29.597 Shop[10243:34218] walk: tap Name (frames 26)
-2026-12-25 00:22:46.961 Shop[10243:34218] layers: same before Back, 0.449411979006569% (frames 29, pictures 20)
-2026-12-25 00:22:46.962 Shop[10243:34218] walk: tap Back (frames 29)
-2026-12-25 00:22:56.837 Shop[10243:34218] layers: same before Orders, 0.5922902649225269% (frames 46, pictures 32)
-2026-12-25 00:22:56.840 Shop[10243:34218] walk: tap Orders (frames 46)
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.0
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.017921975941023
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.017921975941023
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.035623967187735
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.035623967187735
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.053111377339935
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.053111377339935
-2026-12-25 00:23:01.023 Shop[10243:34218] MAP zoom 13.07038944247862
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.07038944247862
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.08746289109115
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.08746289109115
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.10433679364707
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.10433679364707
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.121015542700949
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.121015542700949
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.137503702622135
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.137503702622135
-2026-12-25 00:23:01.024 Shop[10243:34218] MAP zoom 13.15380549949212
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.15380549949212
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.16992516103356
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.16992516103356
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.185866746480805
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.185866746480805
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.201634146461068
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.201634146461068
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.21723108288022
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.21723108288022
-2026-12-25 00:23:01.025 Shop[10243:34218] MAP zoom 13.232661108813005
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.232661108813005
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.247927948742124
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.247927948742124
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.263034817843014
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.263034817843014
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.27798510257244
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.27798510257244
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.292782020264118
-2026-12-25 00:23:01.026 Shop[10243:34218] MAP zoom 13.292782020264118
-2026-12-25 00:23:01.027 Shop[10243:34218] MAP zoom 13.307428789279726
-2026-12-25 00:23:01.027 Shop[10243:34218] MAP zoom 13.307428789279726
-2026-12-25 00:23:01.027 Shop[10243:34218] MAP zoom 13.321928288461953
-2026-12-25 00:23:01.027 Shop[10243:34218] walk: pinch
-2026-12-25 00:23:07.453 Shop[10243:34218] layers: same before Settings, 0.9446474720220408% (frames 50, pictures 50)
-2026-12-25 00:23:07.454 Shop[10243:34218] walk: tap Settings (frames 50)
-2026-12-25 00:23:08.152 Shop[10243:39136] <CATransformLayer: 0x6000002a6000> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.152 Shop[10243:39136] <CATransformLayer: 0x6000002a6000> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.154 Shop[10243:39136] <CATransformLayer: 0x60000029a060> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.155 Shop[10243:39136] <CATransformLayer: 0x60000029a060> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.157 Shop[10243:39136] <CATransformLayer: 0x60000029b0c0> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.157 Shop[10243:39136] <CATransformLayer: 0x60000029b0c0> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.184 Shop[10243:39136] <CATransformLayer: 0x6000002bba00> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.185 Shop[10243:39136] <CATransformLayer: 0x6000002bba00> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.186 Shop[10243:39136] <CATransformLayer: 0x6000002b9720> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.186 Shop[10243:39136] <CATransformLayer: 0x6000002b9720> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.186 Shop[10243:39136] <CATransformLayer: 0x60000028ffa0> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.187 Shop[10243:39136] <CATransformLayer: 0x60000028ffa0> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
-2026-12-25 00:23:08.520 Shop[10243:36125] <CATransformLayer: 0x6000002c20a0> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.520 Shop[10243:36125] <CATransformLayer: 0x6000002bd900> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:08.520 Shop[10243:36125] <CATransformLayer: 0x6000002c2120> - changing property cornerCurve in transform-only layer, will have no effect
-2026-12-25 00:23:12.841 Shop[10243:34218] walk: theme true true
-2026-12-25 00:23:12.950 Shop[10243:34218] walk: language es-US 9 de marzo de 2026, RD$1,234.50
-2026-12-25 00:23:13.786 Shop[10243:34218] MEDIA OK video 4.878386254 of 6.0
-2026-12-25 00:23:19.995 Shop[10243:34218] layers: same before Products, 0.5051971264956681% (frames 58, pictures 77)
-2026-12-25 00:23:19.996 Shop[10243:34218] walk: tap Products, 2 (frames 58)
+2026-12-25 01:28:36.597 Shop[14955:45768] LIBRARY OK Item[id=7, name=Café ñ, price=4.5, sale=true, kind=VEGETABLE, sizes=[Size[w=1, h=2.5]], stock={a=3}, missing=null]
+2026-12-25 01:28:37.386 Shop[14955:45768] DATA OK SQLite 3.43.2
+2026-12-25 01:28:43.294 Shop[14955:45768] MEDIA OK audio 4.68979095 of 6.0
+2026-12-25 01:28:45.858 Shop[14955:45768] layers: same before Add product, 0.5922902649225269% (frames 3, pictures 10)
+2026-12-25 01:28:45.859 Shop[14955:45768] walk: tap Add product (frames 3)
+2026-12-25 01:28:54.239 Shop[14955:45768] layers: same before Name, 0.23537916823206623% (frames 19, pictures 15)
+2026-12-25 01:28:54.239 Shop[14955:45768] walk: tap Name (frames 19)
+2026-12-25 01:29:11.851 Shop[14955:45768] layers: same before Back, 0.449411979006569% (frames 27, pictures 25)
+2026-12-25 01:29:11.852 Shop[14955:45768] walk: tap Back (frames 27)
+2026-12-25 01:29:21.548 Shop[14955:45768] layers: same before Orders, 0.5922902649225269% (frames 39, pictures 37)
+2026-12-25 01:29:21.549 Shop[14955:45768] walk: tap Orders (frames 39)
+2026-12-25 01:29:25.678 Shop[14955:45768] MAP zoom 13.0
+2026-12-25 01:29:25.678 Shop[14955:45768] MAP zoom 13.017921975941023
+2026-12-25 01:29:25.678 Shop[14955:45768] MAP zoom 13.017921975941023
+2026-12-25 01:29:25.678 Shop[14955:45768] MAP zoom 13.035623967187735
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.035623967187735
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.053111377339935
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.053111377339935
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.07038944247862
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.07038944247862
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.08746289109115
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.08746289109115
+2026-12-25 01:29:25.679 Shop[14955:45768] MAP zoom 13.10433679364707
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.10433679364707
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.121015542700949
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.121015542700949
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.137503702622135
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.137503702622135
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.15380549949212
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.15380549949212
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.16992516103356
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.16992516103356
+2026-12-25 01:29:25.680 Shop[14955:45768] MAP zoom 13.185866746480805
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.185866746480805
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.201634146461068
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.201634146461068
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.21723108288022
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.21723108288022
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.232661108813005
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.232661108813005
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.247927948742124
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.247927948742124
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.263034817843014
+2026-12-25 01:29:25.681 Shop[14955:45768] MAP zoom 13.263034817843014
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.27798510257244
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.27798510257244
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.292782020264118
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.292782020264118
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.307428789279726
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.307428789279726
+2026-12-25 01:29:25.682 Shop[14955:45768] MAP zoom 13.321928288461953
+2026-12-25 01:29:25.682 Shop[14955:45768] walk: pinch
+2026-12-25 01:29:32.069 Shop[14955:45768] layers: same before Settings, 0.9446474720220408% (frames 44, pictures 55)
+2026-12-25 01:29:32.070 Shop[14955:45768] walk: tap Settings (frames 44)
+2026-12-25 01:29:32.687 Shop[14955:46769] <CATransformLayer: 0x6000002824c0> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.688 Shop[14955:46769] <CATransformLayer: 0x6000002824c0> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.721 Shop[14955:46769] <CATransformLayer: 0x60000024e8c0> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.751 Shop[14955:46769] <CATransformLayer: 0x60000024e8c0> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.757 Shop[14955:46769] <CATransformLayer: 0x60000024f900> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.758 Shop[14955:46769] <CATransformLayer: 0x60000024f900> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.798 Shop[14955:46769] <CATransformLayer: 0x60000028ff40> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.799 Shop[14955:46769] <CATransformLayer: 0x60000028ff40> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.801 Shop[14955:46769] <CATransformLayer: 0x6000002c1a60> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.802 Shop[14955:46769] <CATransformLayer: 0x6000002c1a60> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.805 Shop[14955:46769] <CATransformLayer: 0x6000002bf3c0> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.805 Shop[14955:46769] <CATransformLayer: 0x6000002bf3c0> - changing property allowsEdgeAntialiasing in transform-only layer, will have no effect
+2026-12-25 01:29:32.865 Shop[14955:46769] <CATransformLayer: 0x6000002ad9e0> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.868 Shop[14955:46769] <CATransformLayer: 0x6000002adf00> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:32.870 Shop[14955:46769] <CATransformLayer: 0x6000002c8060> - changing property cornerCurve in transform-only layer, will have no effect
+2026-12-25 01:29:37.602 Shop[14955:45768] walk: theme true true
+2026-12-25 01:29:37.725 Shop[14955:45768] walk: language es-US 9 de marzo de 2026, RD$1,234.50
+2026-12-25 01:29:37.914 Shop[14955:45768] MEDIA OK video 4.585159063 of 6.0
+2026-12-25 01:29:44.672 Shop[14955:45768] layers: same before Products, 0.5051971264956681% (frames 53, pictures 90)
+2026-12-25 01:29:44.675 Shop[14955:45768] walk: tap Products, 2 (frames 53)
