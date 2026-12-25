@@ -25,6 +25,8 @@ adb logcat -d > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt && exit 1
 grep "DATA " shots/logcat.txt
 grep -q "DATA OK" shots/logcat.txt
+grep "LIBRARY " shots/logcat.txt
+grep -q "LIBRARY OK" shots/logcat.txt
 grep "MEDIA" shots/logcat.txt || true
 grep -q "MEDIA OK audio" shots/logcat.txt
 grep -q "MEDIA OK video" shots/logcat.txt

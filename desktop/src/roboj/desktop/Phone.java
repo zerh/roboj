@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -27,6 +28,7 @@ import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import roboj.jvm.SqliteLibrary;
+import roboj.lower.AppCode;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Window;
 import roboj.platform.Key;
@@ -139,7 +141,8 @@ final class Phone extends JComponent implements Window {
         long begin = System.nanoTime();
         try {
             Path classes = project.compile();
-            if (!SqliteLibrary.ready() && (PhoneBuild.uses(classes, "roboj/data/Database") || PhoneBuild.uses(classes, "roboj/map/MbTiles"))) {
+            AppCode code = project.code(classes);
+            if (!SqliteLibrary.ready() && !Collections.disjoint(PhoneBuild.uses(code), List.of("roboj/data/Database", "roboj/map/MbTiles"))) {
                 download(keepState);
                 return;
             }
@@ -161,7 +164,7 @@ final class Phone extends JComponent implements Window {
             next.restore(screens);
             error = null;
             long millis = (System.nanoTime() - begin) / 1_000_000;
-            Set<String> warnings = PhoneBuild.warnings(classes);
+            Set<String> warnings = PhoneBuild.warnings(code);
             for (String w : warnings) System.out.println("Warning: " + w);
             status.accept("Ready in " + millis + " ms" + (warnings.isEmpty() ? "" : " · " + warnings.size() + " phone warning(s): see the console"));
         } catch (Project.CompileError e) {

@@ -19,6 +19,7 @@ import roboj.data.DataTests;
 import roboj.data.Storage;
 import roboj.desktop.LayerTests;
 import roboj.anim.Physics;
+import roboj.lower.AppCode;
 import roboj.lower.PhoneBuild;
 import roboj.platform.Key;
 import roboj.signal.Effect;
@@ -440,6 +441,7 @@ public final class AllTests {
         MapTests.all((name, body) -> test(name, body::run));
         LookTests.all((name, body) -> test(name, body::run));
         GestureTests.all((name, body) -> test(name, body::run));
+        roboj.cli.LibraryTests.all((name, body) -> test(name, body::run));
         LanguageTests.all((name, body) -> test(name, body::run));
         SwipeTests.all((name, body) -> test(name, body::run));
         MediaTests.all((name, body) -> test(name, body::run));
@@ -783,7 +785,7 @@ public final class AllTests {
             Path dir = Files.createTempDirectory("roboj"), src = dir.resolve("P.java");
             Files.writeString(src, "class P { void f() { roboj.device.Camera.takePhoto(p -> {}); roboj.device.Share.text(\"x\"); } }");
             ToolProvider.getSystemJavaCompiler().run(null, null, null, "-cp", "build/classes", "-d", dir.resolve("out").toString(), src.toString());
-            eq(roboj.lower.Permission.usedBy(dir.resolve("out")).toString(), "[CAMERA]");
+            eq(roboj.lower.Permission.usedBy(new AppCode(dir.resolve("out"))).toString(), "[CAMERA]");
         });
 
         if (Runtime.version().feature() >= 25) test("converted Java 25 behaves the same", AllTests::java25);
@@ -792,7 +794,7 @@ public final class AllTests {
             Path src = dir.resolve("Bad.java");
             Files.writeString(src, "class Bad { void f() { Thread.ofVirtual(); \"a\".isBlank(); java.util.List.of(1).getFirst(); } }");
             ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", dir.resolve("out").toString(), src.toString());
-            var w = PhoneBuild.warnings(dir.resolve("out"));
+            var w = PhoneBuild.warnings(new AppCode(dir.resolve("out")));
             eq(w.size(), 1);
             eq(w.iterator().next(), "Bad.java:1  Thread.ofVirtual() is not available on phones. Use Tasks.run(...).");
         });
@@ -816,7 +818,7 @@ public final class AllTests {
     private static void java25() throws Exception {
         Path dir = Files.createTempDirectory("roboj"), classes = dir.resolve("out"), jar = dir.resolve("app.jar");
         eq(ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "25", "-encoding", "UTF-8", "-d", classes.toString(), "tests/java25/Java25.java"), 0);
-        PhoneBuild.jar(classes, jar);
+        PhoneBuild.jar(new AppCode(classes), jar);
         String before = output(classes.toUri().toURL()), after = output(jar.toUri().toURL());
         eq(before.lines().count() > 30, true);
         eq(after, before);

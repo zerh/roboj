@@ -2,6 +2,18 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.10.0] - 2026-12-24
+
+### Added
+
+- Libraries. The `.jar` files of `lib/` are part of the app: in the simulator, in `roboj test` and on both phones, converted like your own code.
+- `roboj add com.google.code.gson:gson` downloads one from Maven Central to `lib/`, with the libraries that it needs. Of each one it keeps the newest version that is asked for, and says who asked.
+- `roboj check` tells what a library uses that phones do not have, if your app can get to it.
+
+### Changed
+
+- If a project already had other `.jar` files in `lib/`, now they go inside the app. Take out the ones that you do not use.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

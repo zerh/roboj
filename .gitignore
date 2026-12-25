@@ -4,3 +4,4 @@ roboj.jar
 examples/*/build/
 examples/*/android/
 examples/*/ios/
+examples/*/lib/

@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-person-leaves-the-app">When the person leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Guide"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#images">Images</a><a href="#drawing">Drawing</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-person-leaves-the-app">When the person leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -193,7 +193,7 @@ roboj dev</code></pre></div>
   src/                 your Java code
   test/                your tests
   res/                 styles.css, images, icon.png
-  lib/roboj.jar        RoboJ, so the project needs nothing installed
+  lib/                 your libraries, and roboj.jar so the project needs nothing installed
   android/  ios/       generated the first time you build for each phone</code></pre></div>
 <p><code>roboj.properties</code> describes the app. You need these four lines to start:</p>
 <div class="block"><pre tabindex="0"><code>name=Groceries
@@ -1257,8 +1257,8 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
     <span class="kw">protected</span> <span class="kw">void</span> onUnmount() { watch.stop(); }
 }</code></pre></div>
 <h3 id="maps-geojson">GeoJSON</h3>
-<p>GeoJSON is the usual format for routes, neighborhoods and lists of places. RoboJ understands it, but it does not read JSON by itself: you pass the function that turns the text into a <code>Map</code>.</p>
-<div class="block"><pre tabindex="0"><code>for (<span class="type">GeoJson</span>.<span class="type">Feature</span> f : <span class="type">GeoJson</span>.read(text, json -&gt; parseJson(json))) {
+<p>GeoJSON is the usual format for routes, neighborhoods and lists of places. RoboJ understands it, but it does not read JSON by itself: you pass the function that turns the text into a <code>Map</code>, such as the one of <a href="#network">Gson</a>.</p>
+<div class="block"><pre tabindex="0"><code>for (<span class="type">GeoJson</span>.<span class="type">Feature</span> f : <span class="type">GeoJson</span>.read(text, json -&gt; <span class="kw">new</span> <span class="type">Gson</span>().fromJson(json, <span class="type">Map</span>.<span class="kw">class</span>))) {
     for (<span class="type">Shape</span> s : f.shapes()) map.add(s.onTap(() -&gt; toast(f.text(<span class="str">"name"</span>))));
     for (<span class="type">Position</span> p : f.points()) map.marker(p, <span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">PIN</span>));
 }</code></pre></div>
@@ -1645,7 +1645,26 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </tbody>
 </table>
 <p>They are the versions each system started with, according to <a href="https://developer.android.com/reference/android/database/sqlite/package-summary">Google</a> and, as Apple does not publish them, to the lists of <a href="https://github.com/groue/GRDB.swift/wiki/SQLite-versions">GRDB</a> and <a href="https://github.com/yapstudios/YapDatabase/wiki/SQLite-version-%28bundled-with-OS%29">YapDatabase</a>. Some Android manufacturers use a different one. To know for sure: <code>db.first(String.class, "SELECT sqlite_version()")</code>.</p>
-<p>Your computer has a newer one, so the simulator accepts things that an old phone does not. If you use something from this list, try it on the oldest phone you want to support.</p></section><section id="network"><h2>Network</h2><p><code>Http</code> makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.</p>
+<p>Your computer has a newer one, so the simulator accepts things that an old phone does not. If you use something from this list, try it on the oldest phone you want to support.</p></section><section id="libraries"><h2>Libraries</h2><p>What is in the <code>lib/</code> folder is part of your app: in the simulator, in the tests and on both phones. There is nothing else to configure.</p>
+<p><code>roboj add</code> downloads a library there from Maven Central, where almost every Java library is:</p>
+<div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
+<div class="block"><pre tabindex="0"><code>Added to lib/:
+  gson-2.11.0.jar                              298 KB
+  error_prone_annotations-2.27.0.jar            19 KB   needed by gson
+317 KB in total. To remove a library, delete its file.</code></pre></div>
+<ul>
+<li><strong>It brings what the library needs</strong>, and what that needs. If two of them want different versions of a third one, the newest stays, because an app has room for only one.</li>
+<li><strong>It takes the latest version.</strong> To choose another one, write it at the end: <code>com.google.code.gson:gson:2.11.0</code>. The same line, with a newer version, updates it.</li>
+<li><strong>It only downloads when you ask.</strong> Building does not need internet for this, and whoever gets your project with its <code>lib/</code> folder has everything.</li>
+<li><strong>A <code>.jar</code> that is not in Maven Central</strong>, such as one of your company, is copied to <code>lib/</code> by hand.</li>
+</ul>
+<p>RoboJ converts libraries like your own code, so they can be made with a recent Java. Not all of them are for phones, though:</p>
+<ul>
+<li>Those for servers, databases with JDBC, or windows with Swing do not work.</li>
+<li><code>roboj check</code> tells you if your app gets to a part that uses something phones do not have. It is a tip and not an error, because libraries usually know how to live without it.</li>
+<li>On iPhone only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.</li>
+<li>Everything adds to the size of the app, so look at the total before you keep one.</li>
+</ul></section><section id="network"><h2>Network</h2><p><code>Http</code> makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
     error -&gt; toast(<span class="str">"No connection"</span>));
@@ -1654,9 +1673,31 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
     body -&gt; toast(<span class="str">"Sent"</span>),
     error -&gt; toast(<span class="str">"Could not send it"</span>));</code></pre></div>
 <p>An answer from the server of 400 or more also counts as an error.</p>
-<p>RoboJ does not have a JSON reader yet, and <a href="#project-status">libraries cannot be added</a> yet either. For now, the comfortable option is a server that answers with one item per line, which you read with <code>split</code>.</p>
 <p>If you need other methods or headers, use Java's <code>HttpURLConnection</code> inside <code>Tasks.run</code>. The newer <code>HttpClient</code> does not exist on phones.</p>
-<p>Use <code>https</code>. Both systems block <code>http</code> addresses unless you configure an exception.</p></section><section id="background-work"><h2>Background work</h2><p>The interface runs on one thread. If you do something slow there, such as reading a big file, the app freezes until it finishes. <code>Tasks.run</code> takes it to another thread and brings back the result:</p>
+<p>Use <code>https</code>. Both systems block <code>http</code> addresses unless you configure an exception.</p>
+<h3 id="network-json">JSON</h3>
+<p>RoboJ does not bring a JSON reader. <a href="#libraries">Add</a> the one you like, such as Gson:</p>
+<div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
+<p>A record with the same names as the JSON is enough:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">CatalogScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">record</span> <span class="type">Offer</span>(<span class="kw">int</span> id, <span class="type">String</span> name, double price) {}
+
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">final</span> <span class="type">Gson</span> <span class="type">GSON</span> = <span class="kw">new</span> <span class="type">Gson</span>();
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Offer</span>&gt; offers = listSignal();
+
+    <span class="type">CatalogScreen</span>() {
+        title(<span class="str">"Offers"</span>);
+        add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(offers, <span class="type">Offer</span>::id, o -&gt; <span class="kw">new</span> <span class="type">Text</span>(o.name())).grow());
+        <span class="type">Http</span>.get(<span class="str">"https://api.example.com/offers"</span>,
+            body -&gt; offers.set(<span class="type">List</span>.of(<span class="type">GSON</span>.fromJson(body, <span class="type">Offer</span>[].<span class="kw">class</span>))),
+            error -&gt; toast(<span class="str">"No connection"</span>));
+    }
+
+    <span class="kw">void</span> send(<span class="type">Offer</span> offer) {
+        <span class="type">Http</span>.post(<span class="str">"https://api.example.com/offers"</span>, <span class="type">GSON</span>.toJson(offer), body -&gt; toast(<span class="str">"Sent"</span>), error -&gt; toast(error.getMessage()));
+    }
+}</code></pre></div>
+<p>What the JSON does not have is left as <code>null</code>, or as <code>0</code>. On phones Gson fills the record without going through its constructor, so do not count on what you check there. Dates travel as text: keep them as <code>String</code> and read them with <code>LocalDate.parse</code>.</p></section><section id="background-work"><h2>Background work</h2><p>The interface runs on one thread. If you do something slow there, such as reading a big file, the app freezes until it finishes. <code>Tasks.run</code> takes it to another thread and brings back the result:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Tasks</span>.run(
     () -&gt; summarize(bigFile),              <span class="note">// on another thread</span>
     summary -&gt; result.set(summary),        <span class="note">// back on the UI thread</span>
@@ -1873,6 +1914,10 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 <td>Runs the tests</td>
 </tr>
 <tr>
+<td><code>roboj add group:name</code></td>
+<td>Downloads <a href="#libraries">a library</a> to <code>lib/</code></td>
+</tr>
+<tr>
 <td><code>roboj run android</code></td>
 <td>Installs the app on a phone or emulator</td>
 </tr>
@@ -1963,7 +2008,7 @@ long id = db.insert(<span class="str">"INSERT INTO product (name, stock) VALUES 
 </table>
 <p>In each frame, RoboJ reads the touches, updates what changed, calculates the layout if needed, and draws. When nothing moves, it draws nothing.</p>
 <p>What moves does not need to be drawn again either. Android already draws with the GPU. On iOS, RoboJ separates each frame into layers: the rows of a list, a screen that slides in, a dialog, or whatever has a <code>transform</code>. Core Graphics draws each one once, and the GPU moves it. To know what changed, RoboJ compares what each layer draws with the previous frame, so you have nothing to configure.</p></section><section id="project-status"><h2>Project status</h2><p>RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the <a href="https://github.com/zerh/roboj/tree/screenshots">screenshots branch</a>. It still needs testing on many real phones, and the camera, location, notifications and sockets especially.</p>
-<p>Not there yet: adding libraries to an app, JSON, WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.</p></section></article>
+<p>Not there yet: WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.</p></section></article>
 </main>
 <footer><div class="wrap">MIT license. Not affiliated with RoboVM, MobiVM, Vaadin, Google or Apple.</div></footer>
 <script src="../assets/site.js" defer></script>

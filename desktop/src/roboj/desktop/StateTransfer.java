@@ -79,6 +79,7 @@ final class StateTransfer {
         Class<?> type = v.getClass();
         if (type.getClassLoader() == null || type.getClassLoader() == StateTransfer.class.getClassLoader()) return v;
         Class<?> fresh = Class.forName(type.getName(), true, loader);
+        if (fresh == type) return v; // From a library.
         if (v instanceof Enum<?> e) {
             for (Object constant : fresh.getEnumConstants()) if (((Enum<?>) constant).name().equals(e.name())) return constant;
         }

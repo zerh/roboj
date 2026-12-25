@@ -106,7 +106,7 @@ my-app/
   src/                 tu código Java
   test/                tus pruebas
   res/                 styles.css, imágenes, icon.png
-  lib/roboj.jar        RoboJ, para que el proyecto no necesite nada instalado
+  lib/                 tus librerías, y roboj.jar para que el proyecto no necesite nada instalado
   android/  ios/       se generan la primera vez que compilas para cada teléfono
 ```
 
@@ -767,7 +767,7 @@ Si tus tiles vienen de otro lugar, implementa `TileSource`. Es un solo método q
 
 ### GeoJSON
 
-GeoJSON es el formato habitual para rutas, barrios y listas de lugares. RoboJ lo entiende, pero no lee JSON por su cuenta: le pasas la función que convierte el texto en un `Map`.
+GeoJSON es el formato habitual para rutas, barrios y listas de lugares. RoboJ lo entiende, pero no lee JSON por su cuenta: le pasas la función que convierte el texto en un `Map`, como la de [Gson](#red).
 
 ```=
 ```
@@ -971,6 +971,30 @@ Son las versiones con las que empezó cada sistema, según [Google](https://deve
 
 Tu computadora tiene una más nueva, así que el simulador acepta cosas que un teléfono viejo no. Si usas algo de esta lista, pruébalo en el teléfono más antiguo que quieras soportar.
 
+## Librerías
+
+Lo que está en la carpeta `lib/` es parte de tu app: en el simulador, en las pruebas y en los dos teléfonos. No hay nada más que configurar.
+
+`roboj add` descarga ahí una librería desde Maven Central, donde están casi todas las de Java:
+
+```=
+```
+
+```=
+```
+
+- **Trae lo que la librería necesita**, y lo que eso necesita. Si dos piden versiones distintas de una tercera, se queda la más nueva, porque en una app solo cabe una.
+- **Toma la última versión.** Para elegir otra, escríbela al final: `com.google.code.gson:gson:2.11.0`. La misma línea, con una versión más nueva, la actualiza.
+- **Solo descarga cuando se lo pides.** Para esto, compilar no necesita internet, y quien reciba tu proyecto con su carpeta `lib/` lo tiene todo.
+- **Un `.jar` que no está en Maven Central**, como uno de tu empresa, se copia a mano en `lib/`.
+
+RoboJ convierte las librerías igual que tu código, así que pueden estar hechas con un Java reciente. Pero no todas son para teléfonos:
+
+- No funcionan las de servidores, las de bases de datos con JDBC ni las de ventanas con Swing.
+- `roboj check` te dice si tu app llega a una parte que usa algo que los teléfonos no tienen. Es un consejo y no un error, porque las librerías suelen saber vivir sin eso.
+- En iPhone solo van dentro de la app las clases que tu código menciona, directamente o a través de otras. Una librería que busca clases por su nombre podría no encontrarlas.
+- Todo suma al tamaño de la app, así que mira el total antes de quedarte con una.
+
 ## Red
 
 `Http` hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.
@@ -980,11 +1004,23 @@ Tu computadora tiene una más nueva, así que el simulador acepta cosas que un t
 
 Una respuesta del servidor de 400 o más también cuenta como error.
 
-RoboJ todavía no trae un lector de JSON, y [tampoco se pueden agregar librerías](#estado-del-proyecto) todavía. Por ahora, lo cómodo es un servidor que responda con un elemento por línea, y leerlo con `split`.
-
 Si necesitas otros métodos o encabezados, usa `HttpURLConnection` de Java dentro de `Tasks.run`. El `HttpClient` más nuevo no existe en los teléfonos.
 
 Usa `https`. Los dos sistemas bloquean las direcciones `http`, salvo que configures una excepción.
+
+### JSON
+
+RoboJ no trae un lector de JSON. [Agrega](#librerias) el que te guste, como Gson:
+
+```=
+```
+
+Basta con un record que tenga los mismos nombres que el JSON:
+
+```=
+```
+
+Lo que el JSON no trae queda en `null`, o en `0`. En los teléfonos, Gson llena el record sin pasar por su constructor, así que no cuentes con lo que compruebes ahí. Las fechas viajan como texto: guárdalas como `String` y léelas con `LocalDate.parse`.
 
 ## Trabajo en segundo plano
 
@@ -1137,6 +1173,7 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 | `roboj dev` | Abre el simulador |
 | `roboj check` | Busca errores y cosas que los teléfonos no tienen |
 | `roboj test` | Corre las pruebas |
+| `roboj add grupo:nombre` | Descarga [una librería](#librerias) en `lib/` |
 | `roboj run android` | Instala la app en un teléfono o emulador |
 | `roboj run ios` | La abre en el simulador de iPhone |
 | `roboj prepare android` | Solo genera el proyecto, sin compilar. También `ios` |
@@ -1178,4 +1215,4 @@ Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU
 
 RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.
 
-Aún no hay: librerías externas en una app, JSON, WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.
+Aún no hay: WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.

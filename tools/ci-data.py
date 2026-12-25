@@ -1,9 +1,11 @@
-"""Makes the example check files, databases and maps when it opens on a phone. Usage: python3 tools/ci-data.py <project>"""
-import math, pathlib, shutil, sqlite3, struct, sys, zlib
+"""Makes the example check files, databases, maps and a library when it opens on a phone. Usage: python3 tools/ci-data.py <project>"""
+import math, pathlib, shutil, sqlite3, struct, subprocess, sys, zlib
 
 project = pathlib.Path(sys.argv[1])
 src = project / 'src/shop'
-shutil.copy(pathlib.Path(__file__).parent / 'ci/DataCheck.java', src)
+for name in ('DataCheck.java', 'JsonCheck.java'):
+    shutil.copy(pathlib.Path(__file__).parent / 'ci' / name, src)
+subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', project], check=True)
 
 
 def change(path, old, new):
@@ -12,7 +14,7 @@ def change(path, old, new):
     path.write_text(text.replace(old, new))
 
 
-change(src / 'Shop.java', 'return new MainLayout();', 'DataCheck.run();\n        return new MainLayout();')
+change(src / 'Shop.java', 'return new MainLayout();', 'JsonCheck.run();\n        DataCheck.run();\n        return new MainLayout();')
 
 
 def png(r, g, b):

@@ -1,5 +1,6 @@
 package roboj.desktop;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
@@ -21,8 +22,9 @@ import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.ToolProvider;
+import roboj.lower.AppCode;
 
-/** An app on disk: {@code roboj.properties}, {@code src/} and {@code res/}. */
+/** An app on disk: {@code roboj.properties}, {@code src/}, {@code res/} and {@code lib/}. */
 public final class Project {
     /** Compile errors, ready to show. */
     @SuppressWarnings("serial")
@@ -64,6 +66,23 @@ public final class Project {
         return dir.resolve("res");
     }
 
+    /** The .jar files of {@code lib/}, except RoboJ itself. */
+    public List<Path> libraries() throws IOException {
+        return files(dir.resolve("lib"), ".jar").stream().filter(p -> !p.getFileName().toString().equals("roboj.jar")).toList();
+    }
+
+    /** What was compiled, with the libraries it needs. */
+    public AppCode code(Path classes) throws IOException {
+        return new AppCode(classes, libraries());
+    }
+
+    private String classpath(Path... more) throws IOException {
+        List<String> all = new ArrayList<>(List.of(frameworkPath()));
+        for (Path p : more) all.add(p.toString());
+        for (Path p : libraries()) all.add(p.toString());
+        return String.join(File.pathSeparator, all);
+    }
+
     public String css() throws IOException {
         Path css = resources().resolve("styles.css");
         return Files.exists(css) ? Files.readString(css) : "";
@@ -79,7 +98,7 @@ public final class Project {
     /** Date of each file, to detect changes. */
     TreeMap<Path, Long> snapshot() {
         TreeMap<Path, Long> out = new TreeMap<>();
-        for (Path root : List.of(sources(), resources())) {
+        for (Path root : List.of(sources(), resources(), dir.resolve("lib"))) {
             try {
                 for (Path p : files(root, "")) out.put(p, Files.getLastModifiedTime(p).toMillis());
             } catch (IOException | UncheckedIOException e) {
@@ -93,14 +112,14 @@ public final class Project {
     public Path compileTests(Path classes) throws IOException, CompileError {
         Path out = dir.resolve("build/test-classes");
         delete(out);
-        compile(dir.resolve("test"), out, frameworkPath() + java.io.File.pathSeparator + classes);
+        compile(dir.resolve("test"), out, classpath(classes));
         return out;
     }
 
     /** Compiles into a new folder and returns it. */
     public Path compile() throws IOException, CompileError {
         Path build = dir.resolve("build"), out = build.resolve("classes-" + System.currentTimeMillis());
-        compile(sources(), out, frameworkPath());
+        compile(sources(), out, classpath());
         // Only the previous build is kept, because it may still be in use.
         try (Stream<Path> all = Files.list(build)) {
             List<Path> old = all.filter(p -> p.getFileName().toString().startsWith("classes-") && !p.equals(out))
@@ -144,11 +163,25 @@ public final class Project {
         }
     }
 
+    private ClassLoader shared;
+    private String sharedFrom;
+
+    /** The app's classes are new each time. The libraries stay, and with them the objects that they had made. */
     ClassLoader load(Path classes) throws IOException {
+        StringBuilder now = new StringBuilder();
+        List<URL> jars = new ArrayList<>();
+        for (Path p : libraries()) {
+            now.append(p).append(' ').append(Files.getLastModifiedTime(p)).append('\n');
+            jars.add(p.toUri().toURL());
+        }
+        if (!now.toString().equals(sharedFrom)) {
+            shared = jars.isEmpty() ? Project.class.getClassLoader() : new URLClassLoader(jars.toArray(URL[]::new), Project.class.getClassLoader());
+            sharedFrom = now.toString();
+        }
         List<URL> urls = new ArrayList<>();
         urls.add(classes.toUri().toURL());
         if (Files.exists(resources())) urls.add(resources().toUri().toURL());
-        return new URLClassLoader(urls.toArray(URL[]::new), Project.class.getClassLoader());
+        return new URLClassLoader(urls.toArray(URL[]::new), shared);
     }
 
     public static void delete(Path root) {

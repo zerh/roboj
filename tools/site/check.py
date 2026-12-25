@@ -5,6 +5,7 @@ HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 WORK = ROOT / 'build/guide'
 IMPORTS = '''import static roboj.signal.Signal.*;
+import com.google.gson.Gson;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -40,7 +41,7 @@ abstract class Context extends Screen {
     Computed<List<Product>> found;
     Signal<Integer> volume = signal(0), from = signal(0), to = signal(0); void search() {}
     byte[] data; void archive(String m) {} void cancelOrder() {}
-    void like() {} MapView map; Map<?, ?> parseJson(String s) { return Map.of(); }
+    void like() {} MapView map;
     String bigFile, text, address;
     void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
     List<Product> parse(String s) { return List.of(); } String summarize(String s) { return s; }
@@ -79,6 +80,9 @@ for m in re.finditer(r'^```java\n(.*?)^```$', guide, re.S | re.M):
         context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
         context = re.sub(rf' class {name} extends Screen {{}}', '', context)
     (d / 'All.java').write_text(f'package line{line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
+# The guide shows Gson, and these are the shapes that it uses.
+(WORK / 'src/com/google/gson').mkdir(parents=True)
+(WORK / 'src/com/google/gson/Gson.java').write_text('package com.google.gson; public class Gson { public <T> T fromJson(String s, Class<T> t) { return null; } public String toJson(Object o) { return null; } }')
 # The complete screens of the guide and of the examples page.
 for f in sorted((HERE / 'samples').glob('*/*.java')):
     count += 1

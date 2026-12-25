@@ -1,13 +1,9 @@
 package roboj.lower;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
-import org.objectweb.asm.ClassReader;
 
 /**
  * Permissions an app needs. They are not declared: they are deduced from the services its code
@@ -19,9 +15,6 @@ public enum Permission {
     NOTIFICATIONS("notifications", "roboj/device/Notifications", List.of("POST_NOTIFICATIONS"), null, null),
     /** Sound that goes on outside of the app. iOS does not ask, but it has to be in Info.plist. */
     PLAYBACK("playback", "roboj/device/NowPlaying", List.of("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK"), null, null);
-
-    /** Tag of a class name in the constant pool of a .class file. */
-    private static final int CLASS_CONSTANT = 7;
 
     /** Name in roboj.properties. */
     public final String key;
@@ -43,24 +36,10 @@ public enum Permission {
         return app + " needs it to " + purpose + ".";
     }
 
-    public static Set<Permission> usedBy(Path classes) throws IOException {
+    public static Set<Permission> usedBy(AppCode app) throws IOException {
         Set<Permission> out = EnumSet.noneOf(Permission.class);
-        try (Stream<Path> files = Files.walk(classes)) {
-            for (Path p : files.filter(f -> f.toString().endsWith(".class")).toList()) {
-                byte[] code = Files.readAllBytes(p);
-                for (Permission x : values()) if (mentions(code, x.service)) out.add(x);
-            }
-        }
+        Set<String> types = PhoneBuild.uses(app);
+        for (Permission x : values()) if (types.contains(x.service)) out.add(x);
         return out;
-    }
-
-    static boolean mentions(byte[] classFile, String type) {
-        ClassReader r = new ClassReader(classFile);
-        char[] buffer = new char[r.getMaxStringLength()];
-        for (int i = 1; i < r.getItemCount(); i++) {
-            int at = r.getItem(i);
-            if (at != 0 && r.readByte(at - 1) == CLASS_CONSTANT && type.equals(r.readUTF8(at, buffer))) return true;
-        }
-        return false;
     }
 }

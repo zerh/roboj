@@ -60,6 +60,7 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 - **Phone services in one line.** Camera, gallery, notifications, location, sharing and more.
 - **Data without ceremony.** Signals that save themselves, files, and the SQLite of each phone with your own SQL.
 - **Maps.** Tiles from any provider or from a file inside the app, markers that are ordinary components, routes, areas and GeoJSON.
+- **Your libraries.** `roboj add com.google.code.gson:gson` downloads one with what it needs, and it works in the simulator and on both phones.
 - **Several languages.** The app follows the phone, or the language that each person chooses, and changes at once.
 - **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
 - **Tests without a phone.** `roboj test` runs your app against a phone in memory.

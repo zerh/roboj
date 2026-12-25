@@ -147,7 +147,7 @@ final class MediaTests {
                 Path dir = Files.createTempDirectory("roboj");
                 Files.writeString(dir.resolve("A.java"), "class A { void x() { roboj.device.Audio.open(\"a.mp3\")" + (uses ? ".background(new roboj.device.NowPlaying(\"a\", \"b\"))" : "") + ".play(); } }");
                 ToolProvider.getSystemJavaCompiler().run(null, null, null, "-proc:none", "-cp", System.getProperty("java.class.path"), "-d", dir.toString(), dir.resolve("A.java").toString());
-                check(Permission.usedBy(dir).equals(uses ? Set.of(Permission.PLAYBACK) : Set.of()), Permission.usedBy(dir));
+                check(Permission.usedBy(new roboj.lower.AppCode(dir)).equals(uses ? Set.of(Permission.PLAYBACK) : Set.of()), Permission.usedBy(new roboj.lower.AppCode(dir)));
             }
         });
     }

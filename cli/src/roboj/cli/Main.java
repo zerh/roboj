@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import roboj.desktop.Project;
 import roboj.desktop.Simulator;
+import roboj.lower.AppCode;
 import roboj.lower.Permission;
 import roboj.lower.PhoneBuild;
 
@@ -46,6 +47,7 @@ public final class Main {
               roboj dev [folder]              open the simulator and reload on save
               roboj check [folder]            find errors and APIs that phones do not have
               roboj test [folder]             run the tests in test/
+              roboj add <library> [folder]    download a library from Maven Central to lib/
               roboj run android [folder]      install the app on a phone or emulator
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
               roboj prepare android|ios       only generate the project, without building it
@@ -71,6 +73,7 @@ public final class Main {
             case "create" -> create(args);
             case "check" -> check(project(args, 1));
             case "test" -> test(project(args, 1));
+            case "add" -> add(args);
             case "prepare", "run" -> {
                 String platform = args.length > 1 ? args[1] : "";
                 if (!platform.equals("android") && !platform.equals("ios")) throw new Stop("Tell me the platform: roboj " + command + " android, or roboj " + command + " ios");
@@ -91,15 +94,16 @@ public final class Main {
 
     // ---- check ----
 
-    private static Path check(Project project) throws IOException, Project.CompileError {
-        Path classes = project.compile();
-        Set<String> warnings = PhoneBuild.warnings(classes);
+    private static AppCode check(Project project) throws IOException, Project.CompileError {
+        AppCode app = project.code(project.compile());
+        Set<String> warnings = PhoneBuild.warnings(app);
         warnings.forEach(System.out::println);
         if (!warnings.isEmpty()) throw new Stop("\n" + warnings.size() + " problem(s) for phones.");
         // The app works without them, so they do not stop anything.
         for (String t : TextFiles.problems(project.resources())) System.out.println("Tip: " + t);
+        for (String t : PhoneBuild.libraryWarnings(app)) System.out.println("Tip: " + t);
         System.out.println("All good: the app only uses what exists on Android and iOS.");
-        return classes;
+        return app;
     }
 
     // ---- test ----
@@ -108,8 +112,9 @@ public final class Main {
     private static void test(Project p) throws IOException, Project.CompileError {
         Path app = p.compile(), out = p.compileTests(app);
         int passed = 0, failed = 0;
-        URL[] where = {out.toUri().toURL(), app.toUri().toURL(), p.resources().toUri().toURL()};
-        try (URLClassLoader loader = new URLClassLoader(where, Main.class.getClassLoader())) {
+        List<URL> where = new ArrayList<>(List.of(out.toUri().toURL(), app.toUri().toURL(), p.resources().toUri().toURL()));
+        for (Path library : p.libraries()) where.add(library.toUri().toURL());
+        try (URLClassLoader loader = new URLClassLoader(where.toArray(URL[]::new), Main.class.getClassLoader())) {
             loader.setDefaultAssertionStatus(true);
             List<Path> classes;
             try (Stream<Path> s = Files.walk(out)) {
@@ -146,10 +151,19 @@ public final class Main {
         if (failed > 0) throw new Stop("");
     }
 
+    // ---- add ----
+
+    private static void add(String[] args) throws IOException {
+        if (args.length < 2) throw new Stop("Tell me the library, such as roboj add com.google.code.gson:gson");
+        Path lib = project(args, 2).dir.resolve("lib");
+        new LibraryInstaller(new Repository(Repository.MAVEN_CENTRAL)).add(args[1], lib).forEach(System.out::println);
+    }
+
     // ---- phones ----
 
     private static Path prepare(Project p, String platform) throws IOException, Project.CompileError {
-        Path classes = check(p), dir = p.dir.resolve(platform);
+        AppCode app = check(p);
+        Path dir = p.dir.resolve(platform);
         boolean android = platform.equals("android");
         String id = p.settings.getProperty("id", "com.example.app");
         if (!id.matches("[a-zA-Z]\\w*(\\.[a-zA-Z]\\w*)+")) throw new Stop("The \"id\" in roboj.properties must look like com.mycompany.myapp");
@@ -168,9 +182,9 @@ public final class Main {
         });
         Files.writeString(dir.resolve(WRITTEN), WROTE.toString());
         WROTE.setLength(0);
-        declarePermissions(p, classes, dir, android);
+        declarePermissions(p, app, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
-        PhoneBuild.jar(classes, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
+        PhoneBuild.jar(app, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
         Path assets = dir.resolve(android ? "app/src/main/assets" : "resources");
         Project.delete(assets);
         Files.createDirectories(assets);
@@ -232,11 +246,11 @@ public final class Main {
     private static final String FROM = "<!-- roboj:permissions -->", TO = "<!-- /roboj:permissions -->";
 
     /** Rewrites the marked block of the manifest; the rest of the file is left alone. */
-    private static void declarePermissions(Project p, Path classes, Path dir, boolean android) throws IOException {
+    private static void declarePermissions(Project p, AppCode app, Path dir, boolean android) throws IOException {
         Path file = dir.resolve(android ? "app/src/main/AndroidManifest.xml" : "Info.plist.xml");
         String text = Files.readString(file);
         int from = text.indexOf(FROM), to = text.indexOf(TO);
-        Set<Permission> used = Permission.usedBy(classes);
+        Set<Permission> used = Permission.usedBy(app);
         if (from < 0 || to < from) {
             if (!used.isEmpty()) System.out.println("Warning: " + file.getFileName() + " does not have the block " + FROM + "; declare the permissions yourself.");
             return;

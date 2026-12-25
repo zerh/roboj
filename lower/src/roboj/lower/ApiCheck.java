@@ -58,7 +58,7 @@ public final class ApiCheck {
         return out;
     }
 
-    private final Set<String> problems = new TreeSet<>();
+    private final Set<String> problems = new TreeSet<>(), names = new TreeSet<>();
     private String place;
 
     /** Returns the problems of a class, one per line. */
@@ -66,6 +66,13 @@ public final class ApiCheck {
         ApiCheck c = new ApiCheck();
         new ClassReader(classFile).accept(c.new Scan(), ClassReader.SKIP_FRAMES);
         return c.problems;
+    }
+
+    /** Only what is missing, such as {@code Thread.ofVirtual()}. */
+    static Set<String> missing(byte[] classFile) {
+        ApiCheck c = new ApiCheck();
+        new ClassReader(classFile).accept(c.new Scan(), ClassReader.SKIP_FRAMES);
+        return c.names;
     }
 
     private final class Scan extends ClassVisitor {
@@ -159,6 +166,7 @@ public final class ApiCheck {
     }
 
     private void report(String key, String shown) {
+        names.add(shown);
         String hint = HINTS.get(key);
         if (hint == null) hint = HINTS.get(key.contains(".") ? key.substring(0, key.indexOf('.')) : key);
         problems.add(place + "  " + shown + " is not available on phones." + (hint == null ? "" : " " + Character.toUpperCase(hint.charAt(0)) + hint.substring(1) + "."));

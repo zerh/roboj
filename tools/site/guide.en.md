@@ -130,7 +130,7 @@ my-app/
   src/                 your Java code
   test/                your tests
   res/                 styles.css, images, icon.png
-  lib/roboj.jar        RoboJ, so the project needs nothing installed
+  lib/                 your libraries, and roboj.jar so the project needs nothing installed
   android/  ios/       generated the first time you build for each phone
 ```
 
@@ -1085,10 +1085,10 @@ class Nearby extends Screen {
 
 ### GeoJSON
 
-GeoJSON is the usual format for routes, neighborhoods and lists of places. RoboJ understands it, but it does not read JSON by itself: you pass the function that turns the text into a `Map`.
+GeoJSON is the usual format for routes, neighborhoods and lists of places. RoboJ understands it, but it does not read JSON by itself: you pass the function that turns the text into a `Map`, such as the one of [Gson](#network).
 
 ```java
-for (GeoJson.Feature f : GeoJson.read(text, json -> parseJson(json))) {
+for (GeoJson.Feature f : GeoJson.read(text, json -> new Gson().fromJson(json, Map.class))) {
     for (Shape s : f.shapes()) map.add(s.onTap(() -> toast(f.text("name"))));
     for (Position p : f.points()) map.marker(p, new IconView(Icon.PIN));
 }
@@ -1336,6 +1336,35 @@ They are the versions each system started with, according to [Google](https://de
 
 Your computer has a newer one, so the simulator accepts things that an old phone does not. If you use something from this list, try it on the oldest phone you want to support.
 
+## Libraries
+
+What is in the `lib/` folder is part of your app: in the simulator, in the tests and on both phones. There is nothing else to configure.
+
+`roboj add` downloads a library there from Maven Central, where almost every Java library is:
+
+```
+roboj add com.google.code.gson:gson
+```
+
+```
+Added to lib/:
+  gson-2.11.0.jar                              298 KB
+  error_prone_annotations-2.27.0.jar            19 KB   needed by gson
+317 KB in total. To remove a library, delete its file.
+```
+
+- **It brings what the library needs**, and what that needs. If two of them want different versions of a third one, the newest stays, because an app has room for only one.
+- **It takes the latest version.** To choose another one, write it at the end: `com.google.code.gson:gson:2.11.0`. The same line, with a newer version, updates it.
+- **It only downloads when you ask.** Building does not need internet for this, and whoever gets your project with its `lib/` folder has everything.
+- **A `.jar` that is not in Maven Central**, such as one of your company, is copied to `lib/` by hand.
+
+RoboJ converts libraries like your own code, so they can be made with a recent Java. Not all of them are for phones, though:
+
+- Those for servers, databases with JDBC, or windows with Swing do not work.
+- `roboj check` tells you if your app gets to a part that uses something phones do not have. It is a tip and not an error, because libraries usually know how to live without it.
+- On iPhone only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.
+- Everything adds to the size of the app, so look at the total before you keep one.
+
 ## Network
 
 `Http` makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.
@@ -1352,11 +1381,42 @@ Http.post("https://api.example.com/orders", "{\"product\": 7}",
 
 An answer from the server of 400 or more also counts as an error.
 
-RoboJ does not have a JSON reader yet, and [libraries cannot be added](#project-status) yet either. For now, the comfortable option is a server that answers with one item per line, which you read with `split`.
-
 If you need other methods or headers, use Java's `HttpURLConnection` inside `Tasks.run`. The newer `HttpClient` does not exist on phones.
 
 Use `https`. Both systems block `http` addresses unless you configure an exception.
+
+### JSON
+
+RoboJ does not bring a JSON reader. [Add](#libraries) the one you like, such as Gson:
+
+```
+roboj add com.google.code.gson:gson
+```
+
+A record with the same names as the JSON is enough:
+
+```java
+class CatalogScreen extends Screen {
+    record Offer(int id, String name, double price) {}
+
+    private static final Gson GSON = new Gson();
+    private final ListSignal<Offer> offers = listSignal();
+
+    CatalogScreen() {
+        title("{Offers|Ofertas}");
+        add(new ListView<>(offers, Offer::id, o -> new Text(o.name())).grow());
+        Http.get("https://api.example.com/offers",
+            body -> offers.set(List.of(GSON.fromJson(body, Offer[].class))),
+            error -> toast("{No connection|Sin conexión}"));
+    }
+
+    void send(Offer offer) {
+        Http.post("https://api.example.com/offers", GSON.toJson(offer), body -> toast("{Sent|Enviado}"), error -> toast(error.getMessage()));
+    }
+}
+```
+
+What the JSON does not have is left as `null`, or as `0`. On phones Gson fills the record without going through its constructor, so do not count on what you check there. Dates travel as text: keep them as `String` and read them with `LocalDate.parse`.
 
 ## Background work
 
@@ -1596,6 +1656,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 | `roboj dev` | Opens the simulator |
 | `roboj check` | Looks for errors and for things phones do not have |
 | `roboj test` | Runs the tests |
+| `roboj add group:name` | Downloads [a library](#libraries) to `lib/` |
 | `roboj run android` | Installs the app on a phone or emulator |
 | `roboj run ios` | Opens it in the iPhone simulator |
 | `roboj prepare android` | Only generates the project, without building. Also `ios` |
@@ -1637,4 +1698,4 @@ What moves does not need to be drawn again either. Android already draws with th
 
 RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the [screenshots branch](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real phones, and the camera, location, notifications and sockets especially.
 
-Not there yet: adding libraries to an app, JSON, WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
+Not there yet: WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
