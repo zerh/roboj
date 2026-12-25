@@ -3,6 +3,7 @@
   "tasks": [
     { "label": "RoboJ: check for phones", "type": "shell", "command": "./roboj check", "windows": { "command": ".\\roboj check" }, "problemMatcher": [] },
     { "label": "RoboJ: Android", "type": "shell", "command": "./roboj run android", "windows": { "command": ".\\roboj run android" }, "problemMatcher": [] },
-    { "label": "RoboJ: iOS", "type": "shell", "command": "./roboj run ios", "problemMatcher": [] }
+    { "label": "RoboJ: iPhone", "type": "shell", "command": "./roboj run iphone", "problemMatcher": [] },
+    { "label": "RoboJ: iPhone simulator", "type": "shell", "command": "./roboj run ios", "problemMatcher": [] }
   ]
 }

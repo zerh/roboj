@@ -1637,31 +1637,79 @@ Each `AppTester` is a new phone: it has no files, and its databases live in memo
 
 ## On a phone
 
-First, check that your code only uses what phones have:
+First check that your code only uses what phones have:
 
 ```bash
 roboj check
 ```
 
+There are three commands to see the app outside the RoboJ simulator:
+
+| | Where it opens | What it needs |
+|---|---|---|
+| `roboj run android` | Your Android phone, or an emulator | Windows, macOS or Linux |
+| `roboj run iphone` | Your iPhone or iPad | A Mac with Xcode |
+| `roboj run ios` | Apple's iPhone simulator | A Mac with Xcode |
+
+They install the app as it is now. When you change the code, run the command again: reloading on save is only for `roboj dev`.
+
 ### Android
 
-Install [Android Studio](https://developer.android.com/studio), and open an emulator or connect a phone with USB debugging on. Then:
+Install [Android Studio](https://developer.android.com/studio). You do not have to open it: RoboJ only uses its tools. Then, in the phone, only once:
+
+1. In *Settings > About phone*, tap *Build number* 7 times. That shows the developer options.
+2. In *Settings > System > Developer options*, turn on *USB debugging*. In some brands these menus have other names.
+3. Connect the phone with a cable and accept what it asks.
 
 ```bash
 roboj run android
 ```
 
-It works from Windows, macOS and Linux, and needs Android 8 or later on the phone.
+It needs Android 8 or later. With a phone and an emulator at the same time, the app goes to the phone.
+
+**Without the cable**, from Android 11 and on the same Wi-Fi: in the developer options, turn on *Wireless debugging* and tap *Pair device with pairing code*. Then write what the phone shows, with the `adb` that is in the `platform-tools` folder of the Android SDK:
+
+```bash
+adb pair 192.168.1.20:37123
+adb connect 192.168.1.20:41555
+```
+
+The two numbers after the `:` are different: the second one is in the main screen of that option.
 
 ### iPhone
 
-You need a Mac with Xcode. This builds the app and opens it in the simulator:
+You need a Mac with Xcode, and an Apple account. A free one is enough to try your apps. Only once:
+
+1. Open Xcode, and in *Settings > Accounts* press *+* and sign in.
+2. Connect the iPhone with the cable, unlock it and tap *Trust*.
+3. In the iPhone, turn on *Settings > Privacy & Security > Developer Mode*. It restarts.
+
+```bash
+roboj run iphone
+```
+
+Before building, RoboJ looks at the phone and asks Apple for the signature, without opening Xcode. If something is missing, it says what and how to fix it. The first time it builds for several minutes, because all the Java code is compiled for the iPhone's processor. The next ones are much faster.
+
+While the app is open, what it writes with `System.out.println` appears in the terminal. `Ctrl + C` leaves it.
+
+- **The first time with a free account**, the iPhone asks you to trust yourself: *Settings > General > VPN & Device Management*, your account, *Trust*.
+- **If the Mac asks for its password** to use a key called *Apple Development*, write it and choose *Always Allow*. It is `codesign`, the program of Apple that signs.
+- **If you are in more than one team**, RoboJ shows them and you write which one signs, in `roboj.properties`: `apple.team=ABCDE12345`.
+- **The `id` of the app has to be yours.** If someone else already registered it, choose another one, with your name or your domain.
+
+| | Free account | Apple Developer Program |
+|---|---|---|
+| Try the app in your iPhone | Yes, for 7 days. Then run the command again | Yes, for a year |
+| New apps | 10 each week | No limit |
+| Publish in the App Store | No | Yes |
+
+### iPhone simulator
 
 ```bash
 roboj run ios
 ```
 
-The first time takes several minutes, because all the Java code is compiled for the iPhone's processor.
+It opens the app in the simulator of Xcode, without an account or a signature. It has no real camera, it does not vibrate, and it does not show how fast the app is in an iPhone.
 
 If you do not have a Mac, GitHub can build it for you. RoboJ's own [workflow](https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml) builds both apps and opens them in simulators, and you can start from it.
 
@@ -1694,7 +1742,7 @@ The simulator shows the same warnings while you work, so there are no surprises 
 
 ## VS Code
 
-Open the project folder and accept the recommended Java extensions. Press F5 to open the simulator with breakpoints. In *Terminal > Run Task* you will find *RoboJ: Android*, *RoboJ: iOS* and *RoboJ: check for phones*.
+Open the project folder and accept the recommended Java extensions. Press F5 to open the simulator with breakpoints. In *Terminal > Run Task* you will find *RoboJ: Android*, *RoboJ: iPhone*, *RoboJ: iPhone simulator* and *RoboJ: check for phones*.
 
 Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `roboj dev` running in a terminal.
 
@@ -1728,9 +1776,10 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 | `roboj dev` | Opens the simulator |
 | `roboj check` | Looks for errors and for things phones do not have |
 | `roboj test` | Runs the tests |
-| `roboj add group:name` | Adds or updates [a library](#libraries), with what it needs |
+| `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
 | `roboj remove name` | Takes it out, with what came with it |
 | `roboj run android` | Installs the app on a phone or emulator |
+| `roboj run iphone` | Installs it on [your iPhone](#on-a-phone) |
 | `roboj run ios` | Opens it in the iPhone simulator |
 | `roboj prepare android` | Only generates the project, without building. Also `ios` |
 | `roboj update` | Gets the latest version of RoboJ |
