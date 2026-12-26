@@ -2004,7 +2004,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </table>
 <h3 id="on-a-phone-iphone-simulator">iPhone simulator</h3>
 <div class="block"><pre tabindex="0"><code>roboj run ios</code></pre></div>
-<p>It opens the app in the simulator of Xcode, without an account or a signature. It has no real camera, it does not vibrate, and it does not show how fast the app is in an iPhone.</p>
+<p>It opens the app in the simulator of Xcode, without an account or a signature: in the iPhone that is already open or, if there is none, in one with the newest iOS. It has no real camera, it does not vibrate, and it does not show how fast the app is in an iPhone.</p>
 <p>If you do not have a Mac, GitHub can build it for you. RoboJ's own <a href="https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml">workflow</a> builds both apps and opens them in simulators, and you can start from it.</p></section><section id="publish"><h2>Publish</h2><p>On both stores, the version users see and an internal number must go up with each release. The <code>version</code> in <code>roboj.properties</code> is only used the first time the phone projects are created. After that, change it here:</p>
 <table>
 <thead>

@@ -1711,7 +1711,7 @@ While the app is open, what it writes with `System.out.println` appears in the t
 roboj run ios
 ```
 
-It opens the app in the simulator of Xcode, without an account or a signature. It has no real camera, it does not vibrate, and it does not show how fast the app is in an iPhone.
+It opens the app in the simulator of Xcode, without an account or a signature: in the iPhone that is already open or, if there is none, in one with the newest iOS. It has no real camera, it does not vibrate, and it does not show how fast the app is in an iPhone.
 
 If you do not have a Mac, GitHub can build it for you. RoboJ's own [workflow](https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml) builds both apps and opens them in simulators, and you can start from it.
 

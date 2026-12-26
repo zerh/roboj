@@ -24,12 +24,12 @@ final class IPhoneRunner {
 
     /** {@code ios} is the project for iPhone, already prepared. {@code team} is what roboj.properties says, or null. */
     void run(Path ios, String team) throws IOException, InterruptedException {
-        xcode();
+        Xcode.ready(shell);
         IPhone phone = phone();
         AppleSigning.Team signs = signing.team(team);
         System.out.println("iPhone: " + phone.name() + ", iOS " + phone.version() + ". Signed by " + (signs.name().isEmpty() ? signs.id() : signs.name()) + (signs.free() ? ", with a free account" : ""));
         System.out.println("Asking Apple for permission to install it...");
-        String profile = signing.profile(id(ios), signs, phone);
+        String profile = signing.profile(setting(ios, "app.id"), signs, phone);
         System.out.println("Building. The first time takes several minutes; the next ones, much less. Keep the iPhone unlocked.");
         List<String> command = new ArrayList<>(Main.gradleCommand("launchIOSDevice", "--console=plain", "-Probovm.device.udid=" + phone.udid(), "-Probovm.iosProvisioningProfile=" + profile));
         Shell.Result r = shell.run(ios, Map.of(), true, command);
@@ -37,14 +37,6 @@ final class IPhoneRunner {
         if (why != null) throw new IOException("\n" + why);
         if (!r.ok()) throw new IOException("Failed: " + String.join(" ", command));
         if (signs.free()) System.out.println("With a free account the app opens for 7 days. After that, run this again.");
-    }
-
-    private void xcode() throws IOException, InterruptedException {
-        Shell.Result r = shell.ask("xcrun", "xcodebuild", "-version");
-        if (r.ok()) return;
-        if (r.text().contains("license")) throw new IOException("Accept the license of Xcode, only once, and run this again:\n\n  sudo xcodebuild -license accept");
-        if (r.text().contains("CommandLineTools") && Files.exists(Path.of("/Applications/Xcode.app"))) throw new IOException("Tell the Mac to use Xcode, only once, and run this again:\n\n  sudo xcode-select -s /Applications/Xcode.app");
-        throw new IOException("Install Xcode from the App Store and open it once. Then run this again.");
     }
 
     private IPhone phone() throws IOException, InterruptedException {
@@ -56,13 +48,13 @@ final class IPhoneRunner {
         return phone;
     }
 
-    /** That of the project for iPhone, which the person may have changed. */
-    private static String id(Path ios) throws IOException {
+    /** Something of the project for iPhone, which the person may have changed. */
+    static String setting(Path ios, String name) throws IOException {
         Properties p = new Properties();
         try (Reader in = Files.newBufferedReader(ios.resolve("robovm.properties"))) {
             p.load(in);
         }
-        return p.getProperty("app.id").strip();
+        return p.getProperty(name).strip();
     }
 
     /** The two things that the iPhone can say when the app is already in it, or null. */

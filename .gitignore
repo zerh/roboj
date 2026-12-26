@@ -6,3 +6,4 @@ examples/*/android/
 examples/*/ios/
 examples/*/lib/
 __pycache__/
+run-ios.txt

@@ -94,6 +94,8 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - run: java tools/Build.java
       - run: python3 tools/ci-data.py examples/shop
+      - name: roboj run ios opens the app in the simulator
+        run: bash tools/ci-run-ios.sh
       - run: ./roboj prepare ios examples/shop
       - run: python3 tools/ci-ios-walk.py examples/shop/ios/src/main/java/roboj/ios/RobojView.java
       - run: ./gradlew robovmInstall -Probovm.archs=arm64-simulator -Probovm.iosSkipSigning=true --stacktrace

@@ -76,10 +76,21 @@ public final class PhoneTests {
         final List<String> ran = new ArrayList<>();
         final Path ios = Files.createTempDirectory("roboj"), work = Files.createTempDirectory("roboj");
         String list = LIST.replace("PAIR", "paired").replace("TUNNEL", "connected").replace("MODE", "enabled"), old = "", teams = TEAMS.replace("TWO", ""), certificates = "";
-        Result xcode = new Result(0, "Xcode 26.1"), signing = new Result(0, ""), launch = new Result(0, "");
+        String simulators = """
+                == Devices ==
+                -- iOS 17.4 --
+                    iPhone SE (3rd generation) (53C099FD-07CC-4993-81BB-76B08A45A778) (Shutdown)
+                    iPhone 15 (C1340EE5-887D-406A-8EA3-0BF4F522EDFB) (Shutdown)
+                    iPad Air (5th generation) (32E7DBEA-AE37-4DDE-B8BD-AA8DD361336E) (Shutdown)
+                -- iOS 9.3 --
+                    iPhone 6s (11111111-887D-406A-8EA3-0BF4F522EDFB) (Shutdown)
+                -- watchOS 10.4 --
+                    iPhone of a watch (22222222-887D-406A-8EA3-0BF4F522EDFB) (Booted)
+                """;
+        Result xcode = new Result(0, "Xcode 26.1"), signing = new Result(0, ""), launch = new Result(0, ""), opened = new Result(0, "");
 
         Mac() throws IOException {
-            Files.writeString(ios.resolve("robovm.properties"), "app.id=com.ana.shop\n");
+            Files.writeString(ios.resolve("robovm.properties"), "app.id=com.ana.shop\napp.executable=Shop\n");
         }
 
         @Override
@@ -96,16 +107,27 @@ public final class PhoneTests {
             if (line.startsWith("security find")) return new Result(0, certificates);
             if (line.startsWith("security cms")) return new Result(0, "note: something\n<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>UUID</key><string>PROFILE-1</string></dict></plist>\n");
             if (line.contains("xcodebuild -project")) return signing;
-            if (line.contains("launchIOSDevice")) return launch;
+            if (line.contains("launchIOSDevice") || line.contains("robovmInstall")) return launch;
+            if (line.contains("simctl launch")) return opened;
+            if (line.contains("simctl list")) return new Result(0, simulators);
+            if (line.contains("simctl") || line.startsWith("cp ") || line.startsWith("open ")) return new Result(0, "");
             throw new AssertionError(line);
         }
 
-        /** What the person reads if it cannot be done, or "installed". */
         String go(String team) throws Exception {
+            return says(() -> new IPhoneRunner(this, new AppleSigning(this, work)).run(ios, team));
+        }
+
+        String simulate() throws Exception {
+            return says(() -> new SimulatorRunner(this).run(ios));
+        }
+
+        /** What the person reads if it cannot be done, or "installed". */
+        private static String says(Body what) throws Exception {
             java.io.PrintStream before = System.out;
             System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
             try {
-                new IPhoneRunner(this, new AppleSigning(this, work)).run(ios, team);
+                what.run();
                 return "installed";
             } catch (IOException e) {
                 return e.getMessage().strip();
@@ -182,6 +204,37 @@ public final class PhoneTests {
             m = new Mac();
             m.launch = new Shell.Result(0, "ERROR: Unable to launch com.ana.shop because it has an invalid code signature, inadequate entitlements or its profile has not been explicitly trusted by the user.");
             eq(m.go(null).contains("VPN & Device Management > Ana (Personal Team) > Trust"), true);
+        });
+        on.test("ios: the simulator that is open or the newest one, without asking RoboVM for it", () -> {
+            Mac m = new Mac();
+            eq(m.simulate(), "installed");
+            String app = m.ios.resolve("build/Shop.app").toString(), fifteen = "C1340EE5-887D-406A-8EA3-0BF4F522EDFB", se = "53C099FD-07CC-4993-81BB-76B08A45A778";
+            eq(m.ran.stream().anyMatch(l -> l.contains("robovmInstall") && l.contains("-simulator ") && l.endsWith("-Probovm.iosSkipSigning=true")), true);
+            eq(m.ran.contains("xcrun simctl boot " + fifteen), true);
+            eq(m.ran.contains("xcrun simctl install " + fifteen + " " + app), true);
+            eq(m.ran.getLast(), "xcrun simctl launch --console-pty --terminate-running-process " + fifteen + " com.ana.shop");
+            m = new Mac();
+            m.simulators = m.simulators.replace("76B08A45A778) (Shutdown)", "76B08A45A778) (Booted)");
+            eq(m.simulate(), "installed");
+            eq(m.ran.stream().anyMatch(l -> l.contains("simctl boot ")), false);
+            eq(m.ran.getLast().endsWith(se + " com.ana.shop"), true);
+        });
+        on.test("ios: says what is missing before it builds, and stops if it fails", () -> {
+            Mac m = new Mac();
+            m.simulators = "== Devices ==\n-- iOS 17.4 --\n";
+            eq(m.simulate().contains("xcodebuild -downloadPlatform iOS"), true);
+            m.xcode = new Shell.Result(1, "Agreeing to the Xcode license requires admin privileges");
+            eq(m.simulate().contains("sudo xcodebuild -license accept"), true);
+            eq(m.ran.stream().anyMatch(l -> l.contains("robovmInstall")), false);
+            m = new Mac();
+            m.launch = new Shell.Result(1, "BUILD FAILED");
+            eq(m.simulate().startsWith("Failed: ./gradlew robovmInstall"), true);
+            eq(m.ran.stream().anyMatch(l -> l.contains("simctl install")), false);
+            m = new Mac();
+            m.opened = new Shell.Result(15, "hello");
+            eq(m.simulate(), "installed");
+            m.opened = new Shell.Result(1, "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=1)");
+            eq(m.simulate(), "The simulator could not open the app.");
         });
         on.test("android: the phone goes before the emulator, and says why it cannot", () -> {
             String two = "List of devices attached\nemulator-5554\tdevice\nR58M\tdevice\n\n";

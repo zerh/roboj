@@ -1197,7 +1197,7 @@ Mientras la app está abierta, lo que escribe con `System.out.println` aparece e
 ```=
 ```
 
-Abre la app en el simulador de Xcode, sin cuenta ni firma. No tiene cámara real, no vibra, y no muestra qué tan rápida es la app en un iPhone.
+Abre la app en el simulador de Xcode, sin cuenta ni firma: en el iPhone que ya esté abierto o, si no hay ninguno, en uno con el iOS más nuevo. No tiene cámara real, no vibra, y no muestra qué tan rápida es la app en un iPhone.
 
 Si no tienes una Mac, GitHub puede compilarla por ti. El [workflow](https://github.com/zerh/roboj/blob/main/.github/workflows/roboj.yml) del propio RoboJ compila las dos apps y las abre en simuladores, y puedes partir de él.
 

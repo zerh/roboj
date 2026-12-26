@@ -375,7 +375,7 @@ public final class Main {
     private static void launch(Project p, String platform, Path dir) throws IOException, InterruptedException {
         if (platform.equals("ios")) {
             needsMac(dir);
-            execute(dir, gradleCommand("launchIPhoneSimulator"), Map.of());
+            new SimulatorRunner(Shell.REAL).run(dir);
             return;
         }
         Path sdk = androidSdk();

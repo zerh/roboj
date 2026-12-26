@@ -2,6 +2,17 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.13.1] - 2026-12-26
+
+### Fixed
+
+- `roboj run ios` finds the simulators of an older Xcode, such as 15.3. It said "Unable to find a matching device" with all of them there.
+- `roboj run ios` looks at Xcode before building, and says what to do if the Mac does not use it, if its license is not accepted or if there is no iPhone.
+
+### Changed
+
+- `roboj run ios` opens the app in the iPhone of the simulator that is already open. If there is none, in one with the newest iOS.
+
 ## [0.13.0] - 2026-12-25
 
 ### Added
