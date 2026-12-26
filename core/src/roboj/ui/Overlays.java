@@ -7,6 +7,9 @@ import roboj.signal.Reactive;
 
 /** Dialogs, sheets and side menus open over the page. */
 final class Overlays {
+    /** In points per second, and how much of a sheet has to be left for it to come back. */
+    private static final float THROWN = 600, KEPT = 0.6f;
+
     private final UI ui;
     private final List<Overlay> open = new ArrayList<>();
 
@@ -43,6 +46,24 @@ final class Overlays {
     Overlay top() {
         for (int i = open.size() - 1; i >= 0; i--) if (!open.get(i).closing) return open.get(i);
         return null;
+    }
+
+    /** The finger takes it from where it is. */
+    void hold(Overlay o) {
+        if (o.anim != null) o.anim.cancel();
+        o.anim = null;
+    }
+
+    /** A positive {@code by} moves a sheet down. It never goes higher than its place. */
+    void drag(Overlay o, float by) {
+        o.progress = Math.max(0, Math.min(1, o.progress - by / (o.panel.h + ui.insetBottom)));
+        ui.requestFrame();
+    }
+
+    /** It goes on down if it was thrown, or if little of it was left. */
+    void letGo(Overlay o, float velocity) {
+        if (velocity > THROWN || velocity > -THROWN && o.progress < KEPT) close(o.panel);
+        else slide(o, 1, null);
     }
 
     private void slide(Overlay o, float to, Runnable end) {

@@ -535,7 +535,7 @@ The components that RoboJ includes also have a name and accept styles:
 | `Header`, `HeaderTitle` | The bar at the top and its title |
 | `Tab`, `.tab-on`, `.tab-bar` | A tab, the open one, and the bar |
 | `.side-menu`, `.menu-item`, `.menu-item-on`, `.menu-badge` | The side menu and its counter |
-| `Dialog`, `.dialog-title`, `Sheet`, `.option` | Dialogs, and the panel with the options of a `Select` |
+| `Dialog`, `.dialog-title`, `Sheet`, `.option` | Dialogs, and the panels that come up from the bottom, such as the one with the options of a `Select` |
 | `.calendar-day`, `.calendar-today`, `.calendar-chosen` | The calendar |
 | `.swipe-left`, `.swipe-right` | Under a row that is swiped |
 | `.map-credits`, `.map-credit`, `.map-location`, `.map-offline` | Over a [map](#maps) |
@@ -764,6 +764,17 @@ new Dialog("{Filters|Filtros}",
     new Switch("{On sale|En oferta}").bind(onSale)
 ).open();
 ```
+
+To choose without leaving the screen, a `Sheet` comes up from the bottom, near the thumb. It takes the same as a dialog:
+
+```java
+new Sheet("{Sort by|Ordenar por}",
+    new Row(new IconView(Icon.TAG), new Text("{Price|Precio}")).addClass("option").onTap(() -> sort("price")),
+    new Row(new IconView(Icon.STAR), new Text("{Best rated|Mejor valorados}")).addClass("option").onTap(() -> sort("rating"))
+).open();
+```
+
+It is as high as what it has inside, and what does not fit scrolls. It closes by dragging it down, by tapping outside, with the back button of Android, or with `close()`. The panel of `Dialog.choose` is one of these. For what needs an answer, such as a name or a confirmation, use a `Dialog`.
 
 A short message at the bottom is `toast("...")`. It can have a button, and then it stays for five seconds:
 
@@ -1778,7 +1789,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 
 All of them work on the current folder, or on the one you write at the end.
 
-Your projects are built with the RoboJ you installed, so `roboj update` updates them all. The copy in `lib/roboj.jar` is for your editor, and for those who open the project without installing anything: after updating, replace it with `~/.roboj/roboj.jar`. The [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) says what changed. Until 1.0, a new minor version such as 0.5 can break existing code, and a patch such as 0.5.1 cannot.
+Your projects are built with the RoboJ you installed, so `roboj update` updates them all. The copy in `lib/roboj.jar` is for your editor, and for those who open the project without installing anything: after updating, the first command that you run in the project brings it up to date too. The [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) says what changed. Until 1.0, a new minor version such as 0.5 can break existing code, and a patch such as 0.5.1 cannot.
 
 ## Inside RoboJ
 

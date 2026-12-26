@@ -22,6 +22,9 @@ final class Touch {
     /** What moves to the sides under the finger, and whether it is already moving. */
     private Component slider;
     private boolean sliding;
+    /** The sheet under the finger, and whether it is already going down with it. */
+    private Overlay sheet;
+    private boolean pulling;
     private boolean down, edge, swiping, moved, precise;
     private Component pressTimer;
     private Overlay outside;
@@ -131,8 +134,11 @@ final class Touch {
         pressed = null;
         movable = null;
         carrying = false;
+        pulling = false;
         Component target = hit(px, py);
-        outside = target == null ? ui.overlays.top() : null;
+        Overlay top = ui.overlays.top();
+        outside = target == null ? top : null;
+        sheet = target != null && top != null && top.kind == Overlay.Kind.SHEET ? top : null;
         boolean wasMoving = false;
         for (Component c = target; c != null; c = c.parent) {
             if (c instanceof Scroller<?> s && (s.sideways() ? sideCandidate : candidate) == null && movable == null) {
@@ -203,6 +209,12 @@ final class Touch {
                 release();
                 dragged = sideCandidate;
                 lastX = px - Math.signum(dx) * (Math.abs(dx) - slop);
+            } else if (sheet != null && dy > Math.abs(dx) && (candidate == null || candidate.atStart())) {
+                // What scrolls inside goes first, until there is nothing above.
+                release();
+                pulling = true;
+                ui.overlays.hold(sheet);
+                lastY = py - (dy - slop);
             } else if (candidate != null && Math.abs(dy) >= Math.abs(dx)) {
                 release();
                 dragged = candidate;
@@ -211,6 +223,8 @@ final class Touch {
         }
         if (swiping) {
             ui.navigator.swipe(dx);
+        } else if (pulling) {
+            ui.overlays.drag(sheet, py - lastY);
         } else if (sliding) {
             ((Sliding) slider).slide(px - slider.windowPosition()[0]);
         } else if (carrying) {
@@ -248,6 +262,11 @@ final class Touch {
         if (sliding) {
             sliding = false;
             ((Sliding) slider).letGo(velocity(t, sx), false);
+            return;
+        }
+        if (pulling) {
+            pulling = false;
+            ui.overlays.letGo(sheet, velocity(t, sy));
             return;
         }
         if (carrying) {
@@ -311,6 +330,10 @@ final class Touch {
             ((Movable) movable).release(0, 0);
         }
         release();
+        if (pulling) {
+            pulling = false;
+            ui.overlays.letGo(sheet, 0);
+        }
         if (swiping) {
             swiping = false;
             ui.navigator.cancelSwipe();

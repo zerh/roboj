@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.jar.JarFile;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import roboj.desktop.Project;
@@ -98,7 +99,37 @@ public final class Main {
     }
 
     private static Project project(String[] args, int index) throws IOException {
-        return new Project(Path.of(args.length > index ? args[index] : "."));
+        Path dir = Path.of(args.length > index ? args[index] : ".");
+        if (Boolean.getBoolean("roboj.installed")) renew(dir.resolve("lib/roboj.jar"));
+        return new Project(dir);
+    }
+
+    /** The copy that the project has is what its editor reads, so it cannot stay behind the RoboJ that builds it. */
+    private static void renew(Path copy) {
+        String mine = Main.class.getPackage().getImplementationVersion();
+        try {
+            if (mine == null || !Files.isRegularFile(copy) || !older(versionOf(copy), mine)) return;
+            Path next = copy.resolveSibling("roboj.jar.new");
+            Files.copy(PhoneBuild.home(), next, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(next, copy, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("lib/roboj.jar is now RoboJ " + mine + ", for your editor.");
+        } catch (IOException e) {
+            // The app is built without it, so this does not stop anything.
+            System.out.println("Tip: lib/roboj.jar could not be updated (" + e.getMessage() + ")");
+        }
+    }
+
+    /** Null if it does not say. */
+    private static String versionOf(Path jar) throws IOException {
+        try (JarFile file = new JarFile(jar.toFile())) {
+            return file.getManifest() == null ? null : file.getManifest().getMainAttributes().getValue("Implementation-Version");
+        }
+    }
+
+    static boolean older(String version, String than) {
+        if (version == null || !version.matches("\\d+\\.\\d+\\.\\d+") || !than.matches("\\d+\\.\\d+\\.\\d+")) return false;
+        int[] a = Arrays.stream(version.split("\\.")).mapToInt(Integer::parseInt).toArray(), b = Arrays.stream(than.split("\\.")).mapToInt(Integer::parseInt).toArray();
+        return Arrays.compare(a, b) < 0;
     }
 
     // ---- check ----

@@ -725,7 +725,7 @@ simulator.location=18.48,-69.93</code></pre></div>
 </tr>
 <tr>
 <td><code>Dialog</code>, <code>.dialog-title</code>, <code>Sheet</code>, <code>.option</code></td>
-<td>Los diálogos, y el panel con las opciones de un <code>Select</code></td>
+<td>Los diálogos, y los paneles que suben desde abajo, como el de las opciones de un <code>Select</code></td>
 </tr>
 <tr>
 <td><code>.calendar-day</code>, <code>.calendar-today</code>, <code>.calendar-chosen</code></td>
@@ -960,6 +960,12 @@ simulator.location=18.48,-69.93</code></pre></div>
     <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"Disponibles"</span>).bind(inStock),
     <span class="kw">new</span> <span class="type">Switch</span>(<span class="str">"En oferta"</span>).bind(onSale)
 ).open();</code></pre></div>
+<p>Para elegir sin salir de la pantalla, un <code>Sheet</code> sube desde abajo, cerca del pulgar. Recibe lo mismo que un diálogo:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">new</span> <span class="type">Sheet</span>(<span class="str">"Ordenar por"</span>,
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">TAG</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Precio"</span>)).addClass(<span class="str">"option"</span>).onTap(() -&gt; sort(<span class="str">"price"</span>)),
+    <span class="kw">new</span> <span class="type">Row</span>(<span class="kw">new</span> <span class="type">IconView</span>(<span class="type">Icon</span>.<span class="type">STAR</span>), <span class="kw">new</span> <span class="type">Text</span>(<span class="str">"Mejor valorados"</span>)).addClass(<span class="str">"option"</span>).onTap(() -&gt; sort(<span class="str">"rating"</span>))
+).open();</code></pre></div>
+<p>Es tan alto como lo que lleva dentro, y lo que no cabe se desliza. Se cierra arrastrándolo hacia abajo, tocando fuera, con el botón de volver de Android o con <code>close()</code>. El panel de <code>Dialog.choose</code> es uno de estos. Para lo que necesita una respuesta, como un nombre o una confirmación, usa un <code>Dialog</code>.</p>
 <p>Un mensaje corto abajo es <code>toast("...")</code>. Puede tener un botón, y entonces se queda cinco segundos:</p>
 <div class="block"><pre tabindex="0"><code>toast(<span class="str">"Pedido enviado"</span>, <span class="str">"Deshacer"</span>, () -&gt; cancelOrder());</code></pre></div></section><section id="tus-propios-componentes"><h2>Tus propios componentes</h2><p>Cuando una combinación de componentes se repite, conviene convertirla en un componente propio. Extiende <code>Composite</code> y di qué muestra con <code>content(...)</code>:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Counter</span> <span class="kw">extends</span> <span class="type">Composite</span> {
@@ -2094,7 +2100,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </tbody>
 </table>
 <p>Todos trabajan sobre la carpeta actual, o sobre la que escribas al final.</p>
-<p>Tus proyectos se compilan con el RoboJ que instalaste, así que <code>roboj update</code> los actualiza todos. La copia de <code>lib/roboj.jar</code> es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por <code>~/.roboj/roboj.jar</code>. El <a href="https://github.com/zerh/roboj/blob/main/CHANGELOG.md">changelog</a> dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.</p></section><section id="roboj-por-dentro"><h2>RoboJ por dentro</h2><p>Esta sección describe la arquitectura, para quien quiera contribuir.</p>
+<p>Tus proyectos se compilan con el RoboJ que instalaste, así que <code>roboj update</code> los actualiza todos. La copia de <code>lib/roboj.jar</code> es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, el primer comando que ejecutes en el proyecto también la pone al día. El <a href="https://github.com/zerh/roboj/blob/main/CHANGELOG.md">changelog</a> dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.</p></section><section id="roboj-por-dentro"><h2>RoboJ por dentro</h2><p>Esta sección describe la arquitectura, para quien quiera contribuir.</p>
 <p>El núcleo tiene los componentes, el estado, la distribución, el CSS y los gestos, y solo conoce interfaces. Cada plataforma las implementa. El resto de RoboJ no depende de ninguna.</p>
 <table>
 <thead>

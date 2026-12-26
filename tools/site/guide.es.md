@@ -406,7 +406,7 @@ Los componentes que incluye RoboJ también tienen nombre y aceptan estilos:
 | `Header`, `HeaderTitle` | La barra de arriba y su título |
 | `Tab`, `.tab-on`, `.tab-bar` | Una pestaña, la que está abierta y la barra |
 | `.side-menu`, `.menu-item`, `.menu-item-on`, `.menu-badge` | El menú lateral y su contador |
-| `Dialog`, `.dialog-title`, `Sheet`, `.option` | Los diálogos, y el panel con las opciones de un `Select` |
+| `Dialog`, `.dialog-title`, `Sheet`, `.option` | Los diálogos, y los paneles que suben desde abajo, como el de las opciones de un `Select` |
 | `.calendar-day`, `.calendar-today`, `.calendar-chosen` | El calendario |
 | `.swipe-left`, `.swipe-right` | Debajo de una fila que se desliza |
 | `.map-credits`, `.map-credit`, `.map-location`, `.map-offline` | Sobre un [mapa](#mapas) |
@@ -558,6 +558,13 @@ Para algo tuyo, llena un diálogo con componentes:
 
 ```=
 ```
+
+Para elegir sin salir de la pantalla, un `Sheet` sube desde abajo, cerca del pulgar. Recibe lo mismo que un diálogo:
+
+```=
+```
+
+Es tan alto como lo que lleva dentro, y lo que no cabe se desliza. Se cierra arrastrándolo hacia abajo, tocando fuera, con el botón de volver de Android o con `close()`. El panel de `Dialog.choose` es uno de estos. Para lo que necesita una respuesta, como un nombre o una confirmación, usa un `Dialog`.
 
 Un mensaje corto abajo es `toast("...")`. Puede tener un botón, y entonces se queda cinco segundos:
 
@@ -1267,7 +1274,7 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 
 Todos trabajan sobre la carpeta actual, o sobre la que escribas al final.
 
-Tus proyectos se compilan con el RoboJ que instalaste, así que `roboj update` los actualiza todos. La copia de `lib/roboj.jar` es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, reemplázala por `~/.roboj/roboj.jar`. El [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.
+Tus proyectos se compilan con el RoboJ que instalaste, así que `roboj update` los actualiza todos. La copia de `lib/roboj.jar` es para tu editor y para quien abra el proyecto sin instalar nada: después de actualizar, el primer comando que ejecutes en el proyecto también la pone al día. El [changelog](https://github.com/zerh/roboj/blob/main/CHANGELOG.md) dice qué cambió. Hasta la 1.0, una versión menor nueva como 0.5 puede romper código existente, y un parche como 0.5.1 no.
 
 ## RoboJ por dentro
 

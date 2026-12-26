@@ -19,11 +19,11 @@ public class Dialog extends Box<Dialog> {
 
     public Dialog(String title, Component... items) {
         super(false);
-        if (title != null && !title.isEmpty()) add(new Text(title).addClass("dialog-title"));
-        add(items);
+        if (title != null && !title.isEmpty()) put(new Text(title).addClass("dialog-title"));
+        put(items);
     }
 
-    protected final void add(Component... items) {
+    protected void add(Component... items) {
         put(items);
     }
 
@@ -36,6 +36,10 @@ public class Dialog extends Box<Dialog> {
     public Dialog onClose(Runnable action) {
         onClose = action;
         return this;
+    }
+
+    final Runnable closing() {
+        return onClose;
     }
 
     public void open() {
@@ -96,7 +100,9 @@ public class Dialog extends Box<Dialog> {
 
     static <T> void choose(String title, List<T> options, Function<T, String> show, T selected, Consumer<T> done) {
         Column rows = new Column();
-        Sheet sheet = new Sheet(title, options.size() > 7 ? new ScrollView(rows).style("height: 380; flex-grow: 0") : rows);
+        Sheet sheet = new Sheet(title, rows);
+        // A long list does not need to cover the screen that it is about.
+        if (options.size() > 7) sheet.style("max-height: 480");
         rows.style("gap: 0");
         for (T option : new ArrayList<>(options)) {
             boolean on = option.equals(selected);
@@ -107,17 +113,6 @@ public class Dialog extends Box<Dialog> {
                 done.accept(option);
             }));
         }
-        UI.current().open(new Overlay(Overlay.Kind.SHEET, sheet, null));
-    }
-
-    private static final class Sheet extends Dialog {
-        Sheet(String title, Component... items) {
-            super(title, items);
-        }
-
-        @Override
-        String typeName() {
-            return "Sheet";
-        }
+        sheet.open();
     }
 }

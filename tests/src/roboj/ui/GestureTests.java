@@ -64,6 +64,86 @@ final class GestureTests {
         return new Screen() {{ add(items); style("padding: 0"); }};
     }
 
+    static void sheets(MapTests.Runner on) {
+        on.test("sheet: at the bottom, as high as what it has, and it closes by dragging it down", () -> {
+            for (boolean ios : new boolean[] {true, false}) {
+                Rig r = new Rig(ios, screen(new Text("behind")));
+                int[] closed = {0};
+                Sheet s = new Sheet("Games", new Row().style("height: 100"));
+                s.onClose(() -> closed[0]++);
+                s.open();
+                r.run(400);
+                near(s.y + s.h, 800, 0.1);
+                check(s.h > 100 && s.h < 200, s.h);
+                check(s.children.size() == 2 && s.children.get(0) instanceof Text && s.children.get(0).h > 10, "it has no title");
+                // A little is not enough, and it comes back.
+                r.drag(200, s.y + 12, 200, s.y + 40, true, true);
+                r.run(400);
+                check(closed[0] == 0 && r.ui.overlays.top().progress == 1, "it closed with nothing");
+                r.drag(200, s.y + 12, 200, s.y + 12 + s.h * 0.7f, true, true);
+                r.run(400);
+                check(closed[0] == 1 && r.ui.overlays.top() == null, "it is still there");
+                // Thrown, with a short movement.
+                s = new Sheet("Games", new Row().style("height: 300"));
+                s.onClose(() -> closed[0]++);
+                s.open();
+                r.run(400);
+                r.drag(200, s.y + 20, 200, s.y + 120, false, true);
+                r.run(400);
+                check(closed[0] == 2, "it was thrown and did not close");
+            }
+        });
+        on.test("sheet: what does not fit scrolls, and only from the top it goes down", () -> {
+            Rig r = new Rig(true, screen(new Text("behind")));
+            Component[] rows = cards(40, "height: 50");
+            int[] taps = {0}, closed = {0};
+            rows[0].onTap(() -> taps[0]++);
+            Sheet s = new Sheet("Long", rows);
+            s.onClose(() -> closed[0]++);
+            s.open();
+            r.run(400);
+            near(s.h, 720, 1);
+            near(s.y + s.h, 800, 0.1);
+            r.tap(rows[0]);
+            check(taps[0] == 1, "the first row was not touched");
+            r.drag(200, 600, 200, 300, true, true);
+            r.run(500);
+            float top = rows[0].windowPosition()[1];
+            check(top < 0, "it did not scroll: " + top);
+            r.drag(200, 300, 200, 420, true, true);
+            r.run(500);
+            check(closed[0] == 0 && rows[0].windowPosition()[1] > top, "it closed instead of scrolling back");
+            r.drag(200, 200, 200, 760, true, true);
+            r.run(800);
+            check(closed[0] == 0, "it closed before reaching the top");
+            r.drag(200, 200, 200, 780, true, true);
+            r.run(500);
+            check(closed[0] == 1, "from the top it does not close");
+        });
+        on.test("sheet: outside, back, and its own buttons", () -> {
+            Rig r = new Rig(false, screen(new Text("behind")));
+            Sheet[] s = {null};
+            Runnable open = () -> {
+                s[0] = new Sheet("", new Button("Done", () -> s[0].close()));
+                s[0].open();
+                r.run(400);
+            };
+            open.run();
+            r.ui.pointer(UI.Pointer.DOWN, 200, 60, r.t, false);
+            r.ui.pointer(UI.Pointer.UP, 200, 60, r.t, false);
+            r.run(400);
+            check(r.ui.overlays.top() == null, "outside");
+            open.run();
+            check(r.ui.back(), "back");
+            r.run(400);
+            check(r.ui.overlays.top() == null, "back");
+            open.run();
+            r.ui.accessibleElements().stream().filter(e -> e.text.equals("Done")).findFirst().orElseThrow().activate();
+            r.run(400);
+            check(r.ui.overlays.top() == null, "its button");
+        });
+    }
+
     private static Component[] cards(int count, String css) {
         return IntStream.range(0, count).mapToObj(i -> new Column(new Text("Card " + i)).style(css)).toArray(Component[]::new);
     }

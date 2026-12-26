@@ -2,6 +2,17 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.13.0] - 2026-12-25
+
+### Added
+
+- `Sheet`: a panel that comes up from the bottom with whatever you put inside. It closes by dragging it down, and what does not fit scrolls.
+- After `roboj update`, the first command in a project also updates its `lib/roboj.jar`, the copy that the editor reads.
+
+### Changed
+
+- The panel of `Dialog.choose` and of `Select` is a `Sheet`, so it can also be dragged down.
+
 ## [0.12.0] - 2026-12-25
 
 ### Added

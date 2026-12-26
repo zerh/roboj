@@ -72,6 +72,11 @@ abstract class Scroller<S extends Scroller<S>> extends Fluent<S> {
         return at;
     }
 
+    /** Whether there is nothing before what is seen, and pulling does nothing here. */
+    final boolean atStart() {
+        return refresh == null && offset <= minOffset() + 0.5f;
+    }
+
     final boolean moving() {
         return simulation != null;
     }
