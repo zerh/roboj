@@ -17,6 +17,7 @@ import android.widget.FrameLayout;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import roboj.ui.App;
+import roboj.ui.AppState;
 import roboj.ui.UI;
 
 /** The app's surface on Android: drawing, touch and TalkBack. The services are in {@link AndroidPlatform}. */
@@ -55,6 +56,10 @@ public final class RobojView extends FrameLayout {
         phoneDark = on;
         ui.dark(on);
         bars();
+    }
+
+    void appState(AppState state) {
+        ui.appState(state);
     }
 
     void textScale(float scale) {

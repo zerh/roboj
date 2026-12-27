@@ -38,6 +38,7 @@ import roboj.platform.Window;
 import roboj.platform.Key;
 import roboj.ui.App;
 import roboj.ui.AppLayout;
+import roboj.ui.AppState;
 import roboj.ui.CssException;
 import roboj.ui.Font;
 import roboj.ui.Inspector;
@@ -72,6 +73,8 @@ final class Phone extends JComponent implements Window {
     private String error;
     private boolean frameRequested = true;
     private final long epoch = System.nanoTime();
+    /** What the app knows about whether it is in sight. */
+    private AppState told = AppState.ACTIVE;
 
     private record Body(Skin skin, Screen screen, float corner, double scale) {}
 
@@ -80,6 +83,14 @@ final class Phone extends JComponent implements Window {
         this.status = status;
         conditions = new Conditions(project);
         platform = new DesktopPlatform(this, project);
+        conditions.onChange(() -> {
+            if (told == conditions.state()) return;
+            // A phone also covers the app before hiding it.
+            if (conditions.state() == AppState.HIDDEN) guard(() -> ui.appState(AppState.COVERED));
+            told = conditions.state();
+            guard(() -> ui.appState(told));
+            requestFrame();
+        });
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         enableInputMethods(true);
@@ -192,6 +203,7 @@ final class Phone extends JComponent implements Window {
             UI next = new UI(platform, project.css(), dark);
             next.textScale(textScale);
             applySize(next);
+            next.appState(told);
             if (keepState && ui != null) copyStatics(classes, fresh);
             List<Page> screens = new ArrayList<>();
             screens.add(app.start());
@@ -426,7 +438,20 @@ final class Phone extends JComponent implements Window {
         repaint();
     }
 
+    /** To another app, or back to this one. */
+    void leave() {
+        conditions.state(away() ? AppState.ACTIVE : AppState.HIDDEN);
+    }
+
+    private boolean away() {
+        return told != AppState.ACTIVE;
+    }
+
     void goBack() {
+        if (away()) {
+            conditions.state(AppState.ACTIVE);
+            return;
+        }
         guard(() -> {
             if (ui.editing()) ui.blur();
             else ui.back();
@@ -466,6 +491,10 @@ final class Phone extends JComponent implements Window {
             repaint();
             return;
         }
+        if (away()) {
+            if (type == UI.Pointer.DOWN) conditions.state(AppState.ACTIVE);
+            return;
+        }
         float[] p = toPhone(e);
         guard(() -> ui.pointer(type, p[0], p[1], clock(), true));
     }
@@ -475,7 +504,7 @@ final class Phone extends JComponent implements Window {
             goBack();
             return;
         }
-        if (ui == null) return;
+        if (ui == null || away()) return;
         if (!ui.editing()) {
             walk(e);
             return;
@@ -544,7 +573,10 @@ final class Phone extends JComponent implements Window {
         // A little larger, because the glass covers the edge better than a clip, which leaves steps.
         c.clipRoundRect(-1, -1, w + 2, h + 2, corner);
         c.fillRect(0, 0, w, h, night() ? 0xFF101721 : 0xFFF5F7FA);
-        if (ui != null) guard(() -> ui.frame(new AwtCanvas((Graphics2D) g.create()), clock()));
+        // Out of sight, a phone does not draw the app.
+        if (told == AppState.HIDDEN) paintHome(c, w, h);
+        else if (ui != null) guard(() -> ui.frame(new AwtCanvas((Graphics2D) g.create()), clock()));
+        if (told == AppState.COVERED) paintCover(c, w, h);
         statusBar(c, w, h);
         paintBanner(c, w);
         if (error != null) paintError(c, w, h);
@@ -606,6 +638,30 @@ final class Phone extends JComponent implements Window {
             c.fillRoundRect(x + i * 4, mid + 5.5f - height, 3, height, 1, on ? ink : off);
         }
         if (speed == SimulatedNetwork.Speed.OFF) c.polyline(new float[] {x - 1, mid - 6, x + 16, mid + 7}, 1.8f, 0xFFE02424);
+    }
+
+    /** The phone without the app, which is waiting behind its icon. */
+    private void paintHome(AwtCanvas c, float w, float h) {
+        float side = 64, x = (w - side) / 2, y = h * 0.4f;
+        c.fillRoundRect(x, y, side, side, 15, 0xFF006AF5);
+        centered(c, project.name().substring(0, 1).toUpperCase(), w, y + 44, new Font(32, 700), 0xFFFFFFFF);
+        int ink = night() ? 0xFFF3F4F6 : 0xFF111827;
+        centered(c, project.name(), w, y + side + 22, new Font(13, 500), ink);
+        centered(c, "Tap to go back to the app", w, y + side + 60, new Font(14, 400), ink & 0xFFFFFF | 0xB0000000);
+    }
+
+    /** Something of the system, over the app. */
+    private void paintCover(AwtCanvas c, float w, float h) {
+        c.fillRect(0, 0, w, h, 0x73000000);
+        float y = screen.top() + 12, x = Math.max(12, (w - 420) / 2);
+        c.fillRoundRect(x, y, w - x * 2, 76, 22, night() ? 0xFF2A303A : 0xFFFFFFFF);
+        int ink = night() ? 0xFFF3F4F6 : 0xFF111827;
+        centered(c, "Something covers the app", w, y + 33, new Font(15, 600), ink);
+        centered(c, "Tap to take it away", w, y + 55, new Font(14, 400), ink & 0xFFFFFF | 0xB0000000);
+    }
+
+    private static void centered(AwtCanvas c, String text, float w, float y, Font f, int color) {
+        c.text(text, (w - Fonts.width(text, f)) / 2, y, f, color);
     }
 
     private void paintError(AwtCanvas c, float w, float h) {

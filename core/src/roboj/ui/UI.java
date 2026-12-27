@@ -31,6 +31,7 @@ public final class UI {
 
     StyleSheet theme;
     private final Signal<Boolean> dark = Signal.signal(false);
+    private final Signal<AppState> state = Signal.signal(AppState.ACTIVE);
     private boolean phoneDark;
     /** What the app decided, or null to follow the phone. */
     private Boolean forcedDark;
@@ -106,6 +107,19 @@ public final class UI {
         if (o == null) return navigator.back();
         overlays.close(o.panel);
         return true;
+    }
+
+    /**
+     * The person left or came back. What the app does about it has already been done when this
+     * returns, because the phone may stop it right after. An app starts {@link AppState#ACTIVE}.
+     */
+    public void appState(AppState next) {
+        current = this;
+        state.set(next);
+    }
+
+    AppState appState() {
+        return state.get();
     }
 
     // ---- window ----

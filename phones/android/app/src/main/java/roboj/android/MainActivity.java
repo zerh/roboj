@@ -3,10 +3,15 @@ package roboj.android;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedDispatcher;
+import roboj.ui.AppState;
 
 public class MainActivity extends Activity {
     private RobojView view;
+    /** {@code began} is false until the window is in front for the first time: until then nothing covers the app. */
+    private boolean started, resumed, focused, began;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -14,6 +19,50 @@ public class MainActivity extends Activity {
         view = new RobojView(this, new @MAIN@(), isDark(getResources().getConfiguration()));
         view.textScale(getResources().getConfiguration().fontScale);
         setContentView(view);
+        // From Android 16, onBackPressed is not called.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        tell();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        tell();
+    }
+
+    /** The notifications and some dialogs of the system take the focus without a pause. */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        focused = has;
+        if (has) began = true;
+        tell();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        resumed = false;
+        tell();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = false;
+        // When the language changes, Android closes the activity to open it again: nobody left.
+        if (!isChangingConfigurations()) tell();
+    }
+
+    private void tell() {
+        view.appState(!started ? AppState.HIDDEN : !began || resumed && focused ? AppState.ACTIVE : AppState.COVERED);
     }
 
     private static boolean isDark(Configuration c) {
@@ -42,6 +91,10 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings({"deprecation", "MissingSuperCall"})
     public void onBackPressed() {
+        goBack();
+    }
+
+    private void goBack() {
         if (view.back()) return;
         // The music goes on, and coming back finds the app as it was.
         if (PlayerService.active()) moveTaskToBack(true);

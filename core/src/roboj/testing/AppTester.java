@@ -3,6 +3,7 @@ package roboj.testing;
 import java.util.ArrayList;
 import java.util.List;
 import roboj.ui.App;
+import roboj.ui.AppState;
 import roboj.ui.UI;
 
 /**
@@ -100,6 +101,25 @@ public final class AppTester {
         if (!ui.editing()) throw new AssertionError("No field is active; tap it before typing");
         ui.type(text);
         settle(50);
+    }
+
+    /** The person goes to another app. {@link #show} comes back. */
+    public void hide() {
+        ui.appState(AppState.COVERED);
+        ui.appState(AppState.HIDDEN);
+        settle(50);
+    }
+
+    /** Something is over the app, such as a call or the notifications. {@link #show} takes it away. */
+    public void cover() {
+        ui.appState(AppState.COVERED);
+        settle(50);
+    }
+
+    /** The person is back in the app. */
+    public void show() {
+        ui.appState(AppState.ACTIVE);
+        settle(600);
     }
 
     /** The phone's back button. */

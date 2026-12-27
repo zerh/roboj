@@ -44,7 +44,7 @@ abstract class Context extends Screen {
     Computed<List<Product>> found;
     Signal<Integer> volume = signal(0), from = signal(0), to = signal(0); void search() {}
     byte[] data; void archive(String m) {} void cancelOrder() {}
-    void like() {} MapView map;
+    void like() {} void load() {} void save() {} void pause() {} MapView map;
     String bigFile, text, address;
     void rename(Product p, String n) {} void sort(String o) {} void showMap(double a, double b) {}
     List<Product> parse(String s) { return List.of(); } String summarize(String s) { return s; }

@@ -2,6 +2,21 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.14.0] - 2026-12-27
+
+### Added
+
+- `AppState`: whether the user is with the app (`ACTIVE`), there is something over it (`COVERED`) or has left it (`HIDDEN`). `AppState.now()` is read like a signal, on both phones.
+- `bind(signal, value -> ...)`: runs with each new value of that signal, and only of that one. `bind(() -> ...)` is still there for when it depends on several.
+- In the simulator, `Ctrl/Cmd + B` leaves the app and comes back, and the phone settings also cover it.
+- `AppTester.hide()`, `show()` and `cover()`.
+
+### Fixed
+
+- On Android 16, the back button of the phone goes back one screen. It left the app.
+- On Android, tapping the icon goes back to the app as it was. If the store or `roboj run android` had opened it, Android opened it again on top. A project that already has its `android/` folder also needs `android:launchMode="singleTop"` in the activity of its `AndroidManifest.xml`.
+- On Android, the app does not start again when the phone recognizes its SIM or connects a mouse. It is also in `AndroidManifest.xml`, in `configChanges`.
+
 ## [0.13.2] - 2026-12-27
 
 ### Fixed

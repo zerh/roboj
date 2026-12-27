@@ -57,13 +57,16 @@ jobs:
         env: { PHONE: android, URL: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
         run: bash tools/ci-publish.sh
 
-  # By hand, before a release: the oldest Android that RoboJ supports, and some in between.
+  # By hand, before a release: the oldest Android that RoboJ supports, some in between and the newest.
   android-versions:
     if: github.event_name == 'workflow_dispatch'
     needs: test
     strategy:
       fail-fast: false
-      matrix: { api: [26, 28, 30, 33] }
+      matrix:
+        api: [26, 28, 30, 33]
+        target: [default]
+        include: [{ api: 36, target: google_apis }]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -81,6 +84,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
           script: bash tools/ci-android.sh
 

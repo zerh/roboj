@@ -135,6 +135,7 @@ public final class Simulator {
         shortcut(content, KeyEvent.VK_I, inspect::doClick);
         shortcut(content, KeyEvent.VK_COMMA, settings::doClick);
         shortcut(content, KeyEvent.VK_M, phone::toggleMotion);
+        shortcut(content, KeyEvent.VK_B, phone::leave);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setContentPane(content);
