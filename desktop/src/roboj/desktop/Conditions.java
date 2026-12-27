@@ -6,8 +6,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import roboj.ui.AppState;
 
-/** What surrounds the app and it cannot decide: the internet, the permissions and where the phone is. */
+/** What surrounds the app and it cannot decide: the internet, the permissions, where the phone is and whether the person has left. */
 final class Conditions {
     /** What the phone does when the app asks for a permission. */
     enum Rule {
@@ -32,6 +33,7 @@ final class Conditions {
     /** Why {@code simulator.location} could not be read, or null. */
     final String badPlace;
     private final Map<String, Rule> rules = new LinkedHashMap<>();
+    private AppState state = AppState.ACTIVE;
     private final List<Runnable> listeners = new ArrayList<>();
 
     Conditions(Project project) {
@@ -59,6 +61,16 @@ final class Conditions {
 
     void rule(String permission, Rule rule) {
         if (rules.put(permission, rule) != rule) changed();
+    }
+
+    AppState state() {
+        return state;
+    }
+
+    void state(AppState next) {
+        if (state == next) return;
+        state = next;
+        changed();
     }
 
     /** Runs each time something changes, whoever changed it. */

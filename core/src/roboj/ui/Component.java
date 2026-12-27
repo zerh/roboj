@@ -5,10 +5,13 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import roboj.platform.Platform;
 import roboj.signal.Effect;
+import roboj.signal.Reactive;
 
 /** Base of everything seen on screen. */
 public abstract class Component {
@@ -32,7 +35,8 @@ public abstract class Component {
 
     List<Css.Decl> inline = List.of();
     private boolean grows;
-    private final List<Runnable> bindings = new ArrayList<>();
+    /** Each one gives what to run, new for each time that this is mounted. */
+    private final List<Supplier<Runnable>> bindings = new ArrayList<>();
     private final List<Effect> effects = new ArrayList<>();
     private boolean styled;
 
@@ -171,8 +175,44 @@ public abstract class Component {
 
     /** Runs {@code body} when mounted and again when a signal it read changes. */
     protected final void bind(Runnable body) {
-        bindings.add(body);
-        if (ui != null) effects.add(Effect.of(body));
+        attach(() -> body);
+    }
+
+    /**
+     * Gives {@code body} the value of {@code source} when mounted, and again when it is another one.
+     * Other signals that {@code body} reads do not run it again.
+     */
+    protected final <T> void bind(Supplier<T> source, Consumer<? super T> body) {
+        attach(() -> new Follower<>(source, body));
+    }
+
+    private void attach(Supplier<Runnable> binding) {
+        bindings.add(binding);
+        if (ui != null) effects.add(Effect.of(binding.get()));
+    }
+
+    private static final class Follower<T> implements Runnable {
+        private final Supplier<T> source;
+        private final Consumer<? super T> body;
+        private boolean began;
+        private T last;
+
+        Follower(Supplier<T> source, Consumer<? super T> body) {
+            this.source = source;
+            this.body = body;
+        }
+
+        @Override
+        public void run() {
+            T now = source.get();
+            if (began && Objects.equals(now, last)) return;
+            began = true;
+            last = now;
+            Reactive.untracked(() -> {
+                body.accept(now);
+                return null;
+            });
+        }
     }
 
     void addChild(int index, Component c) {
@@ -193,7 +233,7 @@ public abstract class Component {
     void mount(UI owner) {
         ui = owner;
         styled = false;
-        for (Runnable b : bindings) effects.add(Effect.of(b));
+        for (Supplier<Runnable> b : bindings) effects.add(Effect.of(b.get()));
         // A binding may have added children that are already mounted.
         for (Component c : new ArrayList<>(children)) if (c.ui == null) c.mount(owner);
         onMount();

@@ -16,6 +16,9 @@ def change(path, old, new):
 
 change(src / 'Shop.java', 'return new MainLayout();', 'JsonCheck.run();\n        DataCheck.run();\n        return new MainLayout();')
 
+# When the person leaves the app and comes back.
+change(src / 'Shop.java', '            title("My shop");\n', '            title("My shop");\n            bind(roboj.ui.AppState.now(), state -> System.out.println("STATE " + state));\n')
+
 
 def png(r, g, b):
     """A tile with a border, to notice the ones that are out of place."""

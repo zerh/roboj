@@ -386,7 +386,7 @@ public final class Main {
         // Gradle and adb both read it. Without it they fail, or install it in all of them, when there are several.
         Map<String, String> only = Map.of("ANDROID_SERIAL", phone.serial());
         execute(dir, gradleCommand("installDebug"), only);
-        execute(dir, List.of(adb, "shell", "am", "start", "-n", p.settings.getProperty("id") + "/roboj.android.MainActivity"), only);
+        execute(dir, List.of(adb, "shell", "am", "start", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", p.settings.getProperty("id") + "/roboj.android.MainActivity"), only);
     }
 
     private static void runIPhone(Project p, Path dir) throws IOException, InterruptedException {

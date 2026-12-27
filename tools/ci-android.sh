@@ -15,12 +15,18 @@ shot 1-products
 tap 90 14; shot 2-new
 tap 40 21; adb shell input text "Rice"; sleep 2; shot 3-keyboard
 adb shell input keyevent BACK; sleep 2; tap 5 8
+# The button of the phone goes back one screen, and does not leave the app.
+tap 90 14; adb shell input keyevent BACK; sleep 2
+adb shell dumpsys activity activities | grep -i "resumedactivity" | grep "$ID"
 tap 50 93; shot 4-orders
 # adb has no two fingers, but it can tap twice: the first tap and its echo arrive close enough.
 adb shell "input tap $((W / 2)) $((H * 22 / 100)) & input tap $((W / 2)) $((H * 22 / 100)); wait"; sleep 2
 adb shell input swipe $((W / 2)) $((H * 22 / 100)) $((W / 4)) $((H * 18 / 100)) 400; sleep 2; shot 4-map
 tap 83 93; sleep 7; shot 4-video
 adb shell cmd uimode night yes; sleep 3; shot 5-dark
+# To another app and back.
+adb shell input keyevent HOME; sleep 3
+adb shell monkey -p $ID -c android.intent.category.LAUNCHER 1; sleep 4; shot 6-back
 adb logcat -d > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt && exit 1
 grep "DATA " shots/logcat.txt
@@ -32,5 +38,11 @@ grep -q "MEDIA OK audio" shots/logcat.txt
 grep -q "MEDIA OK video" shots/logcat.txt
 grep "MAP zoom" shots/logcat.txt | tail -1
 grep -q "MAP zoom" shots/logcat.txt
+# What Android did with the activity, to compare it.
+{ grep -E "STATE (ACTIVE|COVERED|HIDDEN)" shots/logcat.txt; adb logcat -b events -d | grep -E "wm_on_.*(shop|roboj)"; } | cut -c1-160 | sort -k2,2 || true
+# Coming back finds the same one. Android would open another over it.
+test "$(adb logcat -b events -d | grep -c "on_create_called.*roboj.android.MainActivity")" -le 1
+states=$(grep -oE "STATE (ACTIVE|COVERED|HIDDEN)" shots/logcat.txt | cut -d' ' -f2 | tr '\n' ' '); echo "states: $states"
+[[ "$states" == "ACTIVE "*"HIDDEN "*"ACTIVE " ]]
 if grep "could not load the map" shots/logcat.txt; then exit 1; fi
 adb shell pidof $ID

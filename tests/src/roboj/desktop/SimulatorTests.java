@@ -45,6 +45,7 @@ public final class SimulatorTests {
                 public Page start() {
                     return new Screen() {{
                         title(() -> Language.say("title"));
+                        bind(AppState.now(), s -> System.setProperty("app.states", System.getProperty("app.states", "") + s + " "));
                         add(new Text(here).addClass("place"), new Button("Follow", () ->
                                 Location.watch(p -> here.set(p.latitude() + " " + p.longitude()))).style("margin: 4 0"));
                     }};
@@ -187,6 +188,20 @@ public final class SimulatorTests {
             phone.reload(false);
             check(!text.onScreen(), "it is of the previous app");
         }));
+        on.test("simulator: leaving the app, coming back with a tap, and covering it", () -> {
+            System.clearProperty("app.states");
+            with(phone -> {
+                phone.leave();
+                nodes(phone);
+                key(phone, KeyEvent.VK_ESCAPE, false);
+                phone.conditions.state(roboj.ui.AppState.COVERED);
+                nodes(phone);
+                phone.reload(false);
+                phone.leave();
+            });
+            String heard = System.clearProperty("app.states");
+            check(heard.equals("ACTIVE COVERED HIDDEN ACTIVE COVERED COVERED ACTIVE "), heard);
+        });
         on.test("simulator: slow internet, and none", SimulatorTests::internet);
     }
 

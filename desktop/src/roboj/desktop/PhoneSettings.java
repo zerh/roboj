@@ -22,6 +22,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import roboj.ui.AppState;
 
 /** What a person changes in the settings of a phone, and what happens around it. */
 @SuppressWarnings("serial")
@@ -52,6 +53,12 @@ final class PhoneSettings extends JPanel {
         JComboBox<Choice<Float>> size = combo(sizes, s -> phone.setTextScale(s.value));
         select(size, sizes.get(1));
         field("Text size", size);
+
+        title("App");
+        List<Choice<AppState>> states = List.of(new Choice<>("On screen", AppState.ACTIVE), new Choice<>("Covered", AppState.COVERED), new Choice<>("In the background", AppState.HIDDEN));
+        JComboBox<Choice<AppState>> state = combo(states, s -> c.state(s.value));
+        refresh.add(() -> select(state, states.get(c.state().ordinal())));
+        field("State", state);
 
         title("Internet");
         JComboBox<SimulatedNetwork.Speed> speed = combo(List.of(SimulatedNetwork.Speed.values()), s -> {

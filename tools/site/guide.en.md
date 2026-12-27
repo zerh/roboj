@@ -204,6 +204,7 @@ If the code does not compile, the error shows up on the phone with its file and 
 | `Ctrl/Cmd + I` | Inspect components |
 | `Ctrl/Cmd + ,` | Phone settings |
 | `Ctrl/Cmd + M` | Less motion, as in the phone's accessibility settings |
+| `Ctrl/Cmd + B` | Leave the app, and come back |
 | `Ctrl/Cmd + R` | Restart without keeping state |
 
 The menu at the top changes the device: iPhone, Android or tablet. The buttons next to it do the same as the shortcuts.
@@ -217,6 +218,7 @@ This panel changes what the app does not control, to check that it is ready for 
 | Color | The body of the phone: black, silver or blue |
 | Language | The app starts again in that language, as on a phone. It includes those of your [text files](#languages-more-languages) |
 | Text size | The one the user chooses on their phone, up to twice the normal size |
+| State | On screen, covered by something of the phone, or in the background. It is what [`AppState`](#when-the-user-leaves-the-app) says. A tap on the phone goes back to the app |
 | Connection | Normal, slow or without internet. It affects `Http`, the images, the maps and the sockets. Without internet, open connections are cut |
 | Permissions | Ask, allow or deny the camera, the location and the notifications |
 | Place | Where the phone is: latitude and longitude |
@@ -334,6 +336,20 @@ So the rule is: **if it can change, write it as a lambda**. It works for a text,
 private final ListSignal<Product> cart = listSignal();
 private final Computed<Integer> total = computed(() ->
     cart.stream().mapToInt(Product::price).sum());
+```
+
+To do something when a value changes, instead of showing it, a screen or a component of yours has `bind`. It runs now and with each new value, until the screen closes:
+
+```java
+bind(name, text -> Storage.put("draft", text));
+```
+
+When it depends on several, leave out the first part. It runs again when any of the signals that it reads changes:
+
+```java
+bind(() -> {
+    if (open.get() && !offline.get()) load();
+});
 ```
 
 **Replace, do not modify.** RoboJ detects that a signal receives another value, not that something changes inside an object. Records make this pattern easy:
@@ -815,7 +831,8 @@ Screens and your own components also have these:
 |---|---|
 | `onMount()` | Runs when it enters the app: start a timer, load data |
 | `onUnmount()` | Runs when it leaves: stop what you started |
-| `bind(() -> ...)` | Runs now, and again when a signal it reads changes |
+| `bind(signal, value -> ...)` | Runs now, and again when that signal has another value |
+| `bind(() -> ...)` | Runs now, and again when any signal it reads changes |
 | `navigate` `back` `toast` | As in any screen |
 | `platform()` | `IOS`, `ANDROID` or `DESKTOP`, for the cases when you need to tell them apart |
 
@@ -1159,7 +1176,41 @@ YouTube does not provide the file of its videos: open them with `Links.open`.
 
 ## When the user leaves the app
 
-A phone stops what an app was doing shortly after it is closed. `Background.finish` asks for time to end something that had already started:
+`AppState.now()` says whether the user is with your app. It is read like any signal, and it is the same on both phones:
+
+```java
+bind(AppState.now(), state -> {
+    switch (state) {
+        case ACTIVE -> load();
+        case COVERED -> pause();
+        case HIDDEN -> save();
+    }
+});
+```
+
+| | |
+|---|---|
+| `ACTIVE` | It is on screen and receives the touches. Also when the app opens |
+| `COVERED` | It can still be seen, but there is something over it: a call, a permission, the notifications |
+| `HIDDEN` | The user went to another app or locked the phone |
+
+Write only the ones you need. `COVERED` does not always come before `HIDDEN`, so nothing important should depend on it.
+
+**Save in `HIDDEN`.** An iPhone stops the app a few seconds later, and Android can do it too. If they need the memory, they close it without saying anything else. A [saved signal](#saving-data) does not need this, because it saves itself.
+
+**Load again in `ACTIVE`.** Hours may have passed, and connections that were open are probably closed.
+
+It is also useful to show something else, or together with other signals:
+
+```java
+add(new Text(() -> AppState.now().get() == AppState.ACTIVE ? "$120" : "••••"));
+```
+
+In the simulator, `Ctrl/Cmd + B` leaves the app and comes back.
+
+### Finishing what had started
+
+When the app is left, `Background.finish` asks for time to end something that had already started:
 
 ```java
 Background.finish(() -> Http.send("POST", "https://api.example.com/orders", data),
@@ -1626,6 +1677,7 @@ class ProductsTest {
 |---|---|
 | `tap(text)` `type(text)` `back()` | The actions of the user |
 | `shows(text)` `texts()` | What is visible |
+| `hide()` `show()` | Leaves the app and comes back. `cover()` puts something over it |
 | `settle(millis)` | Lets time pass |
 | `swipeLeft(text)`, `swipeRight(text)` | Swipes the row that has that text |
 | `refresh()` | Pulls the list down to load it again |

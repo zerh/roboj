@@ -32,6 +32,7 @@ import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.scene.Compositor;
 import roboj.ui.App;
+import roboj.ui.AppState;
 import roboj.ui.UI;
 
 /** The app's surface on iOS: drawing, touch and VoiceOver. The services are in {@link IosPlatform}. */
@@ -89,6 +90,13 @@ public class RobojView extends UIView {
         // From iOS 15.
         if (most <= 60 || !clock.respondsToSelector(Selector.register("setPreferredFrameRateRange:"))) return;
         clock.setPreferredFrameRateRange(new CAFrameRateRange(80, most, most));
+    }
+
+    /** What changed is drawn now, because behind another app the clock does not run, and iOS takes a picture of it. */
+    void appState(AppState state) {
+        if (ui == null) return;
+        ui.appState(state);
+        frame();
     }
 
     /** Another frame the next time the screen refreshes. */

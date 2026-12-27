@@ -13,6 +13,7 @@ import org.robovm.apple.uikit.UIWindowScene;
 import org.robovm.apple.uikit.UIWindowSceneDelegateAdapter;
 import org.robovm.objc.annotation.CustomClass;
 import org.robovm.rt.annotation.ForceLinkClass;
+import roboj.ui.AppState;
 
 @ForceLinkClass(Main.SceneDelegate.class)
 public class Main {
@@ -27,15 +28,45 @@ public class Main {
     @CustomClass(preload = true)
     public static class SceneDelegate extends UIWindowSceneDelegateAdapter {
         private UIWindow window;
+        private RobojView view;
+        private boolean hidden;
 
         @Override
         public void willConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions options) {
             if (!(scene instanceof UIWindowScene)) return;
             UIViewController controller = new UIViewController();
-            controller.setView(new RobojView(new @MAIN@(), controller));
+            view = new RobojView(new @MAIN@(), controller);
+            controller.setView(view);
             window = new UIWindow((UIWindowScene) scene);
             window.setRootViewController(controller);
             window.makeKeyAndVisible();
+        }
+
+        @Override
+        public void sceneDidBecomeActive(UIScene scene) {
+            hidden = false;
+            tell(AppState.ACTIVE);
+        }
+
+        @Override
+        public void sceneWillResignActive(UIScene scene) {
+            tell(AppState.COVERED);
+        }
+
+        @Override
+        public void sceneDidEnterBackground(UIScene scene) {
+            hidden = true;
+            tell(AppState.HIDDEN);
+        }
+
+        /** iOS also says it when the app opens, and then nothing covers it. */
+        @Override
+        public void sceneWillEnterForeground(UIScene scene) {
+            if (hidden) tell(AppState.COVERED);
+        }
+
+        private void tell(AppState state) {
+            if (view != null) view.appState(state);
         }
     }
 

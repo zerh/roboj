@@ -304,6 +304,10 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <td>Less motion, as in the phone's accessibility settings</td>
 </tr>
 <tr>
+<td><code>Ctrl/Cmd + B</code></td>
+<td>Leave the app, and come back</td>
+</tr>
+<tr>
 <td><code>Ctrl/Cmd + R</code></td>
 <td>Restart without keeping state</td>
 </tr>
@@ -331,6 +335,10 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <tr>
 <td>Text size</td>
 <td>The one the user chooses on their phone, up to twice the normal size</td>
+</tr>
+<tr>
+<td>State</td>
+<td>On screen, covered by something of the phone, or in the background. It is what <a href="#when-the-user-leaves-the-app"><code>AppState</code></a> says. A tap on the phone goes back to the app</td>
 </tr>
 <tr>
 <td>Connection</td>
@@ -439,6 +447,12 @@ simulator.location=18.48,-69.93</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Product</span>&gt; cart = listSignal();
 <span class="kw">private</span> <span class="kw">final</span> <span class="type">Computed</span>&lt;<span class="type">Integer</span>&gt; total = computed(() -&gt;
     cart.stream().mapToInt(<span class="type">Product</span>::price).sum());</code></pre></div>
+<p>To do something when a value changes, instead of showing it, a screen or a component of yours has <code>bind</code>. It runs now and with each new value, until the screen closes:</p>
+<div class="block"><pre tabindex="0"><code>bind(name, text -&gt; <span class="type">Storage</span>.put(<span class="str">"draft"</span>, text));</code></pre></div>
+<p>When it depends on several, leave out the first part. It runs again when any of the signals that it reads changes:</p>
+<div class="block"><pre tabindex="0"><code>bind(() -&gt; {
+    if (open.get() &amp;&amp; !offline.get()) load();
+});</code></pre></div>
 <p><strong>Replace, do not modify.</strong> RoboJ detects that a signal receives another value, not that something changes inside an object. Records make this pattern easy:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">record</span> <span class="type">User</span>(<span class="type">String</span> name, <span class="kw">int</span> points) {}
 
@@ -1000,8 +1014,12 @@ simulator.location=18.48,-69.93</code></pre></div>
 <td>Runs when it leaves: stop what you started</td>
 </tr>
 <tr>
+<td><code>bind(signal, value -&gt; ...)</code></td>
+<td>Runs now, and again when that signal has another value</td>
+</tr>
+<tr>
 <td><code>bind(() -&gt; ...)</code></td>
-<td>Runs now, and again when a signal it reads changes</td>
+<td>Runs now, and again when any signal it reads changes</td>
 </tr>
 <tr>
 <td><code>navigate</code> <code>back</code> <code>toast</code></td>
@@ -1401,7 +1419,44 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <span class="kw">new</span> <span class="type">Video</span>(<span class="str">"intro.mp4"</span>).autoplay().style(<span class="str">"aspect-ratio: 1"</span>);</code></pre></div>
 <p>It is the player of each phone, with its controls, so it hardly adds to the size of the app. It takes all the width, in 16:9 unless you say otherwise. MP4 with H.264 works everywhere, and so do HLS broadcasts, which end in <code>.m3u8</code>. <code>video.player()</code> gives you the same <code>Player</code> as sound, while the video is on screen.</p>
 <p>The phone draws it over what RoboJ draws. That is why it hides by itself while there is a dialog or a menu open, and why you cannot put anything on top with <code>Stack</code>. In the simulator you see a black box, and a tap opens the video outside.</p>
-<p>YouTube does not provide the file of its videos: open them with <code>Links.open</code>.</p></section><section id="when-the-user-leaves-the-app"><h2>When the user leaves the app</h2><p>A phone stops what an app was doing shortly after it is closed. <code>Background.finish</code> asks for time to end something that had already started:</p>
+<p>YouTube does not provide the file of its videos: open them with <code>Links.open</code>.</p></section><section id="when-the-user-leaves-the-app"><h2>When the user leaves the app</h2><p><code>AppState.now()</code> says whether the user is with your app. It is read like any signal, and it is the same on both phones:</p>
+<div class="block"><pre tabindex="0"><code>bind(<span class="type">AppState</span>.now(), state -&gt; {
+    <span class="kw">switch</span> (state) {
+        <span class="kw">case</span> <span class="type">ACTIVE</span> -&gt; load();
+        <span class="kw">case</span> <span class="type">COVERED</span> -&gt; pause();
+        <span class="kw">case</span> <span class="type">HIDDEN</span> -&gt; save();
+    }
+});</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACTIVE</code></td>
+<td>It is on screen and receives the touches. Also when the app opens</td>
+</tr>
+<tr>
+<td><code>COVERED</code></td>
+<td>It can still be seen, but there is something over it: a call, a permission, the notifications</td>
+</tr>
+<tr>
+<td><code>HIDDEN</code></td>
+<td>The user went to another app or locked the phone</td>
+</tr>
+</tbody>
+</table>
+<p>Write only the ones you need. <code>COVERED</code> does not always come before <code>HIDDEN</code>, so nothing important should depend on it.</p>
+<p><strong>Save in <code>HIDDEN</code>.</strong> An iPhone stops the app a few seconds later, and Android can do it too. If they need the memory, they close it without saying anything else. A <a href="#saving-data">saved signal</a> does not need this, because it saves itself.</p>
+<p><strong>Load again in <code>ACTIVE</code>.</strong> Hours may have passed, and connections that were open are probably closed.</p>
+<p>It is also useful to show something else, or together with other signals:</p>
+<div class="block"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">AppState</span>.now().get() == <span class="type">AppState</span>.<span class="type">ACTIVE</span> ? <span class="str">"$120"</span> : <span class="str">"••••"</span>));</code></pre></div>
+<p>In the simulator, <code>Ctrl/Cmd + B</code> leaves the app and comes back.</p>
+<h3 id="when-the-user-leaves-the-app-finishing-what-had-started">Finishing what had started</h3>
+<p>When the app is left, <code>Background.finish</code> asks for time to end something that had already started:</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Background</span>.finish(() -&gt; <span class="type">Http</span>.send(<span class="str">"POST"</span>, <span class="str">"https://api.example.com/orders"</span>, data),
     answer -&gt; toast(<span class="str">"Sent"</span>),
     error -&gt; toast(<span class="str">"Could not send it"</span>));</code></pre></div>
@@ -1882,6 +1937,10 @@ roboj remove gson</code></pre></div>
 <tr>
 <td><code>shows(text)</code> <code>texts()</code></td>
 <td>What is visible</td>
+</tr>
+<tr>
+<td><code>hide()</code> <code>show()</code></td>
+<td>Leaves the app and comes back. <code>cover()</code> puts something over it</td>
 </tr>
 <tr>
 <td><code>settle(millis)</code></td>
