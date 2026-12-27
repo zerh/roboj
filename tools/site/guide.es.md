@@ -171,6 +171,7 @@ Si el código no compila, el error sale en el teléfono con su archivo y su lín
 | `Ctrl/Cmd + I` | Inspeccionar componentes |
 | `Ctrl/Cmd + ,` | Ajustes del teléfono |
 | `Ctrl/Cmd + M` | Menos movimiento, como en los ajustes de accesibilidad |
+| `Ctrl/Cmd + B` | Salir de la app, y volver |
 | `Ctrl/Cmd + R` | Reiniciar sin conservar el estado |
 
 El menú de arriba cambia el dispositivo: iPhone, Android o tableta. Los botones que están al lado hacen lo mismo que los atajos.
@@ -184,6 +185,7 @@ Este panel cambia lo que la app no controla, para comprobar que está preparada:
 | Color | El cuerpo del teléfono: negro (*Black*), plateado (*Silver*) o azul (*Blue*) |
 | Language | La app empieza de nuevo en ese idioma, como en un teléfono. Incluye los de tus [archivos de textos](#idiomas-mas-idiomas) |
 | Text size | El tamaño de letra que el usuario elige en su teléfono, hasta el doble del normal |
+| State | En pantalla (*On screen*), tapada por algo del teléfono (*Covered*) o en segundo plano (*In the background*). Es lo que dice [`AppState`](#cuando-el-usuario-sale-de-la-app). Un toque en el teléfono vuelve a la app |
 | Connection | Normal, lenta (*Slow*) o sin internet (*No internet*). Afecta a `Http`, las imágenes, los mapas y los sockets. Sin internet, las conexiones abiertas se cortan |
 | Permissions | Preguntar (*Ask*), permitir (*Allow*) o negar (*Deny*) la cámara, la ubicación y las notificaciones |
 | Place | Dónde se encuentra el teléfono: latitud y longitud |
@@ -252,6 +254,16 @@ La regla es: **si puede cambiar, escríbelo como lambda**. Sirve para un texto, 
 | `Reactive.batch(() -> ...)` | Varios cambios, una sola actualización |
 
 `computed` evita sincronizar dos valores a mano:
+
+```=
+```
+
+Para hacer algo cuando un valor cambia, en vez de mostrarlo, una pantalla o un componente tuyo tiene `bind`. Corre ahora y con cada valor nuevo, hasta que la pantalla se cierra:
+
+```=
+```
+
+Cuando depende de varios, quita la primera parte. Corre otra vez cuando cambia cualquiera de los signals que lee:
 
 ```=
 ```
@@ -593,7 +605,8 @@ Las pantallas y tus propios componentes también tienen esto:
 |---|---|
 | `onMount()` | Corre cuando entra en la app: iniciar un reloj, cargar datos |
 | `onUnmount()` | Corre cuando sale: detén lo que iniciaste |
-| `bind(() -> ...)` | Corre ahora, y otra vez cuando cambia un signal que lee |
+| `bind(signal, valor -> ...)` | Corre ahora, y otra vez cuando ese signal tiene otro valor |
+| `bind(() -> ...)` | Corre ahora, y otra vez cuando cambia cualquier signal que lee |
 | `navigate` `back` `toast` | Como en cualquier pantalla |
 | `platform()` | `IOS`, `ANDROID` o `DESKTOP`, para los casos en que haga falta distinguirlos |
 
@@ -811,7 +824,33 @@ YouTube no ofrece el archivo de sus videos: ábrelos con `Links.open`.
 
 ## Cuando el usuario sale de la app
 
-Un teléfono detiene lo que hacía una app poco después de cerrarla. `Background.finish` pide tiempo para terminar algo que ya había empezado:
+`AppState.now()` dice si el usuario está en tu app. Se lee como cualquier signal, y es igual en los dos teléfonos:
+
+```=
+```
+
+| | |
+|---|---|
+| `ACTIVE` | Está en pantalla y recibe los toques. También cuando la app se abre |
+| `COVERED` | Todavía se ve, pero tiene algo encima: una llamada, un permiso, las notificaciones |
+| `HIDDEN` | El usuario pasó a otra app o bloqueó el teléfono |
+
+Escribe solo los que necesites. `COVERED` no siempre llega antes de `HIDDEN`, así que nada importante debe depender de él.
+
+**Guarda en `HIDDEN`.** Un iPhone detiene la app a los pocos segundos, y Android también puede hacerlo. Si necesitan la memoria, la cierran sin avisar nada más. Un [signal guardado](#guardar-datos) no necesita esto, porque se guarda solo.
+
+**Carga otra vez en `ACTIVE`.** Pueden haber pasado horas, y las conexiones que estaban abiertas probablemente se cerraron.
+
+También sirve para mostrar otra cosa, o junto con otros signals:
+
+```=
+```
+
+En el simulador, `Ctrl/Cmd + B` sale de la app y vuelve.
+
+### Terminar lo que ya empezó
+
+Al salir de la app, `Background.finish` pide tiempo para terminar algo que ya había empezado:
 
 ```=
 ```
@@ -1118,6 +1157,7 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 |---|---|
 | `tap(texto)` `type(texto)` `back()` | Las acciones del usuario |
 | `shows(texto)` `texts()` | Lo que se ve |
+| `hide()` `show()` | Sale de la app y vuelve. `cover()` le pone algo encima |
 | `settle(milis)` | Deja pasar el tiempo |
 | `swipeLeft(texto)`, `swipeRight(texto)` | Desliza la fila que tiene ese texto |
 | `refresh()` | Tira de la lista hacia abajo para cargarla otra vez |

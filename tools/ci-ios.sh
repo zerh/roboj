@@ -22,7 +22,15 @@ done
 xcrun simctl ui "$DEVICE" appearance dark
 sleep 4
 xcrun simctl io "$DEVICE" screenshot shots/ios-dark.png
+# To another app and back.
+xcrun simctl launch "$DEVICE" com.apple.Preferences
+sleep 5
+xcrun simctl launch "$DEVICE" $ID
+sleep 5
+xcrun simctl io "$DEVICE" screenshot shots/ios-back.png
 cat shots/ios-out.txt shots/ios-err.txt || true
+states=$(cat shots/ios-out.txt shots/ios-err.txt | grep -oE "STATE (ACTIVE|COVERED|HIDDEN)" | cut -d' ' -f2 | tr '\n' ' '); echo "states: $states"
+[[ "$states" == "ACTIVE "*"HIDDEN "*"ACTIVE " ]]
 du -sk "$APP" | awk '{print "SIZE of the app for the simulator: " $1 / 1024 " MB"}'
 grep 'walk: theme true true' shots/ios-err.txt
 grep 'walk: language es.* 9 de marzo de 2026, RD\$1,234.50' shots/ios-err.txt
