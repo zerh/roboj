@@ -3,6 +3,7 @@ package roboj.ios;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.robovm.apple.coreanimation.CADisplayLink;
+import org.robovm.apple.coreanimation.CAFrameRateRange;
 import org.robovm.apple.coreanimation.CATransaction;
 import org.robovm.apple.coregraphics.CGPoint;
 import org.robovm.apple.coregraphics.CGRect;
@@ -26,6 +27,7 @@ import org.robovm.apple.uikit.UIUserInterfaceStyle;
 import org.robovm.apple.uikit.UIView;
 import org.robovm.apple.uikit.UIViewController;
 import org.robovm.apple.uikit.UIWindow;
+import org.robovm.objc.Selector;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.scene.Compositor;
@@ -55,6 +57,7 @@ public class RobojView extends UIView {
         getLayer().insertSublayerAt(root.layer, 0);
         compositor = new Compositor(root, fonts::width, (float) density);
         clock = new CADisplayLink(link -> frame());
+        fast(clock);
         // Separately: with MobiVM 3.0.2 it never fires in the common mode, which groups these two.
         clock.addToRunLoop(NSRunLoop.getMain(), NSRunLoopMode.Default);
         clock.addToRunLoop(NSRunLoop.getMain(), "UITrackingRunLoopMode");
@@ -78,6 +81,14 @@ public class RobojView extends UIView {
         ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), isDark());
         ui.textScale(textScale());
         ui.start(app);
+    }
+
+    /** An iPhone of 120 Hz gives 60 to who does not ask for more. The clock only runs while something moves. */
+    private static void fast(CADisplayLink clock) {
+        long most = UIScreen.getMainScreen().getMaximumFramesPerSecond();
+        // From iOS 15.
+        if (most <= 60 || !clock.respondsToSelector(Selector.register("setPreferredFrameRateRange:"))) return;
+        clock.setPreferredFrameRateRange(new CAFrameRateRange(80, most, most));
     }
 
     /** Another frame the next time the screen refreshes. */

@@ -119,6 +119,8 @@ public class Java25 {
         System.out.println(Math.clamp(15L, 0, 10) + " " + Math.clamp(0.5, 1.0, 2.0) + " " + Optional.of("v").orElseThrow() + Optional.empty().isEmpty() + new StringBuilder().isEmpty());
         Optional.of("hay").ifPresentOrElse(System.out::println, () -> System.out.println("no"));
         System.out.println(Optional.<String>empty().or(() -> Optional.of("other")).stream().map(String::strip).toList());
+        System.out.println("\u00e1b\ud83d\ude00".codePoints().mapToObj(Character::toString).toList() + Character.toString(0x1F600));
+        System.out.println(java.time.LocalTime.of(13, 5).format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)) + " " + java.time.LocalDate.of(2026, 12, 27).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)));
         try { new ArrayList<String>().getFirst(); } catch (NoSuchElementException e) { System.out.println("empty"); }
         System.out.println(Stream.of(3, 1, 2).sorted(Comparator.comparing(Function.<Integer>identity()).reversed()).map(String::valueOf).collect(Collectors.joining(",")));
     }

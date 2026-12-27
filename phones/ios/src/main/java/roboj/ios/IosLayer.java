@@ -22,6 +22,7 @@ import roboj.ui.Canvas;
 /** A Core Animation layer. Core Graphics draws its picture once, and the GPU moves it. */
 final class IosLayer implements Layer {
     private static final Selector SET_CONTENTS = Selector.register("setContents:");
+    private static final CGColorSpace RGB = CGColorSpace.createDeviceRGB();
 
     final CALayer layer = new CALayer();
     private final IosCanvas canvas;
@@ -100,8 +101,10 @@ final class IosLayer implements Layer {
     public void solid(Box b, int argb) {
         contents(0);
         frame(b, 0, 0);
-        CGColor color = CGColor.create(CGColorSpace.createDeviceRGB(), new double[] {(argb >> 16 & 255) / 255.0, (argb >> 8 & 255) / 255.0, (argb & 255) / 255.0, (argb >>> 24) / 255.0});
+        CGColor color = CGColor.create(RGB, new double[] {(argb >> 16 & 255) / 255.0, (argb >> 8 & 255) / 255.0, (argb & 255) / 255.0, (argb >>> 24) / 255.0});
         layer.setBackgroundColor(color);
+        // The layer has its own reference.
+        color.dispose();
     }
 
     @Override

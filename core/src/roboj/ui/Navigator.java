@@ -10,6 +10,8 @@ final class Navigator {
     private record Change(Page from, Page to, boolean forward) {}
 
     private static final Object DIM = "dim", SHADOW = "shadow";
+    /** How far the shadow of the page on top gets. */
+    private static final float EDGE = 48;
 
     private final UI ui;
     private final List<Page> stack = new ArrayList<>();
@@ -175,7 +177,9 @@ final class Navigator {
             c.save();
             c.translate(width * p, 0);
             c.beginLayer(SHADOW);
-            c.shadow(0, 0, width, ui.height, 0, 24, 0x30000000);
+            // Only the edge that is seen: the page covers the rest, and blurring a whole screen takes longer than a frame.
+            c.clipRoundRect(-EDGE, 0, EDGE, ui.height, 0);
+            c.shadow(0, 0, EDGE * 2, ui.height, 0, EDGE / 2, 0x30000000);
             c.endLayer();
             c.restore();
             paintPage(c, over, width * p);

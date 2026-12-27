@@ -12,6 +12,9 @@ import roboj.ui.Font;
 /** Inter, the same font as the simulator. Info.plist.xml declares it in UIAppFonts. */
 final class Fonts {
     private final Map<Font, UIFont> fonts = new HashMap<>();
+    /** For each font, by color. An app has few of both, and making them costs more than drawing the text. */
+    private final Map<Font, Map<Integer, NSAttributedStringAttributes>> attributes = new HashMap<>();
+    private int kept;
     private final Map<String, Float> widths = new LinkedHashMap<String, Float>(512, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Float> e) {
@@ -35,7 +38,19 @@ final class Fonts {
     }
 
     NSAttributedStringAttributes attributes(Font f, int argb) {
-        return new NSAttributedStringAttributes().setFont(font(f)).setForegroundColor(color(argb)).setKerning(0);
+        Map<Integer, NSAttributedStringAttributes> ofFont = attributes.get(f);
+        NSAttributedStringAttributes a = ofFont == null ? null : ofFont.get(argb);
+        if (a != null) return a;
+        // A color that is animated is a different one in each frame.
+        if (++kept > 500) {
+            attributes.clear();
+            ofFont = null;
+            kept = 1;
+        }
+        a = new NSAttributedStringAttributes().setFont(font(f)).setForegroundColor(color(argb)).setKerning(0);
+        if (ofFont == null) attributes.put(f, ofFont = new HashMap<>());
+        ofFont.put(argb, a);
+        return a;
     }
 
     static UIColor color(int argb) {

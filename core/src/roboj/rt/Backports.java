@@ -7,6 +7,10 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -147,7 +151,29 @@ public final class Backports {
         list.add(item);
     }
 
+    // ---- dates ----
+
+    /** The one of MobiVM writes "PM \u251cMinute: 5\u2524 \u251cHour: 1\u2524". The old formats do it well, and their styles are in the same order. */
+    @Replaces(value = DateTimeFormatter.class, isStatic = true)
+    public static DateTimeFormatter ofLocalizedTime(FormatStyle style) {
+        return like(DateFormat.getTimeInstance(style.ordinal()));
+    }
+
+    @Replaces(value = DateTimeFormatter.class, isStatic = true)
+    public static DateTimeFormatter ofLocalizedDate(FormatStyle style) {
+        return like(DateFormat.getDateInstance(style.ordinal()));
+    }
+
+    private static DateTimeFormatter like(DateFormat format) {
+        return DateTimeFormatter.ofPattern(((SimpleDateFormat) format).toPattern());
+    }
+
     // ---- others ----
+
+    @Replaces(value = Character.class, isStatic = true)
+    public static String toString(int codePoint) {
+        return new String(Character.toChars(codePoint));
+    }
 
     @Replaces(Optional.class)
     public static Object orElseThrow(Optional<?> o) {

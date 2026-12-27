@@ -2,6 +2,22 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.13.2] - 2026-12-27
+
+### Fixed
+
+- iPhone: `LocalDate.now()`, `LocalDateTime.now()`, `ZonedDateTime` and everything else that needs a time zone. They closed the app with "No time-zone data files registered", and with them `DatePicker` and `TimePicker`.
+- iPhone: `Character.toString(int)` closed the app.
+- `DateTimeFormatter.ofLocalizedTime` and `ofLocalizedDate` write the time and the date as the phone does. On iPhone the time came out as `PM ├Minute: 5┤`.
+- iPhone: an image drawn after `Canvas.alpha` is as transparent as the rest. It came out opaque.
+
+### Changed
+
+- iPhone: shadows are blurred once and then stretched, instead of blurring them each time something with a shadow is drawn.
+- When a page slides in, only the edge of its shadow is drawn, and not the shadow of the whole screen.
+- iPhone: less memory to collect when drawing text, boxes and colors.
+- iPhone: animations ask for 120 frames per second on the screens that have them.
+
 ## [0.13.1] - 2026-12-26
 
 ### Fixed
