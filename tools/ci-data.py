@@ -5,7 +5,7 @@ project = pathlib.Path(sys.argv[1])
 src = project / 'src/shop'
 for name in ('DataCheck.java', 'JsonCheck.java'):
     shutil.copy(pathlib.Path(__file__).parent / 'ci' / name, src)
-subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', project], check=True)
+subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', 'webview', 'biometrics', 'camera', project], check=True)
 
 
 def change(path, old, new):
@@ -15,6 +15,16 @@ def change(path, old, new):
 
 
 change(src / 'Shop.java', 'return new MainLayout();', 'JsonCheck.run();\n        DataCheck.run();\n        return new MainLayout();')
+
+# A plugin as "roboj create plugin" makes it.
+roboj = pathlib.Path(__file__).parent.parent / 'roboj'
+plugin = project / 'build/hand-made'
+shutil.rmtree(plugin, ignore_errors=True)
+plugin.parent.mkdir(exist_ok=True)
+subprocess.run([roboj, 'create', 'plugin', plugin], check=True)
+subprocess.run([roboj, 'test', plugin], check=True)
+subprocess.run([roboj, 'pack', plugin], check=True)
+subprocess.run([roboj, 'add', plugin / 'build/hand-made.jar', project], check=True)
 
 # When the person leaves the app and comes back.
 change(src / 'Shop.java', '            title("My shop");\n', '            title("My shop");\n            bind(roboj.ui.AppState.now(), state -> System.out.println("STATE " + state));\n')
@@ -29,9 +39,22 @@ def png(r, g, b):
 
 
 shutil.copy(pathlib.Path(__file__).parent / 'ci/clip.mp4', project / 'res')
+(project / 'res/check.html').write_text('<!DOCTYPE html><title>Check</title><meta name="viewport" content="width=device-width"><body style="background:#def"><h2>A page of the app</h2><script>roboj.send("PAGE OK")</script>')
 change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        title("Settings");
         Video video = new Video("clip.mp4");
         add(video.style("height: 200"));
+        roboj.web.WebView web = new roboj.web.WebView("check.html").onMessage(m -> System.out.println("WEB " + m));
+        add(web.style("height: 120"));
+        bind(web.title, t -> { if (!t.isEmpty()) System.out.println("WEB title " + t + " at " + web.address.get()); });
+        bind(web.error, e -> { if (!e.isEmpty()) System.out.println("WEB error " + e); });
+        web.run("roboj.send('waited')");
+        roboj.platform.Later.run(4000, () -> web.run("roboj.send('RUN OK ' + document.title)"));
+        roboj.camera.CameraView camera = new roboj.camera.CameraView().onCode(c -> System.out.println("CAMERA code " + c));
+        add(camera.style("height: 160"));
+        bind(camera.error, e -> { if (!e.isEmpty()) System.out.println("CAMERA error " + e); });
+        bind(camera.ready, yes -> { if (yes) camera.takePhoto(p -> System.out.println("CAMERA OK photo of " + p.size())); });
+        System.out.println("PLUGIN mine on " + handmade.HandMade.now().model());
+        System.out.println("PLUGIN biometrics " + roboj.biometrics.Biometrics.available());
         roboj.platform.Later.run(500, new Runnable() {
             /** It waits for the screen to be open. */
             @Override public void run() {

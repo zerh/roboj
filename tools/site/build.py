@@ -142,13 +142,13 @@ JAVA = 'public|private|protected|static|final|class|record|sealed|interface|impl
 
 def paint(code, language):
     """Minimal colors, without JavaScript."""
-    if language not in ('java', 'css', 'bash', 'properties', 'xml'):
+    if language not in ('java', 'css', 'bash', 'properties', 'xml', 'html'):
         return html.escape(code, quote=False)
     if language == 'java':
         rule = r'(?P<note>//[^\n]*)|(?P<str>"""(?:.*?)"""|"(?:\\.|[^"\\\n])*")|(?P<kw>\b(?:%s)\b)|(?P<type>\b[A-Z][A-Za-z]+\b)' % JAVA
     elif language == 'css':
         rule = r'(?P<note>/\*.*?\*/)|(?P<kw>--[\w-]+|@media|@keyframes)|(?P<type>[.:]?[A-Za-z][\w-]*(?=[^;{}]*\{))|(?P<str>#[0-9a-fA-F]{3,8}\b)'
-    elif language == 'xml':
+    elif language in ('xml', 'html'):
         rule = r'(?P<str>"[^"]*"|(?<=string>)[^<]+)|(?P<kw></?[\w-]+)'
     else:
         rule = r'(?P<note>(?<=\s)#[^\n]*|^#[^\n]*)'
@@ -349,7 +349,7 @@ def render(text, lang, root):
         if m.group(1):
             blocks.append(piece(m.group(1).removeprefix('piece_'), code, (m.group(3) or '').replace('\0', ''), lang, up))
         else:
-            blocks.append(sample(code, lang, up) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind))
+            blocks.append(sample(code, lang, up) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind.split('=')[0]))
         return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
     body = markdown.markdown(pieces.WITH_STYLES.sub(keep, text), extensions=['tables'])
     body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)

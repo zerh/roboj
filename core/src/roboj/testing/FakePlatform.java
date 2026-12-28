@@ -116,8 +116,6 @@ public class FakePlatform implements Platform {
                     @Override public Playback playback() { return p; }
                     @Override public void place(float x, float y, float w, float h, float left, float top, float right, float bottom) { p.visible = new float[] {left, top, right, bottom}; }
                     @Override public void hide() { p.visible = null; }
-                    @Override public boolean embedded() { return true; }
-                    @Override public void openOutside() {}
                 };
             }
 

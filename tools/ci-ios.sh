@@ -40,6 +40,15 @@ grep -h 'LIBRARY OK' shots/ios-out.txt shots/ios-err.txt
 grep -h 'MEDIA' shots/ios-out.txt shots/ios-err.txt || true
 grep -h 'MEDIA OK audio' shots/ios-out.txt shots/ios-err.txt
 grep -h 'MEDIA OK video' shots/ios-out.txt shots/ios-err.txt
+grep -h "WEB \|PLUGIN " shots/ios-out.txt shots/ios-err.txt || true
+# The simulator has no camera, and the app says so without closing.
+grep -h "CAMERA error This phone has no camera" shots/ios-out.txt shots/ios-err.txt
+grep -hq "WEB PAGE OK" shots/ios-out.txt shots/ios-err.txt
+grep -hq "WEB waited" shots/ios-out.txt shots/ios-err.txt
+grep -hq "WEB RUN OK Check" shots/ios-out.txt shots/ios-err.txt
+grep -hq "WEB title Check at check.html" shots/ios-out.txt shots/ios-err.txt
+grep -hq "PLUGIN biometrics" shots/ios-out.txt shots/ios-err.txt
+grep -hq "PLUGIN mine on [A-Za-z]" shots/ios-out.txt shots/ios-err.txt
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt | tail -1
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt > /dev/null
 if grep 'could not load the map' shots/ios-err.txt; then exit 1; fi

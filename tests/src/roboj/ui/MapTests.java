@@ -293,7 +293,7 @@ public final class MapTests {
         r.test("roboj.properties: names and reasons in each language", () -> {
             Properties p = new Properties();
             for (String[] e : new String[][] {{"location", "To find you."}, {"location.es", "Para \"encontrarte\"."}, {"name.es", "Tienda d'Ana"}, {"name.pt-BR", "Loja"}, {"simulator.location", "1,2"}}) p.setProperty(e[0], e[1]);
-            AppTexts texts = new AppTexts("Shop", p);
+            AppTexts texts = new AppTexts("Shop", p, java.util.stream.Stream.of(roboj.lower.Permission.values()).map(roboj.lower.Permission::reason).toList());
             Path out = Files.createTempDirectory("roboj");
             texts.writeIos(out);
             check(Files.readString(out.resolve("es.lproj/InfoPlist.strings")).contains("\"NSLocationWhenInUseUsageDescription\" = \"Para \\\"encontrarte\\\".\";"), "es");

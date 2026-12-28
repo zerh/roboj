@@ -1077,6 +1077,179 @@ Para la cámara, la ubicación, las notificaciones, el audio o la base de datos 
 
 Cuando algo falla, `lib/` queda como estaba.
 
+## Plugins
+
+Algunas partes del teléfono no están en RoboJ, porque no todas las apps las necesitan. Vienen en plugins: librerías que además tienen código para Android y para iPhone. RoboJ trae estos, y [`roboj add`](#librerias) los pone en tu app por su nombre:
+
+| Plugin | Qué te da |
+|---|---|
+| `webview` | [Páginas web](#plugins-paginas-web) dentro de la app |
+| `biometrics` | [Huella y cara](#plugins-huella-y-cara) |
+| `camera` | [La cámara dentro de una pantalla, y códigos](#plugins-camara-y-codigos) |
+
+```=
+```
+
+No hay nada que configurar en Android Studio ni en Xcode. RoboJ conecta el código de cada teléfono, y declara sus permisos solo si tu app usa el plugin. `roboj remove webview` lo quita.
+
+### Páginas web
+
+`WebView` es un componente que lleva dentro el navegador del teléfono: Chrome en Android y Safari en iPhone.
+
+```=
+```
+
+- `new WebView("help.html")` abre una página de tu carpeta [`res/`](#tu-proyecto-la-carpeta-res), sin internet. `web.html("<h1>...")` muestra una que escribe tu código.
+- `loading`, `title`, `address`, `canGoBack` y `error` son signals. Con `goBack()` y `reload()` puedes hacer tu propia barra.
+- Los teléfonos solo abren direcciones `https`. Los enlaces como `tel:` o `mailto:` abren su propia app.
+- Como el [video](#video), el teléfono la dibuja encima de lo demás: se esconde mientras hay un diálogo, y `Stack` no puede ponerle nada encima.
+
+La app y una página tuya pueden hablarse. En la página, `roboj.send` le da un texto a la app. En la app, `run` ejecuta JavaScript en la página:
+
+```=
+```
+
+```=
+```
+
+Usa `onMessage` solo con páginas de confianza, porque cualquier otra que se abra ahí también puede enviar. La página de pago de un banco no lo necesita: mira por dónde va con `address`.
+
+El simulador no tiene navegador. Muestra la dirección, y un toque abre la página en el de tu computadora. Si la página pide fotos, el iPhone también necesita [las razones](#permisos) de la cámara en `ios/Info.plist.xml`.
+
+### Huella y cara
+
+```=
+```
+
+El teléfono muestra su propio diálogo y nunca le da la huella ni la cara a la app. `ok` es `false` si la persona cancela o no es reconocida. `available()` es `false` si el teléfono no lo tiene, si la persona no lo ha configurado, y antes de Android 10, así que deja otra forma de entrar, como una contraseña.
+
+Confirma que quien tiene el teléfono es su dueño. No dice quién es, ni reemplaza la sesión con tu servidor. La razón de Face ID va en `roboj.properties`, como [las demás](#permisos): `biometrics=To open your account.`
+
+En el simulador, un diálogo te deja elegir qué pasa.
+
+### Cámara y códigos
+
+[`Camera.takePhoto`](#camara-y-mas) abre la cámara del teléfono, y para una foto suele bastar. `CameraView` pone lo que ve la cámara dentro de tu pantalla, con tus propios botones, y lee códigos:
+
+```=
+```
+
+- `onCode` lee códigos QR y los códigos de barras de los productos: EAN, UPC y Code 128. Mientras la cámara siga viendo el mismo, te avisa una sola vez.
+- `front.set(true)` cambia a la cámara que mira a la persona, y `torch.set(true)` enciende la luz.
+- `ready` es `true` cuando hay imagen, y `error` dice por qué no la hay.
+
+RoboJ pide el permiso cuando el componente aparece, y apaga la cámara cuando sale de la pantalla o cuando el usuario sale de la app. La razón es la misma `camera=` de los [permisos](#permisos). No confíes en lo que dice un código: compruébalo como cualquier texto que escribe un desconocido.
+
+El simulador no tiene cámara. Un toque escribe el código que ve, y `takePhoto` da la foto de [la cámara simulada](#el-simulador-servicios-del-telefono). En Android la app crece con dos librerías, CameraX y ZXing. En iPhone usa lo que tiene el sistema.
+
+### En las pruebas
+
+`roboj test` usa una versión de cada plugin que la prueba controla:
+
+```=
+```
+
+`FakeWeb.now()` es la página que está abierta: `showing()` dice cuál es, y `says("saved")` hace lo que haría su `roboj.send`. `FakeLens.now().sees("7501031311309")` pone un código frente a la cámara.
+
+### Dos plugins para lo mismo
+
+Un plugin puede traer solo otra implementación de algo que ya existe, como un navegador distinto. Si hay dos, RoboJ te pide elegir en `roboj.properties`:
+
+```=
+```
+
+## Escribe un plugin
+
+Si necesitas algo del teléfono que nadie ha hecho, puedes escribirlo, para tu app o para todos. Hace falta saber cómo se hace en Android o en iOS, pero todo es Java:
+
+```=
+```
+
+Esto crea un plugin que ya funciona, y una app para probarlo. Dentro de su carpeta, `roboj dev`, `roboj test`, `roboj run android` y `roboj run iphone` usan esa app, y el simulador se recarga cuando guardas.
+
+```
+card-reader/
+  roboj-plugin.properties   su nombre, quién lo implementa y qué necesita
+  src/                      la interfaz que usa la app, y el simulador
+  android/                  el código para Android
+  ios/                      el código para iPhone
+  example/                  la app para probarlo
+```
+
+### La interfaz
+
+Es lo que ve la app, así que no menciona ningún teléfono. Un plugin que dice cuánta batería queda:
+
+```=
+```
+
+`Plugins.get` da la implementación del lugar donde corre la app, siempre el mismo objeto. Si el tuyo funciona solo en uno de los teléfonos, la app pregunta antes con `Plugins.has(Battery.class)`.
+
+Una respuesta que tarda va en un `Consumer`, como en el [resto de RoboJ](#camara-y-mas). El teléfono puede llamarlo desde otro hilo: `Services.onUi(...)` vuelve al de la pantalla.
+
+### El código de cada teléfono
+
+Cada clase tiene un constructor con el `host`, que es lo que RoboJ le da. En Android:
+
+```=
+```
+
+En iPhone, las clases de Apple están en `org.robovm.apple`, con sus propios nombres. Esa carpeta se compila como Java 8, así que tiene lambdas pero no `var` ni records:
+
+```=
+```
+
+| `AndroidHost` | |
+|---|---|
+| `activity()` | La `Activity` de la app |
+| `permission(nombre, sí -> ...)` | Pide un permiso, si la app todavía no lo tiene |
+| `start(intent, (ok, data) -> ...)` | Abre otra app o pantalla, y espera su respuesta |
+| `embed(vista)` | Pone una vista dentro de la app |
+
+| `IosHost` | |
+|---|---|
+| `controller()` | El `UIViewController` de la app, para presentar otro encima |
+| `embed(vista)` | Pone un `UIView` o un `UIViewController` dentro de la app |
+
+### Una vista del teléfono
+
+Para mostrar algo que dibuja el teléfono, como un panel para firmar, haz un componente con `NativeView`. Tiene su lugar, su tamaño y sus estilos como cualquier otro, y se mueve con las listas:
+
+```=
+```
+
+En cada teléfono, `open()` devuelve `host.embed(view)`. RoboJ lo llama cuando el componente aparece, y a `closed()` cuando ya no está. En el simulador, devuelve un `DrawnBox`, con un icono y un texto, o dibuja lo tuyo en su `paint`.
+
+### roboj-plugin.properties
+
+```=
+```
+
+| | |
+|---|---|
+| `test` | Otra clase para `roboj test`. Sin ella, las pruebas usan la del simulador |
+| `dependencies` | Librerías que necesita `src/`, separadas por comas. Van en la app, como cualquier otra |
+| `android.dependencies`, `ios.dependencies` | Librerías solo para ese teléfono |
+| `permission.camera.android` | Un permiso de Android, o varios. Sin puntos, es uno de `android.permission` |
+| `permission.camera.ios` | La clave de `Info.plist` con la razón |
+| `permission.camera.purpose` | El final de "My app needs it to ...", si la app no escribe su propia razón |
+| `ios.plist.Clave` | Otra línea de `Info.plist`: un texto, `true` o `false` |
+
+`camera` es el nombre que usa la app en su `roboj.properties` para escribir la razón. Los permisos y las librerías solo van en las apps que usan el plugin.
+
+Un plugin también puede implementar una interfaz que no es suya, para traer una versión distinta. La pone en `contract`. Funciona con [las de RoboJ](#plugins), y con `roboj.platform.Videos`, que es el reproductor de [`Video`](#video).
+
+### Compártelo
+
+`roboj pack` crea `build/battery.jar`, con el código de los dos teléfonos. Dale ese archivo a quien quieras, adjúntalo a un release en GitHub o publícalo en Maven Central como cualquier librería:
+
+```=
+```
+
+El segundo usa la carpeta directamente, y la app tiene tus cambios cada vez que se compila. Si usas un plugin ajeno, agrega solo los de confianza: su código corre con los permisos de tu app.
+
+Lo que todavía no puede traer: código en Kotlin o Swift, frameworks que Apple no incluye, ni `services` o `activities` para el `AndroidManifest.xml`. Eso va en la carpeta `android/` o `ios/` de la app.
+
 ## Red
 
 `Http` hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.
@@ -1304,7 +1477,10 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 | `roboj check` | Busca errores y código que los teléfonos no soportan |
 | `roboj test` | Corre las pruebas |
 | `roboj add grupo:nombre[:versión]` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
+| `roboj add webview` | Lo mismo con [un plugin](#plugins) |
 | `roboj remove nombre` | La quita, con lo que vino con ella |
+| `roboj create plugin nombre` | Crea [un plugin](#escribe-un-plugin), con una app para probarlo |
+| `roboj pack` | Crea el `.jar` de un plugin, para compartirlo |
 | `roboj run android` | Instala la app en un teléfono o emulador |
 | `roboj run iphone` | La instala en [tu iPhone](#en-un-telefono) |
 | `roboj run ios` | La abre en el simulador de iPhone |
@@ -1347,4 +1523,4 @@ Lo que se mueve tampoco hay que volver a dibujarlo. Android ya dibuja con la GPU
 
 RoboJ es experimental. Cada cambio se compila para las dos plataformas, se abre en un emulador de Android y un simulador de iPhone, y se captura en la [rama screenshots](https://github.com/zerh/roboj/tree/screenshots). Todavía falta probarlo en muchos teléfonos reales, sobre todo la cámara, la ubicación, las notificaciones y los sockets.
 
-Aún no hay: WebSocket, tareas que se repiten en segundo plano, vistas web, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.
+Aún no hay: WebSocket, tareas que se repiten en segundo plano, notificaciones push desde un servidor, compras dentro de la app, texto enriquecido ni gestos tuyos con más de un dedo.

@@ -34,6 +34,7 @@ import javax.swing.Timer;
 import roboj.jvm.SqliteLibrary;
 import roboj.lower.AppCode;
 import roboj.lower.PhoneBuild;
+import roboj.lower.Plugin;
 import roboj.platform.Window;
 import roboj.platform.Key;
 import roboj.ui.App;
@@ -194,6 +195,7 @@ final class Phone extends JComponent implements Window {
                 return;
             }
             ClassLoader fresh = project.load(classes);
+            project.offerPlugins(Plugin.Place.SIMULATOR, fresh);
             Class<?> main = Class.forName(project.mainClass(), true, fresh);
             Constructor<?> make = main.getDeclaredConstructor();
             make.setAccessible(true);

@@ -14,30 +14,27 @@ import android.widget.SeekBar;
 import roboj.platform.Playback;
 import roboj.platform.VideoBox;
 import roboj.platform.Words;
+import roboj.plugin.NativeBox;
 
 /** A video over what RoboJ draws, with a button and a bar that hide by themselves. */
 final class AndroidVideo implements VideoBox {
-    private final RobojView root;
     private final float density;
     private final AndroidPlayback playback;
-    /** The part that can be seen, and inside it, the whole video. */
-    private final FrameLayout window, box;
+    private final FrameLayout box;
+    private final NativeBox place;
     private final TextureView picture;
     private final LinearLayout controls;
     private final ImageButton button;
     private final SeekBar bar;
     private final Runnable hideControls;
     private final Runnable refresh;
-    private int[] placed = new int[8];
     private float ratio;
     private boolean dragging;
 
     AndroidVideo(RobojView root, float density, String source, Playback.Listener listener) {
-        this.root = root;
         this.density = density;
         Context c = root.getContext();
         playback = new AndroidPlayback(c, source, listener);
-        window = new FrameLayout(c);
         box = new FrameLayout(c);
         picture = new TextureView(c);
         controls = new LinearLayout(c);
@@ -49,12 +46,12 @@ final class AndroidVideo implements VideoBox {
         refresh = new Runnable() {
             @Override
             public void run() {
-                if (window.getParent() == null) return;
+                if (box.getParent() == null) return;
                 button.setImageResource(playback.playing() ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
                 button.setContentDescription(playback.playing() ? Words.say("Pausar", "Pause") : Words.say("Reproducir", "Play"));
                 if (!playback.playing()) controls.setVisibility(View.VISIBLE);
                 if (!dragging && playback.duration() > 0) bar.setProgress((int) (1000 * playback.position() / playback.duration()));
-                window.postDelayed(this, 250);
+                box.postDelayed(this, 250);
             }
         };
         box.setBackgroundColor(Color.BLACK);
@@ -111,10 +108,12 @@ final class AndroidVideo implements VideoBox {
             if (controls.getVisibility() == View.VISIBLE) hideControls.run();
             else showControls();
         });
-        window.addView(box, new FrameLayout.LayoutParams(1, 1));
-        window.setVisibility(View.INVISIBLE);
-        root.addView(window, 0, new FrameLayout.LayoutParams(1, 1));
-        window.post(refresh);
+        box.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            // Not while Android is measuring.
+            if (r - l != oldR - oldL || b - t != oldB - oldT) box.post(this::fit);
+        });
+        place = new AndroidBox(root, box);
+        box.post(refresh);
     }
 
     private int px(float points) {
@@ -123,13 +122,13 @@ final class AndroidVideo implements VideoBox {
 
     private void showControls() {
         controls.setVisibility(View.VISIBLE);
-        window.removeCallbacks(hideControls);
-        window.postDelayed(hideControls, 3000);
+        box.removeCallbacks(hideControls);
+        box.postDelayed(hideControls, 3000);
     }
 
     /** All of the video is seen, with black at the sides if the shape is another one. */
     private void fit() {
-        int w = placed[2], h = placed[3];
+        int w = box.getWidth(), h = box.getHeight();
         if (ratio <= 0 || w <= 0 || h <= 0) return;
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) picture.getLayoutParams();
         p.width = (float) w / h > ratio ? Math.round(h * ratio) : w;
@@ -150,7 +149,7 @@ final class AndroidVideo implements VideoBox {
 
             @Override
             public void close() {
-                root.post(() -> root.removeView(window));
+                place.close();
                 playback.close();
             }
         };
@@ -162,29 +161,11 @@ final class AndroidVideo implements VideoBox {
 
     @Override
     public void place(float x, float y, float w, float h, float left, float top, float right, float bottom) {
-        int[] now = {px(x), px(y), px(w), px(h), px(left), px(top), px(right), px(bottom)};
-        if (window.getVisibility() != View.VISIBLE) root.post(() -> window.setVisibility(View.VISIBLE));
-        if (java.util.Arrays.equals(now, placed)) return;
-        boolean resized = now[2] != placed[2] || now[3] != placed[3];
-        boolean cut = now[6] - now[4] != placed[6] - placed[4] || now[7] - now[5] != placed[7] - placed[5];
-        placed = now;
-        window.setTranslationX(now[4]);
-        window.setTranslationY(now[5]);
-        box.setTranslationX(now[0] - now[4]);
-        box.setTranslationY(now[1] - now[5]);
-        // Not while Android is drawing.
-        if (cut || resized) root.post(() -> {
-            window.setLayoutParams(new FrameLayout.LayoutParams(now[6] - now[4], now[7] - now[5]));
-            box.setLayoutParams(new FrameLayout.LayoutParams(now[2], now[3]));
-            if (resized) fit();
-        });
+        place.place(x, y, w, h, left, top, right, bottom);
     }
 
     @Override
     public void hide() {
-        if (window.getVisibility() == View.VISIBLE) root.post(() -> window.setVisibility(View.INVISIBLE));
+        place.hide();
     }
-
-    @Override public boolean embedded() { return true; }
-    @Override public void openOutside() {}
 }

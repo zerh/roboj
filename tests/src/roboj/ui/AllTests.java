@@ -443,6 +443,8 @@ public final class AllTests {
         GestureTests.all((name, body) -> test(name, body::run));
         GestureTests.sheets((name, body) -> test(name, body::run));
         roboj.cli.LibraryTests.all((name, body) -> test(name, body::run));
+        roboj.cli.PluginTests.all((name, body) -> test(name, body::run));
+        NativeViewTests.all((name, body) -> test(name, body::run));
         roboj.cli.PhoneTests.all((name, body) -> test(name, body::run));
         LanguageTests.all((name, body) -> test(name, body::run));
         roboj.desktop.SimulatorTests.all((name, body) -> test(name, body::run));

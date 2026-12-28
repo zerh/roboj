@@ -2,7 +2,9 @@ build/
 android/app/build/
 android/app/libs/
 android/app/src/main/assets/
+android/app/src/plugins/
 android/local.properties
 ios/libs/
 ios/resources/
+ios/src/plugins/
 .gradle/

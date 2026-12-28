@@ -1,0 +1,6 @@
+{
+  "java.project.sourcePaths": ["src", "example/src", "example/test"],
+  "java.project.outputPath": "build/vscode",
+  "java.project.referencedLibraries": { "include": ["example/lib/**/*.jar"], "exclude": ["example/lib/@NAME@.jar"] },
+  "files.exclude": { "**/build": true }
+}

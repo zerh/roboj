@@ -113,6 +113,16 @@ final class MediaTests {
             video.player().play();
             check(p.playing, "its player does not work");
         });
+        on.test("video: a plugin can bring another player", () -> {
+            FakePlatform other = new FakePlatform();
+            roboj.plugin.Plugins.offer(roboj.platform.Videos.class, other::media);
+            try {
+                Rig r = new Rig(new Video("clip.mp4"));
+                check(r.phone.players.isEmpty() && other.players.size() == 1, other.players);
+            } finally {
+                roboj.plugin.Plugins.clear();
+            }
+        });
         on.test("video: another screen, and a video that appears and disappears", () -> {
             Signal<Boolean> there = Signal.signal(false);
             Rig r = new Rig(new Dynamic(() -> there.get() ? new Video("a.mp4").autoplay() : new Text("no")));
@@ -130,7 +140,7 @@ final class MediaTests {
             check(p.visible != null, "back");
             there.set(false);
             r.run(50);
-            check(p.closed && r.ui.videos.isEmpty(), "still open");
+            check(p.closed && r.ui.natives.isEmpty(), "still open");
         });
         on.test("background: asks for time and gives it back, also after an error", () -> {
             Rig r = new Rig(new Text("x"));

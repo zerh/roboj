@@ -2,6 +2,7 @@ package roboj.android;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Build;
@@ -16,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeProvider;
 import android.widget.FrameLayout;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import roboj.plugin.NativeBox;
 import roboj.ui.App;
 import roboj.ui.AppState;
 import roboj.ui.UI;
@@ -49,6 +51,12 @@ public final class RobojView extends FrameLayout {
         byte[] css = platform.resources().read("styles.css");
         ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), dark);
         dark(dark);
+        AppPlugins.install(new AndroidHost() {
+            @Override public Activity activity() { return activity; }
+            @Override public NativeBox embed(View view) { return new AndroidBox(RobojView.this, view); }
+            @Override public void permission(String permission, OnPermission done) { requests.permission(done::granted, permission); }
+            @Override public boolean start(Intent intent, OnResult done) { return requests.start(intent, done::result); }
+        });
         ui.start(app);
     }
 

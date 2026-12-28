@@ -1,11 +1,13 @@
 package roboj.android;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -20,6 +22,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
+import java.util.Arrays;
 import roboj.device.Answer;
 import roboj.device.Background;
 import roboj.device.Camera;
@@ -145,20 +148,38 @@ final class AndroidPlatform implements Platform {
     @Override
     public Camera camera() {
         return answer -> {
-            // The camera app takes the photo, so the CAMERA permission is not needed.
-            String name = "foto.jpg";
-            File file = SharedFiles.file(activity, name);
-            file.delete();
-            Uri uri = SharedFiles.uri(activity, name);
-            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri);
-            i.setClipData(ClipData.newRawUri("", uri));
-            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            boolean started = requests.start(i, (ok, data) -> {
-                if (!ok || file.length() == 0) answer.cancelled();
-                else deliver(() -> readFile(file), answer);
-            });
-            if (!started) answer.failed(Words.say("Este teléfono no tiene cámara", "This phone has no camera"));
+            // The camera app takes the photo, so the CAMERA permission is not needed. But if a plugin
+            // declares it, Android does not open that app without it.
+            if (!declares(Manifest.permission.CAMERA)) capture(answer);
+            else requests.permission(yes -> {
+                if (yes) capture(answer);
+                else answer.denied();
+            }, Manifest.permission.CAMERA);
         };
+    }
+
+    private boolean declares(String permission) {
+        try {
+            String[] all = activity.getPackageManager().getPackageInfo(activity.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return all != null && Arrays.asList(all).contains(permission);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private void capture(Answer<Photo> answer) {
+        String name = "foto.jpg";
+        File file = SharedFiles.file(activity, name);
+        file.delete();
+        Uri uri = SharedFiles.uri(activity, name);
+        Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri);
+        i.setClipData(ClipData.newRawUri("", uri));
+        i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        boolean started = requests.start(i, (ok, data) -> {
+            if (!ok || file.length() == 0) answer.cancelled();
+            else deliver(() -> readFile(file), answer);
+        });
+        if (!started) answer.failed(Words.say("Este teléfono no tiene cámara", "This phone has no camera"));
     }
 
     @Override

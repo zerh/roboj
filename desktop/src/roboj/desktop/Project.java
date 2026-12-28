@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Constructor;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -23,6 +24,8 @@ import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.ToolProvider;
 import roboj.lower.AppCode;
+import roboj.lower.Plugin;
+import roboj.plugin.Plugins;
 
 /** An app on disk: {@code roboj.properties}, {@code src/}, {@code res/} and {@code lib/}. */
 public final class Project {
@@ -34,11 +37,27 @@ public final class Project {
         }
     }
 
+    /** What the app needs and can also change while it is open: a plugin that someone is writing. */
+    public interface Companion {
+        /** Where to look for changes. */
+        List<Path> watched();
+
+        /** Whether it is a file that {@link #refresh} writes. */
+        boolean writes(Path file);
+
+        /** Before compiling the app. */
+        void refresh() throws IOException;
+    }
+
     /** The newest Java that can be converted for phones. */
     private static final int LATEST = 25;
+    /** The oldest one that RoboJ works with. */
+    private static final int OLDEST = 21;
 
     public final Path dir;
     public final Properties settings = new Properties();
+    /** Null if there is none. */
+    private Companion companion;
 
     public Project(Path dir) throws IOException {
         this.dir = dir.toAbsolutePath().normalize();
@@ -48,6 +67,10 @@ public final class Project {
             settings.load(in);
         }
         if (mainClass() == null) throw new IOException("Missing \"main\" in " + file);
+    }
+
+    public void follow(Companion c) {
+        companion = c;
     }
 
     public String name() {
@@ -98,9 +121,11 @@ public final class Project {
     /** Date of each file, to detect changes. */
     TreeMap<Path, Long> snapshot() {
         TreeMap<Path, Long> out = new TreeMap<>();
-        for (Path root : List.of(sources(), resources(), dir.resolve("lib"))) {
+        List<Path> roots = new ArrayList<>(List.of(sources(), resources(), dir.resolve("lib")));
+        if (companion != null) roots.addAll(companion.watched());
+        for (Path root : roots) {
             try {
-                for (Path p : files(root, "")) out.put(p, Files.getLastModifiedTime(p).toMillis());
+                for (Path p : files(root, "")) if (companion == null || !companion.writes(p)) out.put(p, Files.getLastModifiedTime(p).toMillis());
             } catch (IOException | UncheckedIOException e) {
                 // A file disappeared while reading; the next look sorts it out.
             }
@@ -118,6 +143,13 @@ public final class Project {
 
     /** Compiles into a new folder and returns it. */
     public Path compile() throws IOException, CompileError {
+        if (companion != null) {
+            try {
+                companion.refresh();
+            } catch (IOException e) {
+                throw new CompileError(e.getMessage());
+            }
+        }
         Path build = dir.resolve("build"), out = build.resolve("classes-" + System.currentTimeMillis());
         compile(sources(), out, classpath());
         // Only the previous build is kept, because it may still be in use.
@@ -129,7 +161,45 @@ public final class Project {
         return out;
     }
 
+    /** Compiles something that is for more apps, such as a plugin. Whoever uses it may have an older Java. */
+    public static void compile(Path root, Path out, List<Path> libraries) throws IOException, CompileError {
+        List<String> all = new ArrayList<>(List.of(frameworkPath()));
+        for (Path p : libraries) all.add(p.toString());
+        compile(root, out, String.join(File.pathSeparator, all), OLDEST);
+    }
+
+    /** Puts the plugins of the app where its code looks for them. {@code loader} has their classes. */
+    public void offerPlugins(Plugin.Place place, ClassLoader loader) throws IOException {
+        Plugins.clear();
+        for (var e : Plugin.choose(Plugin.in(libraries()), settings, place).entrySet()) offer(e.getKey(), e.getValue(), place, loader);
+    }
+
+    private static void offer(String contract, Plugin plugin, Plugin.Place place, ClassLoader loader) throws IOException {
+        String name = plugin.implementation(place);
+        try {
+            Constructor<?> make = Class.forName(name, false, loader).getDeclaredConstructor();
+            make.setAccessible(true);
+            offer(Class.forName(contract, false, loader), make);
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("The plugin " + plugin.name() + " says that " + name + " implements " + contract + ", but it cannot be used: " + e, e);
+        }
+    }
+
+    private static <T> void offer(Class<T> contract, Constructor<?> make) {
+        Plugins.offer(contract, () -> {
+            try {
+                return contract.cast(make.newInstance());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(make.getDeclaringClass().getName() + " could not start", e.getCause() == null ? e : e.getCause());
+            }
+        });
+    }
+
     private static void compile(Path root, Path out, String classpath) throws IOException, CompileError {
+        compile(root, out, classpath, Math.min(LATEST, Runtime.version().feature()));
+    }
+
+    private static void compile(Path root, Path out, String classpath, int java) throws IOException, CompileError {
         JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
         if (javac == null) throw new IOException("A JDK is needed, not just a JRE.");
         List<Path> sources = files(root, ".java");
@@ -137,7 +207,7 @@ public final class Project {
         Files.createDirectories(out);
         var problems = new DiagnosticCollector<JavaFileObject>();
         try (var manager = javac.getStandardFileManager(problems, Locale.getDefault(), StandardCharsets.UTF_8)) {
-            List<String> options = List.of("--release", "" + Math.min(LATEST, Runtime.version().feature()), "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", classpath);
+            List<String> options = List.of("--release", "" + java, "-g", "-parameters", "-encoding", "UTF-8", "-d", out.toString(), "-cp", classpath);
             boolean ok = javac.getTask(new StringWriter(), manager, problems, options, null, manager.getJavaFileObjectsFromPaths(sources)).call();
             if (!ok) {
                 delete(out);

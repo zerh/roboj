@@ -11,7 +11,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import roboj.lower.Permission;
+import roboj.lower.Reason;
 
 /**
  * What people read about the app outside of it, in each language: {@code name}, and why it needs each
@@ -24,14 +24,17 @@ public final class AppTexts {
     private static final String FIRST = "en";
 
     private final String name;
+    private final List<Reason> reasons;
     /** By language, what each key says. */
     private final Map<String, Map<String, String>> translated = new TreeMap<>();
     private final Map<String, String> plain = new TreeMap<>();
 
-    public AppTexts(String name, Properties settings) {
+    /** {@code reasons} are the permissions that can have a text. */
+    public AppTexts(String name, Properties settings, List<Reason> reasons) {
         this.name = name;
+        this.reasons = reasons;
         plain.put("name", name);
-        for (Permission p : Permission.values()) if (settings.getProperty(p.key) != null) plain.put(p.key, settings.getProperty(p.key));
+        for (Reason r : reasons) if (settings.getProperty(r.key()) != null) plain.put(r.key(), settings.getProperty(r.key()));
         for (String key : settings.stringPropertyNames()) {
             Matcher m = TRANSLATED.matcher(key);
             if (!m.matches() || !known(m.group(1))) continue;
@@ -40,8 +43,8 @@ public final class AppTexts {
         }
     }
 
-    private static boolean known(String key) {
-        for (Permission p : Permission.values()) if (p.key.equals(key) && p.ios != null) return true;
+    private boolean known(String key) {
+        for (Reason r : reasons) if (r.key().equals(key) && r.ios() != null) return true;
         return key.equals("name");
     }
 
@@ -70,10 +73,10 @@ public final class AppTexts {
         }
     }
 
-    private static List<String> iosKeys(String key) {
+    private List<String> iosKeys(String key) {
         if (key.equals("name")) return List.of("CFBundleDisplayName", "CFBundleName");
         List<String> out = new ArrayList<>();
-        for (Permission p : Permission.values()) if (p.key.equals(key) && p.ios != null) out.add(p.ios);
+        for (Reason r : reasons) if (r.key().equals(key) && r.ios() != null) out.add(r.ios());
         return out;
     }
 
