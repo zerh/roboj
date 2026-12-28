@@ -124,6 +124,7 @@ Esto es todo lo que acepta:
 | `version` | La que ven los usuarios. Solo se usa [la primera vez](#publicar) |
 | `main` | La clase que extiende `App` |
 | `camera` | Para qué quiere la app la cámara. El iPhone lo muestra al [pedir el permiso](#permisos) |
+| `biometrics` | Para qué usa Face ID |
 | `location` | Para qué quiere la ubicación |
 | `simulator.photo` | La foto que devuelve la cámara en [el simulador](#el-simulador) |
 | `simulator.location` | Dónde se encuentra el teléfono simulado: latitud y longitud, separadas por una coma |

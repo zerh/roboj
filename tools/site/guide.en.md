@@ -152,6 +152,7 @@ This is everything it accepts:
 | `version` | The one users see. It is only used [the first time](#publish) |
 | `main` | The class that extends `App` |
 | `camera` | Why the app wants the camera. The iPhone shows it when it [asks for the permission](#permissions) |
+| `biometrics` | Why it uses Face ID |
 | `location` | Why it wants the location |
 | `simulator.photo` | The photo the camera returns in [the simulator](#the-simulator) |
 | `simulator.location` | Where the simulated phone is: latitude and longitude, separated by a comma |
