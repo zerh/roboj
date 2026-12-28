@@ -76,7 +76,7 @@ public final class IosRadio implements Radio {
     @Override
     public Engine connect(String id, Events events) {
         CBPeripheral device = known.get(id);
-        if (device == null) {
+        if (device == null && id.matches("[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}")) {
             NSArray<CBPeripheral> before = center.retrievePeripheralsWithId(new NSArray<>(new NSUUID(id)));
             if (before != null && !before.isEmpty()) device = before.first();
         }

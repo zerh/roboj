@@ -57,8 +57,9 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         add(new Row(new roboj.ui.SvgView("check.svg").style("width: 96; color: #006af5"), new roboj.ui.SvgView(pieces.get("heart")).style("width: 48"), new Text(() -> "Battery " + roboj.device.Battery.percent())));
         bind(() -> System.out.println("PHONE battery " + roboj.device.Battery.now()));
         roboj.bluetooth.Bluetooth.scan("180d", d -> System.out.println("PHONE sees " + d), why -> System.out.println("PHONE without Bluetooth: " + why));
-        roboj.bluetooth.Device.connect(platform() == roboj.platform.Platform.Kind.IOS ? "00000000-0000-0000-0000-000000000001" : "00:11:22:33:44:55",
+        roboj.bluetooth.Device.connect(roboj.platform.Services.platform().kind() == roboj.platform.Platform.Kind.IOS ? "00000000-0000-0000-0000-000000000001" : "00:11:22:33:44:55",
                 link -> System.out.println("PHONE impossible"), why -> System.out.println("PHONE BLUETOOTH OK, it said: " + why));
+        roboj.bluetooth.Device.connect("of another phone", link -> {}, why -> System.out.println("PHONE of another phone: " + why));
         System.out.println("PLUGIN mine on " + handmade.HandMade.now().model());
         System.out.println("PLUGIN biometrics " + roboj.biometrics.Biometrics.available());
         roboj.platform.Later.run(500, new Runnable() {

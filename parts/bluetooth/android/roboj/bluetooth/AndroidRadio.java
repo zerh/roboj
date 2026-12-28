@@ -89,7 +89,19 @@ public final class AndroidRadio implements Radio {
 
     @Override
     public Engine connect(String id, Events events) {
+        // It was kept in another phone.
+        if (!BluetoothAdapter.checkBluetoothAddress(id)) {
+            events.lost("it is not a device of this phone");
+            return new Nothing();
+        }
         return new Session(host.activity(), adapter().getRemoteDevice(id), events);
+    }
+
+    private static final class Nothing implements Engine {
+        @Override public void read(UUID service, UUID value) {}
+        @Override public void write(UUID service, UUID value, byte[] data) {}
+        @Override public void listen(UUID service, UUID value) {}
+        @Override public void close() {}
     }
 
     private static final class Session extends BluetoothGattCallback implements Engine {
