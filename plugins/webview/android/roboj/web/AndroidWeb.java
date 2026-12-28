@@ -130,6 +130,7 @@ public final class AndroidWeb implements Web {
             public void onPageFinished(WebView view, String url) {
                 events.loading(false);
                 events.canGoBack(view.canGoBack());
+                events.loaded();
             }
 
             @Override

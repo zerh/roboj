@@ -32,6 +32,9 @@ public interface Web {
     interface Events {
         void loading(boolean now);
 
+        /** The page is whole, and its JavaScript can be called. */
+        void loaded();
+
         /** For a file of {@code res/}, its name. */
         void address(String now);
 
