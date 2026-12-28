@@ -18,7 +18,10 @@ import java.util.Locale;
 import java.util.Set;
 import roboj.android.AndroidHost;
 import roboj.device.Links;
+import roboj.platform.Words;
 import roboj.plugin.NativeBox;
+import roboj.ui.DrawnBox;
+import roboj.ui.Icon;
 
 /** Android System WebView, which is Chrome and updates by itself. */
 public final class AndroidWeb implements Web {
@@ -34,7 +37,27 @@ public final class AndroidWeb implements Web {
 
     @Override
     public Engine open(Events events, boolean listens) {
-        return new Browser(host, events, listens);
+        try {
+            return new Browser(host, events, listens);
+        } catch (RuntimeException e) {
+            // Android System WebView is an app: it can be disabled, or updating at this moment.
+            return new Missing(events);
+        }
+    }
+
+    private record Missing(Events events) implements Engine {
+        private void say() {
+            events.failed(Words.say("Este teléfono no tiene activo Android System WebView", "Android System WebView is not enabled on this phone"));
+        }
+
+        @Override public NativeBox box() { return new DrawnBox(Icon.GLOBE, () -> "", null); }
+        @Override public void load(String url) { say(); }
+        @Override public void file(String name) { say(); }
+        @Override public void html(String text) { say(); }
+        @Override public void back() {}
+        @Override public void reload() { say(); }
+        @Override public void run(String script) {}
+        @Override public void close() {}
     }
 
     private static final class Browser implements Engine {
