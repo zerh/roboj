@@ -36,6 +36,7 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         roboj.web.WebView web = new roboj.web.WebView("check.html").onMessage(m -> System.out.println("WEB " + m));
         add(web.style("height: 120"));
         bind(web.title, t -> { if (!t.isEmpty()) System.out.println("WEB title " + t + " at " + web.address.get()); });
+        bind(web.error, e -> { if (!e.isEmpty()) System.out.println("WEB error " + e); });
         web.run("roboj.send('waited')");
         roboj.platform.Later.run(4000, () -> web.run("roboj.send('RUN OK ' + document.title)"));
         roboj.camera.CameraView camera = new roboj.camera.CameraView().onCode(c -> System.out.println("CAMERA code " + c));
