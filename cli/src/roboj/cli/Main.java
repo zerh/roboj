@@ -53,7 +53,7 @@ public final class Main {
               roboj test [folder]             run the tests in test/
               roboj add <library> [folder]    download a library to lib/, with what it needs:
                                               group:name, or group:name:version
-              roboj add <plugin> [folder]     the same with a plugin: webview, biometrics,
+              roboj add <plugin> [folder]     the same with a plugin: webview, biometrics, camera,
                                               or the path of yours
               roboj remove <library> [folder] take it out, with what came with it
               roboj run android [folder]      install the app on a phone or emulator

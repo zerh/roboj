@@ -1756,7 +1756,7 @@ roboj remove gson</code></pre></div>
 <li>Run <code>roboj check</code>. It tells you if your app gets to a part of the library that uses something phones do not have. It is a warning and not an error, because libraries usually work without it.</li>
 <li>Try it on both phones. On iPhone, only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.</li>
 </ol>
-<p>For the camera, the location, notifications, audio or the database you do not need a library: <a href="#camera-and-more">RoboJ has them</a>. Web pages, the fingerprint and the face are in its <a href="#plugins">plugins</a>.</p>
+<p>For the camera, the location, notifications, audio or the database you do not need a library: <a href="#camera-and-more">RoboJ has them</a>. Web pages, the fingerprint, the face and the codes are in its <a href="#plugins">plugins</a>.</p>
 <h3 id="libraries-if-it-does-not-find-it">If it does not find it</h3>
 <table>
 <thead>
@@ -1809,6 +1809,10 @@ roboj remove gson</code></pre></div>
 <td><code>biometrics</code></td>
 <td><a href="#plugins-fingerprint-and-face">Fingerprint and face</a></td>
 </tr>
+<tr>
+<td><code>camera</code></td>
+<td><a href="#plugins-camera-and-codes">The camera inside a screen, and codes</a></td>
+</tr>
 </tbody>
 </table>
 <div class="block"><pre tabindex="0"><code>roboj add webview biometrics</code></pre></div>
@@ -1854,6 +1858,35 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
 <p>The phone shows its own dialog and never gives the fingerprint or the face to the app. <code>ok</code> is <code>false</code> if the person cancels or is not recognized. <code>available()</code> is <code>false</code> if the phone does not have it, if the person has not set it up, and before Android 10, so keep another way in, such as a password.</p>
 <p>It confirms that whoever has the phone is its owner. It does not say who that is, and it does not replace the session with your server. The reason for Face ID goes in <code>roboj.properties</code>, as <a href="#permissions">the others</a>: <code>biometrics=To open your account.</code></p>
 <p>In the simulator, a dialog lets you choose what happens.</p>
+<h3 id="plugins-camera-and-codes">Camera and codes</h3>
+<p><a href="#camera-and-more"><code>Camera.takePhoto</code></a> opens the camera of the phone, and for a photo it is usually enough. <code>CameraView</code> puts what the camera sees inside your screen, with your own buttons, and reads codes:</p>
+<div class="block"><pre tabindex="0"><code>import roboj.camera.<span class="type">CameraView</span>;
+
+<span class="kw">class</span> <span class="type">ScanScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">CameraView</span> camera = <span class="kw">new</span> <span class="type">CameraView</span>().onCode(this::found);
+
+    <span class="type">ScanScreen</span>() {
+        title(<span class="str">"Scan"</span>);
+        add(camera.grow(),
+            <span class="kw">new</span> <span class="type">Text</span>(camera.error::get).visible(() -&gt; !camera.error.get().isEmpty()),
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Photo"</span>, () -&gt; camera.takePhoto(photo::set)),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Light"</span>, () -&gt; camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
+    }
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
+
+    <span class="kw">private</span> <span class="kw">void</span> found(<span class="type">String</span> code) {
+        toast(code);
+    }
+}</code></pre></div>
+<ul>
+<li><code>onCode</code> reads QR codes and the barcodes of products: EAN, UPC and Code 128. While the camera is looking at the same one, it tells you only once.</li>
+<li><code>front.set(true)</code> changes to the camera that looks at the person, and <code>torch.set(true)</code> turns the light on.</li>
+<li><code>ready</code> is <code>true</code> when there is an image, and <code>error</code> says why there is none.</li>
+</ul>
+<p>RoboJ asks for the permission when the component appears, and turns the camera off when it leaves the screen or the user leaves the app. The reason is the same <code>camera=</code> of the <a href="#permissions">permissions</a>. Do not trust what a code says: check it as you would check any text that a stranger writes.</p>
+<p>The simulator has no camera. A tap writes the code that it sees, and <code>takePhoto</code> gives the photo of <a href="#the-simulator-phone-services">the simulated camera</a>. On Android the app grows with two libraries, CameraX and ZXing. On iPhone it uses what the system has.</p>
 <h3 id="plugins-in-the-tests">In the tests</h3>
 <p><code>roboj test</code> uses a version of each plugin that the test controls:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">void</span> opensWithTheFace() {
@@ -1862,7 +1895,7 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
     app.tap(<span class="str">"Enter with fingerprint or face"</span>);
     <span class="kw">assert</span> app.shows(<span class="str">"Groceries"</span>);
 }</code></pre></div>
-<p><code>FakeWeb.now()</code> is the page that is open: <code>showing()</code> says which one it is, and <code>says("saved")</code> does what its <code>roboj.send</code> would do.</p>
+<p><code>FakeWeb.now()</code> is the page that is open: <code>showing()</code> says which one it is, and <code>says("saved")</code> does what its <code>roboj.send</code> would do. <code>FakeLens.now().sees("7501031311309")</code> puts a code in front of the camera.</p>
 <h3 id="plugins-two-plugins-for-the-same">Two plugins for the same</h3>
 <p>A plugin can bring only another implementation of something that exists, such as a different browser. If there are two, RoboJ asks you to choose in <code>roboj.properties</code>:</p>
 <div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=webview</code></pre></div></section><section id="network"><h2>Network</h2><p><code>Http</code> makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.</p>

@@ -1085,6 +1085,7 @@ Algunas partes del teléfono no están en RoboJ, porque no todas las apps las ne
 |---|---|
 | `webview` | [Páginas web](#plugins-paginas-web) dentro de la app |
 | `biometrics` | [Huella y cara](#plugins-huella-y-cara) |
+| `camera` | [La cámara dentro de una pantalla, y códigos](#plugins-camara-y-codigos) |
 
 ```=
 ```
@@ -1126,6 +1127,21 @@ Confirma que quien tiene el teléfono es su dueño. No dice quién es, ni reempl
 
 En el simulador, un diálogo te deja elegir qué pasa.
 
+### Cámara y códigos
+
+[`Camera.takePhoto`](#camara-y-mas) abre la cámara del teléfono, y para una foto suele bastar. `CameraView` pone lo que ve la cámara dentro de tu pantalla, con tus propios botones, y lee códigos:
+
+```=
+```
+
+- `onCode` lee códigos QR y los códigos de barras de los productos: EAN, UPC y Code 128. Mientras la cámara siga viendo el mismo, te avisa una sola vez.
+- `front.set(true)` cambia a la cámara que mira a la persona, y `torch.set(true)` enciende la luz.
+- `ready` es `true` cuando hay imagen, y `error` dice por qué no la hay.
+
+RoboJ pide el permiso cuando el componente aparece, y apaga la cámara cuando sale de la pantalla o cuando el usuario sale de la app. La razón es la misma `camera=` de los [permisos](#permisos). No confíes en lo que dice un código: compruébalo como cualquier texto que escribe un desconocido.
+
+El simulador no tiene cámara. Un toque escribe el código que ve, y `takePhoto` da la foto de [la cámara simulada](#el-simulador-servicios-del-telefono). En Android la app crece con dos librerías, CameraX y ZXing. En iPhone usa lo que tiene el sistema.
+
 ### En las pruebas
 
 `roboj test` usa una versión de cada plugin que la prueba controla:
@@ -1133,7 +1149,7 @@ En el simulador, un diálogo te deja elegir qué pasa.
 ```=
 ```
 
-`FakeWeb.now()` es la página que está abierta: `showing()` dice cuál es, y `says("saved")` hace lo que haría su `roboj.send`.
+`FakeWeb.now()` es la página que está abierta: `showing()` dice cuál es, y `says("saved")` hace lo que haría su `roboj.send`. `FakeLens.now().sees("7501031311309")` pone un código frente a la cámara.
 
 ### Dos plugins para lo mismo
 

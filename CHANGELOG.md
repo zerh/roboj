@@ -2,6 +2,16 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.16.0] - 2026-12-27
+
+### Added
+
+- `roboj add camera`: `CameraView` shows what the camera sees inside a screen, takes photos with your own buttons, and reads QR codes and the barcodes of products. With the light and the front camera.
+
+### Fixed
+
+- On Android, `Camera.takePhoto` asks for the permission of the camera if a plugin or the `AndroidManifest.xml` declares it. Android did not open the camera without it.
+
 ## [0.15.0] - 2026-12-27
 
 ### Added

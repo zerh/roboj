@@ -1809,6 +1809,10 @@ roboj remove gson</code></pre></div>
 <td><code>biometrics</code></td>
 <td><a href="#plugins-huella-y-cara">Huella y cara</a></td>
 </tr>
+<tr>
+<td><code>camera</code></td>
+<td><a href="#plugins-camara-y-codigos">La cámara dentro de una pantalla, y códigos</a></td>
+</tr>
 </tbody>
 </table>
 <div class="block"><pre tabindex="0"><code>roboj add webview biometrics</code></pre></div>
@@ -1854,6 +1858,35 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
 <p>El teléfono muestra su propio diálogo y nunca le da la huella ni la cara a la app. <code>ok</code> es <code>false</code> si la persona cancela o no es reconocida. <code>available()</code> es <code>false</code> si el teléfono no lo tiene, si la persona no lo ha configurado, y antes de Android 10, así que deja otra forma de entrar, como una contraseña.</p>
 <p>Confirma que quien tiene el teléfono es su dueño. No dice quién es, ni reemplaza la sesión con tu servidor. La razón de Face ID va en <code>roboj.properties</code>, como <a href="#permisos">las demás</a>: <code>biometrics=To open your account.</code></p>
 <p>En el simulador, un diálogo te deja elegir qué pasa.</p>
+<h3 id="plugins-camara-y-codigos">Cámara y códigos</h3>
+<p><a href="#camara-y-mas"><code>Camera.takePhoto</code></a> abre la cámara del teléfono, y para una foto suele bastar. <code>CameraView</code> pone lo que ve la cámara dentro de tu pantalla, con tus propios botones, y lee códigos:</p>
+<div class="block"><pre tabindex="0"><code>import roboj.camera.<span class="type">CameraView</span>;
+
+<span class="kw">class</span> <span class="type">ScanScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">CameraView</span> camera = <span class="kw">new</span> <span class="type">CameraView</span>().onCode(this::found);
+
+    <span class="type">ScanScreen</span>() {
+        title(<span class="str">"Escanear"</span>);
+        add(camera.grow(),
+            <span class="kw">new</span> <span class="type">Text</span>(camera.error::get).visible(() -&gt; !camera.error.get().isEmpty()),
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Foto"</span>, () -&gt; camera.takePhoto(photo::set)),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Luz"</span>, () -&gt; camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
+    }
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
+
+    <span class="kw">private</span> <span class="kw">void</span> found(<span class="type">String</span> code) {
+        toast(code);
+    }
+}</code></pre></div>
+<ul>
+<li><code>onCode</code> lee códigos QR y los códigos de barras de los productos: EAN, UPC y Code 128. Mientras la cámara siga viendo el mismo, te avisa una sola vez.</li>
+<li><code>front.set(true)</code> cambia a la cámara que mira a la persona, y <code>torch.set(true)</code> enciende la luz.</li>
+<li><code>ready</code> es <code>true</code> cuando hay imagen, y <code>error</code> dice por qué no la hay.</li>
+</ul>
+<p>RoboJ pide el permiso cuando el componente aparece, y apaga la cámara cuando sale de la pantalla o cuando el usuario sale de la app. La razón es la misma <code>camera=</code> de los <a href="#permisos">permisos</a>. No confíes en lo que dice un código: compruébalo como cualquier texto que escribe un desconocido.</p>
+<p>El simulador no tiene cámara. Un toque escribe el código que ve, y <code>takePhoto</code> da la foto de <a href="#el-simulador-servicios-del-telefono">la cámara simulada</a>. En Android la app crece con dos librerías, CameraX y ZXing. En iPhone usa lo que tiene el sistema.</p>
 <h3 id="plugins-en-las-pruebas">En las pruebas</h3>
 <p><code>roboj test</code> usa una versión de cada plugin que la prueba controla:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">void</span> opensWithTheFace() {
@@ -1862,7 +1895,7 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
     app.tap(<span class="str">"Enter with fingerprint or face"</span>);
     <span class="kw">assert</span> app.shows(<span class="str">"Groceries"</span>);
 }</code></pre></div>
-<p><code>FakeWeb.now()</code> es la página que está abierta: <code>showing()</code> dice cuál es, y <code>says("saved")</code> hace lo que haría su <code>roboj.send</code>.</p>
+<p><code>FakeWeb.now()</code> es la página que está abierta: <code>showing()</code> dice cuál es, y <code>says("saved")</code> hace lo que haría su <code>roboj.send</code>. <code>FakeLens.now().sees("7501031311309")</code> pone un código frente a la cámara.</p>
 <h3 id="plugins-dos-plugins-para-lo-mismo">Dos plugins para lo mismo</h3>
 <p>Un plugin puede traer solo otra implementación de algo que ya existe, como un navegador distinto. Si hay dos, RoboJ te pide elegir en <code>roboj.properties</code>:</p>
 <div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=webview</code></pre></div></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>

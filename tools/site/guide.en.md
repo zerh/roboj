@@ -1473,7 +1473,7 @@ To know before you depend on one:
 1. Run `roboj check`. It tells you if your app gets to a part of the library that uses something phones do not have. It is a warning and not an error, because libraries usually work without it.
 2. Try it on both phones. On iPhone, only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.
 
-For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more). Web pages, the fingerprint and the face are in its [plugins](#plugins).
+For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more). Web pages, the fingerprint, the face and the codes are in its [plugins](#plugins).
 
 ### If it does not find it
 
@@ -1496,6 +1496,7 @@ Some parts of the phone are not in RoboJ, because not every app needs them. They
 |---|---|
 | `webview` | [Web pages](#plugins-web-pages) inside the app |
 | `biometrics` | [Fingerprint and face](#plugins-fingerprint-and-face) |
+| `camera` | [The camera inside a screen, and codes](#plugins-camera-and-codes) |
 
 ```
 roboj add webview biometrics
@@ -1564,6 +1565,41 @@ It confirms that whoever has the phone is its owner. It does not say who that is
 
 In the simulator, a dialog lets you choose what happens.
 
+### Camera and codes
+
+[`Camera.takePhoto`](#camera-and-more) opens the camera of the phone, and for a photo it is usually enough. `CameraView` puts what the camera sees inside your screen, with your own buttons, and reads codes:
+
+```java
+import roboj.camera.CameraView;
+
+class ScanScreen extends Screen {
+    private final CameraView camera = new CameraView().onCode(this::found);
+
+    ScanScreen() {
+        title("{Scan|Escanear}");
+        add(camera.grow(),
+            new Text(camera.error::get).visible(() -> !camera.error.get().isEmpty()),
+            new Row(
+                new Button("{Photo|Foto}", () -> camera.takePhoto(photo::set)),
+                new Button("{Light|Luz}", () -> camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
+    }
+
+    private final Signal<Photo> photo = signal(null);
+
+    private void found(String code) {
+        toast(code);
+    }
+}
+```
+
+- `onCode` reads QR codes and the barcodes of products: EAN, UPC and Code 128. While the camera is looking at the same one, it tells you only once.
+- `front.set(true)` changes to the camera that looks at the person, and `torch.set(true)` turns the light on.
+- `ready` is `true` when there is an image, and `error` says why there is none.
+
+RoboJ asks for the permission when the component appears, and turns the camera off when it leaves the screen or the user leaves the app. The reason is the same `camera=` of the [permissions](#permissions). Do not trust what a code says: check it as you would check any text that a stranger writes.
+
+The simulator has no camera. A tap writes the code that it sees, and `takePhoto` gives the photo of [the simulated camera](#the-simulator-phone-services). On Android the app grows with two libraries, CameraX and ZXing. On iPhone it uses what the system has.
+
 ### In the tests
 
 `roboj test` uses a version of each plugin that the test controls:
@@ -1577,7 +1613,7 @@ void opensWithTheFace() {
 }
 ```
 
-`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do.
+`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do. `FakeLens.now().sees("7501031311309")` puts a code in front of the camera.
 
 ### Two plugins for the same
 
