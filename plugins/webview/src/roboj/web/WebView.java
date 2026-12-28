@@ -35,6 +35,8 @@ public final class WebView extends NativeView<WebView> {
     private Web.Engine engine;
     /** What to show when it gets on screen. */
     private Consumer<Web.Engine> content = e -> {};
+    /** Whether there is a page to run JavaScript in. */
+    private boolean settled;
     /** What was asked for before that. */
     private final List<String> scripts = new ArrayList<>();
     private Consumer<String> onMessage;
@@ -61,6 +63,7 @@ public final class WebView extends NativeView<WebView> {
     private WebView show(Consumer<Web.Engine> next) {
         content = next;
         error.set("");
+        settled = false;
         if (engine != null) next.accept(engine);
         return this;
     }
@@ -75,10 +78,17 @@ public final class WebView extends NativeView<WebView> {
         if (engine != null) engine.reload();
     }
 
-    /** Runs JavaScript in the page. For an answer, the script calls {@code roboj.send}. */
+    /** Runs JavaScript in the page, once it has loaded. For an answer, the script calls {@code roboj.send}. */
     public void run(String script) {
-        if (engine != null) engine.run(script);
-        else scripts.add(script);
+        scripts.add(script);
+        flush();
+    }
+
+    private void flush() {
+        if (engine == null || !settled) return;
+        List<String> now = List.copyOf(scripts);
+        scripts.clear();
+        now.forEach(engine::run);
     }
 
     /** What the page says with {@code roboj.send("text")}. Say it before the component is on screen. */
@@ -91,8 +101,6 @@ public final class WebView extends NativeView<WebView> {
     protected NativeBox open() {
         engine = Plugins.get(Web.class).open(new Heard(), onMessage != null);
         content.accept(engine);
-        scripts.forEach(engine::run);
-        scripts.clear();
         return engine.box();
     }
 
@@ -100,6 +108,8 @@ public final class WebView extends NativeView<WebView> {
     protected void closed() {
         engine.close();
         engine = null;
+        settled = false;
+        scripts.clear();
         // When it is back, the person finds the page where it was.
         String last = address.peek();
         if (!last.isEmpty()) open(last);
@@ -110,25 +120,49 @@ public final class WebView extends NativeView<WebView> {
     private final class Heard implements Web.Events {
         private boolean stale;
 
-        private <T> void put(Signal<T> signal, T value) {
+        private void now(Runnable action) {
             Services.onUi(() -> {
                 stale |= engine == null;
-                if (stale) return;
+                if (!stale) action.run();
+            });
+        }
+
+        private <T> void put(Signal<T> signal, T value) {
+            now(() -> {
                 signal.set(value);
                 refresh();
             });
         }
 
-        @Override public void loading(boolean now) { put(loading, now); }
+        private void settled(boolean yes) {
+            now(() -> {
+                settled = yes;
+                flush();
+            });
+        }
+
+        @Override
+        public void loading(boolean now) {
+            put(loading, now);
+            if (now) settled(false);
+        }
+
+        @Override public void loaded() { settled(true); }
         @Override public void address(String now) { put(address, now); }
         @Override public void title(String now) { put(title, now); }
         @Override public void canGoBack(boolean now) { put(canGoBack, now); }
-        @Override public void failed(String why) { put(error, why); }
+
+        @Override
+        public void failed(String why) {
+            put(error, why);
+            // The page of before is still there.
+            if (!why.isEmpty()) settled(true);
+        }
 
         @Override
         public void message(String text) {
-            Services.onUi(() -> {
-                if (engine != null && !stale && onMessage != null) onMessage.accept(text);
+            now(() -> {
+                if (onMessage != null) onMessage.accept(text);
             });
         }
     }

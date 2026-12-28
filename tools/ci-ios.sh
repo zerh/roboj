@@ -42,6 +42,7 @@ grep -h 'MEDIA OK audio' shots/ios-out.txt shots/ios-err.txt
 grep -h 'MEDIA OK video' shots/ios-out.txt shots/ios-err.txt
 grep -h "WEB \|PLUGIN " shots/ios-out.txt shots/ios-err.txt || true
 grep -hq "WEB PAGE OK" shots/ios-out.txt shots/ios-err.txt
+grep -hq "WEB waited" shots/ios-out.txt shots/ios-err.txt
 grep -hq "WEB RUN OK Check" shots/ios-out.txt shots/ios-err.txt
 grep -hq "WEB title Check at check.html" shots/ios-out.txt shots/ios-err.txt
 grep -hq "PLUGIN biometrics" shots/ios-out.txt shots/ios-err.txt

@@ -42,6 +42,7 @@ grep -h "WEB \|PLUGIN " shots/logcat.txt || true
 # The emulator of Android 8 does not have a browser, and the app says so without closing.
 if ! grep "WEB error Android System WebView is not enabled" shots/logcat.txt; then
   grep -hq "WEB PAGE OK" shots/logcat.txt
+  grep -hq "WEB waited" shots/logcat.txt
   grep -hq "WEB RUN OK Check" shots/logcat.txt
   grep -hq "WEB title Check at check.html" shots/logcat.txt
 fi

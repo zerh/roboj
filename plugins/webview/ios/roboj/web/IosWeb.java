@@ -149,6 +149,11 @@ public final class IosWeb implements Web {
             }
 
             @Override
+            public void didFinishNavigation(WKWebView from, WKNavigation navigation) {
+                events.loaded();
+            }
+
+            @Override
             public void didFailProvisionalNavigation(WKWebView from, WKNavigation navigation, NSError error) {
                 failed(error);
             }
