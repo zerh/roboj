@@ -1,7 +1,10 @@
 package roboj.testing;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import roboj.device.Http;
 import roboj.ui.App;
 import roboj.ui.AppState;
 import roboj.ui.UI;
@@ -27,6 +30,12 @@ public final class AppTester {
 
     public AppTester(App app, FakePlatform phone) {
         this.phone = phone;
+        try {
+            phone.responses.read(Path.of(System.getProperty("roboj.project", "."), Responses.FILE));
+        } catch (IOException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+        Http.through(phone.responses);
         ui = new UI(phone, "", false);
         ui.resize(390, 844, 0, 0);
         ui.start(app);

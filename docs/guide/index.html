@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#camera-and-codes">Camera and codes</a><a href="#fingerprint-and-face">Fingerprint and face</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#web-pages">Web pages</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#write-a-plugin">Write a plugin</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#drawings-in-svg">Drawings in SVG</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#camera-and-codes">Camera and codes</a><a href="#fingerprint-and-face">Fingerprint and face</a><a href="#location">Location</a><a href="#battery">Battery</a><a href="#bluetooth">Bluetooth</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#web-pages">Web pages</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#write-a-plugin">Write a plugin</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -193,6 +193,8 @@ roboj dev</code></pre></div>
   src/                 your Java code
   test/                your tests
   res/                 styles.css, images, icon.png
+  responses.http       what the servers answer in the simulator and in the tests, if you want
+  bluetooth.txt        the devices that are near the simulator, if you want
   lib/                 your libraries, and roboj.jar so the project needs nothing installed
   android/  ios/       generated the first time you build for each phone</code></pre></div>
 <p><code>roboj.properties</code> describes the app. You need these four lines to start:</p>
@@ -347,6 +349,18 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <tr>
 <td>Connection</td>
 <td>Normal, slow or without internet. It affects <code>Http</code>, the images, the maps and the sockets. Without internet, open connections are cut</td>
+</tr>
+<tr>
+<td>Fake answers</td>
+<td>Whether the servers answer what you wrote in <a href="#network-answers-without-a-server"><code>responses.http</code></a></td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>How much there is left, and whether it is charging. The one of the phone changes with it</td>
+</tr>
+<tr>
+<td>Bluetooth</td>
+<td>On, off or not allowed, and which <a href="#bluetooth">devices</a> are near. <em>Lose the connection</em> is as if they went far</td>
 </tr>
 <tr>
 <td>Permissions</td>
@@ -1034,7 +1048,23 @@ simulator.location=18.48,-69.93</code></pre></div>
 <td><code>IOS</code>, <code>ANDROID</code> or <code>DESKTOP</code>, for the cases when you need to tell them apart</td>
 </tr>
 </tbody>
-</table></section><section id="languages"><h2>Languages</h2><p>An app starts in the language of the phone, and the user can choose another one. For two languages, a method of your own is enough:</p>
+</table></section><section id="drawings-in-svg"><h2>Drawings in SVG</h2><p>An <code>.svg</code> file of <code>res/</code> is sharp at any size, and it looks the same on both phones:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Welcome</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="note">// Many small drawings in one file, each one in a square of 24.</span>
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">final</span> <span class="type">SvgSheet</span> <span class="type">ICONS</span> = <span class="kw">new</span> <span class="type">SvgSheet</span>(<span class="type">Svg</span>.of(<span class="str">"icons.svg"</span>), 24);
+
+    <span class="type">Welcome</span>() {
+        add(<span class="kw">new</span> <span class="type">SvgView</span>(<span class="str">"logo.svg"</span>).style(<span class="str">"width: 160"</span>));
+        add(<span class="kw">new</span> <span class="type">SvgView</span>(<span class="type">ICONS</span>.get(<span class="str">"truck"</span>)).style(<span class="str">"width: 32; color: var(--primary)"</span>));
+        add(<span class="kw">new</span> <span class="type">Drawing</span>((c, w, h) -&gt; c.fillPath(<span class="type">ICONS</span>.path(<span class="str">"star"</span>), 0xFFF59E0B)).style(<span class="str">"width: 24; height: 24"</span>));
+    }
+}</code></pre></div>
+<ul>
+<li>With only <code>width</code> or <code>height</code>, it keeps its proportions. What the file draws with <code>currentColor</code> takes the <code>color</code> of the styles.</li>
+<li><code>Svg.read(text)</code> reads one that is not in <code>res/</code>.</li>
+</ul>
+<p>A sheet is one file with many drawings, as the tiles of a game. <code>SvgSheet</code> asks for each one by the <code>id</code> of its group or its outline, so in the file they can change places. In Figma and in Inkscape, the <code>id</code> is the name of the layer. Leave each drawing in its own square: RoboJ knows which one by where its middle is, and gives it as if that square were the first. <code>get</code> gives it with its colors, and <code>path</code> only the outline, to choose the color in Java.</p>
+<p>It draws shapes, outlines, groups, transforms, plain colors and opacity. It does not draw gradients, text, filters, masks or <code>&lt;style&gt;</code>: convert the text to outlines when you export. <code>roboj check</code> says which files have something that will not be seen.</p></section><section id="languages"><h2>Languages</h2><p>An app starts in the language of the phone, and the user can choose another one. For two languages, a method of your own is enough:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">CartScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">static</span> <span class="type">String</span> say(<span class="type">String</span> en, <span class="type">String</span> es) {
         <span class="kw">return</span> <span class="type">Language</span>.is(<span class="str">"es"</span>) ? es : en;
@@ -1174,7 +1204,94 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
     <span class="kw">protected</span> <span class="kw">void</span> onUnmount() { watch.stop(); }
 }</code></pre></div>
 <p>Stop it when the screen closes, because the GPS uses battery. A <code>Position</code> has <code>latitude()</code>, <code>longitude()</code> and <code>accuracy()</code>, the margin of error in meters.</p>
-<p>It works while the app is open. RoboJ does not follow the location in the background.</p></section><section id="maps"><h2>Maps</h2><p><code>MapView</code> is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:</p>
+<p>It works while the app is open. RoboJ does not follow the location in the background.</p></section><section id="battery"><h2>Battery</h2><p><code>Battery.percent()</code> and <code>Battery.charging()</code> are read like signals, so what shows them changes with them:</p>
+<div class="block"><pre tabindex="0"><code>add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="type">Battery</span>.percent() + <span class="str">"%"</span> + (<span class="type">Battery</span>.charging() ? <span class="str">" ⚡"</span> : <span class="str">""</span>)));
+bind(() -&gt; { if (<span class="type">Battery</span>.percent() &lt;= 15 &amp;&amp; !<span class="type">Battery</span>.charging()) pause(); });</code></pre></div>
+<p>It is <code>Battery.UNKNOWN</code>, which is -1, where the phone does not say it, as in the iPhone simulator of Xcode. An iPhone changes the number in steps, so it can be a little different from the one above.</p></section><section id="bluetooth"><h2>Bluetooth</h2><p><code>Bluetooth</code> talks to devices of low energy, which are almost all of the new ones: bands, sensors, scales, locks, ESP32 boards. It is new, and it needs to be tried with more devices.</p>
+<div class="block"><pre tabindex="0"><code>import roboj.bluetooth.*;
+
+<span class="kw">class</span> <span class="type">HeartScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">final</span> <span class="type">String</span> <span class="type">HEART</span> = <span class="str">"180d"</span>, <span class="type">BEATS</span> = <span class="str">"2a37"</span>;
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">ListSignal</span>&lt;<span class="type">Device</span>&gt; devices = listSignal();
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Integer</span>&gt; beats = signal(0);
+    <span class="kw">private</span> <span class="type">Bluetooth</span>.<span class="type">Scan</span> scan;
+    <span class="kw">private</span> <span class="type">Link</span> link;
+
+    <span class="type">HeartScreen</span>() {
+        add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; beats.get() + <span class="str">" beats a minute"</span>));
+        add(<span class="kw">new</span> <span class="type">ListView</span>&lt;&gt;(devices, <span class="type">Device</span>::id, d -&gt; <span class="kw">new</span> <span class="type">Button</span>(d.name(), () -&gt; connect(d))).grow());
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="kw">void</span> onMount() {
+        scan = <span class="type">Bluetooth</span>.scan(<span class="type">HEART</span>, devices::add);
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> connect(<span class="type">Device</span> device) {
+        scan.stop();
+        device.connect(link -&gt; {
+            this.link = link;
+            link.listen(<span class="type">HEART</span>, <span class="type">BEATS</span>, data -&gt; beats.set(data[1] &amp; 0xFF));
+            link.onLost(() -&gt; toast(<span class="str">"The band went away"</span>));
+        });
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="kw">void</span> onUnmount() {
+        scan.stop();
+        if (link != <span class="kw">null</span>) link.close();
+    }
+}</code></pre></div>
+<p>A device has services, and each one has values. Those of the standard have four digits, such as <code>180d</code> for the heart rate, and each maker has their own, which are longer. They are in the manual of the device, and apps such as nRF Connect show them.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Bluetooth.scan(service, found)</code></td>
+<td>Looks for the devices that have that service. Without <code>service</code>, for all of them</td>
+</tr>
+<tr>
+<td><code>device.name()</code> <code>device.strength()</code></td>
+<td>They are read like signals, because they change. The strength goes from about -40, very near, to -90</td>
+</tr>
+<tr>
+<td><code>device.id()</code></td>
+<td>To connect another day without looking for it: <code>Device.connect(id, ...)</code>. It only works on the same phone</td>
+</tr>
+<tr>
+<td><code>link.read(service, value, done)</code></td>
+<td>Reads a value once</td>
+</tr>
+<tr>
+<td><code>link.write(service, value, data)</code></td>
+<td>Writes it</td>
+</tr>
+<tr>
+<td><code>link.listen(service, value, changed)</code></td>
+<td>Your lambda runs each time that the device changes it</td>
+</tr>
+<tr>
+<td><code>link.onLost(action)</code> <code>link.onProblem(action)</code></td>
+<td>The device went away, or something that you asked for did not work</td>
+</tr>
+</tbody>
+</table>
+<p>You can ask for several things in a row, because <code>Link</code> waits for each one to end. RoboJ asks for the permission, tells the person if Bluetooth is off, and tries again when Android fails to connect. The reason for iOS goes in <code>roboj.properties</code>, like <a href="#permissions">the others</a>: <code>bluetooth=To read your heart rate.</code> On Android 11 and older, the permission is the one of the location.</p>
+<p>It works while the app is open. It is not for headphones, which the phone takes care of, nor for old printers and modules such as the HC-05, which use another Bluetooth.</p>
+<p>In the simulator there is a band and a lamp. To have yours, write them in <code>bluetooth.txt</code>, beside <code>roboj.properties</code>:</p>
+<div class="block"><pre tabindex="0"><code>Heart band
+180d 2a37 every 1000: 00 48, 00 4b, 00 4e
+180d 2a38: 01
+
+###
+Lamp
+fff0 fff1: 00</code></pre></div></section><section id="maps"><h2>Maps</h2><p><code>MapView</code> is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="map-t0" aria-controls="map-f0" aria-selected="true" tabindex="0">Delivery.java</button><button role="tab" id="map-t1" aria-controls="map-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="map-f0" aria-labelledby="map-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Delivery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> store = <span class="kw">new</span> <span class="type">Position</span>(18.46107, -69.90123);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> home = <span class="kw">new</span> <span class="type">Position</span>(18.47948, -69.89582);
@@ -1529,7 +1646,22 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
 <div class="block"><pre tabindex="0"><code><span class="type">Background</span>.finish(() -&gt; <span class="type">Http</span>.send(<span class="str">"POST"</span>, <span class="str">"https://api.example.com/orders"</span>, data),
     answer -&gt; toast(<span class="str">"Sent"</span>),
     error -&gt; toast(<span class="str">"Could not send it"</span>));</code></pre></div>
-<p>It is like <a href="#background-work"><code>Tasks.run</code></a>, and it works the same on both phones: about 30 seconds on an iPhone and a minute on Android. It is not for long work or for something that repeats every so often, which RoboJ does not do yet. For music there is <a href="#sound-and-music"><code>background</code></a>.</p></section><section id="saving-data"><h2>Saving data</h2><p>There are three ways, and the first one is enough for many apps:</p>
+<p>It is like <a href="#background-work"><code>Tasks.run</code></a>, and it works the same on both phones: about 30 seconds on an iPhone and a minute on Android. It is not for long work or for something that repeats every so often, which RoboJ does not do yet. For music there is <a href="#sound-and-music"><code>background</code></a>.</p>
+<p>Something that does not end by itself, such as a connection that has to stay open, asks for the time when the user leaves and gives it back when they return:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">ChatScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="type">Background</span>.<span class="type">Time</span> time;
+
+    <span class="type">ChatScreen</span>() {
+        bind(<span class="type">AppState</span>.now(), state -&gt; {
+            <span class="kw">switch</span> (state) {
+                <span class="kw">case</span> <span class="type">HIDDEN</span> -&gt; time = <span class="type">Background</span>.begin(<span class="str">"chat"</span>);
+                <span class="kw">case</span> <span class="type">ACTIVE</span> -&gt; { if (time != <span class="kw">null</span>) time.end(); }
+                <span class="kw">case</span> <span class="type">COVERED</span> -&gt; {}
+            }
+        });
+    }
+}</code></pre></div>
+<p>When the time is over, the phone stops the app all the same.</p></section><section id="saving-data"><h2>Saving data</h2><p>There are three ways, and the first one is enough for many apps:</p>
 <table>
 <thead>
 <tr>
@@ -2014,7 +2146,7 @@ simulator=battery.SimulatedBattery</code></pre></div>
 </tr>
 <tr>
 <td><code>permission.camera.android</code></td>
-<td>A permission of Android, or several. Without dots, it is one of <code>android.permission</code></td>
+<td>A permission of Android, or several. Without dots, it is one of <code>android.permission</code>. <code>BLUETOOTH until 30</code> is only for the old versions, and <code>BLUETOOTH_SCAN neverForLocation</code> says that it is not to know where the person is</td>
 </tr>
 <tr>
 <td><code>permission.camera.ios</code></td>
@@ -2049,6 +2181,22 @@ roboj add com.example:battery</code></pre></div>
 <p>An answer from the server of 400 or more also counts as an error.</p>
 <p>If you need other methods or headers, use Java's <code>HttpURLConnection</code> inside <code>Tasks.run</code>. The newer <code>HttpClient</code> does not exist on phones.</p>
 <p>Use <code>https</code>. Both systems block <code>http</code> addresses unless you configure an exception.</p>
+<h3 id="network-answers-without-a-server">Answers without a server</h3>
+<p>To program before the server exists, or to try what happens when it fails, write what it would answer in <code>responses.http</code>, beside <code>roboj.properties</code>:</p>
+<div class="block"><pre tabindex="0"><code>GET https://api.example.com/products
+
+[{"name": "Coffee", "price": 250}]
+
+###
+POST https://api.example.com/orders
+status: 500
+delay: 2000
+
+###
+GET https://api.example.com/users/*
+file: samples/user.json</code></pre></div>
+<p><code>###</code> separates them, and what the server answers goes after an empty line. <code>status</code> and <code>delay</code>, in milliseconds, are only needed if they are not the usual ones. <code>file</code> takes the answer from another file. An asterisk is any text, and what is not in the file goes to the internet.</p>
+<p>The simulator reads it again each time you save it, and <code>roboj test</code> uses it too. It does not go in the app. It answers what goes through <code>Http</code>, which includes the images, and not the sockets.</p>
 <h3 id="network-json">JSON</h3>
 <p>RoboJ does not bring a JSON reader. <a href="#libraries">Add</a> the one you like, such as Gson:</p>
 <div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
@@ -2217,21 +2365,38 @@ roboj add com.example:battery</code></pre></div>
 <td>Permissions to refuse: <code>"camera"</code>, <code>"location"</code>, <code>"notifications"</code></td>
 </tr>
 <tr>
+<td><code>phone.responses.on("GET", url, body)</code></td>
+<td>What a server answers, before what <a href="#network-answers-without-a-server"><code>responses.http</code></a> says. <code>asked</code> is what the app asked for</td>
+</tr>
+<tr>
+<td><code>phone.charge(percent, charging)</code></td>
+<td>Changes the battery</td>
+</tr>
+<tr>
 <td><code>phone.notifications</code>, <code>phone.shared</code>, <code>phone.opened</code>, <code>phone.stored</code></td>
 <td>What the app did</td>
 </tr>
 </tbody>
 </table>
 <p>Each <code>AppTester</code> is a new phone: it has no files, and its databases are in memory, with a real SQLite.</p>
-<h3 id="testing-web-pages-camera-and-fingerprint">Web pages, camera and fingerprint</h3>
-<p>In the tests there is no browser, camera or fingerprint. The test does their part:</p>
+<h3 id="testing-web-pages-camera-fingerprint-and-bluetooth">Web pages, camera, fingerprint and Bluetooth</h3>
+<p>In the tests there is no browser, camera, fingerprint or Bluetooth. The test does their part:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">void</span> opensWithTheFace() {
     <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
     roboj.biometrics.<span class="type">FakeBiometrics</span>.now().answer = <span class="kw">true</span>;
     app.tap(<span class="str">"Enter with fingerprint or face"</span>);
     <span class="kw">assert</span> app.shows(<span class="str">"Groceries"</span>);
 }</code></pre></div>
-<p><code>FakeWeb.now()</code> is the page that is open: <code>showing()</code> says which one it is, and <code>says("saved")</code> does what its <code>roboj.send</code> would do. <code>FakeLens.now().sees("7501031311309")</code> puts a code in front of the camera.</p></section><section id="on-a-phone"><h2>On a phone</h2><p>First check that your code only uses what phones have:</p>
+<p><code>FakeWeb.now()</code> is the page that is open: <code>showing()</code> says which one it is, and <code>says("saved")</code> does what its <code>roboj.send</code> would do. <code>FakeLens.now().sees("7501031311309")</code> puts a code in front of the camera. <code>FakeRadio.now().add(...)</code> brings a device near the phone:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">void</span> countsTheBeats() {
+    <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
+    <span class="kw">var</span> band = <span class="kw">new</span> roboj.bluetooth.<span class="type">FakeDevice</span>(<span class="str">"Band"</span>).with(<span class="str">"180d"</span>, <span class="str">"2a37"</span>, (<span class="kw">byte</span>) 0, (<span class="kw">byte</span>) 72);
+    roboj.bluetooth.<span class="type">FakeRadio</span>.now().add(band);
+    app.tap(<span class="str">"Band"</span>);
+    band.says(<span class="str">"180d"</span>, <span class="str">"2a37"</span>, (<span class="kw">byte</span>) 0, (<span class="kw">byte</span>) 90);
+    <span class="kw">assert</span> app.shows(<span class="str">"90"</span>);
+    band.leave();
+}</code></pre></div></section><section id="on-a-phone"><h2>On a phone</h2><p>First check that your code only uses what phones have:</p>
 <div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
 <p>There are three commands to see the app outside the RoboJ simulator:</p>
 <table>
@@ -2373,7 +2538,7 @@ adb connect 192.168.1.20:41555</code></pre></div>
 </tr>
 <tr>
 <td><code>roboj check</code></td>
-<td>Looks for errors and for code that phones do not support</td>
+<td>Looks for errors, also in the styles and in the drawings, and for code that phones do not support</td>
 </tr>
 <tr>
 <td><code>roboj test</code></td>

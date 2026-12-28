@@ -1,6 +1,7 @@
 package roboj.desktop;
 
 import java.awt.BorderLayout;
+import java.awt.Desktop;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -16,12 +17,18 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import roboj.bluetooth.Problem;
+import roboj.device.Battery;
+import roboj.testing.Responses;
 import roboj.ui.AppState;
 
 /** What a person changes in the settings of a phone, and what happens around it. */
@@ -67,6 +74,29 @@ final class PhoneSettings extends JPanel {
         });
         field("Connection", speed);
 
+        JCheckBox fake = new JCheckBox(Responses.FILE, phone.servers.on());
+        fake.setToolTipText("The answers that you write there, instead of those of the internet");
+        fake.addActionListener(e -> phone.servers.on(fake.isSelected()));
+        field("Fake answers", fake);
+        field("", opens("Edit them", phone.servers::edit, Responses.FILE, phone));
+
+        title("Battery");
+        JSlider level = new JSlider(0, 100, c.battery().percent());
+        JCheckBox charging = new JCheckBox("Charging", c.battery().charging());
+        level.addChangeListener(e -> c.battery(new Battery.Charge(level.getValue(), charging.isSelected())));
+        charging.addActionListener(e -> c.battery(new Battery.Charge(level.getValue(), charging.isSelected())));
+        field("Level", level);
+        field("", charging);
+        c.onChange(phone::repaint);
+
+        title("Bluetooth");
+        List<Choice<Problem>> radio = List.of(new Choice<>("On", null), new Choice<>("Off", Problem.OFF), new Choice<>("Not allowed", Problem.DENIED));
+        field("State", combo(radio, r -> SimulatedRadio.turn(r.value)));
+        JButton far = new JButton("Lose the connection");
+        far.addActionListener(e -> SimulatedRadio.lose());
+        field("", far);
+        field("Devices", opens("Edit them", SimulatedRadio::edit, SimulatedRadio.FILE, phone));
+
         title("Permissions");
         rule(c, "Camera", Conditions.CAMERA);
         rule(c, "Location", Conditions.LOCATION);
@@ -91,6 +121,23 @@ final class PhoneSettings extends JPanel {
 
         c.onChange(() -> refresh.forEach(Runnable::run));
         add(rows, BorderLayout.NORTH);
+    }
+
+    private interface Written {
+        Path file() throws IOException;
+    }
+
+    /** A button for a file of the project. */
+    private static JButton opens(String text, Written written, String name, Phone phone) {
+        JButton b = new JButton(text);
+        b.addActionListener(e -> {
+            try {
+                Desktop.getDesktop().open(written.file().toFile());
+            } catch (IOException | UnsupportedOperationException x) {
+                phone.note("Write them in " + name + ", beside roboj.properties");
+            }
+        });
+        return b;
     }
 
     private void rule(Conditions c, String name, String permission) {

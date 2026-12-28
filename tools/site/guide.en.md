@@ -130,6 +130,8 @@ my-app/
   src/                 your Java code
   test/                your tests
   res/                 styles.css, images, icon.png
+  responses.http       what the servers answer in the simulator and in the tests, if you want
+  bluetooth.txt        the devices that are near the simulator, if you want
   lib/                 your libraries, and roboj.jar so the project needs nothing installed
   android/  ios/       generated the first time you build for each phone
 ```
@@ -221,6 +223,9 @@ This panel changes what the app does not control, to check that it is ready for 
 | Text size | The one the user chooses on their phone, up to twice the normal size |
 | State | On screen, covered by something of the phone, or in the background. It is what [`AppState`](#when-the-user-leaves-the-app) says. A tap on the phone goes back to the app |
 | Connection | Normal, slow or without internet. It affects `Http`, the images, the maps and the sockets. Without internet, open connections are cut |
+| Fake answers | Whether the servers answer what you wrote in [`responses.http`](#network-answers-without-a-server) |
+| Battery | How much there is left, and whether it is charging. The one of the phone changes with it |
+| Bluetooth | On, off or not allowed, and which [devices](#bluetooth) are near. *Lose the connection* is as if they went far |
 | Permissions | Ask, allow or deny the camera, the location and the notifications |
 | Place | Where the phone is: latitude and longitude |
 
@@ -837,6 +842,30 @@ Screens and your own components also have these:
 | `navigate` `back` `toast` | As in any screen |
 | `platform()` | `IOS`, `ANDROID` or `DESKTOP`, for the cases when you need to tell them apart |
 
+## Drawings in SVG
+
+An `.svg` file of `res/` is sharp at any size, and it looks the same on both phones:
+
+```java
+class Welcome extends Screen {
+    // Many small drawings in one file, each one in a square of 24.
+    private static final SvgSheet ICONS = new SvgSheet(Svg.of("icons.svg"), 24);
+
+    Welcome() {
+        add(new SvgView("logo.svg").style("width: 160"));
+        add(new SvgView(ICONS.get("truck")).style("width: 32; color: var(--primary)"));
+        add(new Drawing((c, w, h) -> c.fillPath(ICONS.path("star"), 0xFFF59E0B)).style("width: 24; height: 24"));
+    }
+}
+```
+
+- With only `width` or `height`, it keeps its proportions. What the file draws with `currentColor` takes the `color` of the styles.
+- `Svg.read(text)` reads one that is not in `res/`.
+
+A sheet is one file with many drawings, as the tiles of a game. `SvgSheet` asks for each one by the `id` of its group or its outline, so in the file they can change places. In Figma and in Inkscape, the `id` is the name of the layer. Leave each drawing in its own square: RoboJ knows which one by where its middle is, and gives it as if that square were the first. `get` gives it with its colors, and `path` only the outline, to choose the color in Java.
+
+It draws shapes, outlines, groups, transforms, plain colors and opacity. It does not draw gradients, text, filters, masks or `<style>`: convert the text to outlines when you export. `roboj check` says which files have something that will not be seen.
+
 ## Languages
 
 An app starts in the language of the phone, and the user can choose another one. For two languages, a method of your own is enough:
@@ -1024,6 +1053,87 @@ class Trip extends Screen {
 Stop it when the screen closes, because the GPS uses battery. A `Position` has `latitude()`, `longitude()` and `accuracy()`, the margin of error in meters.
 
 It works while the app is open. RoboJ does not follow the location in the background.
+
+## Battery
+
+`Battery.percent()` and `Battery.charging()` are read like signals, so what shows them changes with them:
+
+```java
+add(new Text(() -> Battery.percent() + "%" + (Battery.charging() ? " ⚡" : "")));
+bind(() -> { if (Battery.percent() <= 15 && !Battery.charging()) pause(); });
+```
+
+It is `Battery.UNKNOWN`, which is -1, where the phone does not say it, as in the iPhone simulator of Xcode. An iPhone changes the number in steps, so it can be a little different from the one above.
+
+## Bluetooth
+
+`Bluetooth` talks to devices of low energy, which are almost all of the new ones: bands, sensors, scales, locks, ESP32 boards. It is new, and it needs to be tried with more devices.
+
+```java
+import roboj.bluetooth.*;
+
+class HeartScreen extends Screen {
+    private static final String HEART = "180d", BEATS = "2a37";
+
+    private final ListSignal<Device> devices = listSignal();
+    private final Signal<Integer> beats = signal(0);
+    private Bluetooth.Scan scan;
+    private Link link;
+
+    HeartScreen() {
+        add(new Text(() -> beats.get() + " {beats a minute|latidos por minuto}"));
+        add(new ListView<>(devices, Device::id, d -> new Button(d.name(), () -> connect(d))).grow());
+    }
+
+    @Override
+    protected void onMount() {
+        scan = Bluetooth.scan(HEART, devices::add);
+    }
+
+    private void connect(Device device) {
+        scan.stop();
+        device.connect(link -> {
+            this.link = link;
+            link.listen(HEART, BEATS, data -> beats.set(data[1] & 0xFF));
+            link.onLost(() -> toast("{The band went away|La banda se alejó}"));
+        });
+    }
+
+    @Override
+    protected void onUnmount() {
+        scan.stop();
+        if (link != null) link.close();
+    }
+}
+```
+
+A device has services, and each one has values. Those of the standard have four digits, such as `180d` for the heart rate, and each maker has their own, which are longer. They are in the manual of the device, and apps such as nRF Connect show them.
+
+| | |
+|---|---|
+| `Bluetooth.scan(service, found)` | Looks for the devices that have that service. Without `service`, for all of them |
+| `device.name()` `device.strength()` | They are read like signals, because they change. The strength goes from about -40, very near, to -90 |
+| `device.id()` | To connect another day without looking for it: `Device.connect(id, ...)`. It only works on the same phone |
+| `link.read(service, value, done)` | Reads a value once |
+| `link.write(service, value, data)` | Writes it |
+| `link.listen(service, value, changed)` | Your lambda runs each time that the device changes it |
+| `link.onLost(action)` `link.onProblem(action)` | The device went away, or something that you asked for did not work |
+
+You can ask for several things in a row, because `Link` waits for each one to end. RoboJ asks for the permission, tells the person if Bluetooth is off, and tries again when Android fails to connect. The reason for iOS goes in `roboj.properties`, like [the others](#permissions): `bluetooth=To read your heart rate.` On Android 11 and older, the permission is the one of the location.
+
+It works while the app is open. It is not for headphones, which the phone takes care of, nor for old printers and modules such as the HC-05, which use another Bluetooth.
+
+In the simulator there is a band and a lamp. To have yours, write them in `bluetooth.txt`, beside `roboj.properties`:
+
+```
+Heart band
+180d 2a37 every 1000: 00 48, 00 4b, 00 4e
+180d 2a38: 01
+
+###
+Lamp
+fff0 fff1: 00
+```
 
 ## Maps
 
@@ -1318,6 +1428,26 @@ Background.finish(() -> Http.send("POST", "https://api.example.com/orders", data
 ```
 
 It is like [`Tasks.run`](#background-work), and it works the same on both phones: about 30 seconds on an iPhone and a minute on Android. It is not for long work or for something that repeats every so often, which RoboJ does not do yet. For music there is [`background`](#sound-and-music).
+
+Something that does not end by itself, such as a connection that has to stay open, asks for the time when the user leaves and gives it back when they return:
+
+```java
+class ChatScreen extends Screen {
+    private Background.Time time;
+
+    ChatScreen() {
+        bind(AppState.now(), state -> {
+            switch (state) {
+                case HIDDEN -> time = Background.begin("chat");
+                case ACTIVE -> { if (time != null) time.end(); }
+                case COVERED -> {}
+            }
+        });
+    }
+}
+```
+
+When the time is over, the phone stops the app all the same.
 
 ## Saving data
 
@@ -1743,7 +1873,7 @@ simulator=battery.SimulatedBattery
 | `test` | Another class for `roboj test`. Without it, tests use the one of the simulator |
 | `dependencies` | Libraries that `src/` needs, separated by commas. They go in the app, like any other |
 | `android.dependencies`, `ios.dependencies` | Libraries only for that phone |
-| `permission.camera.android` | A permission of Android, or several. Without dots, it is one of `android.permission` |
+| `permission.camera.android` | A permission of Android, or several. Without dots, it is one of `android.permission`. `BLUETOOTH until 30` is only for the old versions, and `BLUETOOTH_SCAN neverForLocation` says that it is not to know where the person is |
 | `permission.camera.ios` | The key of `Info.plist` with the reason |
 | `permission.camera.purpose` | The end of "My app needs it to ...", if the app does not write its own reason |
 | `ios.plist.Key` | Another line of `Info.plist`: a text, `true` or `false` |
@@ -1785,6 +1915,29 @@ An answer from the server of 400 or more also counts as an error.
 If you need other methods or headers, use Java's `HttpURLConnection` inside `Tasks.run`. The newer `HttpClient` does not exist on phones.
 
 Use `https`. Both systems block `http` addresses unless you configure an exception.
+
+### Answers without a server
+
+To program before the server exists, or to try what happens when it fails, write what it would answer in `responses.http`, beside `roboj.properties`:
+
+```
+GET https://api.example.com/products
+
+[{"name": "Coffee", "price": 250}]
+
+###
+POST https://api.example.com/orders
+status: 500
+delay: 2000
+
+###
+GET https://api.example.com/users/*
+file: samples/user.json
+```
+
+`###` separates them, and what the server answers goes after an empty line. `status` and `delay`, in milliseconds, are only needed if they are not the usual ones. `file` takes the answer from another file. An asterisk is any text, and what is not in the file goes to the internet.
+
+The simulator reads it again each time you save it, and `roboj test` uses it too. It does not go in the app. It answers what goes through `Http`, which includes the images, and not the sockets.
 
 ### JSON
 
@@ -1963,13 +2116,15 @@ class ProductsTest {
 | `phone.moveTo(latitude, longitude)` | Moves the phone, for `Location.watch` |
 | `phone.players`, `phone.sounds` | What it played, to move it with `at(seconds)` and `end()` |
 | `phone.denied` | Permissions to refuse: `"camera"`, `"location"`, `"notifications"` |
+| `phone.responses.on("GET", url, body)` | What a server answers, before what [`responses.http`](#network-answers-without-a-server) says. `asked` is what the app asked for |
+| `phone.charge(percent, charging)` | Changes the battery |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | What the app did |
 
 Each `AppTester` is a new phone: it has no files, and its databases are in memory, with a real SQLite.
 
-### Web pages, camera and fingerprint
+### Web pages, camera, fingerprint and Bluetooth
 
-In the tests there is no browser, camera or fingerprint. The test does their part:
+In the tests there is no browser, camera, fingerprint or Bluetooth. The test does their part:
 
 ```java
 void opensWithTheFace() {
@@ -1980,7 +2135,19 @@ void opensWithTheFace() {
 }
 ```
 
-`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do. `FakeLens.now().sees("7501031311309")` puts a code in front of the camera.
+`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do. `FakeLens.now().sees("7501031311309")` puts a code in front of the camera. `FakeRadio.now().add(...)` brings a device near the phone:
+
+```java
+void countsTheBeats() {
+    AppTester app = new AppTester(new Shop());
+    var band = new roboj.bluetooth.FakeDevice("Band").with("180d", "2a37", (byte) 0, (byte) 72);
+    roboj.bluetooth.FakeRadio.now().add(band);
+    app.tap("Band");
+    band.says("180d", "2a37", (byte) 0, (byte) 90);
+    assert app.shows("90");
+    band.leave();
+}
+```
 
 ## On a phone
 
@@ -2121,7 +2288,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 |---|---|
 | `roboj create my-app` | Creates a project |
 | `roboj dev` | Opens the simulator |
-| `roboj check` | Looks for errors and for code that phones do not support |
+| `roboj check` | Looks for errors, also in the styles and in the drawings, and for code that phones do not support |
 | `roboj test` | Runs the tests |
 | `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
 | `roboj add folder` | The same with [a plugin](#plugins) that you have, or its `.jar` |

@@ -6,6 +6,8 @@ ID=com.example.shop
 adb install -r examples/shop/android/app/build/outputs/apk/debug/app-debug.apk
 adb shell cmd uimode night no || true
 adb shell pm grant $ID android.permission.CAMERA
+# Those of Bluetooth have another name in each version.
+for p in BLUETOOTH_SCAN BLUETOOTH_CONNECT ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do adb shell pm grant $ID android.permission.$p || true; done
 adb logcat -c || true
 adb shell am start -W -n $ID/roboj.android.MainActivity
 sleep 6
@@ -50,6 +52,9 @@ if ! grep "WEB error Android System WebView is not enabled" shots/logcat.txt; th
   grep -hq "WEB title Check at check.html" shots/logcat.txt
 fi
 grep -hq "PLUGIN biometrics" shots/logcat.txt
+grep "PHONE " shots/logcat.txt || true
+grep -hq "PHONE battery Charge\[percent=[0-9]" shots/logcat.txt
+grep -hq "PHONE BLUETOOTH OK" shots/logcat.txt
 grep -hq "PLUGIN mine on [A-Za-z]" shots/logcat.txt
 grep "MAP zoom" shots/logcat.txt | tail -1
 grep -q "MAP zoom" shots/logcat.txt

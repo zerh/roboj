@@ -48,6 +48,9 @@ grep -hq "WEB waited" shots/ios-out.txt shots/ios-err.txt
 grep -hq "WEB RUN OK Check" shots/ios-out.txt shots/ios-err.txt
 grep -hq "WEB title Check at check.html" shots/ios-out.txt shots/ios-err.txt
 grep -hq "PLUGIN biometrics" shots/ios-out.txt shots/ios-err.txt
+grep -h "PHONE " shots/ios-out.txt shots/ios-err.txt || true
+grep -hq "PHONE battery Charge" shots/ios-out.txt shots/ios-err.txt
+grep -hq "PHONE BLUETOOTH OK" shots/ios-out.txt shots/ios-err.txt
 grep -hq "PLUGIN mine on [A-Za-z]" shots/ios-out.txt shots/ios-err.txt
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt | tail -1
 grep 'MAP zoom 13\.[1-9]' shots/ios-out.txt shots/ios-err.txt > /dev/null

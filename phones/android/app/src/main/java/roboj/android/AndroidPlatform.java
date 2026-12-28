@@ -3,12 +3,15 @@ package roboj.android;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,6 +28,7 @@ import java.net.URLEncoder;
 import java.util.Arrays;
 import roboj.device.Answer;
 import roboj.device.Background;
+import roboj.device.Battery;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -232,6 +236,18 @@ final class AndroidPlatform implements Platform {
 
     @Override public Media media() { return media; }
     @Override public Background background() { return name -> WorkService.begin(activity.getApplicationContext()); }
+    @Override
+    public Battery battery() {
+        return changed -> activity.getApplicationContext().registerReceiver(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent now) {
+                int level = now.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), whole = now.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                int percent = level < 0 || whole <= 0 ? Battery.UNKNOWN : Math.round(level * 100f / whole);
+                changed.accept(new Battery.Charge(percent, now.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0));
+            }
+        }, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+    }
+
     @Override public Location location() { return new AndroidLocation(activity, requests); }
     @Override public Disk disk() { return new FolderDisk(new File(activity.getFilesDir(), "roboj")); }
     @Override public Disk cache() { return new FolderDisk(new File(activity.getCacheDir(), "roboj")); }

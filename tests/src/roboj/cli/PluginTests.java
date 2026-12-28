@@ -5,6 +5,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -13,6 +14,9 @@ import roboj.desktop.Project;
 import roboj.lower.PhoneBuild;
 import roboj.lower.Plugin;
 import roboj.lower.Plugin.Place;
+import roboj.lower.AndroidPermission;
+import roboj.lower.Permission;
+import roboj.lower.Reason;
 import roboj.plugin.Plugins;
 
 /** Plugins: from the folder of who writes one to the project of each phone. */
@@ -145,6 +149,20 @@ public final class PluginTests {
             eq(Files.exists(module.resolve("src/plugins/java/roboj/camera/AndroidLens.java")), true);
             // What is for the tests does not go.
             eq(x.inside("roboj/web/WebView.class", "roboj/camera/CameraView.class", "roboj/camera/Lens.class", "roboj/camera/FakeLens.class", "roboj/camera/FakeLens$Seeing.class"), "01100");
+        });
+        on.test("part of RoboJ: Bluetooth, with permissions that depend on the version of Android", () -> {
+            Example x = new Example();
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
+            write(x.app.resolve("src/app/Band.java"), "package app; class Band { Object o = roboj.bluetooth.Bluetooth.scan(d -> {}); }");
+            PhonePlugins android = x.on(Place.ANDROID);
+            List<String> lines = AndroidPermission.of(android.permissions()).stream().map(AndroidPermission::line).toList();
+            eq(lines.get(0), "<uses-permission android:name=\"android.permission.BLUETOOTH_SCAN\" android:usesPermissionFlags=\"neverForLocation\" />");
+            eq(lines.contains("<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" android:maxSdkVersion=\"30\" />"), true);
+            // An app that also uses the location needs it in all of them.
+            List<Reason> both = new ArrayList<>(android.permissions());
+            both.add(Permission.LOCATION.reason());
+            eq(AndroidPermission.of(both).stream().filter(p -> p.name().endsWith("FINE_LOCATION")).map(AndroidPermission::line).toList(), List.of("<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />"));
+            eq(x.inside("roboj/bluetooth/Link.class", "roboj/bluetooth/Radio.class", "roboj/bluetooth/FakeRadio.class", "roboj/bluetooth/FakeDevice.class"), "1100");
         });
         on.test("part of RoboJ: a plugin can take its place", () -> {
             Example x = new Example();

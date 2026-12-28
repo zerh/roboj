@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import roboj.device.Battery;
 import roboj.ui.AppState;
 
 /** What surrounds the app and it cannot decide: the internet, the permissions, where the phone is and whether the person has left. */
@@ -34,6 +35,7 @@ final class Conditions {
     final String badPlace;
     private final Map<String, Rule> rules = new LinkedHashMap<>();
     private AppState state = AppState.ACTIVE;
+    private Battery.Charge battery = new Battery.Charge(80, false);
     private final List<Runnable> listeners = new ArrayList<>();
 
     Conditions(Project project) {
@@ -70,6 +72,16 @@ final class Conditions {
     void state(AppState next) {
         if (state == next) return;
         state = next;
+        changed();
+    }
+
+    Battery.Charge battery() {
+        return battery;
+    }
+
+    void battery(Battery.Charge next) {
+        if (next.equals(battery)) return;
+        battery = next;
         changed();
     }
 

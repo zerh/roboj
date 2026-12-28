@@ -198,6 +198,7 @@ public final class UI {
         StyleSheet next = sheet(source, inLight, inDark);
         css = source;
         Image.clearCache();
+        Svg.clearCache();
         theme(next);
     }
 

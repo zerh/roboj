@@ -53,6 +53,12 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         add(camera.style("height: 160"));
         bind(camera.error, e -> { if (!e.isEmpty()) System.out.println("CAMERA error " + e); });
         bind(camera.ready, yes -> { if (yes) camera.takePhoto(p -> System.out.println("CAMERA OK photo of " + p.size())); });
+        roboj.ui.SvgSheet pieces = new roboj.ui.SvgSheet(roboj.ui.Svg.of("check.svg"), 24);
+        add(new Row(new roboj.ui.SvgView("check.svg").style("width: 96; color: #006af5"), new roboj.ui.SvgView(pieces.get("heart")).style("width: 48"), new Text(() -> "Battery " + roboj.device.Battery.percent())));
+        bind(() -> System.out.println("PHONE battery " + roboj.device.Battery.now()));
+        roboj.bluetooth.Bluetooth.scan("180d", d -> System.out.println("PHONE sees " + d), why -> System.out.println("PHONE without Bluetooth: " + why));
+        roboj.bluetooth.Device.connect(platform() == roboj.platform.Platform.Kind.IOS ? "00000000-0000-0000-0000-000000000001" : "00:11:22:33:44:55",
+                link -> System.out.println("PHONE impossible"), why -> System.out.println("PHONE BLUETOOTH OK, it said: " + why));
         System.out.println("PLUGIN mine on " + handmade.HandMade.now().model());
         System.out.println("PLUGIN biometrics " + roboj.biometrics.Biometrics.available());
         roboj.platform.Later.run(500, new Runnable() {
@@ -64,6 +70,8 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         });
 ''')
 
+
+(project / 'res/check.svg').write_text('<svg viewBox="0 0 48 24"><path id="heart" fill="#e02424" d="M12 21C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 21z"/><g id="ring" transform="translate(24 0)" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"/></g></svg>')
 
 # A map in one file, around Santo Domingo, with y from the south as the format says.
 file = project / 'res/check.mbtiles'

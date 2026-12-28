@@ -450,6 +450,8 @@ public final class AllTests {
         roboj.desktop.SimulatorTests.all((name, body) -> test(name, body::run));
         SwipeTests.all((name, body) -> test(name, body::run));
         MediaTests.all((name, body) -> test(name, body::run));
+        PhoneTests.all((name, body) -> test(name, body::run));
+        SvgTests.all((name, body) -> test(name, body::run));
         AppStateTests.all((name, body) -> test(name, body::run));
         DataTests.all((name, check) -> test(name, check::run));
         LayerTests.all((name, check) -> test(name, check::run));

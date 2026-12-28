@@ -2,6 +2,23 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.17.0] - 2026-12-28
+
+### Added
+
+- `Bluetooth`: looks for devices of low energy, connects, reads, writes and listens. The permissions are declared and asked for by themselves, and what the app asks for waits for its turn. It is new: it has been compiled for both phones and tried with devices that are not real.
+- `Svg` and `SvgView`: drawings of `res/` in SVG. `SvgSheet` takes the pieces of a file with many of them, by their name.
+- `Battery`: how much is left and whether it is charging, as signals.
+- `Background.begin`: time for what does not end by itself, such as a connection.
+- `responses.http`: what the servers answer, in the simulator and in `roboj test`, with errors and delays. A test can add its own with `phone.responses`.
+- The settings of the simulator have the battery, the Bluetooth and its devices, and the fake answers.
+- `roboj check` and `roboj test` read `styles.css`, so a mistake there is known before opening the app. `roboj check` also says what an `.svg` has that will not be seen.
+
+### Changed
+
+- The corners of the Android of the simulator are a little less round.
+- A plugin can ask Android for a permission only in the old versions, `BLUETOOTH until 30`, or say that it is not to know where the person is, `BLUETOOTH_SCAN neverForLocation`.
+
 ## [0.16.0] - 2026-12-28
 
 ### Changed

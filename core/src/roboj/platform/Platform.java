@@ -1,6 +1,7 @@
 package roboj.platform;
 
 import roboj.device.Background;
+import roboj.device.Battery;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -55,4 +56,5 @@ public interface Platform {
     Vibration vibration();
     Media media();
     Background background();
+    Battery battery();
 }

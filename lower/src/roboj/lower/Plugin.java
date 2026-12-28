@@ -120,6 +120,9 @@ public record Plugin(String name, Properties says, Map<String, byte[]> files) {
             String c = says.getProperty(p.key(), "").strip().replace('.', '/');
             if (!c.isEmpty() && (file.equals(c + ".class") || file.startsWith(c + "$"))) return true;
         }
+        // What the one for the tests needs is called like it.
+        String test = says.getProperty(Place.TEST.key(), "").strip().replace('.', '/');
+        if (!test.isEmpty() && file.startsWith(test.substring(0, test.lastIndexOf('/') + 1) + "Fake")) return true;
         return false;
     }
 

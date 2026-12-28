@@ -23,6 +23,8 @@ import org.robovm.apple.foundation.NSURL;
 import org.robovm.apple.uikit.UIAccessibilityGlobals;
 import org.robovm.apple.uikit.UIActivityViewController;
 import org.robovm.apple.uikit.UIApplication;
+import org.robovm.apple.uikit.UIDevice;
+import org.robovm.apple.uikit.UIDeviceBatteryState;
 import org.robovm.apple.uikit.UIImage;
 import org.robovm.apple.uikit.UIImagePickerController;
 import org.robovm.apple.uikit.UIImagePickerControllerDelegateAdapter;
@@ -43,6 +45,7 @@ import org.robovm.apple.usernotifications.UNUserNotificationCenterDelegateAdapte
 import org.robovm.objc.block.VoidBlock1;
 import roboj.device.Answer;
 import roboj.device.Background;
+import roboj.device.Battery;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -71,6 +74,7 @@ final class IosPlatform implements Platform {
     private final TextInput editor;
     /** iOS does not retain delegates: they must be kept while they work. */
     private NSObject pickerDelegate, notificationDelegate;
+    private final List<NSObject> batteryObservers = new ArrayList<>();
     private final Location location = new IosLocation();
     private final Media media;
 
@@ -251,6 +255,22 @@ final class IosPlatform implements Platform {
             };
             id[0] = app.beginBackgroundTask(name, end);
             return end;
+        };
+    }
+
+    @Override
+    public Battery battery() {
+        return changed -> {
+            UIDevice phone = UIDevice.getCurrentDevice();
+            phone.setBatteryMonitoringEnabled(true);
+            Runnable tell = () -> {
+                float level = phone.getBatteryLevel();
+                UIDeviceBatteryState state = phone.getBatteryState();
+                changed.accept(new Battery.Charge(level < 0 ? Battery.UNKNOWN : Math.round(level * 100), state == UIDeviceBatteryState.Charging || state == UIDeviceBatteryState.Full));
+            };
+            batteryObservers.add(UIDevice.Notifications.observeBatteryLevelDidChange(tell));
+            batteryObservers.add(UIDevice.Notifications.observeBatteryStateDidChange(tell));
+            tell.run();
         };
     }
 

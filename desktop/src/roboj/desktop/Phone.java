@@ -37,6 +37,8 @@ import roboj.lower.PhoneBuild;
 import roboj.lower.Plugin;
 import roboj.platform.Window;
 import roboj.platform.Key;
+import roboj.device.Battery;
+import roboj.device.Http;
 import roboj.ui.App;
 import roboj.ui.AppLayout;
 import roboj.ui.AppState;
@@ -54,6 +56,7 @@ final class Phone extends JComponent implements Window {
     final Project project;
     private final Consumer<String> status;
     final Conditions conditions;
+    final SimulatedServers servers;
     Device device = Device.IPHONE;
     private Skin skin = Skin.BLACK;
     private boolean landscape;
@@ -83,6 +86,9 @@ final class Phone extends JComponent implements Window {
         this.project = project;
         this.status = status;
         conditions = new Conditions(project);
+        servers = new SimulatedServers(project.dir, conditions.network, text -> SwingUtilities.invokeLater(() -> note(text)));
+        Http.through(servers);
+        SimulatedRadio.in(project.dir);
         platform = new DesktopPlatform(this, project);
         conditions.onChange(() -> {
             if (told == conditions.state()) return;
@@ -569,7 +575,7 @@ final class Phone extends JComponent implements Window {
         g.translate(left(), top());
         g.scale(s, s);
         AwtCanvas c = new AwtCanvas(g);
-        float w = screen.width(), h = screen.height(), corner = device.top > 25 ? 46 : 18;
+        float w = screen.width(), h = screen.height(), corner = device.corner;
         paintBody(g, w, h, corner);
         c.save();
         // A little larger, because the glass covers the edge better than a clip, which leaves steps.
@@ -618,7 +624,7 @@ final class Phone extends JComponent implements Window {
             c.text(LocalTime.now().format(DateTimeFormatter.ofPattern("H:mm")), side, mid + f.size() * 0.36f, f, ink);
             float bx = w - side - 24;
             c.strokeRoundRect(bx, mid - 5.5f, 23, 11, 3.5f, 1, ink & 0xFFFFFF | 0x80000000);
-            c.fillRoundRect(bx + 2, mid - 3.5f, 16, 7, 2, ink);
+            battery(c, bx + 2, mid - 3.5f, ink);
             signal(c, bx - 22, mid, ink);
         }
         // The camera is where it was before turning the phone to the left.
@@ -628,6 +634,13 @@ final class Phone extends JComponent implements Window {
         }
         if (device == Device.ANDROID) c.fillCircle(landscape ? 17 : w / 2, landscape ? h / 2 : 17, 7, 0xFF000000);
         if (screen.bottom() > 0) c.fillRoundRect(w / 2 - 67, h - 9, 134, 5, 2.5f, ink & 0xFFFFFF | 0xB0000000);
+    }
+
+    /** As full as the settings say: green if it charges, and red if there is little left. */
+    private void battery(AwtCanvas c, float x, float y, int ink) {
+        Battery.Charge now = conditions.battery();
+        float full = Math.max(2, 19 * now.percent() / 100f);
+        c.fillRoundRect(x, y, full, 7, Math.min(2, full / 2), now.charging() ? 0xFF34C759 : now.percent() <= 20 ? 0xFFE02424 : ink);
     }
 
     /** The bars of the signal: all, one if it is slow, and crossed out without internet. */

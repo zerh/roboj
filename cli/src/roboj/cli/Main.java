@@ -29,7 +29,9 @@ import javax.imageio.ImageIO;
 import javax.lang.model.SourceVersion;
 import roboj.desktop.Project;
 import roboj.desktop.Simulator;
+import roboj.lower.AndroidPermission;
 import roboj.lower.AppCode;
+import roboj.ui.LookCheck;
 import roboj.lower.Permission;
 import roboj.lower.PhoneBuild;
 import roboj.lower.Plugin;
@@ -157,12 +159,20 @@ public final class Main {
 
     // ---- check ----
 
+    /** The app does not start with a mistake in its styles, and the tests do not read them. */
+    private static void styles(Project project) throws IOException {
+        String wrong = LookCheck.styles(project.css());
+        if (wrong != null) throw new Stop(wrong);
+    }
+
     private static AppCode check(Project project) throws IOException, Project.CompileError {
+        styles(project);
         AppCode app = project.code(project.compile());
         Set<String> warnings = PhoneBuild.warnings(app);
         warnings.forEach(System.out::println);
         if (!warnings.isEmpty()) throw new Stop("\n" + warnings.size() + " problem(s) for phones.");
         // The app works without them, so they do not stop anything.
+        for (String t : LookCheck.drawings(project.resources())) System.out.println("Tip: " + t);
         for (String t : TextFiles.problems(project.resources())) System.out.println("Tip: " + t);
         for (String t : PhoneBuild.libraryWarnings(app)) System.out.println("Tip: " + t);
         System.out.println("All good: the app only uses what exists on Android and iOS.");
@@ -173,8 +183,11 @@ public final class Main {
 
     /** Every method without parameters in a {@code *Test} class is a test, run on a new object. */
     private static void test(Project p) throws IOException, Project.CompileError {
+        styles(p);
         Path app = p.compile(), out = p.compileTests(app);
         int passed = 0, failed = 0;
+        // Where AppTester looks for responses.http.
+        System.setProperty("roboj.project", p.dir.toString());
         List<URL> where = new ArrayList<>(List.of(out.toUri().toURL(), app.toUri().toURL(), p.resources().toUri().toURL()));
         for (Path library : p.libraries()) where.add(library.toUri().toURL());
         try (URLClassLoader loader = new URLClassLoader(where.toArray(URL[]::new), Main.class.getClassLoader())) {
@@ -336,10 +349,9 @@ public final class Main {
         }
         String indent = text.substring(text.lastIndexOf('\n', from) + 1, from);
         StringBuilder b = new StringBuilder(FROM).append('\n');
+        if (android) for (AndroidPermission x : AndroidPermission.of(used)) b.append(indent).append(x.line()).append('\n');
         for (Reason x : used) {
-            if (android) {
-                for (String name : x.android()) b.append(indent).append("<uses-permission android:name=\"").append(name).append("\" />\n");
-            } else if (x.ios() != null) {
+            if (!android && x.ios() != null) {
                 String reason = p.settings.getProperty(x.key());
                 if (reason == null) {
                     reason = x.text(p.name());

@@ -188,6 +188,9 @@ Este panel cambia lo que la app no controla, para comprobar que está preparada:
 | Text size | El tamaño de letra que el usuario elige en su teléfono, hasta el doble del normal |
 | State | En pantalla (*On screen*), tapada por algo del teléfono (*Covered*) o en segundo plano (*In the background*). Es lo que dice [`AppState`](#cuando-el-usuario-sale-de-la-app). Un toque en el teléfono vuelve a la app |
 | Connection | Normal, lenta (*Slow*) o sin internet (*No internet*). Afecta a `Http`, las imágenes, los mapas y los sockets. Sin internet, las conexiones abiertas se cortan |
+| Fake answers | Si los servidores responden lo que escribiste en [`responses.http`](#red-respuestas-sin-un-servidor) |
+| Battery | Cuánta queda, y si está cargando (*Charging*). La del teléfono cambia con ella |
+| Bluetooth | Encendido (*On*), apagado (*Off*) o sin permiso (*Not allowed*), y qué [aparatos](#bluetooth) hay cerca. *Lose the connection* es como si se alejaran |
 | Permissions | Preguntar (*Ask*), permitir (*Allow*) o negar (*Deny*) la cámara, la ubicación y las notificaciones |
 | Place | Dónde se encuentra el teléfono: latitud y longitud |
 
@@ -611,6 +614,20 @@ Las pantallas y tus propios componentes también tienen esto:
 | `navigate` `back` `toast` | Como en cualquier pantalla |
 | `platform()` | `IOS`, `ANDROID` o `DESKTOP`, para los casos en que haga falta distinguirlos |
 
+## Dibujos en SVG
+
+Un archivo `.svg` de `res/` se ve nítido a cualquier tamaño, e igual en los dos teléfonos:
+
+```=
+```
+
+- Con solo `width` o `height`, conserva sus proporciones. Lo que el archivo dibuja con `currentColor` toma el `color` de los estilos.
+- `Svg.read(texto)` lee uno que no está en `res/`.
+
+Una hoja es un solo archivo con muchos dibujos, como las piezas de un juego. `SvgSheet` pide cada uno por el `id` de su grupo o de su trazo, así que en el archivo pueden cambiar de lugar. En Figma y en Inkscape, el `id` es el nombre de la capa. Deja cada dibujo en su propio cuadro: RoboJ sabe cuál es por dónde está su centro, y lo entrega como si ese cuadro fuera el primero. `get` lo da con sus colores, y `path` solo el trazo, para elegir el color en Java.
+
+Dibuja formas, trazos, grupos, transformaciones, colores planos y opacidad. No dibuja degradados, texto, filtros, máscaras ni `<style>`: convierte el texto en trazos al exportar. `roboj check` dice qué archivos tienen algo que no se verá.
+
 ## Idiomas
 
 Una app empieza en el idioma del teléfono, y el usuario puede elegir otro. Para dos idiomas basta con un método tuyo:
@@ -714,6 +731,43 @@ En el simulador, un diálogo te deja elegir qué pasa.
 Detenlo cuando la pantalla se cierre, porque el GPS consume batería. Una `Position` tiene `latitude()`, `longitude()` y `accuracy()`, el margen de error en metros.
 
 Funciona mientras la app está abierta. RoboJ no sigue la ubicación en segundo plano.
+
+## Batería
+
+`Battery.percent()` y `Battery.charging()` se leen como signals, así que lo que los muestra cambia con ellos:
+
+```=
+```
+
+Vale `Battery.UNKNOWN`, que es -1, donde el teléfono no lo dice, como en el simulador de iPhone de Xcode. Un iPhone cambia el número por pasos, así que puede ser un poco distinto del que se ve arriba.
+
+## Bluetooth
+
+`Bluetooth` habla con aparatos de bajo consumo, que son casi todos los nuevos: bandas, sensores, básculas, cerraduras, placas ESP32. Es nuevo, y falta probarlo con más aparatos.
+
+```=
+```
+
+Un aparato tiene servicios, y cada uno tiene valores. Los del estándar tienen cuatro dígitos, como `180d` para el ritmo cardíaco, y cada fabricante tiene los suyos, que son más largos. Están en el manual del aparato, y apps como nRF Connect los muestran.
+
+| | |
+|---|---|
+| `Bluetooth.scan(servicio, encontrado)` | Busca los aparatos que tienen ese servicio. Sin `servicio`, todos |
+| `device.name()` `device.strength()` | Se leen como signals, porque cambian. La fuerza va de unos -40, muy cerca, a -90 |
+| `device.id()` | Para conectarse otro día sin buscarlo: `Device.connect(id, ...)`. Solo sirve en el mismo teléfono |
+| `link.read(servicio, valor, listo)` | Lee un valor una vez |
+| `link.write(servicio, valor, datos)` | Lo escribe |
+| `link.listen(servicio, valor, cambio)` | Tu lambda corre cada vez que el aparato lo cambia |
+| `link.onLost(accion)` `link.onProblem(accion)` | El aparato se alejó, o algo que pediste no funcionó |
+
+Puedes pedir varias cosas seguidas, porque `Link` espera a que termine cada una. RoboJ pide el permiso, le avisa a la persona si el Bluetooth está apagado, y lo intenta otra vez cuando Android falla al conectar. La razón para iOS va en `roboj.properties`, como [las demás](#permisos): `bluetooth=To read your heart rate.` En Android 11 y anteriores, el permiso es el de la ubicación.
+
+Funciona mientras la app está abierta. No es para audífonos, de los que se encarga el teléfono, ni para impresoras y módulos antiguos como el HC-05, que usan otro Bluetooth.
+
+En el simulador hay una banda y una lámpara. Para tener los tuyos, escríbelos en `bluetooth.txt`, junto a `roboj.properties`:
+
+```=
+```
 
 ## Mapas
 
@@ -909,6 +963,13 @@ Al salir de la app, `Background.finish` pide tiempo para terminar algo que ya ha
 ```
 
 Es como [`Tasks.run`](#trabajo-en-segundo-plano), y funciona igual en los dos teléfonos: unos 30 segundos en un iPhone y un minuto en Android. No es para un trabajo largo ni para algo que se repite cada cierto tiempo, que RoboJ todavía no hace. Para la música está [`background`](#sonido-y-musica).
+
+Algo que no termina por sí solo, como una conexión que tiene que seguir abierta, pide el tiempo cuando el usuario sale y lo devuelve cuando regresa:
+
+```=
+```
+
+Cuando el tiempo se acaba, el teléfono detiene la app de todas formas.
 
 ## Guardar datos
 
@@ -1224,7 +1285,7 @@ En cada teléfono, `open()` devuelve `host.embed(view)`. RoboJ lo llama cuando e
 | `test` | Otra clase para `roboj test`. Sin ella, las pruebas usan la del simulador |
 | `dependencies` | Librerías que necesita `src/`, separadas por comas. Van en la app, como cualquier otra |
 | `android.dependencies`, `ios.dependencies` | Librerías solo para ese teléfono |
-| `permission.camera.android` | Un permiso de Android, o varios. Sin puntos, es uno de `android.permission` |
+| `permission.camera.android` | Un permiso de Android, o varios. Sin puntos, es uno de `android.permission`. `BLUETOOTH until 30` es solo para las versiones antiguas, y `BLUETOOTH_SCAN neverForLocation` dice que no es para saber dónde está la persona |
 | `permission.camera.ios` | La clave de `Info.plist` con la razón |
 | `permission.camera.purpose` | El final de "My app needs it to ...", si la app no escribe su propia razón |
 | `ios.plist.Clave` | Otra línea de `Info.plist`: un texto, `true` o `false` |
@@ -1256,6 +1317,17 @@ Una respuesta del servidor de 400 o más también cuenta como error.
 Si necesitas otros métodos o encabezados, usa `HttpURLConnection` de Java dentro de `Tasks.run`. El `HttpClient` más nuevo no existe en los teléfonos.
 
 Usa `https`. Los dos sistemas bloquean las direcciones `http`, salvo que configures una excepción.
+
+### Respuestas sin un servidor
+
+Para programar antes de que exista el servidor, o para probar qué pasa cuando falla, escribe lo que respondería en `responses.http`, junto a `roboj.properties`:
+
+```=
+```
+
+`###` las separa, y lo que responde el servidor va después de una línea vacía. `status` y `delay`, en milisegundos, solo hacen falta si no son los normales. `file` toma la respuesta de otro archivo. Un asterisco es cualquier texto, y lo que no está en el archivo va a internet.
+
+El simulador lo lee otra vez cada vez que lo guardas, y `roboj test` también lo usa. No va dentro de la app. Responde lo que pasa por `Http`, que incluye las imágenes, y no los sockets.
 
 ### JSON
 
@@ -1332,18 +1404,23 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 | `phone.moveTo(latitud, longitud)` | Mueve el teléfono, para `Location.watch` |
 | `phone.players`, `phone.sounds` | Lo que reprodujo, para moverlo con `at(segundos)` y `end()` |
 | `phone.denied` | Permisos que se niegan: `"camera"`, `"location"`, `"notifications"` |
+| `phone.responses.on("GET", url, texto)` | Lo que responde un servidor, antes que lo que dice [`responses.http`](#red-respuestas-sin-un-servidor). `asked` es lo que pidió la app |
+| `phone.charge(porcentaje, cargando)` | Cambia la batería |
 | `phone.notifications`, `phone.shared`, `phone.opened`, `phone.stored` | Lo que hizo la app |
 
 Cada `AppTester` es un teléfono nuevo: no tiene archivos, y sus bases de datos están en memoria, con un SQLite real.
 
-### Páginas web, cámara y huella
+### Páginas web, cámara, huella y Bluetooth
 
-En las pruebas no hay navegador, cámara ni huella. La prueba hace su parte:
+En las pruebas no hay navegador, cámara, huella ni Bluetooth. La prueba hace su parte:
 
 ```=
 ```
 
-`FakeWeb.now()` es la página que está abierta: `showing()` dice cuál es, y `says("saved")` hace lo que haría su `roboj.send`. `FakeLens.now().sees("7501031311309")` pone un código frente a la cámara.
+`FakeWeb.now()` es la página que está abierta: `showing()` dice cuál es, y `says("saved")` hace lo que haría su `roboj.send`. `FakeLens.now().sees("7501031311309")` pone un código frente a la cámara. `FakeRadio.now().add(...)` acerca un aparato al teléfono:
+
+```=
+```
 
 ## En un teléfono
 
@@ -1477,7 +1554,7 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 |---|---|
 | `roboj create my-app` | Crea un proyecto |
 | `roboj dev` | Abre el simulador |
-| `roboj check` | Busca errores y código que los teléfonos no soportan |
+| `roboj check` | Busca errores, también en los estilos y en los dibujos, y código que los teléfonos no soportan |
 | `roboj test` | Corre las pruebas |
 | `roboj add grupo:nombre[:versión]` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
 | `roboj add carpeta` | Lo mismo con [un plugin](#plugins) que tengas, o su `.jar` |

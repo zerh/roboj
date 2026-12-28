@@ -20,6 +20,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import roboj.device.Answer;
 import roboj.device.Background;
+import roboj.device.Battery;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -291,6 +292,14 @@ final class DesktopPlatform implements Platform {
     @Override
     public Background background() {
         return name -> () -> {};
+    }
+
+    @Override
+    public Battery battery() {
+        return changed -> {
+            changed.accept(phone.conditions.battery());
+            phone.conditions.onChange(() -> changed.accept(phone.conditions.battery()));
+        };
     }
 
     @Override

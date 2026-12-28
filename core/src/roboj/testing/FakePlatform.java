@@ -9,8 +9,10 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
 import roboj.device.Answer;
 import roboj.device.Background;
+import roboj.device.Battery;
 import roboj.device.Camera;
 import roboj.device.Clipboard;
 import roboj.device.Gallery;
@@ -49,6 +51,8 @@ public class FakePlatform implements Platform {
     public Boolean appearance;
     /** Services whose permission the user denies: "camera", "notifications" or "location". */
     public final Set<String> denied = new HashSet<>();
+    /** What the servers answer: those of {@code responses.http}, and the ones that the test adds. */
+    public final Responses responses = new Responses();
     /** What the camera and the gallery return; null if the user cancels. */
     public Photo nextPhoto = new Photo(new byte[] {1});
     public Position position = new Position(18.4861, -69.9312, 5);
@@ -124,6 +128,23 @@ public class FakePlatform implements Platform {
                 sounds.add(source);
             }
         };
+    }
+
+    /** What the phone says of its battery. Change it with {@link #charge}. */
+    private Battery.Charge battery = new Battery.Charge(80, false);
+    private final List<Consumer<Battery.Charge>> batteryFollowers = new ArrayList<>();
+
+    @Override
+    public Battery battery() {
+        return changed -> {
+            batteryFollowers.add(changed);
+            changed.accept(battery);
+        };
+    }
+
+    public void charge(int percent, boolean charging) {
+        battery = new Battery.Charge(percent, charging);
+        batteryFollowers.forEach(f -> f.accept(battery));
     }
 
     @Override
