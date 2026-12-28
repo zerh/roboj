@@ -1,6 +1,6 @@
 name: Install
 on:
-  push: { branches: [main], paths: [docs/install.*, .github/workflows/install.yml, tools/ci-install.*, desktop/**, template/**] }
+  push: { branches: [main], paths: [docs/install.*, .github/workflows/install.yml, tools/ci-install.*, desktop/**, template/**, tests/**] }
   workflow_dispatch: # Tests the published page and release, with the exact lines people copy.
   workflow_run: { workflows: [RoboJ], types: [completed], branches: [main] }
 

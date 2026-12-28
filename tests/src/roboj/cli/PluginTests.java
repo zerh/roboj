@@ -211,7 +211,7 @@ public final class PluginTests {
                 p.compile();
                 throw new AssertionError("it compiled");
             } catch (Project.CompileError e) {
-                has(e.getMessage(), "The plugin torch does not compile:\n\ntorch/Torch.java:1");
+                has(e.getMessage().replace('\\', '/'), "The plugin torch does not compile:\n\ntorch/Torch.java:1");
             }
         });
         on.test("plugin: another player for Video, which the app does not mention", () -> {

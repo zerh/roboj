@@ -228,7 +228,7 @@ public final class PhoneTests {
             eq(m.ran.stream().anyMatch(l -> l.contains("robovmInstall")), false);
             m = new Mac();
             m.launch = new Shell.Result(1, "BUILD FAILED");
-            eq(m.simulate().startsWith("Failed: ./gradlew robovmInstall"), true);
+            eq(m.simulate().startsWith("Failed: " + String.join(" ", Main.gradleCommand("robovmInstall"))), true);
             eq(m.ran.stream().anyMatch(l -> l.contains("simctl install")), false);
             m = new Mac();
             m.opened = new Shell.Result(15, "hello");
