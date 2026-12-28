@@ -13,13 +13,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import roboj.cli.LibraryResolver.Found;
+import roboj.desktop.Project;
 
 /**
  * The {@code lib/} folder of an app. Its .jar files are what goes in the app; {@code libraries.txt}
  * only remembers which ones were asked for and which files came with them, so that they can be
  * updated and removed. A .jar that someone copied by hand is not there, and is never touched.
  */
-final class Libraries {
+final class Libraries implements Project.Companion {
     private static final String LIST = "libraries.txt";
     private static final String HEADER = "# The libraries of this app. \"roboj add\" and \"roboj remove\" write this file.\n", FILES = "\n# The files that were downloaded for them:\n";
 
@@ -157,6 +158,21 @@ final class Libraries {
             else if (copy(x.jar(libraries))) out.add("lib/: " + x.name() + " is up to date.");
         }
         return out;
+    }
+
+    @Override
+    public void refresh() throws IOException {
+        renew().forEach(System.out::println);
+    }
+
+    @Override
+    public List<Path> watched() {
+        return here.stream().flatMap(x -> x.sources().stream()).toList();
+    }
+
+    @Override
+    public boolean writes(Path file) {
+        return here.stream().anyMatch(x -> !x.sources().isEmpty() && file.equals(lib.resolve(x.name() + ".jar")));
     }
 
     private static void delete(Path file) throws IOException {

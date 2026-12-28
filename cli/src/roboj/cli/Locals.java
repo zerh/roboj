@@ -52,7 +52,7 @@ final class Locals {
         if (!Files.exists(file)) return null;
         String written = file.getRoot().equals(app.getRoot()) ? app.relativize(file).toString() : file.toString();
         written = written.replace('\\', '/');
-        return at(written.contains("/") ? written : "./" + written, file);
+        return at(written.contains("/") || written.equals("..") ? written : "./" + written, file);
     }
 
     /** What libraries.txt says. */

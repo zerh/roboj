@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#location">Location</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#write-a-plugin">Write a plugin</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -1898,7 +1898,174 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
 <p><code>FakeWeb.now()</code> is the page that is open: <code>showing()</code> says which one it is, and <code>says("saved")</code> does what its <code>roboj.send</code> would do. <code>FakeLens.now().sees("7501031311309")</code> puts a code in front of the camera.</p>
 <h3 id="plugins-two-plugins-for-the-same">Two plugins for the same</h3>
 <p>A plugin can bring only another implementation of something that exists, such as a different browser. If there are two, RoboJ asks you to choose in <code>roboj.properties</code>:</p>
-<div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=webview</code></pre></div></section><section id="network"><h2>Network</h2><p><code>Http</code> makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.</p>
+<div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=webview</code></pre></div></section><section id="write-a-plugin"><h2>Write a plugin</h2><p>If you need something of the phone that nobody has done, you can write it, for your app or for everybody. You need to know how it is done in Android or in iOS, but it is all Java:</p>
+<div class="block"><pre tabindex="0"><code>roboj create plugin card-reader
+cd card-reader
+roboj dev</code></pre></div>
+<p>This creates a plugin that already works, and an app to try it. Inside its folder, <code>roboj dev</code>, <code>roboj test</code>, <code>roboj run android</code> and <code>roboj run iphone</code> use that app, and the simulator reloads when you save.</p>
+<div class="block"><pre tabindex="0"><code>card-reader/
+  roboj-plugin.properties   its name, who implements it and what it needs
+  src/                      the interface that the app uses, and the simulator
+  android/                  the code for Android
+  ios/                      the code for iPhone
+  example/                  the app to try it</code></pre></div>
+<h3 id="write-a-plugin-the-interface">The interface</h3>
+<p>It is what the app sees, so it does not mention any phone. A plugin that tells how much battery is left:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">interface</span> <span class="type">Battery</span> {
+    <span class="kw">int</span> percent();
+
+    <span class="kw">static</span> <span class="type">Battery</span> now() {
+        <span class="kw">return</span> <span class="type">Plugins</span>.get(<span class="type">Battery</span>.<span class="kw">class</span>);
+    }
+}</code></pre></div>
+<p><code>Plugins.get</code> gives the implementation of the place where the app is running, always the same object. If yours works on only one of the phones, the app asks first with <code>Plugins.has(Battery.class)</code>.</p>
+<p>An answer that takes time goes in a <code>Consumer</code>, as in the <a href="#camera-and-more">rest of RoboJ</a>. The phone can call it from another thread: <code>Services.onUi(...)</code> goes back to the one of the screen.</p>
+<h3 id="write-a-plugin-the-code-of-each-phone">The code of each phone</h3>
+<p>Each class has a constructor with the <code>host</code>, which is what RoboJ gives it. On Android:</p>
+<div class="block"><pre tabindex="0"><code>package battery;
+
+import android.content.<span class="type">Context</span>;
+import android.os.<span class="type">BatteryManager</span>;
+import roboj.android.<span class="type">AndroidHost</span>;
+
+<span class="kw">public</span> <span class="kw">final</span> <span class="kw">class</span> <span class="type">AndroidBattery</span> <span class="kw">implements</span> <span class="type">Battery</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">BatteryManager</span> manager;
+
+    <span class="kw">public</span> <span class="type">AndroidBattery</span>(<span class="type">AndroidHost</span> host) {
+        manager = (<span class="type">BatteryManager</span>) host.activity().getSystemService(<span class="type">Context</span>.BATTERY_SERVICE);
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="kw">int</span> percent() {
+        <span class="kw">return</span> manager.getIntProperty(<span class="type">BatteryManager</span>.BATTERY_PROPERTY_CAPACITY);
+    }
+}</code></pre></div>
+<p>On iPhone, the classes of Apple are in <code>org.robovm.apple</code>, with their own names. That folder is compiled as Java 8, so it has lambdas but not <code>var</code> or records:</p>
+<div class="block"><pre tabindex="0"><code>package battery;
+
+import org.robovm.apple.uikit.<span class="type">UIDevice</span>;
+import roboj.ios.<span class="type">IosHost</span>;
+
+<span class="kw">public</span> <span class="kw">final</span> <span class="kw">class</span> <span class="type">IosBattery</span> <span class="kw">implements</span> <span class="type">Battery</span> {
+    <span class="kw">public</span> <span class="type">IosBattery</span>(<span class="type">IosHost</span> host) {
+        <span class="type">UIDevice</span>.getCurrentDevice().setBatteryMonitoringEnabled(<span class="kw">true</span>);
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="kw">int</span> percent() {
+        <span class="kw">return</span> <span class="type">Math</span>.round(<span class="type">UIDevice</span>.getCurrentDevice().getBatteryLevel() * 100);
+    }
+}</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>AndroidHost</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>activity()</code></td>
+<td>The <code>Activity</code> of the app</td>
+</tr>
+<tr>
+<td><code>permission(name, yes -&gt; ...)</code></td>
+<td>Asks for a permission, if the app does not have it yet</td>
+</tr>
+<tr>
+<td><code>start(intent, (ok, data) -&gt; ...)</code></td>
+<td>Opens another app or screen, and waits for its answer</td>
+</tr>
+<tr>
+<td><code>embed(view)</code></td>
+<td>Puts a view inside the app</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>IosHost</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>controller()</code></td>
+<td>The <code>UIViewController</code> of the app, to present another one over it</td>
+</tr>
+<tr>
+<td><code>embed(view)</code></td>
+<td>Puts a <code>UIView</code> or a <code>UIViewController</code> inside the app</td>
+</tr>
+</tbody>
+</table>
+<h3 id="write-a-plugin-a-view-of-the-phone">A view of the phone</h3>
+<p>To show something that the phone draws, such as a signature pad, make a component with <code>NativeView</code>. It has its place, its size and its styles like any other, and moves with the lists:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">interface</span> <span class="type">Pad</span> {
+    <span class="type">NativeBox</span> open();
+}
+
+<span class="kw">public</span> <span class="kw">final</span> <span class="kw">class</span> <span class="type">SignaturePad</span> <span class="kw">extends</span> <span class="type">NativeView</span>&lt;<span class="type">SignaturePad</span>&gt; {
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="type">NativeBox</span> open() {
+        <span class="kw">return</span> <span class="type">Plugins</span>.get(<span class="type">Pad</span>.<span class="kw">class</span>).open();
+    }
+}</code></pre></div>
+<p>On each phone, <code>open()</code> returns <code>host.embed(view)</code>. RoboJ calls it when the component appears, and <code>closed()</code> when it is gone. In the simulator, return a <code>DrawnBox</code>, with an icon and a text, or draw your own in its <code>paint</code>.</p>
+<h3 id="write-a-plugin-roboj-plugin-properties">roboj-plugin.properties</h3>
+<div class="block"><pre tabindex="0"><code>name=battery
+contract=battery.Battery
+android=battery.AndroidBattery
+ios=battery.IosBattery
+simulator=battery.SimulatedBattery</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test</code></td>
+<td>Another class for <code>roboj test</code>. Without it, tests use the one of the simulator</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td>Libraries that <code>src/</code> needs, separated by commas. They go in the app, like any other</td>
+</tr>
+<tr>
+<td><code>android.dependencies</code>, <code>ios.dependencies</code></td>
+<td>Libraries only for that phone</td>
+</tr>
+<tr>
+<td><code>permission.camera.android</code></td>
+<td>A permission of Android, or several. Without dots, it is one of <code>android.permission</code></td>
+</tr>
+<tr>
+<td><code>permission.camera.ios</code></td>
+<td>The key of <code>Info.plist</code> with the reason</td>
+</tr>
+<tr>
+<td><code>permission.camera.purpose</code></td>
+<td>The end of "My app needs it to ...", if the app does not write its own reason</td>
+</tr>
+<tr>
+<td><code>ios.plist.Key</code></td>
+<td>Another line of <code>Info.plist</code>: a text, <code>true</code> or <code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>camera</code> is the name that the app uses in its <code>roboj.properties</code> to write the reason. Permissions and libraries only go in the apps that use the plugin.</p>
+<p>A plugin can also implement an interface that is not its own, to bring a different version. It puts that one in <code>contract</code>. This works with <a href="#plugins">those of RoboJ</a>, and with <code>roboj.platform.Videos</code>, which is the player of <a href="#video"><code>Video</code></a>.</p>
+<h3 id="write-a-plugin-share-it">Share it</h3>
+<p><code>roboj pack</code> makes <code>build/battery.jar</code>, with the code of both phones. Give that file to whoever you want, attach it to a release on GitHub or publish it in Maven Central like any library:</p>
+<div class="block"><pre tabindex="0"><code>roboj add battery.jar
+roboj add ../battery
+roboj add com.example:battery</code></pre></div>
+<p>The second one uses the folder directly, and the app has your changes each time it is compiled. If you use a plugin of someone else, add only what you trust: its code runs with the permissions of your app.</p>
+<p>What it cannot bring yet: Kotlin or Swift code, frameworks that Apple does not include, and <code>services</code> or <code>activities</code> for the <code>AndroidManifest.xml</code>. Those go in the <code>android/</code> or <code>ios/</code> folder of the app.</p></section><section id="network"><h2>Network</h2><p><code>Http</code> makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
     error -&gt; toast(<span class="str">"No connection"</span>));
@@ -2241,6 +2408,14 @@ adb connect 192.168.1.20:41555</code></pre></div>
 <tr>
 <td><code>roboj remove name</code></td>
 <td>Takes it out, with what came with it</td>
+</tr>
+<tr>
+<td><code>roboj create plugin name</code></td>
+<td>Creates <a href="#write-a-plugin">a plugin</a>, with an app to try it</td>
+</tr>
+<tr>
+<td><code>roboj pack</code></td>
+<td>Makes the <code>.jar</code> of a plugin, to share it</td>
 </tr>
 <tr>
 <td><code>roboj run android</code></td>

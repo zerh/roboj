@@ -21,9 +21,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
+import javax.lang.model.SourceVersion;
 import roboj.desktop.Project;
 import roboj.desktop.Simulator;
 import roboj.lower.AppCode;
@@ -48,6 +51,7 @@ public final class Main {
             RoboJ: iOS and Android apps in Java, up to 25
 
               roboj create <folder>           create a new app
+              roboj create plugin <folder>    create a plugin, with an app to try it
               roboj dev [folder]              open the simulator and reload on save
               roboj check [folder]            find errors and APIs that phones do not have
               roboj test [folder]             run the tests in test/
@@ -59,6 +63,7 @@ public final class Main {
               roboj run android [folder]      install the app on a phone or emulator
               roboj run iphone [folder]       install the app on your iPhone (Mac only)
               roboj run ios [folder]          open the app in the iPhone simulator (Mac only)
+              roboj pack [folder]             make the .jar of a plugin, to share it
               roboj prepare android|ios       only generate the project, without building it
               roboj update                    get the latest RoboJ
               roboj version                   show the version
@@ -79,7 +84,11 @@ public final class Main {
         String command = args.length == 0 ? "help" : args[0];
         switch (command) {
             case "dev" -> Simulator.open(project(args, 1));
-            case "create" -> create(args);
+            case "create" -> {
+                if (args.length > 2 && args[1].equals("plugin")) createPlugin(args[2]);
+                else create(args);
+            }
+            case "pack" -> pack(Path.of(args.length > 1 ? args[1] : "."));
             case "check" -> check(project(args, 1));
             case "test" -> test(project(args, 1));
             case "add", "remove" -> libraries(command, args);
@@ -103,11 +112,16 @@ public final class Main {
     }
 
     private static Project project(String[] args, int index) throws IOException {
-        Path dir = Path.of(args.length > index ? args[index] : ".");
+        Path dir = app(Path.of(args.length > index ? args[index] : "."));
         if (Boolean.getBoolean("roboj.installed")) renew(dir.resolve("lib/roboj.jar"));
         Project p = new Project(dir);
-        libraries(p).renew().forEach(System.out::println);
+        p.follow(libraries(p));
         return p;
+    }
+
+    /** A plugin is tried with the app of its example. */
+    private static Path app(Path dir) {
+        return Files.exists(dir.resolve(Plugin.FILE)) && !Files.exists(dir.resolve("roboj.properties")) ? dir.resolve("example") : dir;
     }
 
     private static Libraries libraries(Project p) throws IOException {
@@ -209,8 +223,8 @@ public final class Main {
         List<String> names = new ArrayList<>(Arrays.asList(args).subList(1, args.length));
         // The last one can be the folder of the app.
         Path dir = Path.of(".");
-        if (!names.isEmpty() && !Library.looksLike(names.getLast()) && Files.exists(Path.of(names.getLast(), "roboj.properties"))) dir = Path.of(names.removeLast());
-        Project p = new Project(dir);
+        if (!names.isEmpty() && !Library.looksLike(names.getLast()) && Files.exists(app(Path.of(names.getLast())).resolve("roboj.properties")) && (names.size() > 1 || !Files.exists(Path.of(names.getLast(), Plugin.FILE)))) dir = Path.of(names.removeLast());
+        Project p = new Project(app(dir));
         Libraries libraries = libraries(p);
         List<String> said;
         if (command.equals("add")) {
@@ -439,18 +453,59 @@ public final class Main {
 
     // ---- create ----
 
-    private static void create(String[] args) throws IOException {
-        if (args.length < 2) throw new Stop("Missing the name: roboj create my-app");
-        Path dir = Path.of(args[1]).toAbsolutePath().normalize();
+    /** The files of a new project, with its name in them. */
+    private static Path create(String template, String folder, UnaryOperator<String> fill) throws IOException {
+        Path dir = Path.of(folder).toAbsolutePath().normalize();
         if (Files.exists(dir)) throw new Stop("Already exists: " + dir);
         if (!Files.isRegularFile(PhoneBuild.home())) throw new Stop("\"create\" must run from roboj.jar");
-        String name = dir.getFileName().toString();
-        PhoneBuild.copyResources("roboj/templates/app", dir, (file, bytes) -> file.endsWith(".jar") ? bytes
-                : new String(bytes, StandardCharsets.UTF_8).replace("@NAME@", name).replace("@SLUG@", name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "")).getBytes(StandardCharsets.UTF_8));
+        PhoneBuild.copyResources("roboj/templates/" + template, dir, (file, bytes) -> file.endsWith(".jar") ? bytes : fill.apply(new String(bytes, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8));
+        Files.move(dir.resolve("gitignore"), dir.resolve(".gitignore"));
+        return dir;
+    }
+
+    private static String command() {
+        return windows() || Boolean.getBoolean("roboj.installed") ? "roboj" : "./roboj";
+    }
+
+    private static void createPlugin(String folder) throws IOException, InterruptedException {
+        String name = Path.of(folder).toAbsolutePath().normalize().getFileName().toString().toLowerCase(Locale.ROOT);
+        if (!name.matches("[a-z][a-z0-9]*(-[a-z0-9]+)*")) throw new Stop("The name of a plugin has lowercase letters, numbers and hyphens, such as card-reader");
+        String slug = name.replace("-", "");
+        if (SourceVersion.isKeyword(slug)) throw new Stop("\"" + slug + "\" is a word of Java. Choose another name.");
+        String type = Stream.of(name.split("-")).map(w -> w.substring(0, 1).toUpperCase(Locale.ROOT) + w.substring(1)).collect(Collectors.joining());
+        Path dir = create("plugin", folder, text -> text.replace("@NAME@", name).replace("@SLUG@", slug).replace("@TYPE@", type));
+        for (String part : List.of("src", "android", "ios")) {
+            Path from = dir.resolve(part).resolve("slug");
+            try (Stream<Path> s = Files.list(from)) {
+                for (Path p : s.toList()) Files.move(p, p.resolveSibling(p.getFileName().toString().replace("Type", type)));
+            }
+            Files.move(from, from.resolveSibling(slug));
+        }
+        Path app = dir.resolve("example");
+        Files.createDirectories(app.resolve("lib"));
+        Files.copy(PhoneBuild.home(), app.resolve("lib/roboj.jar"));
+        libraries(new Project(app)).add(List.of(dir.toString()));
+        System.out.println("Plugin created in " + dir + "\n\n  cd " + folder + "\n  roboj dev      its example, in the simulator\n  roboj test     the tests of the example");
+    }
+
+    /** The .jar of a plugin has everything, and any app can add it. */
+    private static void pack(Path folder) throws IOException {
+        Path dir = folder.toAbsolutePath().normalize();
+        if (!Files.exists(dir.resolve(Plugin.FILE))) throw new Stop(dir + " is not the folder of a plugin: it does not have " + Plugin.FILE);
+        Project example = Files.exists(dir.resolve("example/roboj.properties")) ? new Project(dir.resolve("example")) : null;
+        Path work = dir.resolve("build");
+        Files.createDirectories(work);
+        Path jar = new PluginFolder(".", dir, work).jar(example == null ? List.of() : example.libraries());
+        System.out.println(jar + "\n\nAn app adds it with: roboj add " + jar);
+    }
+
+    private static void create(String[] args) throws IOException {
+        if (args.length < 2) throw new Stop("Missing the name: roboj create my-app");
+        String name = Path.of(args[1]).toAbsolutePath().normalize().getFileName().toString();
+        Path dir = create("app", args[1], text -> text.replace("@NAME@", name).replace("@SLUG@", name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "")));
         Files.createDirectories(dir.resolve("lib"));
         Files.copy(PhoneBuild.home(), dir.resolve("lib/roboj.jar"));
-        Files.move(dir.resolve("gitignore"), dir.resolve(".gitignore"));
         dir.resolve("roboj").toFile().setExecutable(true);
-        System.out.println("App created in " + dir + "\n\n  cd " + args[1] + "\n  " + (windows() || Boolean.getBoolean("roboj.installed") ? "roboj dev" : "./roboj dev"));
+        System.out.println("App created in " + dir + "\n\n  cd " + args[1] + "\n  " + command() + " dev");
     }
 }

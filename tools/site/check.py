@@ -18,6 +18,7 @@ import java.util.function.*;
 import roboj.data.*;
 import roboj.device.*;
 import roboj.map.*;
+import roboj.plugin.*;
 import roboj.signal.*;
 import roboj.testing.*;
 import roboj.ui.*;
@@ -87,7 +88,7 @@ for line, code in blocks:
         name = ''.join(name)
         context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
         context = re.sub(rf' class {name} extends Screen {{}}', '', context)
-    (d / 'All.java').write_text(f'package {line};\n{IMPORTS}{own}{context}{body.replace("public class", "class")}')
+    (d / 'All.java').write_text(f'package {line};\n{IMPORTS}{own}{context}{re.sub(r"^public ", "", body, flags=re.M)}')
 # The guide shows Gson, and these are the shapes that it uses.
 (WORK / 'src/com/google/gson').mkdir(parents=True)
 (WORK / 'src/com/google/gson/Gson.java').write_text('package com.google.gson; public class Gson { public <T> T fromJson(String s, Class<T> t) { return null; } public String toJson(Object o) { return null; } }')

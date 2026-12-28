@@ -17,6 +17,11 @@ interface Local {
         return true;
     }
 
+    /** Where its code is, if someone is writing it here. */
+    default List<Path> sources() {
+        return List.of();
+    }
+
     /** What it needs from Maven Central. */
     List<Library> needs() throws IOException;
 

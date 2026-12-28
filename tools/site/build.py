@@ -349,7 +349,7 @@ def render(text, lang, root):
         if m.group(1):
             blocks.append(piece(m.group(1).removeprefix('piece_'), code, (m.group(3) or '').replace('\0', ''), lang, up))
         else:
-            blocks.append(sample(code, lang, up) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind))
+            blocks.append(sample(code, lang, up) if kind == 'sample' else before(code, lang) if kind == 'before' else block(code, kind.split('=')[0]))
         return f'\n\nBLOCK{len(blocks) - 1}END\n\n'
     body = markdown.markdown(pieces.WITH_STYLES.sub(keep, text), extensions=['tables'])
     body = re.sub(r'<p>BLOCK(\d+)END</p>', lambda m: blocks[int(m.group(1))], body)

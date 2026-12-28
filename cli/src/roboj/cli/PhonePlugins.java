@@ -32,9 +32,14 @@ final class PhonePlugins {
         List<Plugin> all = Plugin.in(app.libraries());
         if (all.isEmpty()) return;
         Set<String> used = PhoneBuild.uses(app);
-        List<Plugin> needed = all.stream().filter(p -> used.contains(p.contract().replace('.', '/'))).toList();
+        List<Plugin> needed = all.stream().filter(p -> used.contains(p.contract().replace('.', '/')) || ofRoboj(p.contract())).toList();
         chosen.putAll(Plugin.choose(needed, settings, phone));
         for (Plugin p : needed) if (!chosen.containsKey(p.contract())) missing.add(p.name());
+    }
+
+    /** The app does not mention those of RoboJ itself, such as the player of {@code Video}. */
+    private static boolean ofRoboj(String contract) {
+        return PhonePlugins.class.getResource("/" + contract.replace('.', '/') + ".class") != null;
     }
 
     private Set<Plugin> all() {

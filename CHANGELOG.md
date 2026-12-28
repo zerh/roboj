@@ -2,6 +2,19 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.17.0] - 2026-12-27
+
+### Added
+
+- `roboj create plugin <folder>`: a plugin that already works on both phones, with an app to try it. In its folder, `roboj dev`, `test` and `run` use that app, and the simulator reloads with the changes of the plugin.
+- `roboj pack`: the `.jar` of a plugin, to share it.
+- A plugin can bring another player for `Video`, with the contract `roboj.platform.Videos`.
+- The guide explains how to write a plugin.
+
+### Changed
+
+- `VideoBox` is now a `NativeBox`. It only matters if you had written your own `Platform`.
+
 ## [0.16.0] - 2026-12-27
 
 ### Added

@@ -27,6 +27,7 @@ public class Build {
         include(FLATLAF, "/META-INF", "LICENSE-flatlaf");
         copy(Path.of("phones"), OUT.resolve("roboj/templates"));
         copy(Path.of("template"), OUT.resolve("roboj/templates/app"));
+        copy(Path.of("template-plugin"), OUT.resolve("roboj/templates/plugin"));
         Path built = Path.of("build/plugins");
         delete(built);
         try (Stream<Path> all = Files.list(Path.of("plugins"))) {

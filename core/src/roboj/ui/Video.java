@@ -3,8 +3,10 @@ package roboj.ui;
 import roboj.device.Player;
 import roboj.platform.Services;
 import roboj.platform.VideoBox;
+import roboj.platform.Videos;
 import roboj.platform.Words;
 import roboj.plugin.NativeBox;
+import roboj.plugin.Plugins;
 
 /**
  * A video inside the app, with the player and the controls of each phone.
@@ -43,7 +45,8 @@ public class Video extends NativeView<Video> {
     protected NativeBox open() {
         VideoBox[] made = new VideoBox[1];
         player = new Player(listener -> {
-            made[0] = Services.platform().media().video(source, listener);
+            Videos players = Plugins.has(Videos.class) ? Plugins.get(Videos.class) : Services.platform().media();
+            made[0] = players.video(source, listener);
             return made[0].playback();
         });
         return made[0];

@@ -1623,6 +1623,159 @@ A plugin can bring only another implementation of something that exists, such as
 plugin.roboj.web.Web=webview
 ```
 
+## Write a plugin
+
+If you need something of the phone that nobody has done, you can write it, for your app or for everybody. You need to know how it is done in Android or in iOS, but it is all Java:
+
+```
+roboj create plugin card-reader
+cd card-reader
+roboj dev
+```
+
+This creates a plugin that already works, and an app to try it. Inside its folder, `roboj dev`, `roboj test`, `roboj run android` and `roboj run iphone` use that app, and the simulator reloads when you save.
+
+```
+card-reader/
+  roboj-plugin.properties   its name, who implements it and what it needs
+  src/                      the interface that the app uses, and the simulator
+  android/                  the code for Android
+  ios/                      the code for iPhone
+  example/                  the app to try it
+```
+
+### The interface
+
+It is what the app sees, so it does not mention any phone. A plugin that tells how much battery is left:
+
+```java
+public interface Battery {
+    int percent();
+
+    static Battery now() {
+        return Plugins.get(Battery.class);
+    }
+}
+```
+
+`Plugins.get` gives the implementation of the place where the app is running, always the same object. If yours works on only one of the phones, the app asks first with `Plugins.has(Battery.class)`.
+
+An answer that takes time goes in a `Consumer`, as in the [rest of RoboJ](#camera-and-more). The phone can call it from another thread: `Services.onUi(...)` goes back to the one of the screen.
+
+### The code of each phone
+
+Each class has a constructor with the `host`, which is what RoboJ gives it. On Android:
+
+```java=android
+package battery;
+
+import android.content.Context;
+import android.os.BatteryManager;
+import roboj.android.AndroidHost;
+
+public final class AndroidBattery implements Battery {
+    private final BatteryManager manager;
+
+    public AndroidBattery(AndroidHost host) {
+        manager = (BatteryManager) host.activity().getSystemService(Context.BATTERY_SERVICE);
+    }
+
+    @Override
+    public int percent() {
+        return manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+    }
+}
+```
+
+On iPhone, the classes of Apple are in `org.robovm.apple`, with their own names. That folder is compiled as Java 8, so it has lambdas but not `var` or records:
+
+```java=ios
+package battery;
+
+import org.robovm.apple.uikit.UIDevice;
+import roboj.ios.IosHost;
+
+public final class IosBattery implements Battery {
+    public IosBattery(IosHost host) {
+        UIDevice.getCurrentDevice().setBatteryMonitoringEnabled(true);
+    }
+
+    @Override
+    public int percent() {
+        return Math.round(UIDevice.getCurrentDevice().getBatteryLevel() * 100);
+    }
+}
+```
+
+| `AndroidHost` | |
+|---|---|
+| `activity()` | The `Activity` of the app |
+| `permission(name, yes -> ...)` | Asks for a permission, if the app does not have it yet |
+| `start(intent, (ok, data) -> ...)` | Opens another app or screen, and waits for its answer |
+| `embed(view)` | Puts a view inside the app |
+
+| `IosHost` | |
+|---|---|
+| `controller()` | The `UIViewController` of the app, to present another one over it |
+| `embed(view)` | Puts a `UIView` or a `UIViewController` inside the app |
+
+### A view of the phone
+
+To show something that the phone draws, such as a signature pad, make a component with `NativeView`. It has its place, its size and its styles like any other, and moves with the lists:
+
+```java
+public interface Pad {
+    NativeBox open();
+}
+
+public final class SignaturePad extends NativeView<SignaturePad> {
+    @Override
+    protected NativeBox open() {
+        return Plugins.get(Pad.class).open();
+    }
+}
+```
+
+On each phone, `open()` returns `host.embed(view)`. RoboJ calls it when the component appears, and `closed()` when it is gone. In the simulator, return a `DrawnBox`, with an icon and a text, or draw your own in its `paint`.
+
+### roboj-plugin.properties
+
+```properties
+name=battery
+contract=battery.Battery
+android=battery.AndroidBattery
+ios=battery.IosBattery
+simulator=battery.SimulatedBattery
+```
+
+| | |
+|---|---|
+| `test` | Another class for `roboj test`. Without it, tests use the one of the simulator |
+| `dependencies` | Libraries that `src/` needs, separated by commas. They go in the app, like any other |
+| `android.dependencies`, `ios.dependencies` | Libraries only for that phone |
+| `permission.camera.android` | A permission of Android, or several. Without dots, it is one of `android.permission` |
+| `permission.camera.ios` | The key of `Info.plist` with the reason |
+| `permission.camera.purpose` | The end of "My app needs it to ...", if the app does not write its own reason |
+| `ios.plist.Key` | Another line of `Info.plist`: a text, `true` or `false` |
+
+`camera` is the name that the app uses in its `roboj.properties` to write the reason. Permissions and libraries only go in the apps that use the plugin.
+
+A plugin can also implement an interface that is not its own, to bring a different version. It puts that one in `contract`. This works with [those of RoboJ](#plugins), and with `roboj.platform.Videos`, which is the player of [`Video`](#video).
+
+### Share it
+
+`roboj pack` makes `build/battery.jar`, with the code of both phones. Give that file to whoever you want, attach it to a release on GitHub or publish it in Maven Central like any library:
+
+```
+roboj add battery.jar
+roboj add ../battery
+roboj add com.example:battery
+```
+
+The second one uses the folder directly, and the app has your changes each time it is compiled. If you use a plugin of someone else, add only what you trust: its code runs with the permissions of your app.
+
+What it cannot bring yet: Kotlin or Swift code, frameworks that Apple does not include, and `services` or `activities` for the `AndroidManifest.xml`. Those go in the `android/` or `ios/` folder of the app.
+
 ## Network
 
 `Http` makes the request in the background, so the screen does not freeze. It gives you the answer where you can already change signals.
@@ -1968,6 +2121,8 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 | `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
 | `roboj add webview` | The same with [a plugin](#plugins) |
 | `roboj remove name` | Takes it out, with what came with it |
+| `roboj create plugin name` | Creates [a plugin](#write-a-plugin), with an app to try it |
+| `roboj pack` | Makes the `.jar` of a plugin, to share it |
 | `roboj run android` | Installs the app on a phone or emulator |
 | `roboj run iphone` | Installs it on [your iPhone](#on-a-phone) |
 | `roboj run ios` | Opens it in the iPhone simulator |

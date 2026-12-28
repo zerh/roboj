@@ -34,6 +34,11 @@ final class PluginFolder implements Local {
     @Override public String name() { return says.name(); }
     @Override public List<Library> needs() throws IOException { return Locals.needsOf(says); }
 
+    @Override
+    public List<Path> sources() {
+        return List.of(folder.resolve("src"), folder.resolve(Plugin.FILE));
+    }
+
     /** The same files always give the same .jar. */
     @Override
     public Path jar(List<Path> libraries) throws IOException {

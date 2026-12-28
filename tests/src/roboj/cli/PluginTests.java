@@ -19,6 +19,9 @@ import roboj.plugin.Plugins;
 
 /** Plugins: from the folder of who writes one to the project of each phone. */
 public final class PluginTests {
+    /** An app that uses nothing. */
+    private static final String EMPTY = "package app; public class Main extends roboj.ui.App { public roboj.ui.Page start() { return null; } }";
+
     private PluginTests() {}
 
     private static void eq(Object actual, Object expected) {
@@ -160,10 +163,38 @@ public final class PluginTests {
                 eq(found.toString(), "10001");
             }
         });
+        on.test("plugin: while someone writes it, the app is compiled with what it says now", () -> {
+            Example x = new Example();
+            x.libraries().add(List.of(x.plugin.toString()));
+            Project p = x.project();
+            Libraries lib = x.libraries();
+            p.follow(lib);
+            eq(lib.writes(x.app.resolve("lib/torch.jar")) + " " + lib.writes(x.app.resolve("lib/other.jar")), "true false");
+            eq(lib.watched().contains(x.plugin.resolve("src")), true);
+            write(x.plugin.resolve("src/torch/Torch.java"), "package torch; public interface Torch { String on(); default void off() {} }");
+            write(x.app.resolve("src/app/Off.java"), "package app; class Off { Off(torch.Torch t) { t.off(); } }");
+            p.compile();
+            write(x.plugin.resolve("src/torch/Torch.java"), "package torch; public interface Torch { nothing }");
+            try {
+                p.compile();
+                throw new AssertionError("it compiled");
+            } catch (Project.CompileError e) {
+                has(e.getMessage(), "The plugin torch does not compile:\n\ntorch/Torch.java:1");
+            }
+        });
+        on.test("plugin: another player for Video, which the app does not mention", () -> {
+            Example x = new Example();
+            Path player = x.home.resolve("player");
+            write(player.resolve("roboj-plugin.properties"), "name=player\ncontract=roboj.platform.Videos\nandroid=player.Mine\n");
+            write(player.resolve("src/player/Nothing.java"), "package player; class Nothing {}");
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
+            x.libraries().add(List.of(player.toString()));
+            has(x.on(Place.ANDROID).code(), "offer(roboj.platform.Videos.class, () -> new player.Mine(host));");
+        });
         on.test("plugin: one that the app does not use changes nothing", () -> {
             Example x = new Example();
             x.libraries().add(List.of(x.plugin.toString()));
-            write(x.app.resolve("src/app/Main.java"), "package app; public class Main extends roboj.ui.App { public roboj.ui.Page start() { return null; } }");
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
             eq(x.on(Place.ANDROID).code(), "// None.");
         });
         on.test("plugin: with two for the same, the app chooses", () -> {

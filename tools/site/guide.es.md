@@ -1158,6 +1158,98 @@ Un plugin puede traer solo otra implementación de algo que ya existe, como un n
 ```=
 ```
 
+## Escribe un plugin
+
+Si necesitas algo del teléfono que nadie ha hecho, puedes escribirlo, para tu app o para todos. Hace falta saber cómo se hace en Android o en iOS, pero todo es Java:
+
+```=
+```
+
+Esto crea un plugin que ya funciona, y una app para probarlo. Dentro de su carpeta, `roboj dev`, `roboj test`, `roboj run android` y `roboj run iphone` usan esa app, y el simulador se recarga cuando guardas.
+
+```
+card-reader/
+  roboj-plugin.properties   su nombre, quién lo implementa y qué necesita
+  src/                      la interfaz que usa la app, y el simulador
+  android/                  el código para Android
+  ios/                      el código para iPhone
+  example/                  la app para probarlo
+```
+
+### La interfaz
+
+Es lo que ve la app, así que no menciona ningún teléfono. Un plugin que dice cuánta batería queda:
+
+```=
+```
+
+`Plugins.get` da la implementación del lugar donde corre la app, siempre el mismo objeto. Si el tuyo funciona solo en uno de los teléfonos, la app pregunta antes con `Plugins.has(Battery.class)`.
+
+Una respuesta que tarda va en un `Consumer`, como en el [resto de RoboJ](#camara-y-mas). El teléfono puede llamarlo desde otro hilo: `Services.onUi(...)` vuelve al de la pantalla.
+
+### El código de cada teléfono
+
+Cada clase tiene un constructor con el `host`, que es lo que RoboJ le da. En Android:
+
+```=
+```
+
+En iPhone, las clases de Apple están en `org.robovm.apple`, con sus propios nombres. Esa carpeta se compila como Java 8, así que tiene lambdas pero no `var` ni records:
+
+```=
+```
+
+| `AndroidHost` | |
+|---|---|
+| `activity()` | La `Activity` de la app |
+| `permission(nombre, sí -> ...)` | Pide un permiso, si la app todavía no lo tiene |
+| `start(intent, (ok, data) -> ...)` | Abre otra app o pantalla, y espera su respuesta |
+| `embed(vista)` | Pone una vista dentro de la app |
+
+| `IosHost` | |
+|---|---|
+| `controller()` | El `UIViewController` de la app, para presentar otro encima |
+| `embed(vista)` | Pone un `UIView` o un `UIViewController` dentro de la app |
+
+### Una vista del teléfono
+
+Para mostrar algo que dibuja el teléfono, como un panel para firmar, haz un componente con `NativeView`. Tiene su lugar, su tamaño y sus estilos como cualquier otro, y se mueve con las listas:
+
+```=
+```
+
+En cada teléfono, `open()` devuelve `host.embed(view)`. RoboJ lo llama cuando el componente aparece, y a `closed()` cuando ya no está. En el simulador, devuelve un `DrawnBox`, con un icono y un texto, o dibuja lo tuyo en su `paint`.
+
+### roboj-plugin.properties
+
+```=
+```
+
+| | |
+|---|---|
+| `test` | Otra clase para `roboj test`. Sin ella, las pruebas usan la del simulador |
+| `dependencies` | Librerías que necesita `src/`, separadas por comas. Van en la app, como cualquier otra |
+| `android.dependencies`, `ios.dependencies` | Librerías solo para ese teléfono |
+| `permission.camera.android` | Un permiso de Android, o varios. Sin puntos, es uno de `android.permission` |
+| `permission.camera.ios` | La clave de `Info.plist` con la razón |
+| `permission.camera.purpose` | El final de "My app needs it to ...", si la app no escribe su propia razón |
+| `ios.plist.Clave` | Otra línea de `Info.plist`: un texto, `true` o `false` |
+
+`camera` es el nombre que usa la app en su `roboj.properties` para escribir la razón. Los permisos y las librerías solo van en las apps que usan el plugin.
+
+Un plugin también puede implementar una interfaz que no es suya, para traer una versión distinta. La pone en `contract`. Funciona con [las de RoboJ](#plugins), y con `roboj.platform.Videos`, que es el reproductor de [`Video`](#video).
+
+### Compártelo
+
+`roboj pack` crea `build/battery.jar`, con el código de los dos teléfonos. Dale ese archivo a quien quieras, adjúntalo a un release en GitHub o publícalo en Maven Central como cualquier librería:
+
+```=
+```
+
+El segundo usa la carpeta directamente, y la app tiene tus cambios cada vez que se compila. Si usas un plugin ajeno, agrega solo los de confianza: su código corre con los permisos de tu app.
+
+Lo que todavía no puede traer: código en Kotlin o Swift, frameworks que Apple no incluye, ni `services` o `activities` para el `AndroidManifest.xml`. Eso va en la carpeta `android/` o `ios/` de la app.
+
 ## Red
 
 `Http` hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.
@@ -1387,6 +1479,8 @@ Cualquier otro editor de Java también sirve. Agrega `lib/roboj.jar` al proyecto
 | `roboj add grupo:nombre[:versión]` | Agrega o actualiza [una librería](#librerias), con lo que necesita |
 | `roboj add webview` | Lo mismo con [un plugin](#plugins) |
 | `roboj remove nombre` | La quita, con lo que vino con ella |
+| `roboj create plugin nombre` | Crea [un plugin](#escribe-un-plugin), con una app para probarlo |
+| `roboj pack` | Crea el `.jar` de un plugin, para compartirlo |
 | `roboj run android` | Instala la app en un teléfono o emulador |
 | `roboj run iphone` | La instala en [tu iPhone](#en-un-telefono) |
 | `roboj run ios` | La abre en el simulador de iPhone |

@@ -49,6 +49,7 @@ if ! grep "WEB error Android System WebView is not enabled" shots/logcat.txt; th
   grep -hq "WEB title Check at check.html" shots/logcat.txt
 fi
 grep -hq "PLUGIN biometrics" shots/logcat.txt
+grep -hq "PLUGIN mine on [A-Za-z]" shots/logcat.txt
 grep "MAP zoom" shots/logcat.txt | tail -1
 grep -q "MAP zoom" shots/logcat.txt
 # What Android did with the activity, to compare it.

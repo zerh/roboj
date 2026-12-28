@@ -16,6 +16,16 @@ def change(path, old, new):
 
 change(src / 'Shop.java', 'return new MainLayout();', 'JsonCheck.run();\n        DataCheck.run();\n        return new MainLayout();')
 
+# A plugin as "roboj create plugin" makes it.
+roboj = pathlib.Path(__file__).parent.parent / 'roboj'
+plugin = project / 'build/hand-made'
+shutil.rmtree(plugin, ignore_errors=True)
+plugin.parent.mkdir(exist_ok=True)
+subprocess.run([roboj, 'create', 'plugin', plugin], check=True)
+subprocess.run([roboj, 'test', plugin], check=True)
+subprocess.run([roboj, 'pack', plugin], check=True)
+subprocess.run([roboj, 'add', plugin / 'build/hand-made.jar', project], check=True)
+
 # When the person leaves the app and comes back.
 change(src / 'Shop.java', '            title("My shop");\n', '            title("My shop");\n            bind(roboj.ui.AppState.now(), state -> System.out.println("STATE " + state));\n')
 
@@ -43,6 +53,7 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         add(camera.style("height: 160"));
         bind(camera.error, e -> { if (!e.isEmpty()) System.out.println("CAMERA error " + e); });
         bind(camera.ready, yes -> { if (yes) camera.takePhoto(p -> System.out.println("CAMERA OK photo of " + p.size())); });
+        System.out.println("PLUGIN mine on " + handmade.HandMade.now().model());
         System.out.println("PLUGIN biometrics " + roboj.biometrics.Biometrics.available());
         roboj.platform.Later.run(500, new Runnable() {
             /** It waits for the screen to be open. */
