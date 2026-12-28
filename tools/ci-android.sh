@@ -5,6 +5,7 @@ mkdir -p shots
 ID=com.example.shop
 adb install -r examples/shop/android/app/build/outputs/apk/debug/app-debug.apk
 adb shell cmd uimode night no || true
+adb shell pm grant $ID android.permission.CAMERA
 adb logcat -c || true
 adb shell am start -W -n $ID/roboj.android.MainActivity
 sleep 6
@@ -39,6 +40,8 @@ grep "MEDIA" shots/logcat.txt || true
 grep -q "MEDIA OK audio" shots/logcat.txt
 grep -q "MEDIA OK video" shots/logcat.txt
 grep -h "WEB \|PLUGIN " shots/logcat.txt || true
+grep "CAMERA " shots/logcat.txt || true
+grep -hq "CAMERA OK photo of [0-9][0-9][0-9][0-9]" shots/logcat.txt
 grep -hq "WEB PAGE OK" shots/logcat.txt
 grep -hq "WEB RUN OK Check" shots/logcat.txt
 grep -hq "WEB title Check at check.html" shots/logcat.txt

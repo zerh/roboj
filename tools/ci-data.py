@@ -5,7 +5,7 @@ project = pathlib.Path(sys.argv[1])
 src = project / 'src/shop'
 for name in ('DataCheck.java', 'JsonCheck.java'):
     shutil.copy(pathlib.Path(__file__).parent / 'ci' / name, src)
-subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', 'webview', 'biometrics', project], check=True)
+subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', 'webview', 'biometrics', 'camera', project], check=True)
 
 
 def change(path, old, new):
@@ -38,6 +38,10 @@ change(src / 'SettingsScreen.java', '        title("Settings");\n', '''        t
         bind(web.title, t -> { if (!t.isEmpty()) System.out.println("WEB title " + t + " at " + web.address.get()); });
         web.run("roboj.send('waited')");
         roboj.platform.Later.run(4000, () -> web.run("roboj.send('RUN OK ' + document.title)"));
+        roboj.camera.CameraView camera = new roboj.camera.CameraView().onCode(c -> System.out.println("CAMERA code " + c));
+        add(camera.style("height: 160"));
+        bind(camera.error, e -> { if (!e.isEmpty()) System.out.println("CAMERA error " + e); });
+        bind(camera.ready, yes -> { if (yes) camera.takePhoto(p -> System.out.println("CAMERA OK photo of " + p.size())); });
         System.out.println("PLUGIN biometrics " + roboj.biometrics.Biometrics.available());
         roboj.platform.Later.run(500, new Runnable() {
             /** It waits for the screen to be open. */

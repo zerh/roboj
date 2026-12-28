@@ -108,7 +108,7 @@ public final class PluginTests {
         });
         on.test("plugin: those of RoboJ go by their name, and a .jar by its path", () -> {
             Example x = new Example();
-            eq(Locals.bundled(), List.of("biometrics", "webview"));
+            eq(Locals.bundled(), List.of("biometrics", "camera", "webview"));
             x.libraries().add(List.of("webview", "biometrics"));
             has(x.list(), "\nwebview\nbiometrics\n");
             Path jar = Files.copy(x.app.resolve("lib/roboj-webview.jar"), x.home.resolve("mine.jar"));
@@ -116,7 +116,7 @@ public final class PluginTests {
             x.libraries().add(List.of(jar.toString()));
             eq(Files.exists(x.app.resolve("lib/mine.jar")) + " " + Files.exists(x.app.resolve("lib/roboj-webview.jar")), "true false");
             has(x.list(), "\nbiometrics\n../mine.jar\n");
-            has(fails(() -> x.libraries().add(List.of("camera2"))), "The plugins of RoboJ are biometrics, webview");
+            has(fails(() -> x.libraries().add(List.of("nothing"))), "The plugins of RoboJ are biometrics, camera, webview");
             has(fails(() -> x.libraries().add(List.of(x.app.toString()))), "is not the folder of a plugin");
         });
         on.test("plugin: a version of RoboJ with a newer one renews it", () -> {
