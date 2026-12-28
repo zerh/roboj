@@ -20,3 +20,6 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 8
     options.encoding = 'UTF-8'
 }
+
+// The plugins of the app.
+apply from: 'roboj.gradle'

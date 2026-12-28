@@ -38,6 +38,11 @@ grep -q "LIBRARY OK" shots/logcat.txt
 grep "MEDIA" shots/logcat.txt || true
 grep -q "MEDIA OK audio" shots/logcat.txt
 grep -q "MEDIA OK video" shots/logcat.txt
+grep -h "WEB \|PLUGIN " shots/logcat.txt || true
+grep -hq "WEB PAGE OK" shots/logcat.txt
+grep -hq "WEB RUN OK Check" shots/logcat.txt
+grep -hq "WEB title Check at check.html" shots/logcat.txt
+grep -hq "PLUGIN biometrics" shots/logcat.txt
 grep "MAP zoom" shots/logcat.txt | tail -1
 grep -q "MAP zoom" shots/logcat.txt
 # What Android did with the activity, to compare it.

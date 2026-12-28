@@ -31,6 +31,7 @@ import org.robovm.objc.Selector;
 import org.robovm.objc.annotation.Method;
 import org.robovm.objc.block.VoidBlock1;
 import roboj.scene.Compositor;
+import roboj.plugin.NativeBox;
 import roboj.ui.App;
 import roboj.ui.AppState;
 import roboj.ui.UI;
@@ -81,6 +82,11 @@ public class RobojView extends UIView {
         byte[] css = platform.resources().read("styles.css");
         ui = new UI(platform, css == null ? "" : new String(css, StandardCharsets.UTF_8), isDark());
         ui.textScale(textScale());
+        AppPlugins.install(new IosHost() {
+            @Override public UIViewController controller() { return controller; }
+            @Override public NativeBox embed(UIView view) { return new IosBox(RobojView.this, view, null); }
+            @Override public NativeBox embed(UIViewController inside) { return new IosBox(RobojView.this, inside.getView(), inside); }
+        });
         ui.start(app);
     }
 

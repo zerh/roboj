@@ -41,7 +41,7 @@ public final class UI {
     private float textScale = 1;
     private String css;
     private boolean styleDirty = true, layoutDirty = true, forceStyle, moving, lessMotion;
-    final List<Video> videos = new ArrayList<>();
+    final List<NativeView<?>> natives = new ArrayList<>();
     private int layoutPass;
     private double askAgain = Double.NEGATIVE_INFINITY;
 
@@ -334,10 +334,10 @@ public final class UI {
             }
         }
         if (nativeInput && focused instanceof Field<?> f) platform.textInput().update(f.editable);
-        if (!videos.isEmpty()) {
+        if (!natives.isEmpty()) {
             Component top = navigator.top();
             boolean free = overlays.top() == null && !navigator.moving();
-            for (Video v : List.copyOf(videos)) v.follow(free && v.isInside(top));
+            for (NativeView<?> v : List.copyOf(natives)) v.follow(free && v.isInside(top));
         }
     }
 

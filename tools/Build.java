@@ -27,6 +27,11 @@ public class Build {
         include(FLATLAF, "/META-INF", "LICENSE-flatlaf");
         copy(Path.of("phones"), OUT.resolve("roboj/templates"));
         copy(Path.of("template"), OUT.resolve("roboj/templates/app"));
+        Path built = Path.of("build/plugins");
+        delete(built);
+        try (Stream<Path> all = Files.list(Path.of("plugins"))) {
+            for (Path p : all.sorted().toList()) plugin(p, built.resolve(p.getFileName()), OUT.resolve("roboj/plugins/" + p.getFileName() + ".jar"));
+        }
         for (String f : List.of("LICENSE", "NOTICE")) Files.copy(Path.of(f), OUT.resolve(f), StandardCopyOption.REPLACE_EXISTING);
         Manifest m = new Manifest();
         m.getMainAttributes().putValue("Manifest-Version", "1.0");
@@ -49,6 +54,23 @@ public class Build {
             var p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Djava.awt.headless=true", "-Dstdout.encoding=UTF-8", "-ea", "--enable-native-access=ALL-UNNAMED",
                     "-cp", tests + File.pathSeparator + OUT, "roboj.ui.AllTests").inheritIO().start();
             System.exit(p.waitFor());
+        }
+    }
+
+    /** The same that "roboj add" does with the folder of a plugin, for those that RoboJ brings. */
+    static void plugin(Path folder, Path work, Path target) throws IOException {
+        compile(work, OUT.toString(), folder.resolve("src").toString());
+        for (String phone : List.of("android", "ios")) if (Files.exists(folder.resolve(phone))) copy(folder.resolve(phone), work.resolve(phone));
+        Files.copy(folder.resolve("roboj-plugin.properties"), work.resolve("roboj-plugin.properties"));
+        Files.createDirectories(target.getParent());
+        try (var jar = new JarOutputStream(Files.newOutputStream(target))) {
+            for (Path p : files(work, "")) {
+                JarEntry entry = new JarEntry(work.relativize(p).toString().replace('\\', '/'));
+                entry.setTime(0);
+                jar.putNextEntry(entry);
+                Files.copy(p, jar);
+                jar.closeEntry();
+            }
         }
     }
 

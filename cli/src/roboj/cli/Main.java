@@ -29,6 +29,8 @@ import roboj.desktop.Simulator;
 import roboj.lower.AppCode;
 import roboj.lower.Permission;
 import roboj.lower.PhoneBuild;
+import roboj.lower.Plugin;
+import roboj.lower.Reason;
 
 /** The {@code roboj} command. */
 public final class Main {
@@ -51,6 +53,8 @@ public final class Main {
               roboj test [folder]             run the tests in test/
               roboj add <library> [folder]    download a library to lib/, with what it needs:
                                               group:name, or group:name:version
+              roboj add <plugin> [folder]     the same with a plugin: webview, biometrics,
+                                              or the path of yours
               roboj remove <library> [folder] take it out, with what came with it
               roboj run android [folder]      install the app on a phone or emulator
               roboj run iphone [folder]       install the app on your iPhone (Mac only)
@@ -101,7 +105,13 @@ public final class Main {
     private static Project project(String[] args, int index) throws IOException {
         Path dir = Path.of(args.length > index ? args[index] : ".");
         if (Boolean.getBoolean("roboj.installed")) renew(dir.resolve("lib/roboj.jar"));
-        return new Project(dir);
+        Project p = new Project(dir);
+        libraries(p).renew().forEach(System.out::println);
+        return p;
+    }
+
+    private static Libraries libraries(Project p) throws IOException {
+        return new Libraries(p.dir.resolve("lib"), new GradleResolver(p.dir.resolve("build/libraries")), new Locals(p.dir, p.dir.resolve("build/plugins")));
     }
 
     /** The copy that the project has is what its editor reads, so it cannot stay behind the RoboJ that builds it. */
@@ -165,6 +175,8 @@ public final class Main {
                 for (Method m : type.getDeclaredMethods()) {
                     if (m.getParameterCount() > 0 || m.isSynthetic() || Modifier.isStatic(m.getModifiers()) || Modifier.isPrivate(m.getModifiers())) continue;
                     try {
+                        // What a test did with one does not reach the next.
+                        p.offerPlugins(Plugin.Place.TEST, loader);
                         var make = type.getDeclaredConstructor();
                         make.setAccessible(true);
                         m.setAccessible(true);
@@ -199,7 +211,7 @@ public final class Main {
         Path dir = Path.of(".");
         if (!names.isEmpty() && !Library.looksLike(names.getLast()) && Files.exists(Path.of(names.getLast(), "roboj.properties"))) dir = Path.of(names.removeLast());
         Project p = new Project(dir);
-        Libraries libraries = new Libraries(p.dir.resolve("lib"), new GradleResolver(p.dir.resolve("build/libraries")));
+        Libraries libraries = libraries(p);
         List<String> said;
         if (command.equals("add")) {
             said = libraries.add(names);
@@ -219,6 +231,7 @@ public final class Main {
         String id = p.settings.getProperty("id", "com.example.app");
         if (!id.matches("[a-zA-Z]\\w*(\\.[a-zA-Z]\\w*)+")) throw new Stop("The \"id\" in roboj.properties must look like com.mycompany.myapp");
         String slug = p.name().replaceAll("[^A-Za-z0-9]+", "");
+        PhonePlugins plugins = new PhonePlugins(app, p.settings, android ? Plugin.Place.ANDROID : Plugin.Place.IOS);
         PhoneBuild.copyResources("roboj/templates/" + platform, dir, (name, bytes) -> {
             // What already exists is yours: you can change permissions, icons and versions without losing them.
             if (Files.exists(dir.resolve(name)) && !name.contains("java/roboj/")) return null;
@@ -227,13 +240,14 @@ public final class Main {
             boolean properties = name.endsWith(".properties"), xml = name.endsWith(".xml");
             String shown = xml ? xml(p.name()) : properties ? escape(p.name()) : p.name();
             String filled = text.replace("@NAME@", shown).replace("@ID@", id).replace("@SLUG@", slug.isEmpty() ? "App" : slug).replace("@EXEC@", slug.isEmpty() ? "App" : slug)
-                    .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass());
+                    .replace("@VERSION@", p.settings.getProperty("version", "1.0")).replace("@MAIN@", p.mainClass()).replace("@PLUGINS@", plugins.code());
             if (name.contains("java/roboj/")) keep(dir, name, filled);
             return filled.getBytes(StandardCharsets.UTF_8);
         });
         Files.writeString(dir.resolve(WRITTEN), WROTE.toString());
         WROTE.setLength(0);
-        declarePermissions(p, app, dir, android);
+        plugins.write(android ? dir.resolve("app") : dir);
+        declarePermissions(p, app, plugins, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
         PhoneBuild.jar(app, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
         Path assets = dir.resolve(android ? "app/src/main/assets" : "resources");
@@ -249,7 +263,7 @@ public final class Main {
                 }
             }
         }
-        AppTexts texts = new AppTexts(p.name(), p.settings);
+        AppTexts texts = new AppTexts(p.name(), p.settings, Reason.together(Stream.concat(Stream.of(Permission.values()).map(Permission::reason), plugins.permissions().stream()).toList()));
         if (android) {
             texts.writeAndroid(dir.resolve("app/src/main/res"));
             // Projects from before 0.8 have the name written in the manifest.
@@ -297,36 +311,40 @@ public final class Main {
     private static final String FROM = "<!-- roboj:permissions -->", TO = "<!-- /roboj:permissions -->";
 
     /** Rewrites the marked block of the manifest; the rest of the file is left alone. */
-    private static void declarePermissions(Project p, AppCode app, Path dir, boolean android) throws IOException {
+    private static void declarePermissions(Project p, AppCode app, PhonePlugins plugins, Path dir, boolean android) throws IOException {
         Path file = dir.resolve(android ? "app/src/main/AndroidManifest.xml" : "Info.plist.xml");
         String text = Files.readString(file);
         int from = text.indexOf(FROM), to = text.indexOf(TO);
-        Set<Permission> used = Permission.usedBy(app);
+        Set<Permission> services = Permission.usedBy(app);
+        List<Reason> used = Reason.together(Stream.concat(services.stream().map(Permission::reason), plugins.permissions().stream()).toList());
         if (from < 0 || to < from) {
             if (!used.isEmpty()) System.out.println("Warning: " + file.getFileName() + " does not have the block " + FROM + "; declare the permissions yourself.");
             return;
         }
         String indent = text.substring(text.lastIndexOf('\n', from) + 1, from);
         StringBuilder b = new StringBuilder(FROM).append('\n');
-        for (Permission x : used) {
+        for (Reason x : used) {
             if (android) {
-                for (String name : x.android) b.append(indent).append("<uses-permission android:name=\"android.permission.").append(name).append("\" />\n");
-            } else if (x == Permission.PLAYBACK) {
-                b.append(indent).append("<key>UIBackgroundModes</key>\n").append(indent).append("<array><string>audio</string></array>\n");
-            } else if (x.ios != null) {
-                String reason = p.settings.getProperty(x.key);
+                for (String name : x.android()) b.append(indent).append("<uses-permission android:name=\"").append(name).append("\" />\n");
+            } else if (x.ios() != null) {
+                String reason = p.settings.getProperty(x.key());
                 if (reason == null) {
-                    reason = x.defaultReason(p.name());
-                    System.out.println("Tip: Apple reviews the reason for each permission. Write it in roboj.properties: " + x.key + "=...");
+                    reason = x.text(p.name());
+                    System.out.println("Tip: Apple reviews the reason for each permission. Write it in roboj.properties: " + x.key() + "=...");
                 }
-                b.append(indent).append("<key>").append(x.ios).append("</key>\n").append(indent).append("<string>").append(xml(reason)).append("</string>\n");
+                b.append(indent).append("<key>").append(x.ios()).append("</key>\n").append(indent).append("<string>").append(xml(reason)).append("</string>\n");
             }
         }
-        if (android && used.contains(Permission.PLAYBACK) && !text.contains("roboj.android.PlayerService")) {
+        if (!android) {
+            if (services.contains(Permission.PLAYBACK)) b.append(indent).append("<key>UIBackgroundModes</key>\n").append(indent).append("<array><string>audio</string></array>\n");
+            plugins.plist().forEach((key, value) -> b.append(indent).append("<key>").append(xml(key)).append("</key>\n").append(indent)
+                    .append(value.equals("true") || value.equals("false") ? "<" + value + "/>" : "<string>" + xml(value) + "</string>").append('\n'));
+        }
+        if (android && services.contains(Permission.PLAYBACK) && !text.contains("roboj.android.PlayerService")) {
             System.out.println("Tip: this project is from before 0.9. For the sound to go on outside of the app, copy the two <service> of a new project into AndroidManifest.xml.");
         }
         Files.writeString(file, text.substring(0, from) + b + indent + text.substring(to));
-        if (!used.isEmpty()) System.out.println("Permissions found: " + used.stream().map(x -> x.key).collect(java.util.stream.Collectors.joining(", ")));
+        if (!used.isEmpty()) System.out.println("Permissions found: " + used.stream().map(Reason::key).collect(java.util.stream.Collectors.joining(", ")));
     }
 
     /** {@code res/icon.png}, square and 1024 wide, is the icon on both platforms. */

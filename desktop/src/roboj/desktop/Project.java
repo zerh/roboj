@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Constructor;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -23,6 +24,8 @@ import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.ToolProvider;
 import roboj.lower.AppCode;
+import roboj.lower.Plugin;
+import roboj.plugin.Plugins;
 
 /** An app on disk: {@code roboj.properties}, {@code src/}, {@code res/} and {@code lib/}. */
 public final class Project {
@@ -127,6 +130,40 @@ public final class Project {
             for (Path p : old.subList(Math.min(1, old.size()), old.size())) delete(p);
         }
         return out;
+    }
+
+    /** Compiles something that is not the app, such as a plugin. */
+    public static void compile(Path root, Path out, List<Path> libraries) throws IOException, CompileError {
+        List<String> all = new ArrayList<>(List.of(frameworkPath()));
+        for (Path p : libraries) all.add(p.toString());
+        compile(root, out, String.join(File.pathSeparator, all));
+    }
+
+    /** Puts the plugins of the app where its code looks for them. {@code loader} has their classes. */
+    public void offerPlugins(Plugin.Place place, ClassLoader loader) throws IOException {
+        Plugins.clear();
+        for (var e : Plugin.choose(Plugin.in(libraries()), settings, place).entrySet()) offer(e.getKey(), e.getValue(), place, loader);
+    }
+
+    private static void offer(String contract, Plugin plugin, Plugin.Place place, ClassLoader loader) throws IOException {
+        String name = plugin.implementation(place);
+        try {
+            Constructor<?> make = Class.forName(name, false, loader).getDeclaredConstructor();
+            make.setAccessible(true);
+            offer(Class.forName(contract, false, loader), make);
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("The plugin " + plugin.name() + " says that " + name + " implements " + contract + ", but it cannot be used: " + e, e);
+        }
+    }
+
+    private static <T> void offer(Class<T> contract, Constructor<?> make) {
+        Plugins.offer(contract, () -> {
+            try {
+                return contract.cast(make.newInstance());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(make.getDeclaringClass().getName() + " could not start", e.getCause() == null ? e : e.getCause());
+            }
+        });
     }
 
     private static void compile(Path root, Path out, String classpath) throws IOException, CompileError {

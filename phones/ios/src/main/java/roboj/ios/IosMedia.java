@@ -8,17 +8,15 @@ import org.robovm.apple.avfoundation.AVAudioSessionCategory;
 import org.robovm.apple.avfoundation.AVPlayer;
 import org.robovm.apple.avfoundation.AVPlayerItem;
 import org.robovm.apple.avkit.AVPlayerViewController;
-import org.robovm.apple.coregraphics.CGRect;
 import org.robovm.apple.foundation.NSBundle;
 import org.robovm.apple.foundation.NSErrorException;
 import org.robovm.apple.foundation.NSNotificationCenter;
 import org.robovm.apple.foundation.NSObject;
 import org.robovm.apple.foundation.NSURL;
-import org.robovm.apple.uikit.UIView;
-import org.robovm.apple.uikit.UIViewController;
 import roboj.platform.Media;
 import roboj.platform.Playback;
 import roboj.platform.VideoBox;
+import roboj.plugin.NativeBox;
 
 /** {@link Media} with AVFoundation and the player of AVKit. */
 final class IosMedia implements Media {
@@ -74,25 +72,18 @@ final class IosMedia implements Media {
         return new Box(new IosPlayback(url(source), source, listener));
     }
 
-    /** The player of the system, inside a view that cuts what a list hides. */
+    /** The player of the system, in the place of the component. */
     private final class Box implements VideoBox {
         private final IosPlayback playback;
-        private final UIView window = new UIView(new CGRect(0, 0, 1, 1));
-        private final AVPlayerViewController controller = new AVPlayerViewController();
-        private float[] placed = {};
+        private final NativeBox place;
 
         Box(IosPlayback playback) {
             this.playback = playback;
+            AVPlayerViewController controller = new AVPlayerViewController();
             controller.setPlayer(playback.player);
             // The lock screen is RoboJ's business, and only if the app asks for it.
             controller.setUpdatesNowPlayingInfoCenter(false);
-            window.setClipsToBounds(true);
-            window.setHidden(true);
-            UIViewController parent = root.controller;
-            parent.addChildViewController(controller);
-            window.addSubview(controller.getView());
-            root.addSubview(window);
-            controller.didMoveToParentViewController(parent);
+            place = new IosBox(root, controller.getView(), controller);
         }
 
         @Override
@@ -109,29 +100,19 @@ final class IosMedia implements Media {
                 @Override
                 public void close() {
                     playback.close();
-                    controller.willMoveToParentViewController(null);
-                    window.removeFromSuperview();
-                    controller.removeFromParentViewController();
+                    place.close();
                 }
             };
         }
 
         @Override
         public void place(float x, float y, float w, float h, float left, float top, float right, float bottom) {
-            if (window.isHidden()) window.setHidden(false);
-            float[] now = {x, y, w, h, left, top, right, bottom};
-            if (java.util.Arrays.equals(now, placed)) return;
-            placed = now;
-            window.setFrame(new CGRect(left, top, right - left, bottom - top));
-            controller.getView().setFrame(new CGRect(x - left, y - top, w, h));
+            place.place(x, y, w, h, left, top, right, bottom);
         }
 
         @Override
         public void hide() {
-            if (!window.isHidden()) window.setHidden(true);
+            place.hide();
         }
-
-        @Override public boolean embedded() { return true; }
-        @Override public void openOutside() {}
     }
 }

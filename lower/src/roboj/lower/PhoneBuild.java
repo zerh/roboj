@@ -30,7 +30,7 @@ public final class PhoneBuild {
     private PhoneBuild() {}
 
     /** Parts of RoboJ that go on the phone. */
-    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/device/", "roboj/data/", "roboj/scene/", "roboj/map/");
+    private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/plugin/", "roboj/device/", "roboj/data/", "roboj/scene/", "roboj/map/");
 
     private interface Visitor {
         void visit(Path library, byte[] bytes) throws IOException;
@@ -117,7 +117,12 @@ public final class PhoneBuild {
                 if (name.endsWith(".class")) entries.put(name, lowering.lower(bytes));
             });
             framework((name, bytes) -> entries.put(name, lowering.lower(bytes)));
-            for (Path library : app.libraries()) AppCode.library(library, (name, bytes) -> add(entries, library, name, bytes, lowering));
+            for (Path library : app.libraries()) {
+                Plugin plugin = Plugin.read(library);
+                AppCode.library(library, (name, bytes) -> {
+                    if (plugin == null || !plugin.stays(name)) add(entries, library, name, bytes, lowering);
+                });
+            }
         }
         Files.createDirectories(target.getParent());
         try (var out = new JarOutputStream(Files.newOutputStream(target))) {

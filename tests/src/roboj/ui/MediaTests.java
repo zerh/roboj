@@ -130,7 +130,7 @@ final class MediaTests {
             check(p.visible != null, "back");
             there.set(false);
             r.run(50);
-            check(p.closed && r.ui.videos.isEmpty(), "still open");
+            check(p.closed && r.ui.natives.isEmpty(), "still open");
         });
         on.test("background: asks for time and gives it back, also after an error", () -> {
             Rig r = new Rig(new Text("x"));

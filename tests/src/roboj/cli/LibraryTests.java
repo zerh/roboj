@@ -72,12 +72,16 @@ public final class LibraryTests {
         }
 
         /** The folder is read again each time, as when it is another command. */
+        Libraries libraries() throws IOException {
+            return new Libraries(lib, this, new Locals(lib.resolveSibling("app"), files.resolve("plugins")));
+        }
+
         String add(String... what) throws Exception {
-            return String.join("\n", new Libraries(lib, this).add(List.of(what)));
+            return String.join("\n", libraries().add(List.of(what)));
         }
 
         String remove(String what) throws Exception {
-            return String.join("\n", new Libraries(lib, this).remove(what));
+            return String.join("\n", libraries().remove(what));
         }
 
         String files() throws IOException {

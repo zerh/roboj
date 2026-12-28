@@ -19,9 +19,8 @@ public enum Permission {
     /** Name in roboj.properties. */
     public final String key;
     private final String service;
-    public final List<String> android;
-    /** Info.plist key, or null if iOS does not ask for a reason. */
-    public final String ios;
+    private final List<String> android;
+    private final String ios;
     private final String purpose;
 
     Permission(String key, String service, List<String> android, String ios, String purpose) {
@@ -32,8 +31,8 @@ public enum Permission {
         this.purpose = purpose;
     }
 
-    public String defaultReason(String app) {
-        return app + " needs it to " + purpose + ".";
+    public Reason reason() {
+        return new Reason(key, android.stream().map(n -> Reason.ANDROID + n).toList(), ios, purpose);
     }
 
     public static Set<Permission> usedBy(AppCode app) throws IOException {

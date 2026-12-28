@@ -90,7 +90,7 @@ final class SimulatedMedia implements Media {
             @Override public boolean embedded() { return false; }
 
             @Override
-            public void openOutside() {
+            public void tapped() {
                 try {
                     if (source.startsWith("http")) Desktop.getDesktop().browse(URI.create(source));
                     else Desktop.getDesktop().open(new File(file(source).toString()));
