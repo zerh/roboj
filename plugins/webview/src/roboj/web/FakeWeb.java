@@ -76,6 +76,7 @@ public final class FakeWeb implements Web {
         private void show(String what) {
             showing = what;
             events.loading(false);
+            events.loaded();
         }
 
         @Override public NativeBox box() { return new DrawnBox(Icon.GLOBE, () -> showing, null); }

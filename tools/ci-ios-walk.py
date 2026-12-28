@@ -2,7 +2,7 @@
 iPhone simulator has no command to tap the screen. Each step taps the element with that text."""
 import sys
 
-STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None), (52, 'Settings', None), (64, 'Products', None)]
+STEPS = [(8, 'Add product', None), (16, 'Name', None), (22, None, 'Rice'), (34, 'Back', None), (42, 'Orders', None), (52, 'Settings', None), (72, 'Products', None)]
 
 code = ''
 for seconds, tap, text in STEPS:
