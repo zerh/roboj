@@ -23,5 +23,5 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
 }
 
-// The plugins of the app.
+// What RoboJ and the plugins of the app need.
 apply from: 'roboj.gradle'

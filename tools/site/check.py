@@ -107,5 +107,4 @@ for name, java, _ in pieces.pieces():
 (WORK / 'roboj.properties').write_text('name=Guide\nid=app.guide\nmain=Start\n')
 java = pathlib.Path(os.environ['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in os.environ else 'java'
 print(f'{count} examples')
-subprocess.run([java, '-jar', ROOT / 'roboj.jar', 'add', 'webview', 'biometrics', 'camera', WORK], check=True, stdout=subprocess.DEVNULL)
 sys.exit(subprocess.run([java, '-jar', ROOT / 'roboj.jar', 'check', WORK]).returncode)

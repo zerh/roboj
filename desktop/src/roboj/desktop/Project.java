@@ -168,10 +168,10 @@ public final class Project {
         compile(root, out, String.join(File.pathSeparator, all), OLDEST);
     }
 
-    /** Puts the plugins of the app where its code looks for them. {@code loader} has their classes. */
+    /** Puts the plugins of the app, and the parts of RoboJ that work like one, where its code looks for them. {@code loader} has their classes. */
     public void offerPlugins(Plugin.Place place, ClassLoader loader) throws IOException {
         Plugins.clear();
-        for (var e : Plugin.choose(Plugin.in(libraries()), settings, place).entrySet()) offer(e.getKey(), e.getValue(), place, loader);
+        for (var e : Plugin.choose(Plugin.in(libraries()), Plugin.parts(), settings, place).entrySet()) offer(e.getKey(), e.getValue(), place, loader);
     }
 
     private static void offer(String contract, Plugin plugin, Plugin.Place place, ClassLoader loader) throws IOException {

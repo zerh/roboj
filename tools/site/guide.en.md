@@ -946,6 +946,64 @@ location=To find the nearest store.
 location.es=Para encontrar la tienda más cercana.
 ```
 
+## Camera and codes
+
+[`Camera.takePhoto`](#camera-and-more) opens the camera of the phone, and for a photo it is usually enough. `CameraView` puts what the camera sees inside your screen, with your own buttons, and reads codes:
+
+```java
+import roboj.camera.CameraView;
+
+class ScanScreen extends Screen {
+    private final CameraView camera = new CameraView().onCode(this::found);
+
+    ScanScreen() {
+        title("{Scan|Escanear}");
+        add(camera.grow(),
+            new Text(camera.error::get).visible(() -> !camera.error.get().isEmpty()),
+            new Row(
+                new Button("{Photo|Foto}", () -> camera.takePhoto(photo::set)),
+                new Button("{Light|Luz}", () -> camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
+    }
+
+    private final Signal<Photo> photo = signal(null);
+
+    private void found(String code) {
+        toast(code);
+    }
+}
+```
+
+- `onCode` reads QR codes and the barcodes of products: EAN, UPC and Code 128. While the camera is looking at the same one, it tells you only once.
+- `front.set(true)` changes to the camera that looks at the person, and `torch.set(true)` turns the light on.
+- `ready` is `true` when there is an image, and `error` says why there is none.
+
+On Android it needs two libraries, CameraX and ZXing, and RoboJ puts them only in the apps that use `CameraView`. On iPhone, the system does everything.
+
+RoboJ asks for the permission when the component appears, and turns the camera off when it leaves the screen or the user leaves the app. The reason is the same `camera=` of the [permissions](#permissions). Do not trust what a code says: check it as you would check any text that a stranger writes.
+
+The simulator has no camera. A tap writes the code that it sees, and `takePhoto` gives the photo of [the simulated camera](#the-simulator-phone-services).
+
+## Fingerprint and face
+
+```java
+import roboj.biometrics.Biometrics;
+
+class LoginScreen extends Screen {
+    LoginScreen() {
+        add(new Button(Icon.LOCK, "{Enter with fingerprint or face|Entrar con huella o cara}", () ->
+            Biometrics.confirm("{Open your account|Abrir tu cuenta}", ok -> {
+                if (ok) navigate(new Groceries());
+            })).visible(Biometrics::available));
+    }
+}
+```
+
+The phone shows its own dialog and never gives the fingerprint or the face to the app. `ok` is `false` if the person cancels or is not recognized. `available()` is `false` if the phone does not have it, if the person has not set it up, and before Android 10, so keep another way in, such as a password.
+
+It confirms that whoever has the phone is its owner. It does not say who that is, and it does not replace the session with your server. The reason for Face ID goes in `roboj.properties`, as [the others](#permissions): `biometrics=To open your account.`
+
+In the simulator, a dialog lets you choose what happens.
+
 ## Location
 
 `Location.get` answers once. To follow the phone as it moves, use `Location.watch`, which calls your lambda each time and gives you a `Watch` to stop it:
@@ -1173,6 +1231,46 @@ It is the player of each phone, with its controls, so it hardly adds to the size
 The phone draws it over what RoboJ draws. That is why it hides by itself while there is a dialog or a menu open, and why you cannot put anything on top with `Stack`. In the simulator you see a black box, and a tap opens the video outside.
 
 YouTube does not provide the file of its videos: open them with `Links.open`.
+
+## Web pages
+
+`WebView` is a component, with the browser of the phone inside: Chrome on Android and Safari on iPhone.
+
+```java
+import roboj.web.WebView;
+
+class HelpScreen extends Screen {
+    private final WebView web = new WebView("https://example.com/help");
+
+    HelpScreen() {
+        title("{Help|Ayuda}");
+        add(new Spinner().visible(web.loading::get),
+            web.grow(),
+            new Text(web.error::get).visible(() -> !web.error.get().isEmpty()));
+        actions(new Button(Icon.REFRESH, web::reload).label("{Reload|Recargar}"));
+    }
+}
+```
+
+- `new WebView("help.html")` opens a page of your [`res/`](#your-project-the-res-folder) folder, without internet. `web.html("<h1>...")` shows one that your code writes.
+- `loading`, `title`, `address`, `canGoBack` and `error` are signals. With `goBack()` and `reload()` you can make your own bar.
+- Phones only open `https` addresses. Links such as `tel:` or `mailto:` open their own app.
+- Like [video](#video), the phone draws it over the rest: it hides while there is a dialog, and `Stack` cannot put anything on top.
+
+The app and a page of yours can talk to each other. In the page, `roboj.send` gives a text to the app. In the app, `run` runs JavaScript in the page:
+
+```java
+WebView web = new WebView("map.html").onMessage(text -> toast(text));
+web.run("select('Santo Domingo')");
+```
+
+```html
+<button onclick="roboj.send('saved')">Save</button>
+```
+
+Use `onMessage` only with pages that you trust, because any other that opens there can also send. The payment page of a bank does not need it: see where it is with `address`.
+
+The simulator has no browser. It shows the address, and a tap opens the page in the one of your computer. If the page asks for photos, iPhone also needs [the reasons](#permissions) for the camera in `ios/Info.plist.xml`.
 
 ## When the user leaves the app
 
@@ -1473,7 +1571,7 @@ To know before you depend on one:
 1. Run `roboj check`. It tells you if your app gets to a part of the library that uses something phones do not have. It is a warning and not an error, because libraries usually work without it.
 2. Try it on both phones. On iPhone, only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.
 
-For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more). Web pages, the fingerprint, the face and the codes are in its [plugins](#plugins).
+For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more). Neither for [web pages](#web-pages), [the fingerprint](#fingerprint-and-face) or [the codes](#camera-and-codes).
 
 ### If it does not find it
 
@@ -1490,137 +1588,28 @@ When something fails, `lib/` stays as it was.
 
 ## Plugins
 
-Some parts of the phone are not in RoboJ, because not every app needs them. They come in plugins: libraries that also have code for Android and for iPhone. RoboJ brings these, and [`roboj add`](#libraries) puts them in your app by their name:
+A plugin is a library that also has code for Android and for iPhone. With one, an app can use something of the phone that RoboJ does not have, such as a card reader. Other people make them, and [you can too](#write-a-plugin).
 
-| Plugin | What it gives you |
-|---|---|
-| `webview` | [Web pages](#plugins-web-pages) inside the app |
-| `biometrics` | [Fingerprint and face](#plugins-fingerprint-and-face) |
-| `camera` | [The camera inside a screen, and codes](#plugins-camera-and-codes) |
+They are added like any other [library](#libraries): from Maven Central, or from a `.jar` or a folder that you have.
 
 ```
-roboj add webview biometrics
+roboj add com.example:battery
+roboj add battery.jar
+roboj add ../battery
 ```
 
-There is nothing to configure in Android Studio or in Xcode. RoboJ connects the code of each phone, and declares its permissions only if your app uses the plugin. `roboj remove webview` takes it out.
+There is nothing to configure in Android Studio or in Xcode. RoboJ connects the code of each phone, with its permissions and what it needs, and only if your app uses the plugin. `roboj remove battery` takes it out.
 
-### Web pages
+Add only the ones you trust: their code runs with the permissions of your app.
 
-`WebView` is a component, with the browser of the phone inside: Chrome on Android and Safari on iPhone.
+### Replace a part of RoboJ
 
-```java
-import roboj.web.WebView;
+A plugin can also bring another version of something that RoboJ already does, such as a different browser for [`WebView`](#web-pages). When you add it, it takes the place of the one of RoboJ, and your code does not change.
 
-class HelpScreen extends Screen {
-    private final WebView web = new WebView("https://example.com/help");
-
-    HelpScreen() {
-        title("{Help|Ayuda}");
-        add(new Spinner().visible(web.loading::get),
-            web.grow(),
-            new Text(web.error::get).visible(() -> !web.error.get().isEmpty()));
-        actions(new Button(Icon.REFRESH, web::reload).label("{Reload|Recargar}"));
-    }
-}
-```
-
-- `new WebView("help.html")` opens a page of your [`res/`](#your-project-the-res-folder) folder, without internet. `web.html("<h1>...")` shows one that your code writes.
-- `loading`, `title`, `address`, `canGoBack` and `error` are signals. With `goBack()` and `reload()` you can make your own bar.
-- Phones only open `https` addresses. Links such as `tel:` or `mailto:` open their own app.
-- Like [video](#video), the phone draws it over the rest: it hides while there is a dialog, and `Stack` cannot put anything on top.
-
-The app and a page of yours can talk to each other. In the page, `roboj.send` gives a text to the app. In the app, `run` runs JavaScript in the page:
-
-```java
-WebView web = new WebView("map.html").onMessage(text -> toast(text));
-web.run("select('Santo Domingo')");
-```
-
-```html
-<button onclick="roboj.send('saved')">Save</button>
-```
-
-Use `onMessage` only with pages that you trust, because any other that opens there can also send. The payment page of a bank does not need it: see where it is with `address`.
-
-The simulator has no browser. It shows the address, and a tap opens the page in the one of your computer. If the page asks for photos, iPhone also needs [the reasons](#permissions) for the camera in `ios/Info.plist.xml`.
-
-### Fingerprint and face
-
-```java
-import roboj.biometrics.Biometrics;
-
-class LoginScreen extends Screen {
-    LoginScreen() {
-        add(new Button(Icon.LOCK, "{Enter with fingerprint or face|Entrar con huella o cara}", () ->
-            Biometrics.confirm("{Open your account|Abrir tu cuenta}", ok -> {
-                if (ok) navigate(new Groceries());
-            })).visible(Biometrics::available));
-    }
-}
-```
-
-The phone shows its own dialog and never gives the fingerprint or the face to the app. `ok` is `false` if the person cancels or is not recognized. `available()` is `false` if the phone does not have it, if the person has not set it up, and before Android 10, so keep another way in, such as a password.
-
-It confirms that whoever has the phone is its owner. It does not say who that is, and it does not replace the session with your server. The reason for Face ID goes in `roboj.properties`, as [the others](#permissions): `biometrics=To open your account.`
-
-In the simulator, a dialog lets you choose what happens.
-
-### Camera and codes
-
-[`Camera.takePhoto`](#camera-and-more) opens the camera of the phone, and for a photo it is usually enough. `CameraView` puts what the camera sees inside your screen, with your own buttons, and reads codes:
-
-```java
-import roboj.camera.CameraView;
-
-class ScanScreen extends Screen {
-    private final CameraView camera = new CameraView().onCode(this::found);
-
-    ScanScreen() {
-        title("{Scan|Escanear}");
-        add(camera.grow(),
-            new Text(camera.error::get).visible(() -> !camera.error.get().isEmpty()),
-            new Row(
-                new Button("{Photo|Foto}", () -> camera.takePhoto(photo::set)),
-                new Button("{Light|Luz}", () -> camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
-    }
-
-    private final Signal<Photo> photo = signal(null);
-
-    private void found(String code) {
-        toast(code);
-    }
-}
-```
-
-- `onCode` reads QR codes and the barcodes of products: EAN, UPC and Code 128. While the camera is looking at the same one, it tells you only once.
-- `front.set(true)` changes to the camera that looks at the person, and `torch.set(true)` turns the light on.
-- `ready` is `true` when there is an image, and `error` says why there is none.
-
-RoboJ asks for the permission when the component appears, and turns the camera off when it leaves the screen or the user leaves the app. The reason is the same `camera=` of the [permissions](#permissions). Do not trust what a code says: check it as you would check any text that a stranger writes.
-
-The simulator has no camera. A tap writes the code that it sees, and `takePhoto` gives the photo of [the simulated camera](#the-simulator-phone-services). On Android the app grows with two libraries, CameraX and ZXing. On iPhone it uses what the system has.
-
-### In the tests
-
-`roboj test` uses a version of each plugin that the test controls:
-
-```java
-void opensWithTheFace() {
-    AppTester app = new AppTester(new Shop());
-    roboj.biometrics.FakeBiometrics.now().answer = true;
-    app.tap("Enter with fingerprint or face");
-    assert app.shows("Groceries");
-}
-```
-
-`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do. `FakeLens.now().sees("7501031311309")` puts a code in front of the camera.
-
-### Two plugins for the same
-
-A plugin can bring only another implementation of something that exists, such as a different browser. If there are two, RoboJ asks you to choose in `roboj.properties`:
+If you have two for the same, RoboJ asks you to choose by name in `roboj.properties`:
 
 ```properties
-plugin.roboj.web.Web=webview
+plugin.roboj.web.Web=other-browser
 ```
 
 ## Write a plugin
@@ -1760,7 +1749,7 @@ simulator=battery.SimulatedBattery
 
 `camera` is the name that the app uses in its `roboj.properties` to write the reason. Permissions and libraries only go in the apps that use the plugin.
 
-A plugin can also implement an interface that is not its own, to bring a different version. It puts that one in `contract`. This works with [those of RoboJ](#plugins), and with `roboj.platform.Videos`, which is the player of [`Video`](#video).
+A plugin can also implement an interface that is not its own, to bring a different version. It puts that one in `contract`. In RoboJ, they are `roboj.web.Web` for [`WebView`](#web-pages), `roboj.camera.Lens` for [`CameraView`](#camera-and-codes), `roboj.biometrics.Biometrics` and `roboj.platform.Videos`, which is the player of [`Video`](#video).
 
 ### Share it
 
@@ -1772,7 +1761,7 @@ roboj add ../battery
 roboj add com.example:battery
 ```
 
-The second one uses the folder directly, and the app has your changes each time it is compiled. If you use a plugin of someone else, add only what you trust: its code runs with the permissions of your app.
+The second one uses the folder directly, and the app has your changes each time it is compiled.
 
 What it cannot bring yet: Kotlin or Swift code, frameworks that Apple does not include, and `services` or `activities` for the `AndroidManifest.xml`. Those go in the `android/` or `ios/` folder of the app.
 
@@ -1977,6 +1966,21 @@ class ProductsTest {
 
 Each `AppTester` is a new phone: it has no files, and its databases are in memory, with a real SQLite.
 
+### Web pages, camera and fingerprint
+
+In the tests there is no browser, camera or fingerprint. The test does their part:
+
+```java
+void opensWithTheFace() {
+    AppTester app = new AppTester(new Shop());
+    roboj.biometrics.FakeBiometrics.now().answer = true;
+    app.tap("Enter with fingerprint or face");
+    assert app.shows("Groceries");
+}
+```
+
+`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do. `FakeLens.now().sees("7501031311309")` puts a code in front of the camera.
+
 ## On a phone
 
 First check that your code only uses what phones have:
@@ -2119,7 +2123,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 | `roboj check` | Looks for errors and for code that phones do not support |
 | `roboj test` | Runs the tests |
 | `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
-| `roboj add webview` | The same with [a plugin](#plugins) |
+| `roboj add folder` | The same with [a plugin](#plugins) that you have, or its `.jar` |
 | `roboj remove name` | Takes it out, with what came with it |
 | `roboj create plugin name` | Creates [a plugin](#write-a-plugin), with an app to try it |
 | `roboj pack` | Makes the `.jar` of a plugin, to share it |

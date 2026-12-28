@@ -21,5 +21,5 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// The plugins of the app.
+// What RoboJ and the plugins of the app need.
 apply from: 'roboj.gradle'

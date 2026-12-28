@@ -62,7 +62,8 @@ To try the shop example, clone this repository and run `roboj dev examples/shop`
 - **Data without ceremony.** Signals that save themselves, files, and the SQLite of each phone with your own SQL.
 - **Maps.** Tiles from any provider or from a file inside the app, markers that are ordinary components, routes, areas and GeoJSON.
 - **Your libraries.** `roboj add com.google.code.gson:gson` downloads one with what it needs, and it works in the simulator and on both phones.
-- **Plugins.** `roboj add webview biometrics camera` brings web pages, the fingerprint and the face, or the camera inside a screen with its codes, with the code of each phone. Nothing to configure in Android Studio or Xcode.
+- **Web pages, codes and fingerprint.** `WebView`, `CameraView` with QR codes and barcodes, and `Biometrics`. What they need goes only in the apps that use them.
+- **Plugins.** `roboj add` also brings libraries with code for each phone, and `roboj create plugin` starts yours, all in Java. Nothing to configure in Android Studio or Xcode.
 - **Several languages.** The app follows the phone, or the language that each person chooses, and changes at once.
 - **No permission files.** RoboJ sees what your code uses, declares it and asks for it.
 - **Tests without a phone.** `roboj test` runs your app against a phone in memory.

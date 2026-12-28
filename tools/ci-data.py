@@ -5,7 +5,7 @@ project = pathlib.Path(sys.argv[1])
 src = project / 'src/shop'
 for name in ('DataCheck.java', 'JsonCheck.java'):
     shutil.copy(pathlib.Path(__file__).parent / 'ci' / name, src)
-subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', 'webview', 'biometrics', 'camera', project], check=True)
+subprocess.run([pathlib.Path(__file__).parent.parent / 'roboj', 'add', 'com.google.code.gson:gson', project], check=True)
 
 
 def change(path, old, new):

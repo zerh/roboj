@@ -1,6 +1,7 @@
-package roboj.biometrics;
+package roboj.desktop;
 
 import java.util.function.Consumer;
+import roboj.biometrics.Biometrics;
 import roboj.platform.Words;
 import roboj.ui.Button;
 import roboj.ui.Dialog;

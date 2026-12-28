@@ -2,6 +2,17 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.16.0] - 2026-12-28
+
+### Changed
+
+- `WebView`, `CameraView` and `Biometrics` are in RoboJ, and there is nothing to add. Their code, their permissions and the libraries of the camera still go only in the apps that use them. Your code does not change: RoboJ takes `roboj-webview.jar`, `roboj-camera.jar` and `roboj-biometrics.jar` out of `lib/`.
+- Plugins are now only what others make, or you. One that does the same as a part of RoboJ takes its place, without choosing it in `roboj.properties`.
+
+### Removed
+
+- `roboj add webview`, `camera` and `biometrics`.
+
 ## [0.15.0] - 2026-12-27
 
 ### Added

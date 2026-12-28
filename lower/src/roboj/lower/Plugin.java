@@ -14,10 +14,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * A library that also has code of each phone. {@code roboj-plugin.properties} says which interface
@@ -41,14 +43,43 @@ public record Plugin(String name, Properties says, Map<String, byte[]> files) {
     /** Null if this library is not a plugin. */
     public static Plugin read(Path jar) throws IOException {
         try (FileSystem fs = FileSystems.newFileSystem(jar)) {
-            Path file = fs.getPath("/", FILE);
-            if (!Files.exists(file)) return null;
-            Map<String, byte[]> sources = new TreeMap<>();
-            AppCode.read(fs.getPath("/"), (name, bytes) -> {
-                if (name.endsWith(".java")) sources.put(name, bytes);
-            });
-            return of(jar.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8), sources);
+            return read(jar.getFileName().toString(), fs.getPath("/"));
         }
+    }
+
+    private static Plugin read(String where, Path root) throws IOException {
+        Path file = root.resolve(FILE);
+        if (!Files.exists(file)) return null;
+        Map<String, byte[]> sources = new TreeMap<>();
+        AppCode.read(root, (name, bytes) -> {
+            if (name.endsWith(".java")) sources.put(name, bytes);
+        });
+        return of(where, Files.readString(file, StandardCharsets.UTF_8), sources);
+    }
+
+    /**
+     * What RoboJ itself does in this way, such as {@code CameraView}: nobody has to add it, and it
+     * goes only in the apps that use it.
+     */
+    public static List<Plugin> parts() throws IOException {
+        return PhoneBuild.inHome("roboj/parts", root -> {
+            List<Plugin> out = new ArrayList<>();
+            try (Stream<Path> all = Files.list(root)) {
+                for (Path p : all.sorted().toList()) out.add(read(p.toString(), p));
+            }
+            return out;
+        });
+    }
+
+    /** Whether an app that mentions {@code used} needs this part of RoboJ: it uses its component, not its contract. */
+    boolean isPartOf(Set<String> used) {
+        return used.stream().anyMatch(this::has);
+    }
+
+    /** Whether a class, or its file, is next to the contract. */
+    boolean has(String type) {
+        String c = contract().replace('.', '/');
+        return type.startsWith(c.substring(0, c.lastIndexOf('/') + 1));
     }
 
     /** {@code where} is only for the errors. */
@@ -138,10 +169,31 @@ public record Plugin(String name, Properties says, Map<String, byte[]> files) {
     }
 
     /**
-     * Who implements each contract in a place. If there is more than one, the app chooses in
-     * roboj.properties: {@code plugin.com.company.Contract=name}.
+     * Who implements each contract in a place: a plugin of the app, or else the one of RoboJ, which
+     * are {@code parts}. If the app has more than one, it chooses in roboj.properties:
+     * {@code plugin.com.company.Contract=name}.
      */
-    public static Map<String, Plugin> choose(List<Plugin> all, Properties app, Place place) throws IOException {
+    public static Map<String, Plugin> choose(List<Plugin> added, List<Plugin> parts, Properties app, Place place) throws IOException {
+        Map<String, Plugin> out = choose(added, app, place);
+        for (Plugin p : parts) if (p.implementation(place) != null) out.putIfAbsent(p.contract(), p);
+        return out;
+    }
+
+    /** The plugins that an app needs on a phone. {@code used} is what its code mentions. */
+    public static Map<String, Plugin> needed(List<Plugin> added, Set<String> used, Properties app, Place phone) throws IOException {
+        List<Plugin> parts = parts();
+        List<Plugin> mine = parts.stream().filter(p -> p.isPartOf(used)).toList();
+        List<String> unused = parts.stream().filter(p -> !mine.contains(p)).map(Plugin::contract).toList();
+        return choose(added.stream().filter(p -> !unused.contains(p.contract()) && p.isNeeded(used)).toList(), mine, app, phone);
+    }
+
+    /** The app does not mention the contracts of RoboJ, such as the player of {@code Video}. */
+    public boolean isNeeded(Set<String> used) {
+        String file = contract().replace('.', '/');
+        return used.contains(file) || Plugin.class.getResource("/" + file + ".class") != null;
+    }
+
+    static Map<String, Plugin> choose(List<Plugin> all, Properties app, Place place) throws IOException {
         Map<String, List<Plugin>> offers = new LinkedHashMap<>();
         for (Plugin p : all) if (p.implementation(place) != null) offers.computeIfAbsent(p.contract(), k -> new ArrayList<>()).add(p);
         Map<String, Plugin> out = new LinkedHashMap<>();

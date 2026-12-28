@@ -3,10 +3,8 @@ package roboj.cli;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -87,6 +85,18 @@ public final class PluginTests {
             return new Project(app);
         }
 
+        /** Which of these files go on the phone, as ones and zeros. */
+        String inside(String... files) throws Exception {
+            Project p = project();
+            Path jar = home.resolve("app.jar");
+            PhoneBuild.jar(p.code(p.compile()), jar);
+            try (var fs = java.nio.file.FileSystems.newFileSystem(jar)) {
+                StringBuilder found = new StringBuilder();
+                for (String f : files) found.append(Files.exists(fs.getPath(f)) ? 1 : 0);
+                return found.toString();
+            }
+        }
+
         PhonePlugins on(Place phone) throws Exception {
             Project p = project();
             return new PhonePlugins(p.code(p.compile()), p.settings, phone);
@@ -109,27 +119,56 @@ public final class PluginTests {
             has(String.join("\n", x.libraries().remove("torch")), "- torch.jar");
             eq(Files.exists(x.app.resolve("lib/libraries.txt")), false);
         });
-        on.test("plugin: those of RoboJ go by their name, and a .jar by its path", () -> {
+        on.test("plugin: a .jar goes by its path", () -> {
             Example x = new Example();
-            eq(Locals.bundled(), List.of("biometrics", "camera", "webview"));
-            x.libraries().add(List.of("webview", "biometrics"));
-            has(x.list(), "\nwebview\nbiometrics\n");
-            Path jar = Files.copy(x.app.resolve("lib/roboj-webview.jar"), x.home.resolve("mine.jar"));
-            x.libraries().remove("webview");
+            x.libraries().add(List.of(x.plugin.toString()));
+            Path jar = Files.copy(x.app.resolve("lib/torch.jar"), x.home.resolve("mine.jar"));
+            x.libraries().remove("torch");
             x.libraries().add(List.of(jar.toString()));
-            eq(Files.exists(x.app.resolve("lib/mine.jar")) + " " + Files.exists(x.app.resolve("lib/roboj-webview.jar")), "true false");
-            has(x.list(), "\nbiometrics\n../mine.jar\n");
-            has(fails(() -> x.libraries().add(List.of("nothing"))), "The plugins of RoboJ are biometrics, camera, webview");
+            eq(Files.exists(x.app.resolve("lib/mine.jar")) + " " + Files.exists(x.app.resolve("lib/torch.jar")), "true false");
+            has(x.list(), "\n../mine.jar\n");
             has(fails(() -> x.libraries().add(List.of(x.app.toString()))), "is not the folder of a plugin");
         });
-        on.test("plugin: a version of RoboJ with a newer one renews it", () -> {
+        on.test("part of RoboJ: it goes on the phone only if the app uses it, with nothing to add", () -> {
             Example x = new Example();
-            x.libraries().add(List.of("webview"));
-            Files.copy(x.app.resolve("lib/roboj-webview.jar"), x.home.resolve("good.jar"));
-            LibraryTests.library("roboj-webview.jar", Map.of("web/Old.java", "package web; class Old {}"), Map.of());
-            Files.writeString(x.app.resolve("lib/roboj-webview.jar"), "old", StandardCharsets.UTF_8);
-            eq(x.libraries().renew(), List.of("lib/: webview is up to date."));
-            eq(Files.mismatch(x.app.resolve("lib/roboj-webview.jar"), x.home.resolve("good.jar")), -1L);
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
+            eq(x.on(Place.ANDROID).code(), "// None.");
+            eq(x.inside("roboj/web/WebView.class", "roboj/camera/CameraView.class"), "00");
+            write(x.app.resolve("src/app/Scan.java"), "package app; class Scan { Object o = new roboj.camera.CameraView(); }");
+            PhonePlugins android = x.on(Place.ANDROID), ios = x.on(Place.IOS);
+            eq(android.code(), "roboj.plugin.Plugins.offer(roboj.camera.Lens.class, () -> new roboj.camera.AndroidLens(host));");
+            eq(ios.code(), "roboj.plugin.Plugins.offer(roboj.camera.Lens.class, () -> new roboj.camera.IosLens(host));");
+            eq(android.permissions().stream().map(r -> r.key() + r.android()).toList(), List.of("camera[android.permission.CAMERA]"));
+            Path module = x.app.resolve("android/app");
+            android.write(module);
+            has(Files.readString(module.resolve("roboj.gradle")), "implementation 'com.google.zxing:core:");
+            eq(Files.exists(module.resolve("src/plugins/java/roboj/camera/AndroidLens.java")), true);
+            // What is for the tests does not go.
+            eq(x.inside("roboj/web/WebView.class", "roboj/camera/CameraView.class", "roboj/camera/Lens.class", "roboj/camera/FakeLens.class", "roboj/camera/FakeLens$Seeing.class"), "01100");
+        });
+        on.test("part of RoboJ: a plugin can take its place", () -> {
+            Example x = new Example();
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
+            Path other = x.home.resolve("other");
+            write(other.resolve("roboj-plugin.properties"), "name=other\ncontract=roboj.web.Web\nandroid=other.Mine\n");
+            write(other.resolve("src/other/Nothing.java"), "package other; class Nothing {}");
+            x.libraries().add(List.of(other.toString()));
+            eq(x.on(Place.ANDROID).code(), "// None.");
+            write(x.app.resolve("src/app/Help.java"), "package app; class Help { Object o = new roboj.web.WebView(\"a.html\"); }");
+            has(x.on(Place.ANDROID).code(), "new other.Mine(host)");
+            has(x.on(Place.IOS).code(), "new roboj.web.IosWeb(host)");
+        });
+        on.test("part of RoboJ: an app of 0.15 that had it as a plugin goes on without it", () -> {
+            Example x = new Example();
+            write(x.app.resolve("src/app/Main.java"), EMPTY);
+            write(x.app.resolve("lib/roboj-webview.jar"), "old");
+            write(x.app.resolve("lib/libraries.txt"), "# The libraries\nwebview\n\n# The files:\nroboj-webview.jar\n");
+            Project p = x.project();
+            p.follow(x.libraries());
+            p.compile();
+            eq(Files.exists(x.app.resolve("lib/roboj-webview.jar")) + " " + Files.exists(x.app.resolve("lib/libraries.txt")), "false false");
+            has(fails(() -> x.libraries().add(List.of("webview"))), "WebView is already in RoboJ");
+            has(fails(() -> x.libraries().add(List.of("nothing"))), "nothing");
         });
         on.test("plugin: its code, dependencies and permissions reach the phone", () -> {
             Example x = new Example();
@@ -142,7 +181,7 @@ public final class PluginTests {
             android.write(module);
             android.write(module);
             eq(Files.exists(module.resolve("src/plugins/java/torch/AndroidTorch.java")) + " " + Files.exists(module.resolve("src/plugins/java/old")), "true false");
-            eq(Files.readString(module.resolve("build.gradle")), "// mine\n\n// The plugins of the app.\napply from: 'roboj.gradle'\n");
+            eq(Files.readString(module.resolve("build.gradle")), "// mine\n\n// What RoboJ and the plugins of the app need.\napply from: 'roboj.gradle'\n");
             has(Files.readString(module.resolve("roboj.gradle")), "implementation 'androidx.core:core:1.13.0'");
             eq(android.permissions().getFirst().android(), List.of("android.permission.FLASHLIGHT", "com.maker.LIGHT"));
             eq(android.permissions().getFirst().text("App"), "App needs it to see in the dark.");
@@ -154,14 +193,7 @@ public final class PluginTests {
         on.test("plugin: what is only for the simulator does not go to the phone", () -> {
             Example x = new Example();
             x.libraries().add(List.of(x.plugin.toString()));
-            Project p = x.project();
-            Path jar = x.home.resolve("app.jar");
-            PhoneBuild.jar(p.code(p.compile()), jar);
-            try (var fs = java.nio.file.FileSystems.newFileSystem(jar)) {
-                StringBuilder found = new StringBuilder();
-                for (String f : List.of("torch/Torch.class", "torch/Drawn.class", "android/torch/AndroidTorch.java", "roboj-plugin.properties", "roboj/plugin/Plugins.class")) found.append(Files.exists(fs.getPath(f)) ? 1 : 0);
-                eq(found.toString(), "10001");
-            }
+            eq(x.inside("torch/Torch.class", "torch/Drawn.class", "android/torch/AndroidTorch.java", "roboj-plugin.properties", "roboj/plugin/Plugins.class"), "10001");
         });
         on.test("plugin: while someone writes it, the app is compiled with what it says now", () -> {
             Example x = new Example();
@@ -200,10 +232,10 @@ public final class PluginTests {
         on.test("plugin: with two for the same, the app chooses", () -> {
             Plugin one = Plugin.of("one", "name=one\ncontract=a.B\nandroid=a.One\nios=a.One", Map.of()), two = Plugin.of("two", "name=two\ncontract=a.B\nandroid=a.Two", Map.of());
             Properties app = new Properties();
-            eq(fails(() -> Plugin.choose(List.of(one, two), app, Place.ANDROID)), "More than one plugin implements a.B: one, two. Choose in roboj.properties: plugin.a.B=one");
+            eq(fails(() -> Plugin.choose(List.of(one, two), List.of(), app, Place.ANDROID)), "More than one plugin implements a.B: one, two. Choose in roboj.properties: plugin.a.B=one");
             app.setProperty("plugin.a.B", "two");
-            eq(Plugin.choose(List.of(one, two), app, Place.ANDROID).get("a.B").name(), "two");
-            eq(Plugin.choose(List.of(one, two), app, Place.IOS).get("a.B").name(), "one");
+            eq(Plugin.choose(List.of(one, two), List.of(), app, Place.ANDROID).get("a.B").name(), "two");
+            eq(Plugin.choose(List.of(one, two), List.of(), app, Place.IOS).get("a.B").name(), "one");
             has(fails(() -> Plugin.of("x.jar", "name=x", Map.of())), "does not say \"contract\"");
         });
         on.test("plugin: the simulator and the tests get theirs, made only once", () -> {

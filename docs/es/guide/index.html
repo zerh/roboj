@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contenido</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Contenido"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#idiomas">Idiomas</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#ubicacion">Ubicación</a><a href="#mapas">Mapas</a><a href="#sonido-y-musica">Sonido y música</a><a href="#video">Video</a><a href="#cuando-el-usuario-sale-de-la-app">Cuando el usuario sale de la app</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#librerias">Librerías</a><a href="#plugins">Plugins</a><a href="#escribe-un-plugin">Escribe un plugin</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Buscar" aria-label="Buscar"><nav aria-label="Contenido"><b>Empieza aquí</b><a href="#que-es-roboj">Qué es RoboJ</a><a href="#instalar">Instalar</a><a href="#tu-primera-app">Tu primera app</a><a href="#tu-proyecto">Tu proyecto</a><a href="#el-simulador">El simulador</a><b>Lo básico</b><a href="#pantallas">Pantallas</a><a href="#estado">Estado</a><a href="#distribucion">Distribución</a><a href="#estilos">Estilos</a><a href="#animaciones">Animaciones</a><a href="#estructura-de-la-app">Estructura de la app</a><b>Construye la interfaz</b><a href="#componentes">Componentes</a><a href="#listas">Listas</a><a href="#formularios">Formularios</a><a href="#contenido-que-cambia">Contenido que cambia</a><a href="#dialogos">Diálogos</a><a href="#tus-propios-componentes">Tus propios componentes</a><a href="#idiomas">Idiomas</a><b>Usa el teléfono</b><a href="#camara-y-mas">Cámara y más</a><a href="#permisos">Permisos</a><a href="#camara-y-codigos">Cámara y códigos</a><a href="#huella-y-cara">Huella y cara</a><a href="#ubicacion">Ubicación</a><a href="#mapas">Mapas</a><a href="#sonido-y-musica">Sonido y música</a><a href="#video">Video</a><a href="#paginas-web">Páginas web</a><a href="#cuando-el-usuario-sale-de-la-app">Cuando el usuario sale de la app</a><a href="#guardar-datos">Guardar datos</a><a href="#archivos">Archivos</a><a href="#base-de-datos">Base de datos</a><a href="#librerias">Librerías</a><a href="#plugins">Plugins</a><a href="#escribe-un-plugin">Escribe un plugin</a><a href="#red">Red</a><a href="#trabajo-en-segundo-plano">Trabajo en segundo plano</a><a href="#sockets">Sockets</a><b>Termina la app</b><a href="#pruebas">Pruebas</a><a href="#en-un-telefono">En un teléfono</a><a href="#publicar">Publicar</a><a href="#java-en-los-telefonos">Java en los teléfonos</a><a href="#vs-code">VS Code</a><b>Ayuda</b><a href="#problemas-comunes">Problemas comunes</a><a href="#comandos">Comandos</a><a href="#roboj-por-dentro">RoboJ por dentro</a><a href="#estado-del-proyecto">Estado del proyecto</a></nav></aside>
 <article><h1>Guía</h1><p class="part">Empieza aquí</p><section id="que-es-roboj"><h2>Qué es RoboJ</h2><p>RoboJ es un framework para hacer apps de iPhone y Android en Java. Escribes una sola app, la ves en tu computadora en un teléfono simulado que se recarga al guardar, y la compilas para los dos sistemas.</p>
 <p>Cuatro ideas explican casi todo:</p>
 <ul>
@@ -1119,7 +1119,47 @@ cart.items={0} produits pour {1}</code></pre></div>
 <p>Lo único que debes escribir es la razón que muestra iOS, porque Apple la revisa. Va en <a href="#tu-proyecto"><code>roboj.properties</code></a>, y puede estar en varios idiomas:</p>
 <div class="block"><pre tabindex="0"><code>camera=To take pictures of your products.
 location=To find the nearest store.
-location.es=Para encontrar la tienda más cercana.</code></pre></div></section><section id="ubicacion"><h2>Ubicación</h2><p><code>Location.get</code> responde una vez. Para seguir el teléfono mientras se mueve, usa <code>Location.watch</code>, que llama a tu lambda cada vez y te da un <code>Watch</code> para detenerlo:</p>
+location.es=Para encontrar la tienda más cercana.</code></pre></div></section><section id="camara-y-codigos"><h2>Cámara y códigos</h2><p><a href="#camara-y-mas"><code>Camera.takePhoto</code></a> abre la cámara del teléfono, y para una foto suele bastar. <code>CameraView</code> pone lo que ve la cámara dentro de tu pantalla, con tus propios botones, y lee códigos:</p>
+<div class="block"><pre tabindex="0"><code>import roboj.camera.<span class="type">CameraView</span>;
+
+<span class="kw">class</span> <span class="type">ScanScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">CameraView</span> camera = <span class="kw">new</span> <span class="type">CameraView</span>().onCode(this::found);
+
+    <span class="type">ScanScreen</span>() {
+        title(<span class="str">"Escanear"</span>);
+        add(camera.grow(),
+            <span class="kw">new</span> <span class="type">Text</span>(camera.error::get).visible(() -&gt; !camera.error.get().isEmpty()),
+            <span class="kw">new</span> <span class="type">Row</span>(
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Foto"</span>, () -&gt; camera.takePhoto(photo::set)),
+                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Luz"</span>, () -&gt; camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
+    }
+
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
+
+    <span class="kw">private</span> <span class="kw">void</span> found(<span class="type">String</span> code) {
+        toast(code);
+    }
+}</code></pre></div>
+<ul>
+<li><code>onCode</code> lee códigos QR y los códigos de barras de los productos: EAN, UPC y Code 128. Mientras la cámara siga viendo el mismo, te avisa una sola vez.</li>
+<li><code>front.set(true)</code> cambia a la cámara que mira a la persona, y <code>torch.set(true)</code> enciende la luz.</li>
+<li><code>ready</code> es <code>true</code> cuando hay imagen, y <code>error</code> dice por qué no la hay.</li>
+</ul>
+<p>En Android necesita dos librerías, CameraX y ZXing, y RoboJ las pone solo en las apps que usan <code>CameraView</code>. En iPhone, el sistema lo hace todo.</p>
+<p>RoboJ pide el permiso cuando el componente aparece, y apaga la cámara cuando sale de la pantalla o cuando el usuario sale de la app. La razón es la misma <code>camera=</code> de los <a href="#permisos">permisos</a>. No confíes en lo que dice un código: compruébalo como cualquier texto que escribe un desconocido.</p>
+<p>El simulador no tiene cámara. Un toque escribe el código que ve, y <code>takePhoto</code> da la foto de <a href="#el-simulador-servicios-del-telefono">la cámara simulada</a>.</p></section><section id="huella-y-cara"><h2>Huella y cara</h2><div class="block"><pre tabindex="0"><code>import roboj.biometrics.<span class="type">Biometrics</span>;
+
+<span class="kw">class</span> <span class="type">LoginScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="type">LoginScreen</span>() {
+        add(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">LOCK</span>, <span class="str">"Entrar con huella o cara"</span>, () -&gt;
+            <span class="type">Biometrics</span>.confirm(<span class="str">"Abrir tu cuenta"</span>, ok -&gt; {
+                if (ok) navigate(<span class="kw">new</span> <span class="type">Groceries</span>());
+            })).visible(<span class="type">Biometrics</span>::available));
+    }
+}</code></pre></div>
+<p>El teléfono muestra su propio diálogo y nunca le da la huella ni la cara a la app. <code>ok</code> es <code>false</code> si la persona cancela o no es reconocida. <code>available()</code> es <code>false</code> si el teléfono no lo tiene, si la persona no lo ha configurado, y antes de Android 10, así que deja otra forma de entrar, como una contraseña.</p>
+<p>Confirma que quien tiene el teléfono es su dueño. No dice quién es, ni reemplaza la sesión con tu servidor. La razón de Face ID va en <code>roboj.properties</code>, como <a href="#permisos">las demás</a>: <code>biometrics=To open your account.</code></p>
+<p>En el simulador, un diálogo te deja elegir qué pasa.</p></section><section id="ubicacion"><h2>Ubicación</h2><p><code>Location.get</code> responde una vez. Para seguir el teléfono mientras se mueve, usa <code>Location.watch</code>, que llama a tu lambda cada vez y te da un <code>Watch</code> para detenerlo:</p>
 <div class="block"><pre tabindex="0"><code><span class="kw">class</span> <span class="type">Trip</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Position</span>&gt; here = signal(<span class="kw">null</span>);
     <span class="kw">private</span> <span class="type">Location</span>.<span class="type">Watch</span> watch;
@@ -1419,7 +1459,32 @@ location.es=Para encontrar la tienda más cercana.</code></pre></div></section><
 <span class="kw">new</span> <span class="type">Video</span>(<span class="str">"intro.mp4"</span>).autoplay().style(<span class="str">"aspect-ratio: 1"</span>);</code></pre></div>
 <p>Es el reproductor de cada teléfono, con sus controles, así que casi no aumenta el tamaño de la app. Toma todo el ancho, en 16:9 si no dices otra cosa. MP4 con H.264 funciona en todos lados, y también las transmisiones HLS, que terminan en <code>.m3u8</code>. <code>video.player()</code> te da el mismo <code>Player</code> que el sonido, mientras el video está en pantalla.</p>
 <p>El teléfono lo dibuja encima de lo que dibuja RoboJ. Por eso se esconde solo mientras hay un diálogo o un menú abierto, y por eso no puedes ponerle nada encima con <code>Stack</code>. En el simulador ves un recuadro negro, y un toque abre el video afuera.</p>
-<p>YouTube no ofrece el archivo de sus videos: ábrelos con <code>Links.open</code>.</p></section><section id="cuando-el-usuario-sale-de-la-app"><h2>Cuando el usuario sale de la app</h2><p><code>AppState.now()</code> dice si el usuario está en tu app. Se lee como cualquier signal, y es igual en los dos teléfonos:</p>
+<p>YouTube no ofrece el archivo de sus videos: ábrelos con <code>Links.open</code>.</p></section><section id="paginas-web"><h2>Páginas web</h2><p><code>WebView</code> es un componente que lleva dentro el navegador del teléfono: Chrome en Android y Safari en iPhone.</p>
+<div class="block"><pre tabindex="0"><code>import roboj.web.<span class="type">WebView</span>;
+
+<span class="kw">class</span> <span class="type">HelpScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">WebView</span> web = <span class="kw">new</span> <span class="type">WebView</span>(<span class="str">"https://example.com/help"</span>);
+
+    <span class="type">HelpScreen</span>() {
+        title(<span class="str">"Ayuda"</span>);
+        add(<span class="kw">new</span> <span class="type">Spinner</span>().visible(web.loading::get),
+            web.grow(),
+            <span class="kw">new</span> <span class="type">Text</span>(web.error::get).visible(() -&gt; !web.error.get().isEmpty()));
+        actions(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">REFRESH</span>, web::reload).label(<span class="str">"Recargar"</span>));
+    }
+}</code></pre></div>
+<ul>
+<li><code>new WebView("help.html")</code> abre una página de tu carpeta <a href="#tu-proyecto-la-carpeta-res"><code>res/</code></a>, sin internet. <code>web.html("&lt;h1&gt;...")</code> muestra una que escribe tu código.</li>
+<li><code>loading</code>, <code>title</code>, <code>address</code>, <code>canGoBack</code> y <code>error</code> son signals. Con <code>goBack()</code> y <code>reload()</code> puedes hacer tu propia barra.</li>
+<li>Los teléfonos solo abren direcciones <code>https</code>. Los enlaces como <code>tel:</code> o <code>mailto:</code> abren su propia app.</li>
+<li>Como el <a href="#video">video</a>, el teléfono la dibuja encima de lo demás: se esconde mientras hay un diálogo, y <code>Stack</code> no puede ponerle nada encima.</li>
+</ul>
+<p>La app y una página tuya pueden hablarse. En la página, <code>roboj.send</code> le da un texto a la app. En la app, <code>run</code> ejecuta JavaScript en la página:</p>
+<div class="block"><pre tabindex="0"><code><span class="type">WebView</span> web = <span class="kw">new</span> <span class="type">WebView</span>(<span class="str">"map.html"</span>).onMessage(text -&gt; toast(text));
+web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
+<div class="block"><pre tabindex="0"><code><span class="kw">&lt;button</span> onclick=<span class="str">"roboj.send('saved')"</span>&gt;Save<span class="kw">&lt;/button</span>&gt;</code></pre></div>
+<p>Usa <code>onMessage</code> solo con páginas de confianza, porque cualquier otra que se abra ahí también puede enviar. La página de pago de un banco no lo necesita: mira por dónde va con <code>address</code>.</p>
+<p>El simulador no tiene navegador. Muestra la dirección, y un toque abre la página en el de tu computadora. Si la página pide fotos, el iPhone también necesita <a href="#permisos">las razones</a> de la cámara en <code>ios/Info.plist.xml</code>.</p></section><section id="cuando-el-usuario-sale-de-la-app"><h2>Cuando el usuario sale de la app</h2><p><code>AppState.now()</code> dice si el usuario está en tu app. Se lee como cualquier signal, y es igual en los dos teléfonos:</p>
 <div class="block"><pre tabindex="0"><code>bind(<span class="type">AppState</span>.now(), state -&gt; {
     <span class="kw">switch</span> (state) {
         <span class="kw">case</span> <span class="type">ACTIVE</span> -&gt; load();
@@ -1792,113 +1857,17 @@ roboj remove gson</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Cuando algo falla, <code>lib/</code> queda como estaba.</p></section><section id="plugins"><h2>Plugins</h2><p>Algunas partes del teléfono no están en RoboJ, porque no todas las apps las necesitan. Vienen en plugins: librerías que además tienen código para Android y para iPhone. RoboJ trae estos, y <a href="#librerias"><code>roboj add</code></a> los pone en tu app por su nombre:</p>
-<table>
-<thead>
-<tr>
-<th>Plugin</th>
-<th>Qué te da</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>webview</code></td>
-<td><a href="#plugins-paginas-web">Páginas web</a> dentro de la app</td>
-</tr>
-<tr>
-<td><code>biometrics</code></td>
-<td><a href="#plugins-huella-y-cara">Huella y cara</a></td>
-</tr>
-<tr>
-<td><code>camera</code></td>
-<td><a href="#plugins-camara-y-codigos">La cámara dentro de una pantalla, y códigos</a></td>
-</tr>
-</tbody>
-</table>
-<div class="block"><pre tabindex="0"><code>roboj add webview biometrics</code></pre></div>
-<p>No hay nada que configurar en Android Studio ni en Xcode. RoboJ conecta el código de cada teléfono, y declara sus permisos solo si tu app usa el plugin. <code>roboj remove webview</code> lo quita.</p>
-<h3 id="plugins-paginas-web">Páginas web</h3>
-<p><code>WebView</code> es un componente que lleva dentro el navegador del teléfono: Chrome en Android y Safari en iPhone.</p>
-<div class="block"><pre tabindex="0"><code>import roboj.web.<span class="type">WebView</span>;
-
-<span class="kw">class</span> <span class="type">HelpScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">WebView</span> web = <span class="kw">new</span> <span class="type">WebView</span>(<span class="str">"https://example.com/help"</span>);
-
-    <span class="type">HelpScreen</span>() {
-        title(<span class="str">"Ayuda"</span>);
-        add(<span class="kw">new</span> <span class="type">Spinner</span>().visible(web.loading::get),
-            web.grow(),
-            <span class="kw">new</span> <span class="type">Text</span>(web.error::get).visible(() -&gt; !web.error.get().isEmpty()));
-        actions(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">REFRESH</span>, web::reload).label(<span class="str">"Recargar"</span>));
-    }
-}</code></pre></div>
-<ul>
-<li><code>new WebView("help.html")</code> abre una página de tu carpeta <a href="#tu-proyecto-la-carpeta-res"><code>res/</code></a>, sin internet. <code>web.html("&lt;h1&gt;...")</code> muestra una que escribe tu código.</li>
-<li><code>loading</code>, <code>title</code>, <code>address</code>, <code>canGoBack</code> y <code>error</code> son signals. Con <code>goBack()</code> y <code>reload()</code> puedes hacer tu propia barra.</li>
-<li>Los teléfonos solo abren direcciones <code>https</code>. Los enlaces como <code>tel:</code> o <code>mailto:</code> abren su propia app.</li>
-<li>Como el <a href="#video">video</a>, el teléfono la dibuja encima de lo demás: se esconde mientras hay un diálogo, y <code>Stack</code> no puede ponerle nada encima.</li>
-</ul>
-<p>La app y una página tuya pueden hablarse. En la página, <code>roboj.send</code> le da un texto a la app. En la app, <code>run</code> ejecuta JavaScript en la página:</p>
-<div class="block"><pre tabindex="0"><code><span class="type">WebView</span> web = <span class="kw">new</span> <span class="type">WebView</span>(<span class="str">"map.html"</span>).onMessage(text -&gt; toast(text));
-web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
-<div class="block"><pre tabindex="0"><code><span class="kw">&lt;button</span> onclick=<span class="str">"roboj.send('saved')"</span>&gt;Save<span class="kw">&lt;/button</span>&gt;</code></pre></div>
-<p>Usa <code>onMessage</code> solo con páginas de confianza, porque cualquier otra que se abra ahí también puede enviar. La página de pago de un banco no lo necesita: mira por dónde va con <code>address</code>.</p>
-<p>El simulador no tiene navegador. Muestra la dirección, y un toque abre la página en el de tu computadora. Si la página pide fotos, el iPhone también necesita <a href="#permisos">las razones</a> de la cámara en <code>ios/Info.plist.xml</code>.</p>
-<h3 id="plugins-huella-y-cara">Huella y cara</h3>
-<div class="block"><pre tabindex="0"><code>import roboj.biometrics.<span class="type">Biometrics</span>;
-
-<span class="kw">class</span> <span class="type">LoginScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
-    <span class="type">LoginScreen</span>() {
-        add(<span class="kw">new</span> <span class="type">Button</span>(<span class="type">Icon</span>.<span class="type">LOCK</span>, <span class="str">"Entrar con huella o cara"</span>, () -&gt;
-            <span class="type">Biometrics</span>.confirm(<span class="str">"Abrir tu cuenta"</span>, ok -&gt; {
-                if (ok) navigate(<span class="kw">new</span> <span class="type">Groceries</span>());
-            })).visible(<span class="type">Biometrics</span>::available));
-    }
-}</code></pre></div>
-<p>El teléfono muestra su propio diálogo y nunca le da la huella ni la cara a la app. <code>ok</code> es <code>false</code> si la persona cancela o no es reconocida. <code>available()</code> es <code>false</code> si el teléfono no lo tiene, si la persona no lo ha configurado, y antes de Android 10, así que deja otra forma de entrar, como una contraseña.</p>
-<p>Confirma que quien tiene el teléfono es su dueño. No dice quién es, ni reemplaza la sesión con tu servidor. La razón de Face ID va en <code>roboj.properties</code>, como <a href="#permisos">las demás</a>: <code>biometrics=To open your account.</code></p>
-<p>En el simulador, un diálogo te deja elegir qué pasa.</p>
-<h3 id="plugins-camara-y-codigos">Cámara y códigos</h3>
-<p><a href="#camara-y-mas"><code>Camera.takePhoto</code></a> abre la cámara del teléfono, y para una foto suele bastar. <code>CameraView</code> pone lo que ve la cámara dentro de tu pantalla, con tus propios botones, y lee códigos:</p>
-<div class="block"><pre tabindex="0"><code>import roboj.camera.<span class="type">CameraView</span>;
-
-<span class="kw">class</span> <span class="type">ScanScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">CameraView</span> camera = <span class="kw">new</span> <span class="type">CameraView</span>().onCode(this::found);
-
-    <span class="type">ScanScreen</span>() {
-        title(<span class="str">"Escanear"</span>);
-        add(camera.grow(),
-            <span class="kw">new</span> <span class="type">Text</span>(camera.error::get).visible(() -&gt; !camera.error.get().isEmpty()),
-            <span class="kw">new</span> <span class="type">Row</span>(
-                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Foto"</span>, () -&gt; camera.takePhoto(photo::set)),
-                <span class="kw">new</span> <span class="type">Button</span>(<span class="str">"Luz"</span>, () -&gt; camera.torch.set(!camera.torch.get())).visible(camera.hasTorch::get)));
-    }
-
-    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">Photo</span>&gt; photo = signal(<span class="kw">null</span>);
-
-    <span class="kw">private</span> <span class="kw">void</span> found(<span class="type">String</span> code) {
-        toast(code);
-    }
-}</code></pre></div>
-<ul>
-<li><code>onCode</code> lee códigos QR y los códigos de barras de los productos: EAN, UPC y Code 128. Mientras la cámara siga viendo el mismo, te avisa una sola vez.</li>
-<li><code>front.set(true)</code> cambia a la cámara que mira a la persona, y <code>torch.set(true)</code> enciende la luz.</li>
-<li><code>ready</code> es <code>true</code> cuando hay imagen, y <code>error</code> dice por qué no la hay.</li>
-</ul>
-<p>RoboJ pide el permiso cuando el componente aparece, y apaga la cámara cuando sale de la pantalla o cuando el usuario sale de la app. La razón es la misma <code>camera=</code> de los <a href="#permisos">permisos</a>. No confíes en lo que dice un código: compruébalo como cualquier texto que escribe un desconocido.</p>
-<p>El simulador no tiene cámara. Un toque escribe el código que ve, y <code>takePhoto</code> da la foto de <a href="#el-simulador-servicios-del-telefono">la cámara simulada</a>. En Android la app crece con dos librerías, CameraX y ZXing. En iPhone usa lo que tiene el sistema.</p>
-<h3 id="plugins-en-las-pruebas">En las pruebas</h3>
-<p><code>roboj test</code> usa una versión de cada plugin que la prueba controla:</p>
-<div class="block"><pre tabindex="0"><code><span class="kw">void</span> opensWithTheFace() {
-    <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
-    roboj.biometrics.<span class="type">FakeBiometrics</span>.now().answer = <span class="kw">true</span>;
-    app.tap(<span class="str">"Enter with fingerprint or face"</span>);
-    <span class="kw">assert</span> app.shows(<span class="str">"Groceries"</span>);
-}</code></pre></div>
-<p><code>FakeWeb.now()</code> es la página que está abierta: <code>showing()</code> dice cuál es, y <code>says("saved")</code> hace lo que haría su <code>roboj.send</code>. <code>FakeLens.now().sees("7501031311309")</code> pone un código frente a la cámara.</p>
-<h3 id="plugins-dos-plugins-para-lo-mismo">Dos plugins para lo mismo</h3>
-<p>Un plugin puede traer solo otra implementación de algo que ya existe, como un navegador distinto. Si hay dos, RoboJ te pide elegir en <code>roboj.properties</code>:</p>
-<div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=webview</code></pre></div></section><section id="escribe-un-plugin"><h2>Escribe un plugin</h2><p>Si necesitas algo del teléfono que nadie ha hecho, puedes escribirlo, para tu app o para todos. Hace falta saber cómo se hace en Android o en iOS, pero todo es Java:</p>
+<p>Cuando algo falla, <code>lib/</code> queda como estaba.</p></section><section id="plugins"><h2>Plugins</h2><p>Un plugin es una librería que además tiene código para Android y para iPhone. Con uno, una app puede usar algo del teléfono que RoboJ no tiene, como un lector de tarjetas. Los hacen otras personas, y <a href="#escribe-un-plugin">tú también puedes</a>.</p>
+<p>Se agregan como cualquier otra <a href="#librerias">librería</a>: desde Maven Central, o desde un <code>.jar</code> o una carpeta que tengas.</p>
+<div class="block"><pre tabindex="0"><code>roboj add com.example:battery
+roboj add battery.jar
+roboj add ../battery</code></pre></div>
+<p>No hay nada que configurar en Android Studio ni en Xcode. RoboJ conecta el código de cada teléfono, con sus permisos y lo que necesita, y solo si tu app usa el plugin. <code>roboj remove battery</code> lo quita.</p>
+<p>Agrega solo los de confianza: su código corre con los permisos de tu app.</p>
+<h3 id="plugins-reemplaza-una-parte-de-roboj">Reemplaza una parte de RoboJ</h3>
+<p>Un plugin también puede traer otra versión de algo que RoboJ ya hace, como un navegador distinto para <a href="#paginas-web"><code>WebView</code></a>. Cuando lo agregas, toma el lugar del de RoboJ, y tu código no cambia.</p>
+<p>Si tienes dos para lo mismo, RoboJ te pide elegir por su nombre en <code>roboj.properties</code>:</p>
+<div class="block"><pre tabindex="0"><code>plugin.roboj.web.Web=other-browser</code></pre></div></section><section id="escribe-un-plugin"><h2>Escribe un plugin</h2><p>Si necesitas algo del teléfono que nadie ha hecho, puedes escribirlo, para tu app o para todos. Hace falta saber cómo se hace en Android o en iOS, pero todo es Java:</p>
 <div class="block"><pre tabindex="0"><code>roboj create plugin card-reader
 cd card-reader
 roboj dev</code></pre></div>
@@ -2058,13 +2027,13 @@ simulator=battery.SimulatedBattery</code></pre></div>
 </tbody>
 </table>
 <p><code>camera</code> es el nombre que usa la app en su <code>roboj.properties</code> para escribir la razón. Los permisos y las librerías solo van en las apps que usan el plugin.</p>
-<p>Un plugin también puede implementar una interfaz que no es suya, para traer una versión distinta. La pone en <code>contract</code>. Funciona con <a href="#plugins">las de RoboJ</a>, y con <code>roboj.platform.Videos</code>, que es el reproductor de <a href="#video"><code>Video</code></a>.</p>
+<p>Un plugin también puede implementar una interfaz que no es suya, para traer una versión distinta. La pone en <code>contract</code>. En RoboJ son <code>roboj.web.Web</code> para <a href="#paginas-web"><code>WebView</code></a>, <code>roboj.camera.Lens</code> para <a href="#camara-y-codigos"><code>CameraView</code></a>, <code>roboj.biometrics.Biometrics</code> y <code>roboj.platform.Videos</code>, que es el reproductor de <a href="#video"><code>Video</code></a>.</p>
 <h3 id="escribe-un-plugin-compartelo">Compártelo</h3>
 <p><code>roboj pack</code> crea <code>build/battery.jar</code>, con el código de los dos teléfonos. Dale ese archivo a quien quieras, adjúntalo a un release en GitHub o publícalo en Maven Central como cualquier librería:</p>
 <div class="block"><pre tabindex="0"><code>roboj add battery.jar
 roboj add ../battery
 roboj add com.example:battery</code></pre></div>
-<p>El segundo usa la carpeta directamente, y la app tiene tus cambios cada vez que se compila. Si usas un plugin ajeno, agrega solo los de confianza: su código corre con los permisos de tu app.</p>
+<p>El segundo usa la carpeta directamente, y la app tiene tus cambios cada vez que se compila.</p>
 <p>Lo que todavía no puede traer: código en Kotlin o Swift, frameworks que Apple no incluye, ni <code>services</code> o <code>activities</code> para el <code>AndroidManifest.xml</code>. Eso va en la carpeta <code>android/</code> o <code>ios/</code> de la app.</p></section><section id="red"><h2>Red</h2><p><code>Http</code> hace la petición en segundo plano, así que la pantalla no se congela. Te da la respuesta donde ya puedes cambiar signals.</p>
 <div class="block"><pre tabindex="0"><code><span class="type">Http</span>.get(<span class="str">"https://api.example.com/products"</span>,
     body -&gt; products.set(parse(body)),
@@ -2249,7 +2218,16 @@ roboj add com.example:battery</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos están en memoria, con un SQLite real.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
+<p>Cada <code>AppTester</code> es un teléfono nuevo: no tiene archivos, y sus bases de datos están en memoria, con un SQLite real.</p>
+<h3 id="pruebas-paginas-web-camara-y-huella">Páginas web, cámara y huella</h3>
+<p>En las pruebas no hay navegador, cámara ni huella. La prueba hace su parte:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">void</span> opensWithTheFace() {
+    <span class="type">AppTester</span> app = <span class="kw">new</span> <span class="type">AppTester</span>(<span class="kw">new</span> <span class="type">Shop</span>());
+    roboj.biometrics.<span class="type">FakeBiometrics</span>.now().answer = <span class="kw">true</span>;
+    app.tap(<span class="str">"Enter with fingerprint or face"</span>);
+    <span class="kw">assert</span> app.shows(<span class="str">"Groceries"</span>);
+}</code></pre></div>
+<p><code>FakeWeb.now()</code> es la página que está abierta: <code>showing()</code> dice cuál es, y <code>says("saved")</code> hace lo que haría su <code>roboj.send</code>. <code>FakeLens.now().sees("7501031311309")</code> pone un código frente a la cámara.</p></section><section id="en-un-telefono"><h2>En un teléfono</h2><p>Primero, comprueba que tu código solo usa lo que tienen los teléfonos:</p>
 <div class="block"><pre tabindex="0"><code>roboj check</code></pre></div>
 <p>Hay tres comandos para ver la app fuera del simulador de RoboJ:</p>
 <table>
@@ -2402,8 +2380,8 @@ adb connect 192.168.1.20:41555</code></pre></div>
 <td>Agrega o actualiza <a href="#librerias">una librería</a>, con lo que necesita</td>
 </tr>
 <tr>
-<td><code>roboj add webview</code></td>
-<td>Lo mismo con <a href="#plugins">un plugin</a></td>
+<td><code>roboj add carpeta</code></td>
+<td>Lo mismo con <a href="#plugins">un plugin</a> que tengas, o su <code>.jar</code></td>
 </tr>
 <tr>
 <td><code>roboj remove nombre</code></td>

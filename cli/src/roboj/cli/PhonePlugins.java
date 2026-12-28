@@ -17,29 +17,27 @@ import roboj.lower.Plugin;
 import roboj.lower.Plugin.Place;
 import roboj.lower.Reason;
 
-/** The plugins that an app uses, connected to the project of one phone. */
+/** The plugins that an app uses, and the parts of RoboJ that work like one, connected to the project of one phone. */
 final class PhonePlugins {
     private static final String SOURCES = "src/plugins/java", GRADLE = "roboj.gradle";
 
     private final Place phone;
     /** By contract. Only those that the code of the app gets to. */
     private final Map<String, Plugin> chosen = new TreeMap<>();
+    /** Those that did not come with RoboJ. */
+    private final List<String> added = new ArrayList<>();
     /** What the app uses and has nobody behind on this phone. */
     private final List<String> missing = new ArrayList<>();
 
     PhonePlugins(AppCode app, Properties settings, Place phone) throws IOException {
         this.phone = phone;
         List<Plugin> all = Plugin.in(app.libraries());
-        if (all.isEmpty()) return;
         Set<String> used = PhoneBuild.uses(app);
-        List<Plugin> needed = all.stream().filter(p -> used.contains(p.contract().replace('.', '/')) || ofRoboj(p.contract())).toList();
-        chosen.putAll(Plugin.choose(needed, settings, phone));
-        for (Plugin p : needed) if (!chosen.containsKey(p.contract())) missing.add(p.name());
-    }
-
-    /** The app does not mention those of RoboJ itself, such as the player of {@code Video}. */
-    private static boolean ofRoboj(String contract) {
-        return PhonePlugins.class.getResource("/" + contract.replace('.', '/') + ".class") != null;
+        chosen.putAll(Plugin.needed(all, used, settings, phone));
+        for (Plugin p : all) {
+            if (chosen.containsValue(p)) added.add(p.name());
+            else if (p.isNeeded(used) && !chosen.containsKey(p.contract())) missing.add(p.name());
+        }
     }
 
     private Set<Plugin> all() {
@@ -85,7 +83,7 @@ final class PhonePlugins {
                 dependencies.add(d);
             }
         }
-        StringBuilder b = new StringBuilder("// The plugins of the app. RoboJ writes this file each time it builds.\n");
+        StringBuilder b = new StringBuilder("// What this app needs on this phone, from RoboJ and from its plugins. RoboJ writes this file each time it builds.\n");
         b.append(phone == Place.ANDROID ? "android.sourceSets.main.java.srcDir '" : "sourceSets.main.java.srcDir '").append(SOURCES).append("'\n");
         if (!dependencies.isEmpty()) {
             b.append("\ndependencies {\n");
@@ -95,7 +93,7 @@ final class PhonePlugins {
         Files.writeString(module.resolve(GRADLE), b);
         apply(module.resolve("build.gradle"));
         for (String name : missing) System.out.println("Warning: the plugin " + name + " does not work on " + (phone == Place.ANDROID ? "Android" : "iOS") + ". Ask with Plugins.has(...) before using it there.");
-        if (!chosen.isEmpty()) System.out.println("Plugins: " + String.join(", ", all().stream().map(Plugin::name).toList()));
+        if (!added.isEmpty()) System.out.println("Plugins: " + String.join(", ", added));
     }
 
     /** Projects from before 0.15 do not mention it. */
@@ -104,10 +102,10 @@ final class PhonePlugins {
         String text = Files.exists(build) ? Files.readString(build) : "";
         if (text.contains(GRADLE)) return;
         if (text.isEmpty()) {
-            System.out.println("Warning: there is no " + build.getFileName() + ". Apply " + GRADLE + " from yours, for the plugins to be in the app.");
+            System.out.println("Warning: there is no " + build.getFileName() + ". Apply " + GRADLE + " from yours, or a part of the app will be missing.");
             return;
         }
-        Files.writeString(build, text + (text.endsWith("\n") ? "" : "\n") + "\n// The plugins of the app.\napply from: '" + GRADLE + "'\n");
-        System.out.println("Added the plugins to " + build.getParent().getFileName() + "/build.gradle, at the end.");
+        Files.writeString(build, text + (text.endsWith("\n") ? "" : "\n") + "\n// What RoboJ and the plugins of the app need.\napply from: '" + GRADLE + "'\n");
+        System.out.println("Added " + GRADLE + " to " + build.getParent().getFileName() + "/build.gradle, at the end.");
     }
 }

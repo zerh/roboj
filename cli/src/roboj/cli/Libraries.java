@@ -29,6 +29,8 @@ final class Libraries implements Project.Companion {
     private final Locals locals;
     private final List<Library> asked = new ArrayList<>();
     private final List<Local> here = new ArrayList<>();
+    /** What was a plugin and now is in RoboJ. */
+    private final List<String> old = new ArrayList<>();
     private final Set<String> downloaded = new LinkedHashSet<>();
 
     Libraries(Path lib, LibraryResolver resolver, Locals locals) throws IOException {
@@ -40,7 +42,9 @@ final class Libraries implements Project.Companion {
         for (String line : Files.readAllLines(list)) {
             String l = line.strip();
             if (l.isEmpty() || l.startsWith("#")) continue;
-            if (l.endsWith(".jar") && !l.contains(":") && !l.contains("/") && !l.contains("\\")) {
+            if (Locals.OF_ROBOJ.containsKey(l)) {
+                old.add(l);
+            } else if (l.endsWith(".jar") && !l.contains(":") && !l.contains("/") && !l.contains("\\")) {
                 downloaded.add(l);
             } else if (Library.looksLike(l)) {
                 asked.add(Library.parse(l));
@@ -63,7 +67,7 @@ final class Libraries implements Project.Companion {
             try {
                 l = Library.parse(name);
             } catch (IllegalArgumentException e) {
-                throw new IOException(e.getMessage() + ". The plugins of RoboJ are " + String.join(", ", Locals.bundled()));
+                throw new IOException(e.getMessage());
             }
             int before = indexOf(l.id());
             if (before < 0) asked.add(l);
@@ -124,12 +128,13 @@ final class Libraries implements Project.Companion {
             now.add(name);
             lines.add(String.format("%s %-44s %7s", there ? " " : "+", name, size(size)) + (e.getValue().isEmpty() ? "" : "   needed by " + e.getValue()));
         }
-        for (String old : downloaded) {
-            if (now.contains(old)) continue;
-            delete(lib.resolve(old));
-            lines.add("- " + old);
+        for (String file : downloaded) {
+            if (now.contains(file)) continue;
+            delete(lib.resolve(file));
+            lines.add("- " + file);
         }
         lines.addAll(repeated(all, now));
+        old.clear();
         downloaded.clear();
         downloaded.addAll(now);
         save();
@@ -145,14 +150,25 @@ final class Libraries implements Project.Companion {
         return true;
     }
 
-    /** What is in this computer may have changed since it was added: a newer RoboJ, or a plugin that someone is writing. */
+    /** What is in this computer may have changed since it was added: a plugin that someone is writing, or what RoboJ has now. */
     List<String> renew() throws IOException {
-        if (here.isEmpty()) return List.of();
+        List<String> out = new ArrayList<>();
+        for (String name : old) {
+            // It would have the same classes as RoboJ, but older.
+            String file = "roboj-" + name + ".jar";
+            delete(lib.resolve(file));
+            downloaded.remove(file);
+            out.add("lib/: " + Locals.OF_ROBOJ.get(name) + " is now in RoboJ, so " + file + " is gone. The app does not change.");
+        }
+        if (!old.isEmpty()) {
+            old.clear();
+            save();
+        }
+        if (here.isEmpty()) return out;
         List<Path> libraries;
         try (Stream<Path> s = Files.list(lib)) {
             libraries = s.filter(p -> p.toString().endsWith(".jar") && !p.endsWith("roboj.jar")).toList();
         }
-        List<String> out = new ArrayList<>();
         for (Local x : here) {
             if (!x.exists()) out.add("Tip: " + x.written() + " is not in this computer. The app uses the copy in lib/.");
             else if (copy(x.jar(libraries))) out.add("lib/: " + x.name() + " is up to date.");

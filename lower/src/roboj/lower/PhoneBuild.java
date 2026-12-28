@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.stream.Collectors;
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
 public final class PhoneBuild {
     private PhoneBuild() {}
 
-    /** Parts of RoboJ that go on the phone. */
+    /** What always goes on the phone. The rest is in {@link Plugin#parts}. */
     private static final List<String> RUNTIME = List.of("roboj/ui/", "roboj/signal/", "roboj/anim/", "roboj/rt/", "roboj/platform/", "roboj/plugin/", "roboj/device/", "roboj/data/", "roboj/scene/", "roboj/map/");
 
     private interface Visitor {
@@ -116,7 +117,9 @@ public final class PhoneBuild {
             AppCode.read(app.classes(), (name, bytes) -> {
                 if (name.endsWith(".class")) entries.put(name, lowering.lower(bytes));
             });
-            framework((name, bytes) -> entries.put(name, lowering.lower(bytes)));
+            Set<String> used = uses(app);
+            List<Plugin> parts = Plugin.parts().stream().filter(p -> p.isPartOf(used)).toList();
+            framework(name -> RUNTIME.stream().anyMatch(name::startsWith) || parts.stream().anyMatch(p -> p.has(name) && !p.stays(name)), (name, bytes) -> entries.put(name, lowering.lower(bytes)));
             for (Path library : app.libraries()) {
                 Plugin plugin = Plugin.read(library);
                 AppCode.library(library, (name, bytes) -> {
@@ -149,10 +152,10 @@ public final class PhoneBuild {
         }
     }
 
-    private static void framework(AppCode.Sink sink) throws IOException {
+    private static void framework(Predicate<String> wanted, AppCode.Sink sink) throws IOException {
         AppCode.Sink runtime = (name, bytes) -> {
             // The inspector only works in the simulator.
-            if (name.endsWith(".class") && !name.startsWith("roboj/ui/Inspector") && RUNTIME.stream().anyMatch(name::startsWith)) sink.accept(name, bytes);
+            if (name.endsWith(".class") && !name.startsWith("roboj/ui/Inspector") && wanted.test(name)) sink.accept(name, bytes);
         };
         Path home = home();
         if (Files.isDirectory(home)) AppCode.read(home, runtime);
@@ -169,16 +172,25 @@ public final class PhoneBuild {
         }
     }
 
+    interface Reader<T> {
+        T read(Path folder) throws IOException;
+    }
+
+    /** Reads a folder of RoboJ, which is usually inside its .jar. */
+    static <T> T inHome(String folder, Reader<T> reader) throws IOException {
+        Path home = home();
+        if (Files.isDirectory(home)) return reader.read(home.resolve(folder));
+        try (FileSystem fs = FileSystems.newFileSystem(home)) {
+            return reader.read(fs.getPath("/", folder));
+        }
+    }
+
     /** Copies RoboJ's resources that start with {@code prefix}. */
     public static void copyResources(String prefix, Path target, java.util.function.BiFunction<String, byte[], byte[]> edit) throws IOException {
-        Path home = home();
-        if (Files.isDirectory(home)) {
-            copy(home.resolve(prefix), target, edit);
-        } else {
-            try (FileSystem fs = FileSystems.newFileSystem(home)) {
-                copy(fs.getPath("/", prefix), target, edit);
-            }
-        }
+        inHome(prefix, from -> {
+            copy(from, target, edit);
+            return null;
+        });
     }
 
     private static void copy(Path from, Path target, java.util.function.BiFunction<String, byte[], byte[]> edit) throws IOException {

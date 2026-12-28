@@ -1,4 +1,4 @@
-package roboj.web;
+package roboj.desktop;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -9,6 +9,7 @@ import roboj.platform.Services;
 import roboj.plugin.NativeBox;
 import roboj.ui.DrawnBox;
 import roboj.ui.Icon;
+import roboj.web.Web;
 
 /** The simulator has no browser: it says which page goes there, and a tap opens it in that of the computer. */
 public final class SimulatedWeb implements Web {

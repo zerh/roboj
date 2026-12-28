@@ -1,5 +1,6 @@
-package roboj.camera;
+package roboj.desktop;
 
+import roboj.camera.Lens;
 import roboj.device.Answer;
 import roboj.device.Photo;
 import roboj.platform.Services;

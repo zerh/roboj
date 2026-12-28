@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-/** A library that does not come from Maven Central: a plugin that RoboJ brings, or something in this computer. */
+/** A library that does not come from Maven Central: it is in this computer. */
 interface Local {
     /** As libraries.txt says it. */
     String written();
