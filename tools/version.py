@@ -5,7 +5,7 @@ python3 tools/version.py notes   prints the notes of the current version, for it
 import pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).parent.parent
-SHIPPED = ['core', 'desktop', 'lower', 'cli', 'phones', 'template']  # What ends up inside roboj.jar.
+SHIPPED = ['core', 'desktop', 'lower', 'cli', 'phones', 'plugins', 'template']  # What ends up inside roboj.jar.
 
 version = (ROOT / 'VERSION').read_text().strip()
 sections = re.findall(r'^## \[(.+?)\][^\n]*\n(.*?)(?=^## \[|^\[.+?\]: |\Z)', (ROOT / 'CHANGELOG.md').read_text(), re.S | re.M)
