@@ -21,6 +21,7 @@ import roboj.map.*;
 import roboj.signal.*;
 import roboj.testing.*;
 import roboj.ui.*;
+import roboj.web.WebView;
 import roboj.ui.Stack;
 '''
 # What the short examples take for granted.
@@ -72,19 +73,21 @@ for line, code in blocks:
     count += 1
     if re.search(r'^(public |final |abstract )*(class|sealed interface) ', code, re.M):
         body = code
-    elif re.search(r'^(private|static|public|record) ', code, re.M):
+    elif re.search(r'^(private|static|public|record|void) ', code, re.M):
         body = f'class Piece extends Context {{\n{code.replace("public CounterScreen()", "Piece()")}\n}}'
     else:
         body = f'class Piece extends Context {{ void run() {{\n{code}\n}} }}'
     d = WORK / f'src/{line}'
     d.mkdir(parents=True)
     context = CONTEXT
+    own = ''.join(re.findall(r'^import .*\n', body, re.M))
+    body = re.sub(r'^import .*\n', '', body, flags=re.M)
     inside = 'class Piece ' in body
     for name in () if inside else re.findall(r'^\S*\s*(?:class|record) (\w+)|^(?:class|record) (\w+)', body, re.M):
         name = ''.join(name)
         context = re.sub(rf'^(class|record) {name}\b.*$', '', context, flags=re.M)
         context = re.sub(rf' class {name} extends Screen {{}}', '', context)
-    (d / 'All.java').write_text(f'package {line};\n{IMPORTS}{context}{body.replace("public class", "class")}')
+    (d / 'All.java').write_text(f'package {line};\n{IMPORTS}{own}{context}{body.replace("public class", "class")}')
 # The guide shows Gson, and these are the shapes that it uses.
 (WORK / 'src/com/google/gson').mkdir(parents=True)
 (WORK / 'src/com/google/gson/Gson.java').write_text('package com.google.gson; public class Gson { public <T> T fromJson(String s, Class<T> t) { return null; } public String toJson(Object o) { return null; } }')
@@ -103,4 +106,5 @@ for name, java, _ in pieces.pieces():
 (WORK / 'roboj.properties').write_text('name=Guide\nid=app.guide\nmain=Start\n')
 java = pathlib.Path(os.environ['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in os.environ else 'java'
 print(f'{count} examples')
+subprocess.run([java, '-jar', ROOT / 'roboj.jar', 'add', 'webview', 'biometrics', WORK], check=True, stdout=subprocess.DEVNULL)
 sys.exit(subprocess.run([java, '-jar', ROOT / 'roboj.jar', 'check', WORK]).returncode)

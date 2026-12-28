@@ -142,13 +142,13 @@ JAVA = 'public|private|protected|static|final|class|record|sealed|interface|impl
 
 def paint(code, language):
     """Minimal colors, without JavaScript."""
-    if language not in ('java', 'css', 'bash', 'properties', 'xml'):
+    if language not in ('java', 'css', 'bash', 'properties', 'xml', 'html'):
         return html.escape(code, quote=False)
     if language == 'java':
         rule = r'(?P<note>//[^\n]*)|(?P<str>"""(?:.*?)"""|"(?:\\.|[^"\\\n])*")|(?P<kw>\b(?:%s)\b)|(?P<type>\b[A-Z][A-Za-z]+\b)' % JAVA
     elif language == 'css':
         rule = r'(?P<note>/\*.*?\*/)|(?P<kw>--[\w-]+|@media|@keyframes)|(?P<type>[.:]?[A-Za-z][\w-]*(?=[^;{}]*\{))|(?P<str>#[0-9a-fA-F]{3,8}\b)'
-    elif language == 'xml':
+    elif language in ('xml', 'html'):
         rule = r'(?P<str>"[^"]*"|(?<=string>)[^<]+)|(?P<kw></?[\w-]+)'
     else:
         rule = r'(?P<note>(?<=\s)#[^\n]*|^#[^\n]*)'

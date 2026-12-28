@@ -2,6 +2,20 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.15.0] - 2026-12-27
+
+### Added
+
+- Plugins: libraries that also have code for Android and for iPhone. `roboj add` connects them on both phones, with their permissions and what they need from Maven. They can come from RoboJ, from Maven Central, from a `.jar` or from a folder.
+- `roboj add webview`: `WebView` shows web pages, or pages of `res/`, with the browser of the phone. Your page can talk to the app.
+- `roboj add biometrics`: `Biometrics.confirm` asks for the fingerprint or the face.
+- `NativeView`: a component with a view of the phone inside. `Video` is one now, and `WebView` uses the same door as any other plugin.
+- `Plugins`: which implementation an interface has on each phone, in the simulator and in the tests.
+
+### Changed
+
+- The `build.gradle` of each phone applies `roboj.gradle`, which RoboJ writes. A project that already has its folders gets that line the first time it has a plugin.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added

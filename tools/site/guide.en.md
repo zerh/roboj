@@ -1473,7 +1473,7 @@ To know before you depend on one:
 1. Run `roboj check`. It tells you if your app gets to a part of the library that uses something phones do not have. It is a warning and not an error, because libraries usually work without it.
 2. Try it on both phones. On iPhone, only the classes that your code mentions, directly or through others, go in the app. A library that looks for classes by their name may not find them.
 
-For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more).
+For the camera, the location, notifications, audio or the database you do not need a library: [RoboJ has them](#camera-and-more). Web pages, the fingerprint and the face are in its [plugins](#plugins).
 
 ### If it does not find it
 
@@ -1487,6 +1487,105 @@ For the camera, the location, notifications, audio or the database you do not ne
 | `Careful: ... was copied by hand` | The same library is twice in `lib/`. Delete the file it says |
 
 When something fails, `lib/` stays as it was.
+
+## Plugins
+
+Some parts of the phone are not in RoboJ, because not every app needs them. They come in plugins: libraries that also have code for Android and for iPhone. RoboJ brings these, and [`roboj add`](#libraries) puts them in your app by their name:
+
+| Plugin | What it gives you |
+|---|---|
+| `webview` | [Web pages](#plugins-web-pages) inside the app |
+| `biometrics` | [Fingerprint and face](#plugins-fingerprint-and-face) |
+
+```
+roboj add webview biometrics
+```
+
+There is nothing to configure in Android Studio or in Xcode. RoboJ connects the code of each phone, and declares its permissions only if your app uses the plugin. `roboj remove webview` takes it out.
+
+### Web pages
+
+`WebView` is a component, with the browser of the phone inside: Chrome on Android and Safari on iPhone.
+
+```java
+import roboj.web.WebView;
+
+class HelpScreen extends Screen {
+    private final WebView web = new WebView("https://example.com/help");
+
+    HelpScreen() {
+        title("{Help|Ayuda}");
+        add(new Spinner().visible(web.loading::get),
+            web.grow(),
+            new Text(web.error::get).visible(() -> !web.error.get().isEmpty()));
+        actions(new Button(Icon.REFRESH, web::reload).label("{Reload|Recargar}"));
+    }
+}
+```
+
+- `new WebView("help.html")` opens a page of your [`res/`](#your-project-the-res-folder) folder, without internet. `web.html("<h1>...")` shows one that your code writes.
+- `loading`, `title`, `address`, `canGoBack` and `error` are signals. With `goBack()` and `reload()` you can make your own bar.
+- Phones only open `https` addresses. Links such as `tel:` or `mailto:` open their own app.
+- Like [video](#video), the phone draws it over the rest: it hides while there is a dialog, and `Stack` cannot put anything on top.
+
+The app and a page of yours can talk to each other. In the page, `roboj.send` gives a text to the app. In the app, `run` runs JavaScript in the page:
+
+```java
+WebView web = new WebView("map.html").onMessage(text -> toast(text));
+web.run("select('Santo Domingo')");
+```
+
+```html
+<button onclick="roboj.send('saved')">Save</button>
+```
+
+Use `onMessage` only with pages that you trust, because any other that opens there can also send. The payment page of a bank does not need it: see where it is with `address`.
+
+The simulator has no browser. It shows the address, and a tap opens the page in the one of your computer. If the page asks for photos, iPhone also needs [the reasons](#permissions) for the camera in `ios/Info.plist.xml`.
+
+### Fingerprint and face
+
+```java
+import roboj.biometrics.Biometrics;
+
+class LoginScreen extends Screen {
+    LoginScreen() {
+        add(new Button(Icon.LOCK, "{Enter with fingerprint or face|Entrar con huella o cara}", () ->
+            Biometrics.confirm("{Open your account|Abrir tu cuenta}", ok -> {
+                if (ok) navigate(new Groceries());
+            })).visible(Biometrics::available));
+    }
+}
+```
+
+The phone shows its own dialog and never gives the fingerprint or the face to the app. `ok` is `false` if the person cancels or is not recognized. `available()` is `false` if the phone does not have it, if the person has not set it up, and before Android 10, so keep another way in, such as a password.
+
+It confirms that whoever has the phone is its owner. It does not say who that is, and it does not replace the session with your server. The reason for Face ID goes in `roboj.properties`, as [the others](#permissions): `biometrics=To open your account.`
+
+In the simulator, a dialog lets you choose what happens.
+
+### In the tests
+
+`roboj test` uses a version of each plugin that the test controls:
+
+```java
+void opensWithTheFace() {
+    AppTester app = new AppTester(new Shop());
+    roboj.biometrics.FakeBiometrics.now().answer = true;
+    app.tap("Enter with fingerprint or face");
+    assert app.shows("Groceries");
+}
+```
+
+`FakeWeb.now()` is the page that is open: `showing()` says which one it is, and `says("saved")` does what its `roboj.send` would do.
+
+### Two plugins for the same
+
+A plugin can bring only another implementation of something that exists, such as a different browser. If there are two, RoboJ asks you to choose in `roboj.properties`:
+
+```properties
+plugin.roboj.web.Web=webview
+```
 
 ## Network
 
@@ -1831,6 +1930,7 @@ Any other Java editor works too. Add `lib/roboj.jar` to the project and leave `r
 | `roboj check` | Looks for errors and for code that phones do not support |
 | `roboj test` | Runs the tests |
 | `roboj add group:name[:version]` | Adds or updates [a library](#libraries), with what it needs |
+| `roboj add webview` | The same with [a plugin](#plugins) |
 | `roboj remove name` | Takes it out, with what came with it |
 | `roboj run android` | Installs the app on a phone or emulator |
 | `roboj run iphone` | Installs it on [your iPhone](#on-a-phone) |
@@ -1874,4 +1974,4 @@ What moves does not need to be drawn again either. Android already draws with th
 
 RoboJ is experimental. Every change is built for both platforms, opened in an Android emulator and an iPhone simulator, and captured in the [screenshots branch](https://github.com/zerh/roboj/tree/screenshots). It still needs testing on many real phones, and the camera, location, notifications and sockets especially.
 
-Not there yet: WebSocket, tasks that repeat in the background, web views, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
+Not there yet: WebSocket, tasks that repeat in the background, push notifications from a server, in-app purchases, rich text, and your own gestures with more than one finger.
