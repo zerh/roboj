@@ -143,8 +143,11 @@ public final class WebView extends NativeView<WebView> {
 
         @Override
         public void loading(boolean now) {
-            put(loading, now);
-            if (now) settled(false);
+            now(() -> {
+                if (now != loading.peek()) settled = !now;
+                loading.set(now);
+                flush();
+            });
         }
 
         @Override public void loaded() { settled(true); }

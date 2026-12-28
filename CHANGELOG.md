@@ -2,29 +2,6 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
-## [0.17.0] - 2026-12-27
-
-### Added
-
-- `roboj create plugin <folder>`: a plugin that already works on both phones, with an app to try it. In its folder, `roboj dev`, `test` and `run` use that app, and the simulator reloads with the changes of the plugin.
-- `roboj pack`: the `.jar` of a plugin, to share it.
-- A plugin can bring another player for `Video`, with the contract `roboj.platform.Videos`.
-- The guide explains how to write a plugin.
-
-### Changed
-
-- `VideoBox` is now a `NativeBox`. It only matters if you had written your own `Platform`.
-
-## [0.16.0] - 2026-12-27
-
-### Added
-
-- `roboj add camera`: `CameraView` shows what the camera sees inside a screen, takes photos with your own buttons, and reads QR codes and the barcodes of products. With the light and the front camera.
-
-### Fixed
-
-- On Android, `Camera.takePhoto` asks for the permission of the camera if a plugin or the `AndroidManifest.xml` declares it. Android did not open the camera without it.
-
 ## [0.15.0] - 2026-12-27
 
 ### Added
@@ -32,12 +9,21 @@ RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor 
 - Plugins: libraries that also have code for Android and for iPhone. `roboj add` connects them on both phones, with their permissions and what they need from Maven. They can come from RoboJ, from Maven Central, from a `.jar` or from a folder.
 - `roboj add webview`: `WebView` shows web pages, or pages of `res/`, with the browser of the phone. Your page can talk to the app.
 - `roboj add biometrics`: `Biometrics.confirm` asks for the fingerprint or the face.
-- `NativeView`: a component with a view of the phone inside. `Video` is one now, and `WebView` uses the same door as any other plugin.
-- `Plugins`: which implementation an interface has on each phone, in the simulator and in the tests.
+- `roboj add camera`: `CameraView` shows what the camera sees inside a screen, takes photos with your own buttons, and reads QR codes and the barcodes of products. With the light and the front camera.
+- `roboj create plugin <folder>`: a plugin that already works on both phones, with an app to try it. In its folder, `roboj dev`, `test` and `run` use that app, and the simulator reloads with the changes of the plugin.
+- `roboj pack`: the `.jar` of a plugin, to share it.
+- `NativeView`: a component with a view of the phone inside. `Video` is one now.
+- `Plugins`: which implementation an interface has on each phone, in the simulator and in the tests. A plugin can also bring another player for `Video`, with the contract `roboj.platform.Videos`.
+- The guide explains how to use plugins and how to write one.
 
 ### Changed
 
 - The `build.gradle` of each phone applies `roboj.gradle`, which RoboJ writes. A project that already has its folders gets that line the first time it has a plugin.
+- `VideoBox` is now a `NativeBox`. It only matters if you had written your own `Platform`.
+
+### Fixed
+
+- On Android, `Camera.takePhoto` asks for the permission of the camera if a plugin or the `AndroidManifest.xml` declares it. Android did not open the camera without it.
 
 ## [0.14.0] - 2026-12-27
 
