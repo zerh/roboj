@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Draws a project with the simulator, without a window, and saves what is seen.
- * Usage: Shots folder (device:TABLET | turn | skin:BLUE | text:1.6 | language:es | internet:OFF | dark | light | inspect | tap:x,y | hold:x1,y1,x2,y2 | type:text | wait:ms | film:folder,ms | save:file.png)...
+ * Usage: Shots folder (device:TABLET | turn | skin:BLUE | text:1.6 | language:es | internet:OFF | dark | light | inspect | tap:x,y | hold:x1,y1,x2,y2 | type:text | link:shop://product/7 | wait:ms | film:folder,ms | save:file.png)...
  */
 public final class Shots {
     private static final int SCALE = 2;
@@ -42,6 +42,7 @@ public final class Shots {
                 case "language" -> { SwingUtilities.invokeAndWait(() -> phone.setLanguage(java.util.Locale.forLanguageTag(step[1]))); pause(500); }
                 case "internet" -> phone.conditions.network.speed(SimulatedNetwork.Speed.valueOf(step[1]));
                 case "inspect" -> SwingUtilities.invokeAndWait(() -> phone.inspect(n -> {}));
+                case "link" -> { SwingUtilities.invokeAndWait(() -> phone.open(step[1])); pause(700); }
                 case "wait" -> pause(Integer.parseInt(step[1]));
                 case "tap" -> {
                     String[] p = step[1].split(",");

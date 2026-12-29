@@ -150,7 +150,7 @@ public final class PhoneTests {
 
     public static void all(Runner on) {
         on.test("links: both phones know which ones open the app, and forget those that are taken away", () -> {
-            String fresh = Files.readString(Path.of("phones/android/app/src/main/AndroidManifest.xml"));
+            String fresh = Files.readString(Path.of("phones/android/app/src/main/AndroidManifest.xml")).replace("\r\n", "\n");
             String before = fresh.replaceAll("(?s)\n *<!-- roboj:links -->.*<!-- /roboj:links -->", "");
             eq(before.contains("roboj:links"), false);
             String now = links("irc, IRCS").inManifest(fresh);
