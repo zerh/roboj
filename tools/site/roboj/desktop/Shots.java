@@ -44,13 +44,14 @@ public final class Shots {
                 case "inspect" -> SwingUtilities.invokeAndWait(() -> phone.inspect(n -> {}));
                 case "link" -> { SwingUtilities.invokeAndWait(() -> phone.open(step[1])); pause(700); }
                 case "wait" -> pause(Integer.parseInt(step[1]));
-                case "tap" -> {
+                case "tap", "touch" -> {
                     String[] p = step[1].split(",");
                     int x = Integer.parseInt(p[0]) + 20, y = Integer.parseInt(p[1]) + 20;
                     mouse(MouseEvent.MOUSE_PRESSED, x, y);
                     pause(60);
                     mouse(MouseEvent.MOUSE_RELEASED, x, y);
-                    pause(700);
+                    // touch: what comes next is seen from its beginning.
+                    if (step[0].equals("tap")) pause(700);
                 }
                 case "hold" -> {
                     // hold:x1,y1,x2,y2: drags and does not let go.
