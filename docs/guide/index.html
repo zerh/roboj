@@ -1293,33 +1293,7 @@ bind(() -&gt; { if (<span class="type">Battery</span>.percent() &lt;= 15 &amp;&a
 ###
 Lamp
 fff0 fff1: 00</code></pre></div>
-<table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Heart band</code></td>
-<td>The name of the device. <code>###</code> separates it from the next one</td>
-</tr>
-<tr>
-<td><code>180d 2a37</code></td>
-<td>A service and one of its values: here, the heart rate and its beats</td>
-</tr>
-<tr>
-<td><code>every 1000</code></td>
-<td>It changes every 1000 milliseconds, going through what comes after the colon. Without it, it does not change by itself</td>
-</tr>
-<tr>
-<td><code>00 48, 00 4b</code></td>
-<td>What it sends each time, in hexadecimal: <code>48</code> is 72. A comma separates one time from the next</td>
-</tr>
-</tbody>
-</table>
-<p>What the app writes in a value is what it reads later. The simulator reads the file when the app starts, so press <code>Ctrl/Cmd + R</code> after changing it.</p>
+<p><code>every</code> changes the value by itself, in milliseconds, and <code>###</code> separates the devices. The simulator reads the file when the app starts, so press <code>Ctrl/Cmd + R</code> after changing it.</p>
 <p>The file is only for the simulator: it does not go in the app, and the phones do not know about it. You can delete it at any time, and the band and the lamp of the example come back.</p></section><section id="maps"><h2>Maps</h2><p><code>MapView</code> is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="map-t0" aria-controls="map-f0" aria-selected="true" tabindex="0">Delivery.java</button><button role="tab" id="map-t1" aria-controls="map-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="map-f0" aria-labelledby="map-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Delivery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> store = <span class="kw">new</span> <span class="type">Position</span>(18.46107, -69.90123);

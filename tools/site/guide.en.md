@@ -1137,14 +1137,7 @@ Lamp
 fff0 fff1: 00
 ```
 
-| | |
-|---|---|
-| `Heart band` | The name of the device. `###` separates it from the next one |
-| `180d 2a37` | A service and one of its values: here, the heart rate and its beats |
-| `every 1000` | It changes every 1000 milliseconds, going through what comes after the colon. Without it, it does not change by itself |
-| `00 48, 00 4b` | What it sends each time, in hexadecimal: `48` is 72. A comma separates one time from the next |
-
-What the app writes in a value is what it reads later. The simulator reads the file when the app starts, so press `Ctrl/Cmd + R` after changing it.
+`every` changes the value by itself, in milliseconds, and `###` separates the devices. The simulator reads the file when the app starts, so press `Ctrl/Cmd + R` after changing it.
 
 The file is only for the simulator: it does not go in the app, and the phones do not know about it. You can delete it at any time, and the band and the lamp of the example come back.
 

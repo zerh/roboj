@@ -771,14 +771,7 @@ El simulador finge que hay cerca una banda y una lámpara. Para tener los tuyos,
 ```=
 ```
 
-| | |
-|---|---|
-| `Heart band` | El nombre del aparato. `###` lo separa del siguiente |
-| `180d 2a37` | Un servicio y uno de sus valores: aquí, el ritmo cardíaco y sus latidos |
-| `every 1000` | Cambia cada 1000 milisegundos, pasando por lo que va después de los dos puntos. Sin eso, no cambia solo |
-| `00 48, 00 4b` | Lo que manda cada vez, en hexadecimal: `48` es 72. Una coma separa una vez de la siguiente |
-
-Lo que la app escribe en un valor es lo que lee después. El simulador lee el archivo cuando la app empieza, así que pulsa `Ctrl/Cmd + R` después de cambiarlo.
+`every` cambia el valor solo, en milisegundos, y `###` separa los aparatos. El simulador lee el archivo cuando la app empieza, así que pulsa `Ctrl/Cmd + R` después de cambiarlo.
 
 El archivo es solo para el simulador: no va dentro de la app, y los teléfonos no saben que existe. Puedes borrarlo cuando quieras, y vuelven la banda y la lámpara del ejemplo.
 
