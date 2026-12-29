@@ -228,6 +228,11 @@ public final class UI {
         navigator.push(p, true);
     }
 
+    void backToStart() {
+        overlays.clear();
+        navigator.backToStart();
+    }
+
     int depth() {
         return navigator.depth();
     }

@@ -144,6 +144,11 @@ public abstract class Component {
         requireUi().push(page);
     }
 
+    /** Closes everything that is over the first screen, as when a link takes the user to another place. */
+    protected final void backToStart() {
+        requireUi().backToStart();
+    }
+
     protected final void back() {
         requireUi().back();
     }

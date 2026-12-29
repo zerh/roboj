@@ -1688,6 +1688,7 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
     }
 }</code></pre></div>
 <p>It is the same whether the app was closed or open: <code>start</code> has always been called before. A link can carry signs that it should not, such as <code>irc://irc.libera.chat/##java</code>, and <code>URI</code> gives them as they were written.</p>
+<p>If the link takes the user to another place, <code>backToStart()</code> closes what is over the first screen, and then you open yours.</p>
 <p>Anyone can write a link, so what it says is only a proposal. Ask the user before something that cannot be undone, and check that <code>/7</code> exists.</p>
 <p>To try it, write one in <em>Open a link</em>, in the <a href="#the-simulator-phone-settings">settings of the simulator</a>, or use <code>app.open("shop://product/7")</code> in a <a href="#testing">test</a>. If two apps want the same links, Android asks which one opens and iOS chooses. If no app wants them, nothing happens, so in your page put the way to install yours next to it.</p>
 <p>Links that begin with <code>https</code> and open the app instead of the browser are not supported yet.</p></section><section id="saving-data"><h2>Saving data</h2><p>There are three ways, and the first one is enough for many apps:</p>

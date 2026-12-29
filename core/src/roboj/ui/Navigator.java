@@ -75,6 +75,15 @@ final class Navigator {
         return true;
     }
 
+    /** Leaves only the first page, without a transition: what is opened next has its own. */
+    void backToStart() {
+        finish();
+        if (stack.size() < 2) return;
+        ui.focus(null);
+        while (stack.size() > 1) stack.remove(stack.size() - 1).unmount();
+        ui.invalidateLayout();
+    }
+
     private void startBack() {
         ui.focus(null);
         change = new Change(top(), previous(), false);

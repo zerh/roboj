@@ -1686,6 +1686,7 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
     }
 }</code></pre></div>
 <p>Es igual si la app estaba cerrada o abierta: <code>start</code> siempre se llamó antes. Un link puede traer signos que no debería, como <code>irc://irc.libera.chat/##java</code>, y <code>URI</code> los da como se escribieron.</p>
+<p>Si el link lleva al usuario a otro sitio, <code>backToStart()</code> cierra lo que haya sobre la primera pantalla, y después abres la tuya.</p>
 <p>Cualquiera puede escribir un link, así que lo que dice es solo una propuesta. Pregunta al usuario antes de algo que no se pueda deshacer, y comprueba que <code>/7</code> existe.</p>
 <p>Para probarlo, escribe uno en <em>Open a link</em>, en los <a href="#el-simulador-ajustes-del-telefono">ajustes del simulador</a>, o usa <code>app.open("shop://product/7")</code> en una <a href="#pruebas">prueba</a>. Si dos apps quieren los mismos links, Android pregunta cuál lo abre e iOS elige. Si ninguna los quiere, no pasa nada, así que en tu página pon al lado la forma de instalar la tuya.</p>
 <p>Los links que empiezan por <code>https</code> y abren la app en vez del navegador todavía no se pueden usar.</p></section><section id="guardar-datos"><h2>Guardar datos</h2><p>Hay tres formas, y la primera es suficiente para muchas apps:</p>

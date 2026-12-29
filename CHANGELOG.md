@@ -7,6 +7,7 @@ RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor 
 ### Added
 
 - Links that open your app. `links=shop` in `roboj.properties`, and `App.onLink` receives `shop://product/7`, whether the app was closed or open. The simulator has a field to try them, and `AppTester` has `open`.
+- `backToStart()`, in a component: closes everything that is over the first screen.
 
 ## [0.17.0] - 2026-12-28
 

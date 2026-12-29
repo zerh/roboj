@@ -993,6 +993,8 @@ Ahora `shop://product/7` abre la app, y `App` lo recibe:
 
 Es igual si la app estaba cerrada o abierta: `start` siempre se llamó antes. Un link puede traer signos que no debería, como `irc://irc.libera.chat/##java`, y `URI` los da como se escribieron.
 
+Si el link lleva al usuario a otro sitio, `backToStart()` cierra lo que haya sobre la primera pantalla, y después abres la tuya.
+
 Cualquiera puede escribir un link, así que lo que dice es solo una propuesta. Pregunta al usuario antes de algo que no se pueda deshacer, y comprueba que `/7` existe.
 
 Para probarlo, escribe uno en *Open a link*, en los [ajustes del simulador](#el-simulador-ajustes-del-telefono), o usa `app.open("shop://product/7")` en una [prueba](#pruebas). Si dos apps quieren los mismos links, Android pregunta cuál lo abre e iOS elige. Si ninguna los quiere, no pasa nada, así que en tu página pon al lado la forma de instalar la tuya.

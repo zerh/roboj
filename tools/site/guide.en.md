@@ -1491,6 +1491,8 @@ class ProductScreen extends Screen {
 
 It is the same whether the app was closed or open: `start` has always been called before. A link can carry signs that it should not, such as `irc://irc.libera.chat/##java`, and `URI` gives them as they were written.
 
+If the link takes the user to another place, `backToStart()` closes what is over the first screen, and then you open yours.
+
 Anyone can write a link, so what it says is only a proposal. Ask the user before something that cannot be undone, and check that `/7` exists.
 
 To try it, write one in *Open a link*, in the [settings of the simulator](#the-simulator-phone-settings), or use `app.open("shop://product/7")` in a [test](#testing). If two apps want the same links, Android asks which one opens and iOS chooses. If no app wants them, nothing happens, so in your page put the way to install yours next to it.

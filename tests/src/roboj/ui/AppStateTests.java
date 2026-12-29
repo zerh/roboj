@@ -82,6 +82,28 @@ final class AppStateTests {
             there.set(true);
             eq(seen, List.of("Ana", "Ana"));
         });
+        on.test("backToStart: only the first screen is left, without what was over it", () -> {
+            List<String> gone = new ArrayList<>();
+            class Next extends Screen {
+                Next(int n) {
+                    add(new Button("Next", () -> navigate(new Next(n + 1))), new Button("Ask", () -> Dialog.alert("Sure?")), new Button("Start", this::backToStart));
+                }
+                @Override protected void onUnmount() { gone.add("one"); }
+            }
+            Screen first = new Screen() {{ add(new Text("First"), new Button("Go", () -> navigate(new Next(1)))); }};
+            AppTester app = open(first);
+            first.backToStart();
+            app.tap("Go");
+            app.tap("Next");
+            app.tap("Ask");
+            first.backToStart();
+            app.settle(600);
+            eq(app.texts(), List.of("First", "Go"));
+            eq(gone.size(), 2);
+            app.tap("Go");
+            app.tap("Start");
+            eq(app.texts(), List.of("First", "Go"));
+        });
         on.test("links: the app knows which one was tapped, even with signs that a link should not have", () -> {
             List<URI> seen = new ArrayList<>();
             AppTester app = new AppTester(new App() {
