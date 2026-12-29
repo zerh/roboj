@@ -70,6 +70,7 @@ public final class Shots {
                 case "film" -> {
                     // film:folder,milliseconds: as many frames as this computer can draw, each named after its moment.
                     String[] p = step[1].split(",");
+                    new File(p[0]).mkdirs();
                     long begin = System.nanoTime();
                     double length = Double.parseDouble(p[1]);
                     for (int n = 0; ; n++) {
