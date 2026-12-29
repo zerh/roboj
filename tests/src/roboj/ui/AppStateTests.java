@@ -86,7 +86,7 @@ final class AppStateTests {
             List<String> gone = new ArrayList<>();
             class Next extends Screen {
                 Next(int n) {
-                    add(new Button("Next", () -> navigate(new Next(n + 1))), new Button("Ask", () -> Dialog.alert("Sure?")), new Button("Start", this::backToStart));
+                    add(new Button("Next", () -> navigate(new Next(n + 1))), new Button("Ask", () -> Dialog.alert("Sure?")), new Button("Start", this::backToStart), new Button("Confirm", () -> Dialog.confirm("Leave?", this::backToStart)));
                 }
                 @Override protected void onUnmount() { gone.add("one"); }
             }
@@ -102,6 +102,10 @@ final class AppStateTests {
             eq(gone.size(), 2);
             app.tap("Go");
             app.tap("Start");
+            eq(app.texts(), List.of("First", "Go"));
+            app.tap("Go");
+            app.tap("Confirm");
+            app.tap("OK");
             eq(app.texts(), List.of("First", "Go"));
         });
         on.test("links: the app knows which one was tapped, even with signs that a link should not have", () -> {

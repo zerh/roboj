@@ -146,7 +146,12 @@ final class Overlays {
     }
 
     void clear() {
-        for (Overlay o : open) if (o.panel.ui != null) o.panel.unmount();
+        List<Overlay> all = new ArrayList<>(open);
         open.clear();
+        for (Overlay o : all) {
+            // One that was closing would end after there is nothing to close.
+            hold(o);
+            if (o.panel.ui != null) o.panel.unmount();
+        }
     }
 }
