@@ -1244,6 +1244,7 @@ bind(() -&gt; { if (<span class="type">Battery</span>.percent() &lt;= 15 &amp;&a
     }
 }</code></pre></div>
 <p>A device has services, and each one has values. Those of the standard have four digits, such as <code>180d</code> for the heart rate, and each maker has their own, which are longer. They are in the manual of the device, and apps such as nRF Connect show them.</p>
+<p>Your lambda receives the bytes just as the device sent them, the same on both phones. The standard, or the manual of the device, says what each one is: in the heart rate, the second one is the beats. <code>&amp; 0xFF</code> is needed because a <code>byte</code> in Java goes from -128 to 127.</p>
 <table>
 <thead>
 <tr>

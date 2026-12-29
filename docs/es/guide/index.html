@@ -1242,6 +1242,7 @@ bind(() -&gt; { if (<span class="type">Battery</span>.percent() &lt;= 15 &amp;&a
     }
 }</code></pre></div>
 <p>Un aparato tiene servicios, y cada uno tiene valores. Los del estándar tienen cuatro dígitos, como <code>180d</code> para el ritmo cardíaco, y cada fabricante tiene los suyos, que son más largos. Están en el manual del aparato, y apps como nRF Connect los muestran.</p>
+<p>Tu lambda recibe los bytes tal como los mandó el aparato, igual en los dos teléfonos. El estándar, o el manual del aparato, dice qué es cada uno: en el ritmo cardíaco, el segundo son los latidos. <code>&amp; 0xFF</code> hace falta porque un <code>byte</code> de Java va de -128 a 127.</p>
 <table>
 <thead>
 <tr>

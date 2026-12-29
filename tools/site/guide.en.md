@@ -1109,6 +1109,8 @@ class HeartScreen extends Screen {
 
 A device has services, and each one has values. Those of the standard have four digits, such as `180d` for the heart rate, and each maker has their own, which are longer. They are in the manual of the device, and apps such as nRF Connect show them.
 
+Your lambda receives the bytes just as the device sent them, the same on both phones. The standard, or the manual of the device, says what each one is: in the heart rate, the second one is the beats. `& 0xFF` is needed because a `byte` in Java goes from -128 to 127.
+
 | | |
 |---|---|
 | `Bluetooth.scan(service, found)` | Looks for the devices that have that service. Without `service`, for all of them |

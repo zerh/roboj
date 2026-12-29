@@ -750,6 +750,8 @@ Vale `Battery.UNKNOWN`, que es -1, donde el teléfono no lo dice, como en el sim
 
 Un aparato tiene servicios, y cada uno tiene valores. Los del estándar tienen cuatro dígitos, como `180d` para el ritmo cardíaco, y cada fabricante tiene los suyos, que son más largos. Están en el manual del aparato, y apps como nRF Connect los muestran.
 
+Tu lambda recibe los bytes tal como los mandó el aparato, igual en los dos teléfonos. El estándar, o el manual del aparato, dice qué es cada uno: en el ritmo cardíaco, el segundo son los latidos. `& 0xFF` hace falta porque un `byte` de Java va de -128 a 127.
+
 | | |
 |---|---|
 | `Bluetooth.scan(servicio, encontrado)` | Busca los aparatos que tienen ese servicio. Sin `servicio`, todos |
