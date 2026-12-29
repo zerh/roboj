@@ -28,7 +28,8 @@ sleep 5
 xcrun simctl launch "$DEVICE" $ID
 sleep 5
 xcrun simctl io "$DEVICE" screenshot shots/ios-back.png
-# iOS can ask before opening it, and nobody is there to answer: the picture says what happened.
+# iOS asks before opening it, and nobody is there to answer. This is what it writes when someone says yes.
+xcrun simctl spawn "$DEVICE" defaults write com.apple.launchservices.schemeapproval 'com.apple.CoreSimulator.CoreSimulatorBridge-->shop' $ID || true
 xcrun simctl openurl "$DEVICE" 'shop://open/#one' || true
 sleep 5
 xcrun simctl io "$DEVICE" screenshot shots/ios-link.png
