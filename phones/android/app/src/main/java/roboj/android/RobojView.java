@@ -66,6 +66,10 @@ public final class RobojView extends FrameLayout {
         bars();
     }
 
+    void link(String text) {
+        ui.link(text);
+    }
+
     void appState(AppState state) {
         ui.appState(state);
     }

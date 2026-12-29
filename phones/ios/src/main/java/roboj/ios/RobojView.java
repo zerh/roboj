@@ -98,6 +98,12 @@ public class RobojView extends UIView {
         clock.setPreferredFrameRateRange(new CAFrameRateRange(80, most, most));
     }
 
+    void link(String text) {
+        if (ui == null) return;
+        ui.link(text);
+        requestFrame();
+    }
+
     /** What changed is drawn now, because behind another app the clock does not run, and iOS takes a picture of it. */
     void appState(AppState state) {
         if (ui == null) return;

@@ -16,11 +16,36 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Some apps open the link inside of themselves. There is only one of this app, and it is in its place.
+        if (!isTaskRoot() && link(getIntent()) != null) {
+            startActivity(new Intent(getIntent()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            finish();
+            return;
+        }
         view = new RobojView(this, new @MAIN@(), isDark(getResources().getConfiguration()));
         view.textScale(getResources().getConfiguration().fontScale);
         setContentView(view);
         // From Android 16, onBackPressed is not called.
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        // If Android is only opening it again, the link was already told.
+        if (state == null) tell(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        tell(intent);
+    }
+
+    private void tell(Intent intent) {
+        String link = link(intent);
+        if (link != null && view != null) view.link(link);
+    }
+
+    /** Null if it was not opened with one, or if it is an old one, from the list of recent apps. */
+    private static String link(Intent intent) {
+        boolean old = intent == null || (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        return old || !Intent.ACTION_VIEW.equals(intent.getAction()) ? null : intent.getDataString();
     }
 
     @Override

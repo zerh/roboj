@@ -14,6 +14,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- roboj:links -->
+            <!-- /roboj:links -->
         </activity>
         <provider
             android:name="roboj.android.SharedFiles"

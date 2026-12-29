@@ -138,7 +138,7 @@ La línea sin idioma se usa en todos los demás, por lo que conviene escribirla 
 
 Para el icono, pon una imagen cuadrada de 1024 × 1024 en `res/icon.png`. RoboJ hace los que necesita cada sistema.
 
-`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono, el bloque marcado `roboj:permissions` y sus propias clases, en `java/roboj`. Si habías cambiado una de ellas, la tuya queda al lado con `.old` al final.
+`android/` e `ios/` son proyectos normales y son tuyos: puedes editarlos. Cuando vuelves a compilar, RoboJ solo reescribe el código de la app, los recursos, el icono, los bloques marcados `roboj:permissions` y `roboj:links` y sus propias clases, en `java/roboj`. Si habías cambiado una de ellas, la tuya queda al lado con `.old` al final.
 
 ### La carpeta res
 
@@ -979,6 +979,26 @@ Algo que no termina por sí solo, como una conexión que tiene que seguir abiert
 
 Cuando el tiempo se acaba, el teléfono detiene la app de todas formas.
 
+## Links a tu app
+
+Un link en una página, en un mensaje o en otra app puede abrir la tuya. Elige cómo empiezan los tuyos y escríbelo en `roboj.properties`:
+
+```=
+```
+
+Ahora `shop://product/7` abre la app, y `App` lo recibe:
+
+```=
+```
+
+Es igual si la app estaba cerrada o abierta: `start` siempre se llamó antes. Un link puede traer signos que no debería, como `irc://irc.libera.chat/##java`, y `URI` los da como se escribieron.
+
+Cualquiera puede escribir un link, así que lo que dice es solo una propuesta. Pregunta al usuario antes de algo que no se pueda deshacer, y comprueba que `/7` existe.
+
+Para probarlo, escribe uno en *Open a link*, en los [ajustes del simulador](#el-simulador-ajustes-del-telefono), o usa `app.open("shop://product/7")` en una [prueba](#pruebas). Si dos apps quieren los mismos links, Android pregunta cuál lo abre e iOS elige. Si ninguna los quiere, no pasa nada, así que en tu página pon al lado la forma de instalar la tuya.
+
+Los links que empiezan por `https` y abren la app en vez del navegador todavía no se pueden usar.
+
 ## Guardar datos
 
 Hay tres formas, y la primera es suficiente para muchas apps:
@@ -1404,6 +1424,7 @@ WebSocket no viene en las librerías de Java de los teléfonos, y RoboJ todavía
 |---|---|
 | `tap(texto)` `type(texto)` `back()` | Las acciones del usuario |
 | `shows(texto)` `texts()` | Lo que se ve |
+| `open(link)` | Toca un [link a tu app](#links-a-tu-app) |
 | `hide()` `show()` | Sale de la app y vuelve. `cover()` le pone algo encima |
 | `settle(milis)` | Deja pasar el tiempo |
 | `swipeLeft(texto)`, `swipeRight(texto)` | Desliza la fila que tiene ese texto |

@@ -1,9 +1,11 @@
 package roboj.ios;
 
 import org.robovm.apple.foundation.NSAutoreleasePool;
+import org.robovm.apple.foundation.NSSet;
 import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIApplicationDelegateAdapter;
 import org.robovm.apple.uikit.UIApplicationLaunchOptions;
+import org.robovm.apple.uikit.UIOpenURLContext;
 import org.robovm.apple.uikit.UIScene;
 import org.robovm.apple.uikit.UISceneConnectionOptions;
 import org.robovm.apple.uikit.UISceneSession;
@@ -40,6 +42,17 @@ public class Main {
             window = new UIWindow((UIWindowScene) scene);
             window.setRootViewController(controller);
             window.makeKeyAndVisible();
+            tell(options.getURLContexts());
+        }
+
+        @Override
+        public void openURLContexts(UIScene scene, NSSet<UIOpenURLContext> links) {
+            tell(links);
+        }
+
+        private void tell(NSSet<UIOpenURLContext> links) {
+            if (view == null || links == null) return;
+            for (UIOpenURLContext link : links) view.link(link.getURL().getAbsoluteString());
         }
 
         @Override

@@ -219,7 +219,7 @@ final class Phone extends JComponent implements Window {
             if (ui != null) ui.dispose();
             ui = next;
             loader = fresh;
-            next.restore(screens);
+            next.restore(app, screens);
             error = null;
             long millis = (System.nanoTime() - begin) / 1_000_000;
             Set<String> warnings = PhoneBuild.warnings(code);
@@ -728,6 +728,19 @@ final class Phone extends JComponent implements Window {
     @Override
     public void run(Runnable task) {
         SwingUtilities.invokeLater(() -> guard(task));
+    }
+
+    /** As if it were tapped in a web page. */
+    void open(String link) {
+        String kind = link.replaceAll(":.*", "").strip().toLowerCase(java.util.Locale.ROOT);
+        if (!List.of(project.settings.getProperty("links", "").toLowerCase(java.util.Locale.ROOT).split("[,\\s]+")).contains(kind)) {
+            note("No phone would open the app with it. Write links=" + (kind.isEmpty() ? "shop" : kind) + " in roboj.properties, and open the simulator again");
+            return;
+        }
+        guard(() -> {
+            if (!ui.link(link)) note("That is not a link");
+        });
+        requestFrame();
     }
 
     /** Message in the window's bottom bar. */

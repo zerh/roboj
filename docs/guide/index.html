@@ -24,7 +24,7 @@
 </nav></header>
 <main class="wrap docs">
 <button type="button" class="contents" aria-expanded="false" aria-controls="contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span><i></i></button>
-<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#drawings-in-svg">Drawings in SVG</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#camera-and-codes">Camera and codes</a><a href="#fingerprint-and-face">Fingerprint and face</a><a href="#location">Location</a><a href="#battery">Battery</a><a href="#bluetooth">Bluetooth</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#web-pages">Web pages</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#write-a-plugin">Write a plugin</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
+<aside class="toc" id="contents"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input type="search" placeholder="Search" aria-label="Search"><nav aria-label="Contents"><b>Start here</b><a href="#what-roboj-is">What RoboJ is</a><a href="#install">Install</a><a href="#your-first-app">Your first app</a><a href="#your-project">Your project</a><a href="#the-simulator">The simulator</a><b>The basics</b><a href="#screens">Screens</a><a href="#state">State</a><a href="#layout">Layout</a><a href="#styles">Styles</a><a href="#animations">Animations</a><a href="#app-structure">App structure</a><b>Build the interface</b><a href="#components">Components</a><a href="#lists">Lists</a><a href="#forms">Forms</a><a href="#changing-content">Changing content</a><a href="#dialogs">Dialogs</a><a href="#your-own-components">Your own components</a><a href="#drawings-in-svg">Drawings in SVG</a><a href="#languages">Languages</a><b>Use the phone</b><a href="#camera-and-more">Camera and more</a><a href="#permissions">Permissions</a><a href="#camera-and-codes">Camera and codes</a><a href="#fingerprint-and-face">Fingerprint and face</a><a href="#location">Location</a><a href="#battery">Battery</a><a href="#bluetooth">Bluetooth</a><a href="#maps">Maps</a><a href="#sound-and-music">Sound and music</a><a href="#video">Video</a><a href="#web-pages">Web pages</a><a href="#when-the-user-leaves-the-app">When the user leaves the app</a><a href="#links-to-your-app">Links to your app</a><a href="#saving-data">Saving data</a><a href="#files">Files</a><a href="#database">Database</a><a href="#libraries">Libraries</a><a href="#plugins">Plugins</a><a href="#write-a-plugin">Write a plugin</a><a href="#network">Network</a><a href="#background-work">Background work</a><a href="#sockets">Sockets</a><b>Finish the app</b><a href="#testing">Testing</a><a href="#on-a-phone">On a phone</a><a href="#publish">Publish</a><a href="#java-on-phones">Java on phones</a><a href="#vs-code">VS Code</a><b>Help</b><a href="#common-problems">Common problems</a><a href="#commands">Commands</a><a href="#inside-roboj">Inside RoboJ</a><a href="#project-status">Project status</a></nav></aside>
 <article><h1>Guide</h1><p class="part">Start here</p><section id="what-roboj-is"><h2>What RoboJ is</h2><p>RoboJ is a framework for making iPhone and Android apps in Java. You write one app, see it on your computer in a simulated phone that reloads when you save, and build it for both systems.</p>
 <p>Four ideas explain most of it:</p>
 <ul>
@@ -257,7 +257,7 @@ location=To find the nearest store.
 location.es=Para encontrar la tienda más cercana.</code></pre></div>
 <p>The line without a language is used for all the others, so it is best written in English. Save the file as UTF-8.</p>
 <p>For the icon, put a square image of 1024 × 1024 in <code>res/icon.png</code>. RoboJ makes the ones each system needs.</p>
-<p><code>android/</code> and <code>ios/</code> are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the block marked <code>roboj:permissions</code> and its own classes, in <code>java/roboj</code>. If you changed one of those, yours is left next to it with <code>.old</code> at the end.</p>
+<p><code>android/</code> and <code>ios/</code> are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the blocks marked <code>roboj:permissions</code> and <code>roboj:links</code> and its own classes, in <code>java/roboj</code>. If you changed one of those, yours is left next to it with <code>.old</code> at the end.</p>
 <h3 id="your-project-the-res-folder">The res folder</h3>
 <p><code>res/</code> has the files that are not code and travel inside the app: they are on the phone from the moment it is installed, without internet. In Java you write their path without <code>res/</code>:</p>
 <div class="block"><pre tabindex="0"><code>res/
@@ -1665,7 +1665,32 @@ web.run(<span class="str">"select('Santo Domingo')"</span>);</code></pre></div>
         });
     }
 }</code></pre></div>
-<p>When the time is over, the phone stops the app all the same.</p></section><section id="saving-data"><h2>Saving data</h2><p>There are three ways, and the first one is enough for many apps:</p>
+<p>When the time is over, the phone stops the app all the same.</p></section><section id="links-to-your-app"><h2>Links to your app</h2><p>A link in a web page, a message or another app can open yours. Choose how yours begin, and write it in <code>roboj.properties</code>:</p>
+<div class="block"><pre tabindex="0"><code>links=shop</code></pre></div>
+<p>Now <code>shop://product/7</code> opens the app, and <code>App</code> receives it:</p>
+<div class="block"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Shop</span> <span class="kw">extends</span> <span class="type">App</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="type">Signal</span>&lt;<span class="type">String</span>&gt; wanted = signal(<span class="str">""</span>);
+
+    @<span class="type">Override</span>
+    <span class="kw">public</span> <span class="type">Page</span> start() {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="type">ProductScreen</span>(wanted);
+    }
+
+    @<span class="type">Override</span>
+    <span class="kw">protected</span> <span class="kw">void</span> onLink(<span class="type">URI</span> link) {
+        wanted.set(link.getPath().substring(1));    <span class="note">// 7</span>
+    }
+}
+
+<span class="kw">class</span> <span class="type">ProductScreen</span> <span class="kw">extends</span> <span class="type">Screen</span> {
+    <span class="type">ProductScreen</span>(<span class="type">Signal</span>&lt;<span class="type">String</span>&gt; wanted) {
+        add(<span class="kw">new</span> <span class="type">Text</span>(() -&gt; <span class="str">"Product "</span> + wanted.get()));
+    }
+}</code></pre></div>
+<p>It is the same whether the app was closed or open: <code>start</code> has always been called before. A link can carry signs that it should not, such as <code>irc://irc.libera.chat/##java</code>, and <code>URI</code> gives them as they were written.</p>
+<p>Anyone can write a link, so what it says is only a proposal. Ask the user before something that cannot be undone, and check that <code>/7</code> exists.</p>
+<p>To try it, write one in <em>Open a link</em>, in the <a href="#the-simulator-phone-settings">settings of the simulator</a>, or use <code>app.open("shop://product/7")</code> in a <a href="#testing">test</a>. If two apps want the same links, Android asks which one opens and iOS chooses. If no app wants them, nothing happens, so in your page put the way to install yours next to it.</p>
+<p>Links that begin with <code>https</code> and open the app instead of the browser are not supported yet.</p></section><section id="saving-data"><h2>Saving data</h2><p>There are three ways, and the first one is enough for many apps:</p>
 <table>
 <thead>
 <tr>
@@ -2335,6 +2360,10 @@ file: samples/user.json</code></pre></div>
 <tr>
 <td><code>shows(text)</code> <code>texts()</code></td>
 <td>What is visible</td>
+</tr>
+<tr>
+<td><code>open(link)</code></td>
+<td>Taps a <a href="#links-to-your-app">link to your app</a></td>
 </tr>
 <tr>
 <td><code>hide()</code> <code>show()</code></td>

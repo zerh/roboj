@@ -28,7 +28,12 @@ sleep 5
 xcrun simctl launch "$DEVICE" $ID
 sleep 5
 xcrun simctl io "$DEVICE" screenshot shots/ios-back.png
+# iOS can ask before opening it, and nobody is there to answer: the picture says what happened.
+xcrun simctl openurl "$DEVICE" 'shop://open/#one' || true
+sleep 5
+xcrun simctl io "$DEVICE" screenshot shots/ios-link.png
 cat shots/ios-out.txt shots/ios-err.txt || true
+grep -h "LINK open one" shots/ios-out.txt shots/ios-err.txt || echo "the link did not arrive: see ios-link.png"
 states=$(cat shots/ios-out.txt shots/ios-err.txt | grep -oE "STATE (ACTIVE|COVERED|HIDDEN)" | cut -d' ' -f2 | tr '\n' ' '); echo "states: $states"
 [[ "$states" == "ACTIVE "*"HIDDEN "*"ACTIVE " ]]
 du -sk "$APP" | awk '{print "SIZE of the app for the simulator: " $1 / 1024 " MB"}'

@@ -1,5 +1,6 @@
 package roboj.ui;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ public final class UI {
     StyleSheet theme;
     private final Signal<Boolean> dark = Signal.signal(false);
     private final Signal<AppState> state = Signal.signal(AppState.ACTIVE);
+    private App app;
     private boolean phoneDark;
     /** What the app decided, or null to follow the phone. */
     private Boolean forcedDark;
@@ -75,7 +77,23 @@ public final class UI {
     // ---- the app ----
 
     public void start(App app) {
+        this.app = app;
         navigator.push(app.start(), false);
+    }
+
+    /** Opens several pages of an app that has already started, without animation. Used by the simulator's reload. */
+    public void restore(App app, List<Page> pages) {
+        this.app = app;
+        for (Page p : pages) navigator.push(p, false);
+    }
+
+    /** A link of the app that someone tapped outside of it. False if it is not a link. */
+    public boolean link(String text) {
+        URI link = LinkText.read(text);
+        if (link == null || app == null) return false;
+        current = this;
+        app.onLink(link);
+        return true;
     }
 
     /** Unmounts everything. */
@@ -89,11 +107,6 @@ public final class UI {
     /** Open pages, from the first to the current one. */
     public List<Page> pages() {
         return navigator.pages();
-    }
-
-    /** Opens several pages, without animation. Used by the simulator's reload. */
-    public void restore(List<Page> pages) {
-        for (Page p : pages) navigator.push(p, false);
     }
 
     /** Used by the simulator's reload: opens in {@code to} the same sections that were open in {@code from}. */

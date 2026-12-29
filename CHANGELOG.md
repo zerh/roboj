@@ -2,6 +2,12 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.18.0] - 2026-12-28
+
+### Added
+
+- Links that open your app. `links=shop` in `roboj.properties`, and `App.onLink` receives `shop://product/7`, whether the app was closed or open. The simulator has a field to try them, and `AppTester` has `open`.
+
 ## [0.17.0] - 2026-12-28
 
 ### Added

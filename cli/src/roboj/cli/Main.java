@@ -41,7 +41,7 @@ import roboj.lower.Reason;
 public final class Main {
     private Main() {}
 
-    private static final class Stop extends RuntimeException {
+    static final class Stop extends RuntimeException {
         private static final long serialVersionUID = 1;
 
         Stop(String message) {
@@ -273,6 +273,7 @@ public final class Main {
         Files.writeString(dir.resolve(WRITTEN), WROTE.toString());
         WROTE.setLength(0);
         plugins.write(android ? dir.resolve("app") : dir);
+        declareLinks(new AppLinks(p.settings), dir, android);
         declarePermissions(p, app, plugins, dir, android);
         dir.resolve("gradlew").toFile().setExecutable(true);
         PhoneBuild.jar(app, dir.resolve(android ? "app/libs/app.jar" : "libs/app.jar"));
@@ -334,6 +335,13 @@ public final class Main {
         System.out.println("Updated " + name + ". What it said before is in " + file.getFileName() + ".old");
     }
 
+    /** On iOS they go with the permissions, in {@link #declarePermissions}. */
+    private static void declareLinks(AppLinks links, Path dir, boolean android) throws IOException {
+        if (!android) return;
+        Path manifest = dir.resolve("app/src/main/AndroidManifest.xml");
+        Files.writeString(manifest, links.inManifest(Files.readString(manifest)));
+    }
+
     private static final String FROM = "<!-- roboj:permissions -->", TO = "<!-- /roboj:permissions -->";
 
     /** Rewrites the marked block of the manifest; the rest of the file is left alone. */
@@ -344,7 +352,7 @@ public final class Main {
         Set<Permission> services = Permission.usedBy(app);
         List<Reason> used = Reason.together(Stream.concat(services.stream().map(Permission::reason), plugins.permissions().stream()).toList());
         if (from < 0 || to < from) {
-            if (!used.isEmpty()) System.out.println("Warning: " + file.getFileName() + " does not have the block " + FROM + "; declare the permissions yourself.");
+            if (!used.isEmpty() || !android && !new AppLinks(p.settings).isEmpty()) System.out.println("Warning: " + file.getFileName() + " does not have the block " + FROM + "; declare the permissions and links yourself.");
             return;
         }
         String indent = text.substring(text.lastIndexOf('\n', from) + 1, from);
@@ -362,6 +370,12 @@ public final class Main {
         }
         if (!android) {
             if (services.contains(Permission.PLAYBACK)) b.append(indent).append("<key>UIBackgroundModes</key>\n").append(indent).append("<array><string>audio</string></array>\n");
+            AppLinks links = new AppLinks(p.settings);
+            if (text.substring(0, from).contains("CFBundleURLTypes") || text.substring(to).contains("CFBundleURLTypes")) {
+                if (!links.isEmpty()) System.out.println("Warning: Info.plist.xml already has CFBundleURLTypes; add the links there yourself.");
+            } else {
+                b.append(links.inPlist(xml(p.settings.getProperty("id", "com.example.app")), indent));
+            }
             plugins.plist().forEach((key, value) -> b.append(indent).append("<key>").append(xml(key)).append("</key>\n").append(indent)
                     .append(value.equals("true") || value.equals("false") ? "<" + value + "/>" : "<string>" + xml(value) + "</string>").append('\n'));
         }

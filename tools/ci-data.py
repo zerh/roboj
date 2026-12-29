@@ -16,6 +16,11 @@ def change(path, old, new):
 
 change(src / 'Shop.java', 'return new MainLayout();', 'JsonCheck.run();\n        DataCheck.run();\n        return new MainLayout();')
 
+# A link that opens the app.
+change(src / 'Shop.java', '    public Page start() {', '    protected void onLink(java.net.URI link) {\n        System.out.println("LINK " + link.getHost() + " " + link.getFragment());\n    }\n\n    @Override\n    public Page start() {')
+with open(project / 'roboj.properties', 'a') as f:
+    f.write('\nlinks=shop\n')
+
 # A plugin as "roboj create plugin" makes it.
 roboj = pathlib.Path(__file__).parent.parent / 'roboj'
 plugin = project / 'build/hand-made'

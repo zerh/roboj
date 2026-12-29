@@ -173,7 +173,7 @@ The line without a language is used for all the others, so it is best written in
 
 For the icon, put a square image of 1024 × 1024 in `res/icon.png`. RoboJ makes the ones each system needs.
 
-`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the block marked `roboj:permissions` and its own classes, in `java/roboj`. If you changed one of those, yours is left next to it with `.old` at the end.
+`android/` and `ios/` are ordinary projects and they are yours to edit. When you build again, RoboJ only rewrites the app code, the resources, the icon, the blocks marked `roboj:permissions` and `roboj:links` and its own classes, in `java/roboj`. If you changed one of those, yours is left next to it with `.old` at the end.
 
 ### The res folder
 
@@ -1457,6 +1457,46 @@ class ChatScreen extends Screen {
 
 When the time is over, the phone stops the app all the same.
 
+## Links to your app
+
+A link in a web page, a message or another app can open yours. Choose how yours begin, and write it in `roboj.properties`:
+
+```properties
+links=shop
+```
+
+Now `shop://product/7` opens the app, and `App` receives it:
+
+```java
+public class Shop extends App {
+    private final Signal<String> wanted = signal("");
+
+    @Override
+    public Page start() {
+        return new ProductScreen(wanted);
+    }
+
+    @Override
+    protected void onLink(URI link) {
+        wanted.set(link.getPath().substring(1));    // 7
+    }
+}
+
+class ProductScreen extends Screen {
+    ProductScreen(Signal<String> wanted) {
+        add(new Text(() -> "{Product|Producto} " + wanted.get()));
+    }
+}
+```
+
+It is the same whether the app was closed or open: `start` has always been called before. A link can carry signs that it should not, such as `irc://irc.libera.chat/##java`, and `URI` gives them as they were written.
+
+Anyone can write a link, so what it says is only a proposal. Ask the user before something that cannot be undone, and check that `/7` exists.
+
+To try it, write one in *Open a link*, in the [settings of the simulator](#the-simulator-phone-settings), or use `app.open("shop://product/7")` in a [test](#testing). If two apps want the same links, Android asks which one opens and iOS chooses. If no app wants them, nothing happens, so in your page put the way to install yours next to it.
+
+Links that begin with `https` and open the app instead of the browser are not supported yet.
+
 ## Saving data
 
 There are three ways, and the first one is enough for many apps:
@@ -2116,6 +2156,7 @@ class ProductsTest {
 |---|---|
 | `tap(text)` `type(text)` `back()` | The actions of the user |
 | `shows(text)` `texts()` | What is visible |
+| `open(link)` | Taps a [link to your app](#links-to-your-app) |
 | `hide()` `show()` | Leaves the app and comes back. `cover()` puts something over it |
 | `settle(millis)` | Lets time pass |
 | `swipeLeft(text)`, `swipeRight(text)` | Swipes the row that has that text |

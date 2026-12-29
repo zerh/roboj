@@ -3,6 +3,7 @@ package roboj.ui;
 import static roboj.signal.Signal.computed;
 import static roboj.signal.Signal.signal;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import roboj.signal.Signal;
@@ -80,6 +81,26 @@ final class AppStateTests {
             name.set("Ana");
             there.set(true);
             eq(seen, List.of("Ana", "Ana"));
+        });
+        on.test("links: the app knows which one was tapped, even with signs that a link should not have", () -> {
+            List<URI> seen = new ArrayList<>();
+            AppTester app = new AppTester(new App() {
+                @Override public Page start() { return new Screen() {}; }
+                @Override protected void onLink(URI link) { seen.add(link); }
+            });
+            for (String link : List.of("irc://irc.libera.chat/#java", "irc://irc.libera.chat/##java", "ircs://irc.libera.chat:6697/#caf\u00e9 y t\u00e9", "shop://product/7?from=a%20b", "shop:sale", "irc://host/#100%")) app.open(link);
+            eq(seen.stream().map(URI::getFragment).limit(3).toList(), List.of("java", "#java", "caf\u00e9 y t\u00e9"));
+            eq(seen.get(2).getHost() + " " + seen.get(2).getPort(), "irc.libera.chat 6697");
+            eq(seen.get(3).getHost() + " " + seen.get(3).getPath() + " " + seen.get(3).getQuery(), "product /7 from=a b");
+            eq(seen.get(4).getSchemeSpecificPart(), "sale");
+            eq(seen.get(5).getFragment(), "100%");
+            try {
+                app.open("://");
+            } catch (AssertionError e) {
+                eq(seen.size(), 6);
+                return;
+            }
+            throw new AssertionError("that is not a link");
         });
     }
 }

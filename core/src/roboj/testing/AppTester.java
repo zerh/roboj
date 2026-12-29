@@ -131,6 +131,12 @@ public final class AppTester {
         settle(600);
     }
 
+    /** Taps a link of the app in a web page or in another app, such as {@code shop://product/7}. */
+    public void open(String link) {
+        if (!ui.link(link)) throw new AssertionError("\"" + link + "\" is not a link");
+        settle(600);
+    }
+
     /** The phone's back button. */
     public void back() {
         ui.back();

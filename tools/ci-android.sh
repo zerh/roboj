@@ -32,6 +32,9 @@ made() { adb logcat -b events -d | grep -c "on_create_called.*roboj.android.Main
 before=$(made)
 adb shell input keyevent HOME; sleep 3
 adb shell monkey -p $ID -c android.intent.category.LAUNCHER 1; sleep 4; shot 6-back
+# A link with the app open, which goes to the same activity, and another one that starts it.
+adb shell "am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'shop://open/##one'"; sleep 3
+test "$(made)" = "$before"
 adb logcat -d > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt && exit 1
 grep "DATA " shots/logcat.txt
@@ -66,3 +69,7 @@ states=$(grep -oE "STATE (ACTIVE|COVERED|HIDDEN)" shots/logcat.txt | cut -d' ' -
 [[ "$states" == "ACTIVE "*"HIDDEN "*"ACTIVE " ]]
 if grep "could not load the map" shots/logcat.txt; then exit 1; fi
 adb shell pidof $ID
+grep -q "LINK open #one" shots/logcat.txt
+adb shell am force-stop $ID; sleep 2
+adb shell "am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'shop://closed/#two'"; sleep 6
+adb logcat -d | grep "LINK closed two"

@@ -66,6 +66,10 @@ final class PhoneSettings extends JPanel {
         JComboBox<Choice<AppState>> state = combo(states, s -> c.state(s.value));
         refresh.add(() -> select(state, states.get(c.state().ordinal())));
         field("State", state);
+        JTextField link = new JTextField(16);
+        link.setToolTipText("As if it were tapped in a web page. Write it and press Enter");
+        link.addActionListener(e -> phone.open(link.getText().strip()));
+        field("Open a link", link);
 
         title("Internet");
         JComboBox<SimulatedNetwork.Speed> speed = combo(List.of(SimulatedNetwork.Speed.values()), s -> {

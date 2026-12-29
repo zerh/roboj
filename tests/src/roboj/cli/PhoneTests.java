@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import roboj.cli.AppleSigning.Team;
 
 /** The way of an app to a real phone, with what Xcode and adb would answer. */
@@ -141,7 +142,36 @@ public final class PhoneTests {
         }
     }
 
+    private static AppLinks links(String kinds) {
+        Properties settings = new Properties();
+        settings.setProperty("links", kinds);
+        return new AppLinks(settings);
+    }
+
     public static void all(Runner on) {
+        on.test("links: both phones know which ones open the app, and forget those that are taken away", () -> {
+            String fresh = Files.readString(Path.of("phones/android/app/src/main/AndroidManifest.xml"));
+            String before = fresh.replaceAll("(?s)\n *<!-- roboj:links -->.*<!-- /roboj:links -->", "");
+            eq(before.contains("roboj:links"), false);
+            String now = links("irc, IRCS").inManifest(fresh);
+            eq(links("irc, IRCS").inManifest(before), now);
+            eq(links("irc,ircs").inManifest(now), now);
+            eq(now.contains("<data android:scheme=\"irc\" />\n                <data android:scheme=\"ircs\" />"), true);
+            eq(now.indexOf("scheme=\"irc\"") < now.indexOf("</activity>"), true);
+            javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new java.io.ByteArrayInputStream(now.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            eq(links("").inManifest(now), fresh);
+            eq(links("").inManifest(before), before);
+            eq(links("irc").inPlist("com.ana.chat", "").contains("<key>CFBundleURLSchemes</key><array><string>irc</string></array>"), true);
+            eq(links("").inPlist("com.ana.chat", ""), "");
+            for (String wrong : List.of("shop://", "https", "7up")) {
+                try {
+                    links(wrong);
+                } catch (Main.Stop e) {
+                    continue;
+                }
+                throw new AssertionError(wrong);
+            }
+        });
         on.test("iphone: signs for the one with the cable, and installs it there", () -> {
             Mac m = new Mac();
             eq(m.go(null), "installed");
