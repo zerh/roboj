@@ -11,7 +11,7 @@ Cuatro ideas explican casi todo:
 - **RoboJ dibuja cada componente.** Por eso la app se ve igual en ambos teléfonos, y por eso tu escritorio muestra lo que vas a obtener. Para escribir, pedir permisos, usar la cámara y leer la pantalla en voz alta usa lo propio de cada sistema.
 - **El aspecto vive en `styles.css`.** Es un subconjunto de CSS, que informa un error cuando algo está mal escrito.
 
-Necesitas saber Java básico: clases, constructores y lambdas (`() -> ...`). No hace falta que hayas hecho antes una app para teléfonos.
+RoboJ es para desarrolladores Java. Esta guía da por hecho que conoces el lenguaje y trabajas con soltura con interfaces, genéricos, records y lambdas. No da por hecho que hayas hecho antes una app para teléfonos.
 
 RoboJ es nuevo y experimental. [Estado del proyecto](#estado-del-proyecto) dice qué se ha probado y qué falta.
 

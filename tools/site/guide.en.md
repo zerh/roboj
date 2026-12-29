@@ -11,7 +11,7 @@ Four ideas explain most of it:
 - **RoboJ draws every component.** That is why an app looks the same on both phones, and why your desktop shows what you will get. Typing, permissions, the camera and screen readers use each system's own.
 - **Looks live in `styles.css`.** It is a subset of CSS that reports an error when something is misspelled.
 
-You need to know basic Java: classes, constructors and lambdas (`() -> ...`). You do not need to have made a phone app before.
+RoboJ is for Java developers. This guide assumes that you know the language and work comfortably with interfaces, generics, records and lambdas. It does not assume that you have made a phone app before.
 
 RoboJ is new and experimental. [Project status](#project-status) says what has been tested and what is missing.
 
