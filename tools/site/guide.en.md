@@ -1123,7 +1123,9 @@ You can ask for several things in a row, because `Link` waits for each one to en
 
 It works while the app is open. It is not for headphones, which the phone takes care of, nor for old printers and modules such as the HC-05, which use another Bluetooth.
 
-In the simulator there is a band and a lamp. To have yours, write them in `bluetooth.txt`, beside `roboj.properties`:
+### Devices in the simulator
+
+The simulator pretends that there is a band and a lamp nearby. To have yours, click *Edit them* in its [settings](#the-simulator-phone-settings). It creates `bluetooth.txt`, beside `roboj.properties`, with those two as an example:
 
 ```
 Heart band
@@ -1134,6 +1136,17 @@ Heart band
 Lamp
 fff0 fff1: 00
 ```
+
+| | |
+|---|---|
+| `Heart band` | The name of the device. `###` separates it from the next one |
+| `180d 2a37` | A service and one of its values: here, the heart rate and its beats |
+| `every 1000` | It changes every 1000 milliseconds, going through what comes after the colon. Without it, it does not change by itself |
+| `00 48, 00 4b` | What it sends each time, in hexadecimal: `48` is 72. A comma separates one time from the next |
+
+What the app writes in a value is what it reads later. The simulator reads the file when the app starts, so press `Ctrl/Cmd + R` after changing it.
+
+The file is only for the simulator: it does not go in the app, and the phones do not know about it. You can delete it at any time, and the band and the lamp of the example come back.
 
 ## Maps
 
@@ -1937,7 +1950,7 @@ file: samples/user.json
 
 `###` separates them, and what the server answers goes after an empty line. `status` and `delay`, in milliseconds, are only needed if they are not the usual ones. `file` takes the answer from another file. An asterisk is any text, and what is not in the file goes to the internet.
 
-The simulator reads it again each time you save it, and `roboj test` uses it too. It does not go in the app. It answers what goes through `Http`, which includes the images, and not the sockets.
+The simulator reads it again each time you save it, and `roboj test` uses it too. *Edit them*, in the [settings of the simulator](#the-simulator-phone-settings), creates it with an example. It does not go in the app, and you can delete it at any time: then everything goes to the internet. It answers what goes through `Http`, which includes the images, and not the sockets.
 
 ### JSON
 

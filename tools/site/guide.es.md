@@ -764,10 +764,23 @@ Puedes pedir varias cosas seguidas, porque `Link` espera a que termine cada una.
 
 Funciona mientras la app está abierta. No es para audífonos, de los que se encarga el teléfono, ni para impresoras y módulos antiguos como el HC-05, que usan otro Bluetooth.
 
-En el simulador hay una banda y una lámpara. Para tener los tuyos, escríbelos en `bluetooth.txt`, junto a `roboj.properties`:
+### Aparatos en el simulador
+
+El simulador finge que hay cerca una banda y una lámpara. Para tener los tuyos, haz clic en *Edit them* en sus [ajustes](#el-simulador-ajustes-del-telefono). Crea `bluetooth.txt`, junto a `roboj.properties`, con esos dos de ejemplo:
 
 ```=
 ```
+
+| | |
+|---|---|
+| `Heart band` | El nombre del aparato. `###` lo separa del siguiente |
+| `180d 2a37` | Un servicio y uno de sus valores: aquí, el ritmo cardíaco y sus latidos |
+| `every 1000` | Cambia cada 1000 milisegundos, pasando por lo que va después de los dos puntos. Sin eso, no cambia solo |
+| `00 48, 00 4b` | Lo que manda cada vez, en hexadecimal: `48` es 72. Una coma separa una vez de la siguiente |
+
+Lo que la app escribe en un valor es lo que lee después. El simulador lee el archivo cuando la app empieza, así que pulsa `Ctrl/Cmd + R` después de cambiarlo.
+
+El archivo es solo para el simulador: no va dentro de la app, y los teléfonos no saben que existe. Puedes borrarlo cuando quieras, y vuelven la banda y la lámpara del ejemplo.
 
 ## Mapas
 
@@ -1327,7 +1340,7 @@ Para programar antes de que exista el servidor, o para probar qué pasa cuando f
 
 `###` las separa, y lo que responde el servidor va después de una línea vacía. `status` y `delay`, en milisegundos, solo hacen falta si no son los normales. `file` toma la respuesta de otro archivo. Un asterisco es cualquier texto, y lo que no está en el archivo va a internet.
 
-El simulador lo lee otra vez cada vez que lo guardas, y `roboj test` también lo usa. No va dentro de la app. Responde lo que pasa por `Http`, que incluye las imágenes, y no los sockets.
+El simulador lo lee otra vez cada vez que lo guardas, y `roboj test` también lo usa. *Edit them*, en los [ajustes del simulador](#el-simulador-ajustes-del-telefono), lo crea con un ejemplo. No va dentro de la app, y puedes borrarlo cuando quieras: entonces todo va a internet. Responde lo que pasa por `Http`, que incluye las imágenes, y no los sockets.
 
 ### JSON
 

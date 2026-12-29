@@ -1284,14 +1284,43 @@ bind(() -&gt; { if (<span class="type">Battery</span>.percent() &lt;= 15 &amp;&a
 </table>
 <p>You can ask for several things in a row, because <code>Link</code> waits for each one to end. RoboJ asks for the permission, tells the person if Bluetooth is off, and tries again when Android fails to connect. The reason for iOS goes in <code>roboj.properties</code>, like <a href="#permissions">the others</a>: <code>bluetooth=To read your heart rate.</code> On Android 11 and older, the permission is the one of the location.</p>
 <p>It works while the app is open. It is not for headphones, which the phone takes care of, nor for old printers and modules such as the HC-05, which use another Bluetooth.</p>
-<p>In the simulator there is a band and a lamp. To have yours, write them in <code>bluetooth.txt</code>, beside <code>roboj.properties</code>:</p>
+<h3 id="bluetooth-devices-in-the-simulator">Devices in the simulator</h3>
+<p>The simulator pretends that there is a band and a lamp nearby. To have yours, click <em>Edit them</em> in its <a href="#the-simulator-phone-settings">settings</a>. It creates <code>bluetooth.txt</code>, beside <code>roboj.properties</code>, with those two as an example:</p>
 <div class="block"><pre tabindex="0"><code>Heart band
 180d 2a37 every 1000: 00 48, 00 4b, 00 4e
 180d 2a38: 01
 
 ###
 Lamp
-fff0 fff1: 00</code></pre></div></section><section id="maps"><h2>Maps</h2><p><code>MapView</code> is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:</p>
+fff0 fff1: 00</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Heart band</code></td>
+<td>The name of the device. <code>###</code> separates it from the next one</td>
+</tr>
+<tr>
+<td><code>180d 2a37</code></td>
+<td>A service and one of its values: here, the heart rate and its beats</td>
+</tr>
+<tr>
+<td><code>every 1000</code></td>
+<td>It changes every 1000 milliseconds, going through what comes after the colon. Without it, it does not change by itself</td>
+</tr>
+<tr>
+<td><code>00 48, 00 4b</code></td>
+<td>What it sends each time, in hexadecimal: <code>48</code> is 72. A comma separates one time from the next</td>
+</tr>
+</tbody>
+</table>
+<p>What the app writes in a value is what it reads later. The simulator reads the file when the app starts, so press <code>Ctrl/Cmd + R</code> after changing it.</p>
+<p>The file is only for the simulator: it does not go in the app, and the phones do not know about it. You can delete it at any time, and the band and the lamp of the example come back.</p></section><section id="maps"><h2>Maps</h2><p><code>MapView</code> is a map that moves with one finger and zooms with two, or with two quick taps. You specify which place to show and where its images come from:</p>
 <div class="sample"><div class="files"><div class="names" role="tablist"><button role="tab" id="map-t0" aria-controls="map-f0" aria-selected="true" tabindex="0">Delivery.java</button><button role="tab" id="map-t1" aria-controls="map-f1" aria-selected="false" tabindex="-1">styles.css</button></div><div class="block" role="tabpanel" id="map-f0" aria-labelledby="map-t0"><pre tabindex="0"><code><span class="kw">public</span> <span class="kw">class</span> <span class="type">Delivery</span> <span class="kw">extends</span> <span class="type">Screen</span> {
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> store = <span class="kw">new</span> <span class="type">Position</span>(18.46107, -69.90123);
     <span class="kw">private</span> <span class="kw">final</span> <span class="type">Position</span> home = <span class="kw">new</span> <span class="type">Position</span>(18.47948, -69.89582);
@@ -2196,7 +2225,7 @@ delay: 2000
 GET https://api.example.com/users/*
 file: samples/user.json</code></pre></div>
 <p><code>###</code> separates them, and what the server answers goes after an empty line. <code>status</code> and <code>delay</code>, in milliseconds, are only needed if they are not the usual ones. <code>file</code> takes the answer from another file. An asterisk is any text, and what is not in the file goes to the internet.</p>
-<p>The simulator reads it again each time you save it, and <code>roboj test</code> uses it too. It does not go in the app. It answers what goes through <code>Http</code>, which includes the images, and not the sockets.</p>
+<p>The simulator reads it again each time you save it, and <code>roboj test</code> uses it too. <em>Edit them</em>, in the <a href="#the-simulator-phone-settings">settings of the simulator</a>, creates it with an example. It does not go in the app, and you can delete it at any time: then everything goes to the internet. It answers what goes through <code>Http</code>, which includes the images, and not the sockets.</p>
 <h3 id="network-json">JSON</h3>
 <p>RoboJ does not bring a JSON reader. <a href="#libraries">Add</a> the one you like, such as Gson:</p>
 <div class="block"><pre tabindex="0"><code>roboj add com.google.code.gson:gson</code></pre></div>
