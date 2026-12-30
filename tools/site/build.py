@@ -183,7 +183,7 @@ def page(lang, name, body, depth, title=None):
 <meta name="description" content="{t['description']}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{t['description']}">
-<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-{lang}.png">
+<meta property="og:image" content="https://zerh.github.io/roboj/assets/social-{lang}.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="en" href="{en or './'}">
 <link rel="alternate" hreflang="es" href="{es}">
