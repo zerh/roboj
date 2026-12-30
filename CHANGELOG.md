@@ -2,6 +2,13 @@
 
 RoboJ follows [Semantic Versioning](https://semver.org). Until 1.0, a new minor version (0.4, 0.5) can break existing code and a patch (0.4.1) cannot.
 
+## [0.18.1] - 2026-12-30
+
+### Changed
+
+- RoboJ has a new logo. It is the icon of the apps without their own `res/icon.png`, which get it the next time they are built.
+- The window of the simulator shows the logo, and the Dock of a Mac too.
+
 ## [0.18.0] - 2026-12-28
 
 ### Added

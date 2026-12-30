@@ -2,17 +2,27 @@ package roboj.desktop;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.Taskbar;
+import java.awt.TexturePaint;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.Box;
@@ -137,6 +147,7 @@ public final class Simulator {
         shortcut(content, KeyEvent.VK_M, phone::toggleMotion);
         shortcut(content, KeyEvent.VK_B, phone::leave);
 
+        logo(frame);
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setContentPane(content);
         frame.pack();
@@ -147,6 +158,32 @@ public final class Simulator {
         frame.setVisible(true);
         phone.requestFocusInWindow();
         watch(project, phone);
+    }
+
+    /** The logo of RoboJ in the window and, on a Mac, in the Dock. */
+    private static void logo(JFrame frame) {
+        try (InputStream in = Simulator.class.getResourceAsStream("/roboj/icon.png")) {
+            BufferedImage square = ImageIO.read(in);
+            frame.setIconImages(List.of(rounded(square, 32, 0), rounded(square, 64, 0), rounded(square, 256, 0)));
+            // The icons of the Dock leave some air around them.
+            if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) Taskbar.getTaskbar().setIconImage(rounded(square, 512, 50));
+        } catch (IOException | SecurityException e) {
+            // The simulator works the same without it.
+        }
+    }
+
+    private static Image rounded(BufferedImage square, int side, int air) {
+        int s = side - 2 * air;
+        BufferedImage small = new BufferedImage(s, s, BufferedImage.TYPE_INT_RGB), out = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = small.createGraphics();
+        g.drawImage(square.getScaledInstance(s, s, Image.SCALE_SMOOTH), 0, 0, null);
+        g.dispose();
+        g = out.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setPaint(new TexturePaint(small, new Rectangle(air, air, s, s)));
+        g.fill(new RoundRectangle2D.Double(air, air, s, s, s * .46, s * .46));
+        g.dispose();
+        return out;
     }
 
     /** As large as what it shows, without leaving the desk. */
