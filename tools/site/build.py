@@ -6,9 +6,9 @@ import pieces
 HERE = pathlib.Path(__file__).parent
 DOCS = HERE.parent.parent / 'docs'
 REPO = 'https://github.com/zerh/roboj'
-MARK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/>'
-        '<path d="M5.75 18.4V9.65A3.75 3.75 0 0 1 9.5 5.9h3.75M18.25 9.96v4.69a3.75 3.75 0 0 1-3.75 3.75h-3.75" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
-        '<circle cx="18.25" cy="5.9" r="1.56" fill="#fff"/><g class="eyes"><circle cx="9.5" cy="12.15" r="1.25" fill="#fff"/><circle cx="14.5" cy="12.15" r="1.25" fill="#fff"/></g></svg>')
+MARK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#006af5"/>'
+        '<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M4.92 19.07V9.27A4.2 4.2 0 0 1 9.12 5.07H14.37M18.92 9.62V14.87A4.2 4.2 0 0 1 14.72 19.07H10.52" stroke-width="2.8"/>'
+        '<path class="eyes" d="M9.47 11.02V13.12M14.37 11.02V13.12" stroke-width="2.1"/></g><circle cx="18.92" cy="5.07" r="1.75" fill="#fff"/></svg>')
 # In a browser tab the eyes would blur into the head, so the icon drops them there
 TINY = '<style>@media (max-width: 20px) { .eyes { display: none } }</style>'
 
