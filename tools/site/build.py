@@ -6,7 +6,11 @@ import pieces
 HERE = pathlib.Path(__file__).parent
 DOCS = HERE.parent.parent / 'docs'
 REPO = 'https://github.com/zerh/roboj'
-MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/><path d="M14 7v7a3.5 3.5 0 0 1-7 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.4" cy="7" r="1.4" fill="#fff"/></svg>'
+MARK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#006af5"/>'
+        '<path d="M5.75 18.4V9.65A3.75 3.75 0 0 1 9.5 5.9h3.75M18.25 9.96v4.69a3.75 3.75 0 0 1-3.75 3.75h-3.75" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
+        '<circle cx="18.25" cy="5.9" r="1.56" fill="#fff"/><g class="eyes"><circle cx="9.5" cy="12.15" r="1.25" fill="#fff"/><circle cx="14.5" cy="12.15" r="1.25" fill="#fff"/></g></svg>')
+# In a browser tab the eyes would blur into the head, so the icon drops them there
+TINY = '<style>@media (max-width: 20px) { .eyes { display: none } }</style>'
 
 MAIN = {'layout': 'Shop', 'state': 'Cart', 'camera': 'NewProduct', 'dates': 'Delivery', 'map': 'Delivery'}
 
@@ -486,4 +490,4 @@ for lang in T:
         (root / 'components' / p.key / 'index.html').write_text(page(lang, f'components/{p.key}', component(p, lang), base + 2, p.name))
     (root / 'examples').mkdir(exist_ok=True)
     (root / 'examples/index.html').write_text(page(lang, 'examples', examples(lang), base + 1))
-(DOCS / 'assets/icon.svg').write_text(MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
+(DOCS / 'assets/icon.svg').write_text(MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('<rect', TINY + '<rect', 1))
