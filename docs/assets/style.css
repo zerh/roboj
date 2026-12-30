@@ -37,11 +37,11 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .bar nav { width: min(1160px, 100% - 48px); margin: 0 auto; height: 68px; display: flex; align-items: center; gap: 28px; }
 .bar a { color: var(--soft); text-decoration: none; font-size: 15px; transition: color 120ms; }
 .bar a:hover, .bar a[aria-current] { color: var(--ink); }
-.bar .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 18px; margin-right: auto; letter-spacing: -.02em; }
-.brand svg { width: 26px; height: 26px; }
+.bar .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 700; font-size: 20px; margin-right: auto; letter-spacing: -.02em; }
+.brand svg { width: 40px; height: 40px; }
 .brand .eyes { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) { .brand .eyes { animation: blink 6s infinite; } }
-@keyframes blink { 0%, 46%, 49%, 94%, 96%, 98%, 100% { transform: none; } 47.5%, 95%, 97% { transform: scaleY(.1); } }
+@keyframes blink { 0%, 45%, 49%, 92%, 95%, 98%, 100% { transform: none; } 46.2%, 47.8%, 93%, 94%, 96%, 97% { transform: scaleY(.2); } }
 .lang { display: flex; padding: 3px; background: var(--code); border-radius: 9px; }
 .bar .lang a { padding: 3px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; }
 .bar .lang a[aria-current] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(20 50 100 / .14); }
@@ -294,6 +294,8 @@ footer .wrap { padding: 28px 0 40px; }
   .before { gap: 10px; } .before .view { height: 250px; padding: 14px 12px 0; }
   .bar .code { display: none; }
 }
+/* The name stays for screen readers */
+@media (max-width: 400px) { .bar .brand { gap: 0; font-size: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .docs h3 { scroll-margin-top: 28px; }
 
